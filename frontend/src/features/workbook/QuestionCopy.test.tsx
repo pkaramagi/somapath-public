@@ -12,19 +12,19 @@ describe('copy controls', () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
     render(<QuestionCopy question={question} showWorking={false} />);
     fireEvent.click(screen.getByText('Copy'));
-    expect(screen.queryByText('Copy with full working')).toBeNull();
-    fireEvent.click(screen.getByText('Copy question'));
+    expect(screen.queryByText('With full working, as text')).toBeNull();
+    fireEvent.click(screen.getByText('Question as text'));
     await waitFor(() => expect(screen.getByRole('status').textContent).toContain('plain text'));
     expect(writeText.mock.calls[0]?.[0]).toContain('23 (base 5)');
     expect(writeText.mock.calls[0]?.[0]).not.toContain('Answer:');
-    fireEvent.click(screen.getByText('Copy question as LaTeX'));
+    fireEvent.click(screen.getByText('Question as LaTeX'));
     await waitFor(() => expect(writeText.mock.calls[1]?.[0]).toContain('23_{5}'));
   });
   it('offers a selectable fallback after clipboard failure and hides stale text after a question changes', async () => {
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('Denied')) } });
     const { rerender } = render(<QuestionCopy question={question} showWorking />);
     fireEvent.click(screen.getByText('Copy'));
-    fireEvent.click(screen.getByText('Copy with full working'));
+    fireEvent.click(screen.getByText('With full working, as text'));
     const text = await screen.findByLabelText('Text to copy');
     expect((text as HTMLTextAreaElement).value).toContain('Answer: 13 (base 10)');
     rerender(<QuestionCopy question={question} showWorking={false} />);

@@ -7,7 +7,6 @@ import {
 } from './number-bases.ts';
 import { IntegerQuestionSchema, SignedIntegerQuestionSchema, IntegerExpressionQuestionSchema } from './integers.ts';
 import { MathTaskQuestionSchema, OpenVisualSchema } from './math-tasks.ts';
-import { BusinessCaseStudySchema } from './business-case.ts';
 
 /**
  * Workbook contracts.
@@ -26,8 +25,9 @@ export const WORKBOOK_LIMITS = {
   maxInstructionLength: 400,
   maxPromptLength: CONTENT_LIMITS.prompt,
   maxGuidanceLength: CONTENT_LIMITS.assessmentGuide,
-  maxOperand: 1000,
-  maxCountedItems: 20,
+  maxSituationLength: CONTENT_LIMITS.situation,
+  minExtendedParts: 2,
+  maxExtendedParts: 4,
 } as const;
 
 export const AUDIENCES = ['teacher', 'parent', 'child'] as const;
@@ -48,34 +48,28 @@ export const ModelProviderSchema = z.enum(MODEL_PROVIDERS);
 export type ModelProvider = z.infer<typeof ModelProviderSchema>;
 
 export function workbookOriginLabel(provider: ModelProvider): string {
-  return provider === 'mock' ? 'Demo content' : 'AI practice draft';
+  return provider === 'mock' ? 'Demo draft' : 'AI draft';
 }
+
+/**
+ * Sections follow the NCDC S1/S2 sample items and prototype teacher guide: guided practice,
+ * short-response items, extended items (one situation with linked parts) and a
+ * Situation of Integration assessed against criteria C1–C4.
+ */
+export const SECTIONS = ['guided', 'short', 'extended', 'integration'] as const;
+export const SectionSchema = z.enum(SECTIONS);
+export type Section = z.infer<typeof SectionSchema>;
+export const SECTION_LABELS: Readonly<Record<Section, string>> = {
+  guided: 'Guided practice',
+  short: 'Short-response items',
+  extended: 'Extended-response item',
+  integration: 'Situation of Integration',
+};
 
 const IdSchema = z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/, 'IDs are lowercase letters, digits and dashes');
 const PromptSchema = z.string().trim().min(1).max(WORKBOOK_LIMITS.maxPromptLength);
-const OperandSchema = z.int().min(0).max(WORKBOOK_LIMITS.maxOperand);
 
-export const ArithmeticQuestionSchema = z.strictObject({
-  id: IdSchema,
-  kind: z.literal('arithmetic'),
-  prompt: PromptSchema,
-  operandA: OperandSchema,
-  operation: z.enum(['addition', 'subtraction']),
-  operandB: OperandSchema,
-  expectedAnswer: z.int(),
-});
-
-export const CountingQuestionSchema = z.strictObject({
-  id: IdSchema,
-  kind: z.literal('counting'),
-  prompt: PromptSchema,
-  /** What the child counts, e.g. "mangoes". Rendered as simple vector shapes, never as AI images. */
-  itemLabel: z.string().trim().min(1).max(40),
-  itemCount: z.int().min(0).max(WORKBOOK_LIMITS.maxCountedItems),
-  expectedAnswer: z.int(),
-});
-
-/** Drawing, circling, matching-by-hand: no single exact answer, so a rubric instead. */
+/** Drawing, explaining or advising: no single exact answer, so assessment guidance instead. */
 export const OpenQuestionSchema = z.strictObject({
   id: IdSchema,
   kind: z.literal('open'),
@@ -85,8 +79,6 @@ export const OpenQuestionSchema = z.strictObject({
 });
 
 export const QuestionSchema = z.discriminatedUnion('kind', [
-  ArithmeticQuestionSchema,
-  CountingQuestionSchema,
   OpenQuestionSchema,
   BaseConversionQuestionSchema, BasePlaceValueQuestionSchema,
   BaseArithmeticQuestionSchema, BaseAbacusQuestionSchema,
@@ -96,12 +88,34 @@ export const QuestionSchema = z.discriminatedUnion('kind', [
 export type Question = z.infer<typeof QuestionSchema>;
 export type QuestionKind = Question['kind'];
 
+export const RUBRIC_CRITERIA = ['C1', 'C2', 'C3', 'C4'] as const;
+/** Criterion shape and marks follow the NCDC prototype teacher guide; indicators are authored proposals. */
+export const RUBRIC_MARKS = { C1: 3, C2: 3, C3: 3, C4: 1 } as const;
+export const RubricCriterionSchema = z.strictObject({
+  code: z.enum(RUBRIC_CRITERIA),
+  title: z.string().trim().min(1).max(80),
+  marks: z.int().min(1).max(3),
+  indicators: z.array(z.string().trim().min(1).max(200)).min(1).max(4),
+});
+export type RubricCriterion = z.infer<typeof RubricCriterionSchema>;
+
+export const IntegrationSchema = z.strictObject({
+  support: z.string().trim().min(1).max(CONTENT_LIMITS.support),
+  resources: z.string().trim().min(1).max(CONTENT_LIMITS.support),
+  rubric: z.array(RubricCriterionSchema).length(RUBRIC_CRITERIA.length),
+});
+export type Integration = z.infer<typeof IntegrationSchema>;
+
 export const ActivitySchema = z.strictObject({
   id: IdSchema,
+  section: SectionSchema,
   title: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxTitleLength),
   instructions: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxInstructionLength),
-  format: z.enum(['classroom', 'assessment']).optional(),
-  caseStudy: BusinessCaseStudySchema.optional(),
+  /** Extended items and Situations of Integration: the one situation every part depends on. */
+  situation: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxSituationLength).optional(),
+  /** Server-set numbers that the checked parts depend on. Each must stay in the situation. */
+  facts: z.array(z.number()).max(20).optional(),
+  integration: IntegrationSchema.optional(),
   questions: z
     .array(QuestionSchema)
     .min(WORKBOOK_LIMITS.minQuestionsPerActivity)
@@ -121,26 +135,68 @@ export const WorkbookSchema = z.strictObject({
   provider: ModelProviderSchema,
   promptVersion: z.string().min(1).max(60),
   generatedAt: z.iso.datetime(),
+  /** Server-set: passages that kept the prepared wording because the AI rewording broke a rule. */
+  preparedPassages: z.array(IdSchema).max(40).optional(),
   guide: z.strictObject({
     title: z.string().trim().min(1).max(120),
     explanation: z.string().trim().min(1).max(700),
     context: z.string().trim().min(1).max(CONTENT_LIMITS.prompt),
     example: z.union([NumberBaseQuestionSchema, IntegerQuestionSchema, MathTaskQuestionSchema, OpenQuestionSchema]),
+    /** Topic explanation parts, in the order the NCDC textbook specification gives for a chapter. */
+    keyWords: z.array(z.strictObject({ term: z.string().trim().min(1).max(60), meaning: z.string().trim().min(1).max(200) })).max(10).optional(),
+    startingPoint: z.string().trim().min(1).max(CONTENT_LIMITS.prompt).optional(),
+    steps: z.array(z.string().trim().min(1).max(240)).max(8).optional(),
+    mistakes: z.array(z.string().trim().min(1).max(240)).max(5).optional(),
+    summary: z.array(z.string().trim().min(1).max(240)).max(6).optional(),
+    /** For the teacher only: how to open the topic, with its source. Never printed in the student workbook. */
+    teacherNote: z.strictObject({ opening: z.string().trim().min(1).max(600), source: z.string().trim().min(1).max(200) }).optional(),
   }).optional(),
   activities: z.array(ActivitySchema).min(WORKBOOK_LIMITS.minActivities).max(WORKBOOK_LIMITS.maxActivities),
 });
 export type Workbook = z.infer<typeof WorkbookSchema>;
+
+/** How many items of each section to prepare. Small counts keep drafts quick and reviewable. */
+export const SECTION_PLAN_LIMITS = { guided: 4, short: 8, extended: 2 } as const;
+export const SectionPlanSchema = z.strictObject({
+  guided: z.int().min(0).max(SECTION_PLAN_LIMITS.guided),
+  short: z.int().min(0).max(SECTION_PLAN_LIMITS.short),
+  extended: z.int().min(0).max(SECTION_PLAN_LIMITS.extended),
+  integration: z.boolean(),
+}).refine((plan) => plan.guided + plan.short + plan.extended + (plan.integration ? 1 : 0) > 0, 'Choose at least one section.');
+export type SectionPlan = z.infer<typeof SectionPlanSchema>;
+export const DEFAULT_SECTION_PLAN: SectionPlan = { guided: 2, short: 4, extended: 1, integration: false };
+
+/**
+ * Teaching time for one outcome: the topic's planned periods shared across its syllabus outcomes.
+ * Null when the planner gives no period count.
+ */
+export function periodsPerOutcome(topic: { plannedPeriods: number | null; totalOutcomes: number }): number | null {
+  return topic.plannedPeriods && topic.totalOutcomes > 0 ? topic.plannedPeriods / topic.totalOutcomes : null;
+}
+
+/** A starting size for the workbook from the outcome's teaching time. Teachers can change every count. */
+export function suggestedSectionPlan(periods: number | null): SectionPlan {
+  if (periods === null || periods < 2.5) return { guided: 2, short: 4, extended: 1, integration: false };
+  if (periods < 5) return { guided: 3, short: 6, extended: 1, integration: true };
+  return { guided: 4, short: 8, extended: 2, integration: true };
+}
+
+/** One activity each for guided and short items, one per extended item, one for integration. */
+export function plannedActivityCount(plan: SectionPlan): number {
+  return (plan.guided > 0 ? 1 : 0) + (plan.short > 0 ? 1 : 0) + plan.extended + (plan.integration ? 1 : 0);
+}
 
 /* ---------- API contracts ---------- */
 
 export const GenerateWorkbookRequestSchema = z.strictObject({
   objectiveId: z.string().min(1).max(60),
   audience: AudienceSchema,
-  activityCount: z.int().min(WORKBOOK_LIMITS.minActivities).max(WORKBOOK_LIMITS.maxActivities),
+  sections: SectionPlanSchema,
   difficulty: DifficultySchema,
   language: LanguageSchema,
   variation: z.int().min(0).max(100).optional(),
-  activityFormat: z.enum(['classroom', 'assessment']).optional(),
+  /** Regenerate one activity: the server prepares the same plan and returns only this activity. */
+  focus: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional(),
 });
 export type GenerateWorkbookRequest = z.infer<typeof GenerateWorkbookRequestSchema>;
 

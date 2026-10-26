@@ -1,117 +1,203 @@
-import {
-  calculateIntegerAnswer, isSupportedIntegerObjective, type IntegerQuestion,
-} from '@somapath/shared';
-import type { PracticeContext } from '../types.ts';
+import { calculateIntegerAnswer, readIntegerAnswer, type IntegerQuestion } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from '../types.ts';
 
-function withAnswer(question: IntegerQuestion): IntegerQuestion {
-  const result = calculateIntegerAnswer(question);
-  if (!result.ok) throw new Error('The prepared integer question could not be calculated.');
-  return { ...question, expectedAnswer: result.answer };
+const fmt = (value: number) => value.toLocaleString('en-UG');
+const floorsText = (count: number) => `${count} ${count === 1 ? 'floor' : 'floors'}`;
+type Situation = Extract<IntegerQuestion, { kind: 'signed-integer' }>['situation'];
+
+function magnitude(build: Build, situation: Situation): number {
+  if (situation.startsWith('floors')) return build.rng.int(1, build.level === 0 ? 4 : 9);
+  if (situation.startsWith('temperature')) return build.rng.int(1, [10, 20, 30][build.level] ?? 20);
+  return build.rng.int(2, [20, 80, 400][build.level] ?? 80) * 500;
 }
 
-function directedQuestion(id: string, seed: number, index: number): IntegerQuestion {
-  const magnitude = 1 + seed % (index % 2 === 0 ? 5 : 18);
-  const floors = `${magnitude} ${magnitude === 1 ? 'floor' : 'floors'}`;
-  const situation = (['floors-below-ground', 'temperature-above-zero', 'floors-above-ground', 'temperature-below-zero'] as const)[index % 4] ?? 'floors-below-ground';
-  const prompts = {
-    'floors-below-ground': `Mr Kato carries books to a room ${floors} below ground level. Call ground level 0. Write the room's floor as a signed number.`,
-    'floors-above-ground': `Mr Kato takes books to an office ${floors} above ground level. Call ground level 0. Write the office floor as a signed number.`,
-    'temperature-above-zero': `Auntie Amina checks a thermometer at her fruit stall. It shows ${magnitude}°C above zero. Write the temperature as a signed number.`,
-    'temperature-below-zero': `Auntie Amina checks a thermometer in a cold room. It shows ${magnitude}°C below zero. Write the temperature as a signed number.`,
-  };
-  return withAnswer({ id, kind: 'signed-integer', magnitude, situation, expectedAnswer: '0', prompt: prompts[situation] });
-}
+type Setting = (p: Character, place: string) => string;
+/** Ten buildings with floors above and below the ground, and what is on each floor. */
+const BUILDINGS: readonly { intro: Setting; job: string; below: string; above: string }[] = [
+  { intro: (p, place) => `${p.name} works at a hospital in ${place}.`, job: 'takes medicine to', below: 'a store room', above: 'a ward' },
+  { intro: (p, place) => `${p.name} works in a shopping mall in ${place}.`, job: 'delivers a parcel to', below: 'the car park', above: 'a clothes shop' },
+  { intro: (p, place) => `${p.name} cleans offices in a tall building in ${place}.`, job: 'carries a mop to', below: 'the boiler room', above: 'an office' },
+  { intro: (p, place) => `${p.name} is a guard at a bank in ${place}.`, job: 'checks', below: 'the strong room', above: 'the manager’s office' },
+  { intro: (p, place) => `${p.name} works at a hotel in ${place}.`, job: 'takes clean towels to', below: 'the laundry', above: 'a guest room' },
+  { intro: (p, place) => `${p.name} is an electrician repairing a lift in a building in ${place}.`, job: 'tests the lift at', below: 'the basement', above: 'the top landing' },
+  { intro: (p, place) => `${p.name} works in the library at a university in ${place}.`, job: 'returns books to', below: 'the archive', above: 'the reading room' },
+  { intro: (p, place) => `${p.name} delivers water to a block of flats in ${place}.`, job: 'carries a jerrycan to', below: 'the store', above: 'a flat' },
+  { intro: (p, place) => `${p.name} works at a government office block in ${place}.`, job: 'takes files to', below: 'the records room', above: 'a meeting room' },
+  { intro: (p, place) => `${p.name} works at a large supermarket in ${place}.`, job: 'moves stock to', below: 'the cold store', above: 'the staff room' },
+];
+/** Ten places where temperatures go above and below zero. */
+const COLD_PLACES: readonly { intro: Setting; when: string }[] = [
+  { intro: (p, place) => `${p.name} checks the temperature of a cold room at a fish factory in ${place}.`, when: 'At one check' },
+  { intro: (p, place) => `${p.name} records the temperature of a freezer at a butchery in ${place}.`, when: 'In the evening' },
+  { intro: (p, place) => `${p.name} looks after vaccines at a health centre in ${place}. The vaccines are kept in a freezer.`, when: 'On Monday' },
+  { intro: (p, place) => `${p.name} works at an ice-making plant in ${place}.`, when: 'At midday' },
+  { intro: (p, place) => `${p.name} checks a cold store for milk at a dairy in ${place}.`, when: 'At dawn' },
+  { intro: (p, place) => `${p.name} is a climber from ${place} on the Rwenzori Mountains, where it can freeze at night.`, when: 'Near the top' },
+  { intro: (p, place) => `${p.name} keeps ice cream in a freezer at a shop in ${place}.`, when: 'After a power cut' },
+  { intro: (p, place) => `${p.name} tests a new fridge for a hotel kitchen in ${place}.`, when: 'In the test' },
+  { intro: (p, place) => `${p.name} does a science experiment with ice and salt at a school in ${place}.`, when: 'After ten minutes' },
+  { intro: (p, place) => `${p.name} checks a refrigerated lorry carrying fish from ${place}.`, when: 'On the road' },
+];
+/** Ten records where money held is positive and money owed is negative. */
+const ACCOUNTS: readonly Setting[] = [
+  (p, place) => `${p.name} belongs to a village savings group in ${place}.`,
+  (p, place) => `${p.name} buys goods on credit from a shop in ${place}, and the shopkeeper keeps a record.`,
+  (p, place) => `${p.name} has a mobile money account in ${place}, which also allows small loans.`,
+  (p, place) => `${p.name} is a member of a farmers' SACCO in ${place}.`,
+  (p, place) => `${p.name} pays school fees to a school in ${place}, which keeps a fees record.`,
+  (p, place) => `${p.name} is a boda boda rider in ${place} who pays the bike owner each week.`,
+  (p, place) => `${p.name} belongs to a women’s group in ${place} that lends to members.`,
+  (p, place) => `${p.name} buys fertiliser on credit from a farm shop near ${place}.`,
+  (p, place) => `${p.name} has an account with a water company in ${place}.`,
+  (p, place) => `${p.name} is in a youth savings club at a church in ${place}.`,
+];
 
-function moneyQuestion(id: string, seed: number, index: number): IntegerQuestion {
-  const people = ['Mama Mary', 'Auntie Amina', 'Mr Kato', 'Mama Mary'];
-  const person = people[Math.floor(index / 2) % people.length] ?? 'Mama Mary';
-  const magnitude = (2 + seed) * 1000;
-  const situation = index % 2 === 0 ? 'money-owed' : 'money-held';
-  const prompt = situation === 'money-owed'
-    ? `${person} owes a supplier ${magnitude} shillings for goods already bought. The money has not been paid yet. Write the amount owed as a signed number.`
-    : `${person} has paid all the costs and has ${magnitude} shillings left. No money is owed. Write the money held as a signed number.`;
-  return withAnswer({ id, kind: 'signed-integer', magnitude, situation, prompt, expectedAnswer: '0' });
-}
-
-function expressionQuestion(id: string, seed: number, index: number): IntegerQuestion {
-  const common = { id, kind: 'integer-expression', expectedAnswer: '0' } as const;
-  const template = Math.floor(index / 2) % 4;
-  const cost = 1 + seed % 3;
-  const count = 2 + index % 3;
-  if (template === 0) {
-    // Paying from cash needs enough money; this story does not introduce borrowing.
-    const moneyHeld = Math.max(seed, cost * count + 2);
-    return withAnswer({
-      ...common, values: [moneyHeld, -cost, count], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'thousands-of-shillings',
-      prompt: `Mama Mary has ${moneyHeld * 1000} shillings at Nakasero Market. She pays ${cost * 1000} shillings for each of ${count} basket deliveries. Use the expression below to find what is left. Write the answer in thousands of shillings.`,
-    });
+function signedStory(build: Build, situation: Situation, size: number): string {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  if (situation.startsWith('floors')) {
+    const building = pickFrame(build, 'building', BUILDINGS);
+    const below = situation === 'floors-below-ground';
+    const room = below ? building.below : building.above;
+    return `${building.intro(person, place)} The building has floors above and below the ground. Ground level is floor 0. Floors above the ground are positive. Floors below the ground are negative. ${he} ${building.job} ${room}, ${floorsText(size)} ${below ? 'below' : 'above'} ground level. Write the floor of ${room} as a signed number.`;
   }
-  if (template === 1) {
-    const total = cost + count * seed;
-    return withAnswer({
-      ...common, values: [total, -cost, count], operations: ['addition', 'division'], grouping: 'first-pair', answerUnit: 'thousands-of-shillings',
-      prompt: `Mama Mary earns ${total * 1000} shillings from a sale. She pays ${cost * 1000} shillings in costs, then shares what is left equally among ${count} helpers. Use the expression below. How much does each helper get, in thousands of shillings?`,
-    });
+  if (situation.startsWith('temperature')) {
+    const cold = pickFrame(build, 'cold', COLD_PLACES);
+    const below = situation === 'temperature-below-zero';
+    return `${cold.intro(person, place)} Temperatures above zero are positive. Temperatures below zero are negative. ${cold.when}, the thermometer shows ${size}°C ${below ? 'below' : 'above'} zero. Write this temperature as a signed number.`;
   }
-  if (template === 2) return withAnswer({
-    ...common, values: [-cost, count, 1 + seed % 5], operations: ['subtraction', 'addition'], grouping: 'precedence', answerUnit: 'degrees-celsius',
-    prompt: `Auntie Amina's cold-room thermometer starts at -${cost}°C. The temperature falls by ${count}°C, then rises by ${1 + seed % 5}°C. Work out the new temperature using the expression below.`,
-  });
-  return withAnswer({
-    ...common, values: [count, seed, -cost], operations: ['multiplication', 'addition'], grouping: 'last-pair', answerUnit: 'thousands-of-shillings',
-    prompt: `Mr Kato sells ${count} packs of books. Each pack brings in ${seed * 1000} shillings and costs ${cost * 1000} shillings to buy. Find the money left from all the packs after these costs. Write the answer in thousands of shillings.`,
-  });
+  const record = `${pickFrame(build, 'account', ACCOUNTS)(person, place)} In the record, money held is positive. Money owed is negative. Zero means nothing is held or owed.`;
+  return situation === 'money-held'
+    ? `${record} ${person.name} has ${fmt(size)} shillings and owes nothing. Write ${person.his} balance as a signed number.`
+    : `${record} ${person.name} owes ${fmt(size)} shillings. Write ${person.his} balance as a signed number.`;
 }
 
-export function buildIntegerGuide(objectiveId: string) {
-  const common = { id: 'worked-example-q', expectedAnswer: '0' };
-  if (objectiveId.endsWith('INT-E')) return {
-    title: "Mama Mary's basket deliveries.",
-    context: 'Mama Mary has 10,000 shillings at Nakasero Market. She pays 2,000 shillings for each of three basket deliveries. How much money will be left? We use thousands of shillings below, so 10 means 10,000 shillings.',
-    explanation: 'Integers are numbers without a fraction part. Examples are -2, -1, 0, 1 and 2. We can use negative numbers to show money going out. A calculation can have more than one step. Brackets show what to do first. Next do multiplication and division, from left to right. Then do addition and subtraction, from left to right.',
-    example: withAnswer({ ...common, kind: 'integer-expression', values: [10, -2, 3], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'thousands-of-shillings',
-      prompt: 'Each delivery changes the money by -2 thousand shillings. Work out the cost of three deliveries first. Then add that change to the 10 thousand shillings she started with.' }),
-  };
-  if (objectiveId.endsWith('INT-D')) return {
-    title: "Mama Mary's basket bill.",
-    context: 'Mama Mary owes a basket seller 2,000 shillings at Nakasero Market. She has not paid yet. In this story, a plus sign shows money held and a minus sign shows money owed. Zero means no money held or owed.',
-    explanation: 'A signed number tells us both an amount and which side of zero it belongs on. Positive numbers are above zero. Negative numbers are below zero. Here, +2000 means 2,000 shillings held. -2000 means 2,000 shillings owed. These are integers: numbers without a fraction part. Zero is also an integer.',
-    example: withAnswer({ ...common, kind: 'signed-integer', magnitude: 2000, situation: 'money-owed', prompt: 'Mama Mary owes 2,000 shillings. Use a signed number to record the money owed.' }),
-  };
-  return {
-    title: "Mr Kato's storeroom floor.",
-    context: 'Mr Kato is taking books to a storeroom one floor below ground level. Call ground level 0. A plus sign shows a floor above ground. A minus sign shows a floor below ground. Which number shows the storeroom floor?',
-    explanation: 'Integers are numbers without a fraction part. Examples are -2, -1, 0, 1 and 2. A plus or minus sign gives the number a direction from zero. For floors, +1 means one floor above ground. -1 means one floor below ground. On a number line, negative numbers go to the left of zero. Positive numbers go to the right.',
-    example: withAnswer({ ...common, kind: 'signed-integer', magnitude: 1, situation: 'floors-below-ground', prompt: 'The storeroom is one floor below ground level. Ground level is 0. Write the storeroom floor as a signed number.' }),
-  };
+function expressionAnswer(body: QuestionBody): number {
+  if (body.kind !== 'integer-expression') throw new Error('Expected an integer expression.');
+  const result = calculateIntegerAnswer({ ...body, id: 'check', prompt: 'check', expectedAnswer: '0' });
+  const value = result.ok ? readIntegerAnswer(result.answer) : null;
+  if (value === null) throw new Error('The prepared integer expression could not be calculated.');
+  return value;
 }
 
-export function buildIntegersDraft(input: PracticeContext) {
-  if (!isSupportedIntegerObjective(input.objectiveId)) throw new Error('Unsupported directed integer outcome.');
-  const seed = input.difficulty === 'easy' ? 6 : input.difficulty === 'medium' ? 12 : 24;
-  const titles = input.objectiveId.endsWith('INT-E')
-    ? ['Paying for basket deliveries', 'Sharing money after costs', "Auntie Amina's cold room", "Mr Kato's book sales"]
-    : input.objectiveId.endsWith('INT-D')
-      ? ["Mama Mary's money record", "Auntie Amina's money record", "Mr Kato's money record", "Mama Mary's afternoon record"]
-      : ['Above and below our starting point', 'Which sign tells the story?', 'Read the number and its direction', 'Think carefully about zero'];
-  return {
-    title: 'Positive and negative numbers, in everyday life', guide: buildIntegerGuide(input.objectiveId),
-    activities: Array.from({ length: input.activityCount }, (_, activityIndex) => {
-      const id = `activity-${activityIndex + 1}`;
-      return {
-        id, title: titles[activityIndex % titles.length] ?? 'Try another number story',
-        instructions: input.objectiveId.endsWith('INT-D')
-          ? 'Read the story. Use a plus sign for money held and a minus sign for money owed. Write zero if there is none. Show how you chose the sign.'
-          : 'Read the story. Find the starting point or the first step. Check every sign and show your working.',
-        questions: [0, 1].map((offset) => {
-          const index = activityIndex * 2 + offset;
-          const questionId = `${id}-q${offset + 1}`;
-          const value = seed + index * 2 + (input.variation ?? 0);
-          if (input.objectiveId.endsWith('INT-E')) return expressionQuestion(questionId, value, index);
-          if (input.objectiveId.endsWith('INT-D')) return moneyQuestion(questionId, value, index);
-          return directedQuestion(questionId, value, index);
-        }),
-      };
-    }),
-  };
+/** Spending the same amount several times from money held. */
+const PAYMENTS: readonly { intro: Setting; each: string }[] = [
+  { intro: (p, place) => `${p.name} sells fruit at a market in ${place}.`, each: 'deliveries of pineapples' },
+  { intro: (p, place) => `${p.name} runs a small restaurant in ${place}.`, each: 'loads of firewood' },
+  { intro: (p, place) => `${p.name} is building a house in ${place}.`, each: 'wheelbarrows of sand' },
+  { intro: (p, place) => `${p.name} keeps goats near ${place}.`, each: 'visits from the vet' },
+  { intro: (p, place) => `${p.name} is the treasurer of a football club in ${place}.`, each: 'new footballs' },
+  { intro: (p, place) => `${p.name} runs a salon in ${place}.`, each: 'boxes of hair products' },
+];
+/** Money earned together, a cost paid, then the rest shared. */
+const SHARES: readonly { work: string; cost: string }[] = [
+  { work: 'selling charcoal', cost: 'transport' },
+  { work: 'weeding a farm', cost: 'hoes' },
+  { work: 'washing cars', cost: 'soap' },
+  { work: 'picking coffee', cost: 'lunch' },
+  { work: 'selling roasted maize', cost: 'firewood' },
+  { work: 'making bricks', cost: 'water' },
+];
+/** Several items sold, each with a price and a cost. */
+const SALES: readonly { things: string; thing: string; cost: string }[] = [
+  { things: 'chickens', thing: 'chicken', cost: 'cost to raise' },
+  { things: 'chairs', thing: 'chair', cost: 'cost to make' },
+  { things: 'dresses', thing: 'dress', cost: 'cost to sew' },
+  { things: 'baskets', thing: 'basket', cost: 'cost to weave' },
+  { things: 'cakes', thing: 'cake', cost: 'cost to bake' },
+  { things: 'pairs of sandals', thing: 'pair', cost: 'cost to make' },
+];
+
+function expressionItem(build: Build, index: number): GuidedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  const count = build.rng.int(2, 3 + build.level);
+  const cost = build.rng.int(1, 3 + build.level * 2);
+  switch (index % 4) {
+    case 0: {
+      const held = cost * count + build.rng.int(2, 10 + build.level * 10);
+      const payment = pickFrame(build, 'payment', PAYMENTS);
+      return { body: { kind: 'integer-expression', values: [held, -cost, count], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'thousands-of-shillings' },
+        story: `${payment.intro(person, place)} ${he} has ${fmt(held * 1000)} shillings. ${he} pays ${fmt(cost * 1000)} shillings for each of ${count} ${payment.each}. Money paid out is negative. Work in thousands of shillings, so ${fmt(cost * 1000)} shillings is written as ${cost}. How much money is left?` };
+    }
+    case 1: {
+      const share = build.rng.int(2, 6 + build.level * 4);
+      const total = cost + count * share;
+      const job = pickFrame(build, 'share', SHARES);
+      return { body: { kind: 'integer-expression', values: [total, -cost, count], operations: ['addition', 'division'], grouping: 'first-pair', answerUnit: 'thousands-of-shillings' },
+        story: `${person.name} and ${count - 1 === 1 ? 'a friend' : `${count - 1} friends`} earn ${fmt(total * 1000)} shillings from ${job.work} in ${place}. They pay ${fmt(cost * 1000)} shillings for ${job.cost}. They share the rest equally among the ${count} of them. Work in thousands of shillings. How much does each person get?` };
+    }
+    case 2: {
+      const start = build.rng.int(1, 4 + build.level * 3); const fall = build.rng.int(2, 6 + build.level * 2); const rise = build.rng.int(1, 8 + build.level * 2);
+      const cold = pickFrame(build, 'cold', COLD_PLACES);
+      return { body: { kind: 'integer-expression', values: [-start, fall, rise], operations: ['subtraction', 'addition'], grouping: 'precedence', answerUnit: 'degrees-celsius' },
+        story: `${cold.intro(person, place)} ${cold.when}, the temperature is ${start}°C below zero. It falls by ${fall}°C. Then it rises by ${rise}°C. What is the new temperature?` };
+    }
+    default: {
+      const price = cost + build.rng.int(2, 6 + build.level * 3);
+      const sale = pickFrame(build, 'sale', SALES);
+      return { body: { kind: 'integer-expression', values: [count, price, -cost], operations: ['multiplication', 'addition'], grouping: 'last-pair', answerUnit: 'thousands-of-shillings' },
+        story: `${person.name} sells ${count} ${sale.things} in ${place}. Each ${sale.thing} brings in ${fmt(price * 1000)} shillings. Each ${sale.thing} had a ${sale.cost} of ${fmt(cost * 1000)} shillings. Work in thousands of shillings. How much money is gained from all the ${sale.things} after the costs?` };
+    }
+  }
 }
+
+function guided(build: Build, index: number): GuidedItem {
+  if (build.definition.kind === 'integer-expression') return expressionItem(build, index);
+  const options: Situation[] = build.objectiveId.endsWith('INT-D')
+    ? ['money-owed', 'money-held']
+    : ['floors-below-ground', 'temperature-below-zero', 'floors-above-ground', 'temperature-above-zero'];
+  const situation = options[index % options.length] ?? 'floors-below-ground';
+  const size = magnitude(build, situation);
+  return { body: { kind: 'signed-integer', magnitude: size, situation }, story: signedStory(build, situation, size) };
+}
+
+function extended(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.kind === 'integer-expression') {
+    const start = build.rng.int(1, 3 + build.level * 2); const fall = build.rng.int(2, 3 + build.level); const hours = build.rng.int(2, 3 + build.level);
+    const rise = build.rng.int(2, 4 + build.level); const later = build.rng.int(2, 4);
+    const first: QuestionBody = { kind: 'integer-expression', values: [-start, -fall, hours], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'degrees-celsius' };
+    const afterCooling = expressionAnswer(first);
+    const second: QuestionBody = { kind: 'integer-expression', values: [afterCooling, rise, later], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'degrees-celsius' };
+    const final = expressionAnswer(second);
+    return { title: `A cold room in ${place}`, facts: [start, fall, hours, rise, later],
+      situation: `${person.name} manages a cold room at a fish factory in ${place}. At 6 a.m. the temperature is ${start}°C below zero. The cooling machine then makes the temperature fall by ${fall}°C every hour for ${hours} hours. After that, the machine is switched off. The temperature then rises by ${rise}°C every hour for ${later} hours.`,
+      parts: [
+        { body: first, prompt: 'Find the temperature when the cooling machine is switched off.' },
+        { body: second, prompt: 'Find the temperature at the end of the time when the machine is off.' },
+        { body: { kind: 'open', assessmentGuide: `Part (a) is −${start} + (−${fall}) × ${hours}. Multiplication comes before addition, so first (−${fall}) × ${hours} = ${-fall * hours}, then −${start} + (${-fall * hours}) = ${afterCooling}°C.\nWorking from left to right instead gives (−${start} − ${fall}) × ${hours} = ${(-start - fall) * hours}°C, which would mean the temperature at 6 a.m. also fell ${hours} times.\nPart (b): ${afterCooling} + ${rise} × ${later} = ${final}°C.\nAccept any clear explanation that the hourly change happens ${hours} times but the starting temperature counts once.` },
+          prompt: 'Explain why you must multiply before you add in part (a). Use the story in your explanation.' },
+      ] };
+  }
+  if (build.objectiveId.endsWith('INT-D')) {
+    const saver = build.cast.person(); const borrower = build.cast.person();
+    const saved = magnitude(build, 'money-held'); const owed = magnitude(build, 'money-owed') + 1000;
+    const repaid = build.rng.chance(0.5) ? owed - 500 * build.rng.int(1, Math.max(1, owed / 1000)) : owed + 500 * build.rng.int(1, 6);
+    const balance = repaid - owed;
+    return { title: `A savings group record in ${place}`, facts: [saved, owed, repaid],
+      situation: `${person.name} is the treasurer of a village savings group in ${place}. In the group's record, money a member has saved is positive and money a member owes is negative. ${saver.name} has saved ${fmt(saved)} shillings. ${borrower.name} owes the group ${fmt(owed)} shillings. Later, ${borrower.name} pays the group ${fmt(repaid)} shillings.`,
+      parts: [
+        { body: { kind: 'signed-integer', magnitude: saved, situation: 'money-held' }, prompt: `Write ${saver.name}'s balance as a signed number.` },
+        { body: { kind: 'signed-integer', magnitude: owed, situation: 'money-owed' }, prompt: `Write ${borrower.name}'s balance before the payment as a signed number.` },
+        { body: { kind: 'open', assessmentGuide: `Balance before the payment: −${owed}.\nAfter paying ${repaid}: −${owed} + ${repaid} = ${balance > 0 ? '+' : ''}${balance} shillings.\n${balance < 0 ? `${borrower.name} still owes ${fmt(-balance)} shillings.` : balance === 0 ? `${borrower.name} owes nothing.` : `${borrower.name} has now saved ${fmt(balance)} shillings.`}\nAward marks for the correct signed starting balance, the addition and a clear meaning of the answer.` },
+          prompt: `Write ${borrower.name}'s new balance as a signed number. Explain what it means.` },
+      ] };
+  }
+  const below = build.rng.int(1, 3 + build.level); const above = build.rng.int(2, 6 + build.level * 2);
+  return { title: `The lift in a hotel in ${place}`, facts: [below, above],
+    situation: `A hotel in ${place} has floors above and below the ground. Ground level is floor 0. The kitchen is ${floorsText(below)} below ground level. The conference hall is ${floorsText(above)} above ground level. ${person.name} takes food in the lift from the kitchen to the conference hall.`,
+    parts: [
+      { body: { kind: 'signed-integer', magnitude: below, situation: 'floors-below-ground' }, prompt: 'Write the floor of the kitchen as a signed number.' },
+      { body: { kind: 'signed-integer', magnitude: above, situation: 'floors-above-ground' }, prompt: 'Write the floor of the conference hall as a signed number.' },
+      { body: { kind: 'open', assessmentGuide: `Kitchen: −${below}. Hall: +${above}.\nFloors moved up = ${above} − (−${below}) = ${above} + ${below} = ${above + below} floors.\nAccept counting on a vertical number line from −${below} to +${above}.` },
+        prompt: `How many floors does the lift go up from the kitchen to the conference hall? Show your working.` },
+    ] };
+}
+
+export const integersBuilder: TopicBuilder = {
+  guided, extended,
+  shortBody: (body) => body.kind === 'integer-expression' ? { ...body, answerUnit: 'number' } : body,
+};

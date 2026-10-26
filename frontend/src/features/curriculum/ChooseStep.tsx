@@ -1,0 +1,174 @@
+import { useId, useMemo, useState } from 'react';
+import {
+  isSupportedPracticeObjective, periodsPerOutcome, periodTimeText, practiceDefinition, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
+  type CurriculumCatalogue, type CurriculumTopic, type Difficulty, type Objective, type SectionPlan,
+} from '@somapath/shared';
+import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
+import { describeError } from '../../lib/errors.ts';
+import type { Studio } from '../workbook/useWorkbookStudio.ts';
+
+const DIFFICULTY_LABELS: Record<Difficulty, { label: string; help: string }> = {
+  easy: { label: 'Gentle start', help: 'Smaller numbers and fewer steps.' },
+  medium: { label: 'Core', help: 'Typical S1 numbers and steps.' },
+  challenging: { label: 'More challenging', help: 'Larger numbers and more steps.' },
+};
+
+function sectionSummary(plan: SectionPlan): string {
+  const parts = [
+    plan.guided && `${plan.guided} guided`, plan.short && `${plan.short} short-response`,
+    plan.extended && `${plan.extended} extended`, plan.integration && '1 Situation of Integration',
+  ].filter(Boolean);
+  return parts.length ? parts.join(' · ') : 'Nothing selected yet';
+}
+
+function CountField({ label, help, value, max, onChange }: { label: string; help: string; value: number; max: number; onChange: (value: number) => void }) {
+  const id = useId();
+  return <div className="count-field">
+    <label htmlFor={id}>{label}</label>
+    <select id={id} value={value} aria-describedby={`${id}-help`} onChange={(event) => onChange(Number(event.target.value))}>
+      {Array.from({ length: max + 1 }, (_, count) => <option key={count} value={count}>{count === 0 ? 'None' : count}</option>)}
+    </select>
+    <small id={`${id}-help`}>{help}</small>
+  </div>;
+}
+
+export function ChooseStep({ catalogue, studio, onGenerated }: {
+  catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void;
+}) {
+  const [search, setSearch] = useState('');
+  const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isSupportedPracticeObjective(objective.id)), [catalogue.objectives]);
+  const topics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
+  const selected = available.find((objective) => objective.id === studio.objectiveId) ?? available[0];
+  const [topicId, setTopicId] = useState(selected?.topicId ?? topics[0]?.id ?? '');
+  const query = search.trim().toLowerCase();
+  const matches = (topic: CurriculumTopic) => !query || topic.title.toLowerCase().includes(query)
+    || available.some((objective) => objective.topicId === topic.id && `${objective.objectiveText} ${practiceDefinition(objective.id)?.label ?? ''}`.toLowerCase().includes(query));
+  const visible = topics.filter(matches);
+  const terms = [...new Set(visible.map((topic) => topic.term))];
+  const topic = topics.find((candidate) => candidate.id === topicId);
+  const outcomes = available.filter((objective) => objective.topicId === topicId);
+  const generating = studio.session.phase === 'generating';
+  const empty = studio.sections.guided + studio.sections.short + studio.sections.extended === 0 && !studio.sections.integration;
+  const blocked = !selected ? 'Choose a learning outcome first.' : empty ? 'Choose at least one section to include.' : studio.retryInSeconds > 0 ? `The service is busy. Try again in ${studio.retryInSeconds} seconds.` : null;
+  const failure = studio.session.phase === 'failed' ? describeError(studio.session.error) : null;
+  const setPlan = (change: Partial<SectionPlan>) => studio.setSections({ ...studio.sections, ...change });
+
+  const chooseTopic = (next: CurriculumTopic) => {
+    setTopicId(next.id);
+    studio.setSections(suggestedSectionPlan(periodsPerOutcome(next)));
+    const first = available.find((objective) => objective.topicId === next.id);
+    if (first) studio.chooseObjective(first.id);
+  };
+
+  return <div className="choose-step">
+    <div className="step-heading">
+      <h1>Choose what to practise</h1>
+      <p>Pick an S1 topic and one learning outcome. Then choose which kinds of question to include.</p>
+    </div>
+
+    <div className="choose-grid">
+      <section className="panel topic-panel" aria-labelledby="topic-heading">
+        <h2 id="topic-heading">1. Topic</h2>
+        <label htmlFor="topic-search" className="field-label">Search topics and outcomes</label>
+        <input id="topic-search" type="search" value={search} placeholder="For example: fractions, bearings, HCF" onChange={(event) => setSearch(event.target.value)} />
+        {visible.length === 0 && <p className="field-help">No topic matches “{search}”. Try a shorter word.</p>}
+        {terms.map((term) => <div key={term ?? 'none'} className="term-group">
+          <h3>{term === null ? 'Term not recorded' : `Term ${term}`}</h3>
+          <ul className="topic-list">
+            {visible.filter((candidate) => candidate.term === term).map((candidate) => {
+              const count = available.filter((objective) => objective.topicId === candidate.id).length;
+              return <li key={candidate.id}>
+                <button className={`topic-option${candidate.id === topicId ? ' selected' : ''}`} aria-pressed={candidate.id === topicId} onClick={() => chooseTopic(candidate)}>
+                  <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready{candidate.plannedPeriods ? ` · ${periodTimeText(candidate.plannedPeriods)}` : ''}</small>
+                </button>
+              </li>;
+            })}
+          </ul>
+        </div>)}
+      </section>
+
+      <div className="choose-main">
+        <section className="panel" aria-labelledby="outcome-heading">
+          <h2 id="outcome-heading">2. Learning outcome</h2>
+          {topic && <p className="field-help">{topic.title}: {outcomes.length} of {topic.totalOutcomes} syllabus outcomes have practice ready. The others are not available yet.{topic.plannedPeriods ? ` The syllabus plans ${periodTimeText(topic.plannedPeriods)} for this topic, at ${PERIOD_MINUTES} minutes a period${topic.discrepancies.some((difference) => difference.field === 'periods') ? ' (the detailed syllabus page gives a different number)' : ''}.` : ''}</p>}
+          <fieldset className="outcome-list">
+            <legend className="visually-hidden">Learning outcome</legend>
+            {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
+          </fieldset>
+          {selected && topic && <details className="about-outcome">
+            <summary>Syllabus details for this outcome</summary>
+            <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC Mathematics Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
+              <p>{selected.objectiveText}</p>
+            </ProvenanceBlock>
+            {topic.competency && <ProvenanceBlock kind="official" label="Topic competency, syllabus wording" source={<span>{topic.competency.source.pageOrSection}</span>}><p>{topic.competency.text}</p></ProvenanceBlock>}
+            {topic.discrepancies.length > 0 && <div className="field-help"><p>The programme planner and the detailed syllabus label this topic differently. The studio follows the planner.</p>
+              <ul>{topic.discrepancies.map((difference) => <li key={difference.field}>{difference.field}: planner “{difference.plannerValue}”, detailed syllabus “{difference.detailedValue}”.</li>)}</ul></div>}
+          </details>}
+        </section>
+
+        <section className="panel" aria-labelledby="sections-heading">
+          <h2 id="sections-heading">3. What to include</h2>
+          <p className="field-help">Sections follow the NCDC S1 sample papers and teacher guide. Every answer is calculated and checked by the studio.</p>
+          {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
+          <div className="count-grid">
+            <CountField label="Guided practice" help="Stories that explain the idea and hint at the method." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />
+            <CountField label="Short-response items" help="Exam-style questions with marks. No hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
+            <CountField label="Extended-response items" help="One situation with linked parts (a), (b), (c)." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(extended) => setPlan({ extended })} />
+          </div>
+          <label className="check-field">
+            <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
+            <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, marked out of 10 with criteria C1 to C4.</small></span>
+          </label>
+          <fieldset className="difficulty-field">
+            <legend>Difficulty</legend>
+            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className="radio-card">
+              <input type="radio" name="difficulty" value={level} checked={studio.difficulty === level} onChange={() => studio.setDifficulty(level)} />
+              <span><strong>{DIFFICULTY_LABELS[level].label}</strong><small>{DIFFICULTY_LABELS[level].help}</small></span>
+            </label>)}
+          </fieldset>
+        </section>
+
+        <section className="panel generate-panel" aria-live="polite">
+          <p className="plan-summary"><strong>Your workbook:</strong> {sectionSummary(studio.sections)}</p>
+          {studio.review && studio.review.workbook.objectiveId !== selected?.id && <p className="field-help">Your current draft stays open until a new draft is ready.</p>}
+          <div className="button-row">
+            <button className="button primary" disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined}
+              onClick={() => void studio.generate().then((ok) => { if (ok) onGenerated(); })}>
+              {generating ? 'Generating draft…' : 'Generate draft'}
+            </button>
+            {generating && <button className="button secondary" onClick={studio.cancel}>Cancel</button>}
+          </div>
+          {blocked && !generating && <p id="generate-blocked" className="field-help">{blocked}</p>}
+          {generating && <GeneratingStatus provider={studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null} />}
+          {failure && <div className="message message-error" role="alert"><strong>{failure.title}.</strong> {failure.detail}</div>}
+        </section>
+      </div>
+    </div>
+  </div>;
+}
+
+/** Explains the size suggested from the outcome's teaching time, and restores it after changes. */
+function SuggestedSize({ periods, current, onUse }: { periods: number | null; current: SectionPlan; onUse: (plan: SectionPlan) => void }) {
+  if (periods === null) return null;
+  const suggestion = suggestedSectionPlan(periods);
+  const same = JSON.stringify(suggestion) === JSON.stringify(current);
+  const time = Math.round(periods * PERIOD_MINUTES / 5) * 5;
+  return <div className="message message-info suggested-size">
+    <p>This outcome has about {periods.toFixed(1)} periods (about {time >= 60 ? `${Math.floor(time / 60)} h ${time % 60 ? `${time % 60} min` : ''}`.trim() : `${time} minutes`}) of teaching time: the topic's planned periods shared across its syllabus outcomes. Suggested size: {sectionSummary(suggestion)}.</p>
+    {!same && <button className="button secondary" onClick={() => onUse(suggestion)}>Use the suggested size</button>}
+  </div>;
+}
+
+function OutcomeOption({ objective, checked, onChange }: { objective: Objective; checked: boolean; onChange: () => void }) {
+  return <label className={`outcome-option${checked ? ' selected' : ''}`}>
+    <input type="radio" name="outcome" checked={checked} onChange={onChange} />
+    <span><strong>{practiceDefinition(objective.id)?.label ?? objective.topic}</strong><span className="outcome-wording">{objective.objectiveText}</span></span>
+  </label>;
+}
+
+function GeneratingStatus({ provider }: { provider: 'mock' | 'meta' | null }) {
+  return <div className="generating" role="status">
+    <span className="spinner" aria-hidden="true" />
+    <span>{provider === 'meta' ? 'Writing the stories around checked maths. This can take up to a minute.' : 'Preparing the draft.'} Your current work is kept until the new draft is ready.</span>
+  </div>;
+}

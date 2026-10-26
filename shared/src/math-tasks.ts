@@ -4,7 +4,7 @@ import { BusinessCaseTaskSchema, businessCasePrompt, calculateBusinessCase } fro
 
 const SmallInteger = z.int().min(-1_000_000).max(1_000_000);
 const PointSchema = z.tuple([z.int().min(-8).max(8), z.int().min(-8).max(8)]);
-export const QuantityUnitSchema = z.enum(['number', 'shillings', 'litres', 'kilograms', 'bags', 'books', 'bottles', 'loads', 'minutes', 'points']);
+export const QuantityUnitSchema = z.enum(['number', 'shillings', 'litres', 'kilograms', 'bags', 'books', 'bottles', 'loads', 'minutes', 'points', 'years', 'chairs', 'packets', 'seedlings', 'acres']);
 export const RationalSchema = z.strictObject({ numerator: SmallInteger, denominator: z.int().min(1).max(1000) });
 export const MathTaskSchema = z.discriminatedUnion('skill', [
   BusinessCaseTaskSchema,
@@ -36,8 +36,12 @@ export const MathTaskQuestionSchema = z.strictObject({
 export type MathTaskQuestion = z.infer<typeof MathTaskQuestionSchema>;
 
 export const OpenVisualSchema = z.discriminatedUnion('kind', [
-  z.strictObject({ kind: z.literal('construction'), construction: z.enum(['parallel', 'perpendicular']) }),
-  z.strictObject({ kind: z.literal('data-chart'), unit: QuantityUnitSchema,
+  /** `lengthCm` is the length of AB; `offsetCm` is the gap to CD (parallel) or where CD meets AB (perpendicular). */
+  z.strictObject({ kind: z.literal('construction'), construction: z.enum(['parallel', 'perpendicular']),
+    lengthCm: z.int().min(3).max(15).optional(), offsetCm: z.int().min(1).max(12).optional() }),
+  /** `title` says what was counted, such as "bottles of drinks sold at a school canteen". `category` and `countLabel` head the data table's columns. */
+  z.strictObject({ kind: z.literal('data-chart'), unit: QuantityUnitSchema, title: z.string().trim().min(1).max(80).optional(),
+    category: z.string().trim().min(1).max(20).optional(), countLabel: z.string().trim().min(1).max(30).optional(),
     rows: z.array(z.strictObject({ label: z.string().min(1).max(20), count: z.int().min(0).max(20) })).min(3).max(5) }),
 ]);
 export type OpenVisual = z.infer<typeof OpenVisualSchema>;
@@ -78,12 +82,21 @@ export function numberWords(value: number): string {
   return '';
 }
 export function quantityText(value: number | string, unit: z.infer<typeof QuantityUnitSchema>): string {
-  const words = { number: '', shillings: 'shilling', litres: 'litre', kilograms: 'kilogram', bags: 'bag', books: 'book', bottles: 'bottle', loads: 'load', minutes: 'minute', points: 'point' };
+  const words = { number: '', shillings: 'shilling', litres: 'litre', kilograms: 'kilogram', bags: 'bag', books: 'book', bottles: 'bottle', loads: 'load', minutes: 'minute', points: 'point', years: 'year', chairs: 'chair', packets: 'packet', seedlings: 'seedling', acres: 'acre' };
   const amount = typeof value === 'number' || /^[+-]?\d+(\.\d+)?$/.test(value) ? Number(value).toLocaleString('en-UG', { maximumFractionDigits: 6 }) : value;
   return unit === 'number' ? amount : `${amount} ${Number(value) === 1 ? words[unit] : unit}`;
 }
 export function clockText(minutes: number): string {
   return `${String(Math.floor(minutes / 60)).padStart(2, '0')}:${String(minutes % 60).padStart(2, '0')}`;
+}
+/** NCDC style: y = x − 1 rather than y = 1x - 1, and no "+ 0". ASCII minus keeps answers easy to type. */
+export function linearEquationText(slope: number, intercept: number): string {
+  const gradient = slope === 1 ? 'x' : slope === -1 ? '-x' : `${slope}x`;
+  if (slope === 0) return `y = ${intercept}`;
+  return intercept === 0 ? `y = ${gradient}` : `y = ${gradient} ${intercept < 0 ? '-' : '+'} ${Math.abs(intercept)}`;
+}
+function normaliseLinear(text: string): string {
+  return text.replace(/\s/g, '').replace(/([=+-])1x/g, '$1x').replace(/[+-]0$/, '');
 }
 const BEARINGS = { N: 0, NE: 45, E: 90, SE: 135, S: 180, SW: 225, W: 270, NW: 315 } as const;
 export function bearingDegrees(direction: keyof typeof BEARINGS): number { return BEARINGS[direction]; }
@@ -117,14 +130,15 @@ export function describeMathTask(task: MathTask): string {
     case 'percentage-amount': return `Find ${task.percent}% of ${quantityText(task.amount, task.unit)}. Answer in ${task.unit}.`;
     case 'coordinate-point': return task.operation === 'read' ? 'Read the coordinates of P. Write (x, y).' : task.operation === 'plot' ? `Plot P (${task.point.join(', ')}) and label it.` : `Reflect P in ${task.operation === 'reflect-x' ? 'the x-axis' : task.operation === 'reflect-y' ? 'the y-axis' : 'the line y = x'}. Write the new coordinates.`;
     case 'sequence-term': return `${task.first}, ${task.first + task.step}, ${task.first + 2 * task.step}, … Find term ${task.position}. Unit: ${task.unit}.`;
-    case 'bearing': return `Write the three-figure bearing for ${task.direction}. Measure clockwise from north.`;
+    case 'bearing': return `Write the three-figure bearing for ${task.direction}.`;
     case 'missing-angle': return `Two angles of a triangle are ${task.first}° and ${task.second}°. Find the third angle in degrees.`;
-    case 'line-equation': return `Find the equation of the line through A (${task.first.join(', ')}) and B (${task.second.join(', ')}). Use y = mx + c.`;
+    case 'line-equation': return `Find the equation of the line through A (${task.first.join(', ')}) and B (${task.second.join(', ')}).`;
     case 'algebra': return task.operation === 'evaluate' ? `Find ${task.coefficient}x ${task.constant < 0 ? '−' : '+'} ${Math.abs(task.constant)} when x = ${task.value}. Answer in ${task.unit}.` : `Solve ${task.coefficient}x ${task.constant < 0 ? '−' : '+'} ${Math.abs(task.constant)} = ${task.coefficient * task.value + task.constant}. Find x (${task.unit}).`;
     case 'business': {
-      if (task.operation === 'simple-interest') return `Principal: ${quantityText(task.cost, 'shillings')}. Rate: ${task.rate}% per year. Time: ${task.years} years. Find the simple interest in shillings.`;
+      if (task.operation === 'simple-interest') return `Principal: ${quantityText(task.cost, 'shillings')}. Rate: ${task.rate}% per year. Time: ${quantityText(task.years, 'years')}. Find the simple interest in shillings.`;
       if (['commission', 'discount', 'insurance'].includes(task.operation)) return `Amount: ${quantityText(task.cost, 'shillings')}. ${task.operation === 'insurance' ? 'Premium rate' : 'Rate'}: ${task.rate}%. Find the ${task.operation === 'insurance' ? 'insurance premium' : task.operation} in shillings.`;
-      return `Buying cost: ${quantityText(task.cost, 'shillings')}; other expenses: ${quantityText(task.expenses, 'shillings')}; sales: ${quantityText(task.sellingPrice, 'shillings')}. Find ${task.operation === 'profit-percent' ? 'profit or loss as a percentage of the total cost' : `the ${task.operation} in shillings`}.`;
+      if (task.operation === 'profit-percent') return `Cost price: ${quantityText(task.cost, 'shillings')}. Selling price: ${quantityText(task.sellingPrice, 'shillings')}. Find the percentage ${task.sellingPrice < task.cost ? 'loss' : 'profit'}.`;
+      return `Buying cost: ${quantityText(task.cost, 'shillings')}; ${task.expenses ? `other expenses: ${quantityText(task.expenses, 'shillings')}; ` : ''}sales: ${quantityText(task.sellingPrice, 'shillings')}. Find the ${task.operation} in shillings.`;
     }
     case 'elapsed-time': return `Start: ${clockText(task.startMinutes)}. Finish: ${clockText(task.endMinutes)}${task.nextDay ? ' the next day' : ' the same day'}. Find the time taken in minutes.`;
   }
@@ -162,7 +176,7 @@ export function calculateMathTask(task: MathTask): MathCalculation {
       const hcf = greatestCommonFactor(...task.values); const answer = task.operation === 'hcf' ? hcf : task.values[0] / hcf * task.values[1];
       const lists = task.values.map((value) => `Factors of ${value}: ${Array.from({ length: value }, (_, index) => index + 1).filter((factor) => value % factor === 0).join(', ')}.`).join('\n');
       return result(answer, `${lists}\nCommon factors: ${common.join(', ')}. The highest common factor is ${hcf}.\n${task.operation === 'hcf'
-        ? `Number of equal loads = ${hcf}.\n${task.values[0]} ÷ ${hcf} = ${task.values[0] / hcf} bags of maize per load.\n${task.values[1]} ÷ ${hcf} = ${task.values[1] / hcf} bags of beans per load. Every bag is used.`
+        ? `HCF = ${quantityText(hcf, task.unit)}.\nCheck: ${task.values[0]} ÷ ${hcf} = ${task.values[0] / hcf} and ${task.values[1]} ÷ ${hcf} = ${task.values[1] / hcf}, so ${hcf} divides both numbers exactly.`
         : `LCM = first number × second number ÷ HCF.\nLCM = ${task.values[0]} × ${task.values[1]} ÷ ${hcf}\n= ${task.values[0] * task.values[1]} ÷ ${hcf}\n= ${quantityText(answer, task.unit)}.\nCheck: ${answer} ÷ ${task.values[0]} = ${answer / task.values[0]} cycles and ${answer} ÷ ${task.values[1]} = ${answer / task.values[1]} cycles.`}`);
     }
     case 'divisibility': {
@@ -235,7 +249,7 @@ export function calculateMathTask(task: MathTask): MathCalculation {
       const slope = (task.second[1] - task.first[1]) / dx;
       if (!Number.isInteger(slope)) return invalid('This first line-equation practice uses integer gradients.');
       const intercept = task.first[1] - slope * task.first[0];
-      const answer = `y = ${slope}x ${intercept < 0 ? '-' : '+'} ${Math.abs(intercept)}`;
+      const answer = linearEquationText(slope, intercept);
       const product = slope * task.first[0];
       return result(answer, `Use y = mx + c. Here m is the gradient and c is the y-intercept.\nChange in y = ${task.second[1]} − (${task.first[1]}) = ${task.second[1] - task.first[1]}.\nChange in x = ${task.second[0]} − (${task.first[0]}) = ${dx}.\nm = change in y ÷ change in x = ${task.second[1] - task.first[1]} ÷ ${dx} = ${slope}.\nPut A (${task.first.join(', ')}) into y = ${slope}x + c:\n${task.first[1]} = ${slope} × (${task.first[0]}) + c\n${task.first[1]} = ${product} + c\nc = ${task.first[1]} − (${product}) = ${intercept}.\nEquation: ${answer}.\nCheck using B: ${slope} × (${task.second[0]}) + (${intercept}) = ${task.second[1]}, which is B's y-coordinate.`);
     }
@@ -250,11 +264,24 @@ export function calculateMathTask(task: MathTask): MathCalculation {
       if (task.operation === 'loss' && profit > 0) return invalid('This story makes a profit, so it cannot ask for a positive loss.');
       const costSteps = `Total cost = buying cost + other expenses\n= ${task.cost} + ${task.expenses}\n= ${quantityText(totalCost, 'shillings')}.`;
       if (task.operation === 'profit' || task.operation === 'loss') { const value = Math.abs(profit); return result(value, `${costSteps}\n${task.operation === 'profit' ? `Profit = sales − total cost\n= ${task.sellingPrice} − ${totalCost}` : `Loss = total cost − sales\n= ${totalCost} − ${task.sellingPrice}`}\n= ${quantityText(value, 'shillings')}.`); }
-      if (task.operation === 'profit-percent') { const value = decimalText(simplifyFraction(Math.abs(profit) * 100, totalCost)); return value === null ? invalid('Choose costs that give an exact percentage for this practice.') : result(`${value}% ${profit < 0 ? 'loss' : 'profit'}`, `${costSteps}\n${profit < 0 ? `Loss = total cost − sales = ${totalCost} − ${task.sellingPrice}` : `Profit = sales − total cost = ${task.sellingPrice} − ${totalCost}`} = ${quantityText(Math.abs(profit), 'shillings')}.\nPercentage = ${profit < 0 ? 'loss' : 'profit'} ÷ total cost × 100\n= ${Math.abs(profit)} ÷ ${totalCost} × 100\n= ${value}%.\nAnswer: ${value}% ${profit < 0 ? 'loss' : 'profit'}.`); }
+      if (task.operation === 'profit-percent') {
+        const value = decimalText(simplifyFraction(Math.abs(profit) * 100, totalCost));
+        if (value === null) return invalid('Choose costs that give an exact percentage for this practice.');
+        const word = profit < 0 ? 'loss' : 'profit';
+        const cp = task.expenses ? 'total cost' : 'C.P.';
+        const steps = [
+          ...(task.expenses ? [costSteps] : [`Cost price (C.P.) = ${quantityText(task.cost, 'shillings')}.`, `Selling price (S.P.) = ${quantityText(task.sellingPrice, 'shillings')}.`]),
+          profit < 0 ? `Loss = ${cp} − S.P.\n= ${totalCost} − ${task.sellingPrice}` : `Profit = S.P. − ${cp}\n= ${task.sellingPrice} − ${totalCost}`,
+          `= ${quantityText(Math.abs(profit), 'shillings')}.`,
+          `Percentage ${word} = ${word} ÷ ${cp} × 100\n= ${Math.abs(profit)} ÷ ${totalCost} × 100\n= ${value}%.`,
+          `Answer: ${value}% ${word}.`,
+        ];
+        return result(`${value}% ${word}`, steps.join('\n'));
+      }
       const years = task.operation === 'simple-interest' ? task.years : 1;
       const answer = decimalText(simplifyFraction(task.cost * task.rate * years, 100));
       const label = task.operation === 'insurance' ? 'Insurance premium' : task.operation === 'simple-interest' ? 'Simple interest' : task.operation === 'commission' ? 'Commission' : 'Discount';
-      return answer === null ? invalid('Unsupported money result.') : result(answer, `${task.operation === 'simple-interest' ? `Principal = ${quantityText(task.cost, 'shillings')}. Rate = ${task.rate}% per year. Time = ${years} years.\nSimple interest = principal × rate × time ÷ 100\n= ${task.cost} × ${task.rate} × ${years} ÷ 100` : `${label} = amount × rate ÷ 100\n= ${task.cost} × ${task.rate} ÷ 100`}\n= ${task.cost * task.rate * years} ÷ 100\n= ${quantityText(answer, 'shillings')}.\n${task.operation === 'simple-interest' ? 'This is interest on the original amount only. It does not include the principal.' : 'This is the percentage amount requested. It is not the amount left after a reduction.'}`);
+      return answer === null ? invalid('Unsupported money result.') : result(answer, `${task.operation === 'simple-interest' ? `Principal = ${quantityText(task.cost, 'shillings')}. Rate = ${task.rate}% per year. Time = ${quantityText(years, 'years')}.\nSimple interest = principal × rate × time ÷ 100\n= ${task.cost} × ${task.rate} × ${years} ÷ 100` : `${label} = amount × rate ÷ 100\n= ${task.cost} × ${task.rate} ÷ 100`}\n= ${task.cost * task.rate * years} ÷ 100\n= ${quantityText(answer, 'shillings')}.\n${task.operation === 'simple-interest' ? 'This is interest on the original amount only. It does not include the principal.' : 'This is the percentage amount requested. It is not the amount left after a reduction.'}`);
     }
     case 'elapsed-time': { const answer = task.endMinutes + (task.nextDay ? 1440 : 0) - task.startMinutes; return answer < 0 || answer > 1440 ? invalid('Check the start time, finish time and next-day label.') : result(answer, `One hour has 60 minutes.\nStart ${clockText(task.startMinutes)}: ${Math.floor(task.startMinutes / 60)} × 60 + ${task.startMinutes % 60} = ${task.startMinutes} minutes after midnight.\nFinish ${clockText(task.endMinutes)}: ${Math.floor(task.endMinutes / 60)} × 60 + ${task.endMinutes % 60} = ${task.endMinutes} minutes after midnight.\n${task.nextDay ? `The journey crosses midnight. A full day has 24 × 60 = 1440 minutes.\nStart to midnight = 1440 − ${task.startMinutes} = ${1440 - task.startMinutes} minutes.\nMidnight to finish = ${task.endMinutes} minutes.\nTotal time = ${1440 - task.startMinutes} + ${task.endMinutes} = ${quantityText(answer, 'minutes')}.` : `Time taken = finish − start\n= ${task.endMinutes} − ${task.startMinutes}\n= ${quantityText(answer, 'minutes')}.`}`); }
   }
@@ -268,7 +295,8 @@ export function mathAnswerMatches(task: MathTask, expected: string, actual: stri
     const factors = (text: string) => { const parts = clean(text).split(/[x×*]/).map((part) => part.trim()); return parts.every((part) => /^\d+$/.test(part)) ? parts.map(Number).sort((a, b) => a - b).join(',') : null; };
     return /^[\d\sx×*]+$/i.test(expected) && factors(expected) === factors(actual);
   }
-  if (task.skill === 'line-equation' || task.skill === 'coordinate-point') return clean(expected).replace(/\s/g, '') === clean(actual).replace(/\s/g, '');
+  if (task.skill === 'line-equation') return normaliseLinear(clean(expected)) === normaliseLinear(clean(actual));
+  if (task.skill === 'coordinate-point') return clean(expected).replace(/\s/g, '') === clean(actual).replace(/\s/g, '');
   if (task.skill !== 'bearing' && /^[+-]?\d+(\.\d+)?$/.test(actual)) {
     const candidate = task.skill === 'fraction-percent' && task.direction.endsWith('to-percent') ? expected.trim().replace(/%$/, '') : expected.trim();
     if (/^[+-]?(?:\d+|\d{1,3}(?:,\d{3})+)(\.\d+)?$/.test(candidate)) return Number(candidate.replace(/,/g, '')) === Number(actual);

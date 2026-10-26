@@ -10,3 +10,7 @@ export * from './math-tasks.ts';
 export * from './math-diagrams.ts';
 export * from './math-notation.ts';
 export * from './business-case.ts';
+export * from './scoring.ts';
+export * from './wording.ts';
+export * from './item-text.ts';
+export * from './content-limits.ts';

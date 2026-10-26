@@ -1,14 +1,75 @@
-import { WorkbookSchema, type Workbook, type Question } from './workbook.ts';
+import { WorkbookSchema, RUBRIC_CRITERIA, RUBRIC_MARKS, WORKBOOK_LIMITS, type Activity, type Workbook, type Question } from './workbook.ts';
 import { calculateBaseAnswer, readBaseNumber } from './number-bases.ts';
 import { calculateIntegerAnswer, describeSignedSituation, formatIntegerExpression, integerAnswerUnit, readIntegerAnswer } from './integers.ts';
 import { isSupportedPracticeObjective, PRACTICE_OBJECTIVES, practiceDefinition, taskFitsOutcome } from './practice-objectives.ts';
 import { calculateMathTask, describeMathTask, mathAnswerMatches, mathTaskAnswerText } from './math-tasks.ts';
 import type { ValidationIssue } from './validation.ts';
 import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
+import { hasMethodHint, missingFacts } from './wording.ts';
+import { keyNumbers } from './item-text.ts';
+
+type Report = (code: ValidationIssue['code'], message: string, activityId: string | null, questionId: string | null, severity?: ValidationIssue['severity']) => void;
+
+/** Questions that only restate the data, such as the HCF of a number with itself. */
+export function isTrivialQuestion(question: Question): boolean {
+  if (question.kind === 'math-task') {
+    const task = question.task;
+    if (task.skill === 'common-factor') return task.values[0] === task.values[1];
+    if (task.skill === 'rational-calculation') return ['multiplication', 'division'].includes(task.operation) && task.right.numerator === task.right.denominator;
+  }
+  if (question.kind === 'base-place-value') return question.digits.at(-question.position - 1) === '0';
+  if (question.kind === 'base-arithmetic') return readBaseNumber(question.right, question.base) === 0 || (['multiplication', 'division'].includes(question.operation) && readBaseNumber(question.right, question.base) === 1);
+  return false;
+}
+
+function checkSection(activity: Activity, objectiveId: string, issue: Report) {
+  const structure = (message: string) => issue('SECTION_STRUCTURE', message, activity.id, null);
+  const { section } = activity;
+  if ((section === 'guided' || section === 'short') && (activity.situation || activity.integration || activity.facts)) structure('Guided and short-response items do not use a shared situation.');
+  if (section === 'extended') {
+    if (!activity.situation) structure('An extended item needs one situation that all its parts use.');
+    if (activity.integration) structure('Only a Situation of Integration has support, resources and a rubric.');
+    if (activity.questions.length < WORKBOOK_LIMITS.minExtendedParts || activity.questions.length > WORKBOOK_LIMITS.maxExtendedParts) structure(`An extended item needs ${WORKBOOK_LIMITS.minExtendedParts} to ${WORKBOOK_LIMITS.maxExtendedParts} linked parts.`);
+    if (activity.questions.every((question) => question.kind === 'open') && isClosedOutcome(objectiveId)) structure('An extended item needs at least one part with a checked answer.');
+  }
+  if (section === 'integration') {
+    if (!activity.situation || !activity.integration) structure('A Situation of Integration needs a scenario, support, resources and a task.');
+    if (activity.questions.length !== 1 || activity.questions[0]?.kind !== 'open') structure('A Situation of Integration has one open task, assessed with the rubric.');
+    const rubric = activity.integration?.rubric ?? [];
+    if (rubric.some((criterion, index) => criterion.code !== RUBRIC_CRITERIA[index] || criterion.marks !== RUBRIC_MARKS[criterion.code])) structure('The rubric needs criteria C1 to C4 worth 3, 3, 3 and 1 marks.');
+  }
+  if (activity.facts?.length && activity.situation) {
+    const missing = missingFacts(activity.situation, activity.facts);
+    if (missing.length) issue('SITUATION_CHANGED', `The situation no longer contains ${missing.join(', ')}. The answers depend on ${missing.length === 1 ? 'this number' : 'these numbers'}. Restore ${missing.length === 1 ? 'it' : 'them'} or regenerate this item.`, activity.id, null);
+  }
+  if (section === 'short' || section === 'extended') {
+    if (activity.situation && hasMethodHint(activity.situation)) issue('METHOD_HINT', 'The situation tells the learner which method to use. Assessment items should leave that choice to the learner.', activity.id, null, 'warning');
+    for (const question of activity.questions) {
+      if (hasMethodHint(question.prompt)) issue('METHOD_HINT', 'This item tells the learner which method to use. Assessment items should leave that choice to the learner.', activity.id, question.id, 'warning');
+    }
+  }
+  if (section === 'short') for (const question of activity.questions) {
+    const missing = missingFacts(question.prompt, keyNumbers(question));
+    if (missing.length) issue('ITEM_TEXT_CHANGED', `The question text no longer contains ${missing.join(', ')}, which the checked answer uses. Restore the number or regenerate this item.`, activity.id, question.id);
+  }
+  const caseParts = activity.questions.flatMap((question) => question.kind === 'math-task' && question.task.skill === 'business-case' ? [question.task] : []);
+  if (caseParts.length) {
+    const expectedParts = ['total-cost', 'planned-profit', 'decision'];
+    const valid = objectiveId === BLENDED_BUSINESS_OBJECTIVE && section === 'extended' && caseParts.length === activity.questions.length
+      && caseParts.every((task, index) => task.part === expectedParts[index] && JSON.stringify(task.values) === JSON.stringify(caseParts[0]?.values))
+      && caseParts.length === expectedParts.length;
+    if (!valid) structure('The business case needs one shared set of values and linked parts (a), (b) and (c).');
+  }
+}
+
+/** Constructions and data outcomes are drawn or collected, so their parts are open. */
+function isClosedOutcome(objectiveId: string): boolean {
+  return isSupportedPracticeObjective(objectiveId) && PRACTICE_OBJECTIVES[objectiveId] !== 'open';
+}
 
 export function checkWorkbook(workbook: Workbook, objectiveId: string): ValidationIssue[] {
   const issues: ValidationIssue[] = [];
-  const issue = (code: ValidationIssue['code'], message: string, activityId: string | null, questionId: string | null, severity: ValidationIssue['severity'] = 'error') =>
+  const issue: Report = (code, message, activityId, questionId, severity = 'error') =>
     issues.push({ severity, code, message, activityId, questionId });
   const parsed = WorkbookSchema.safeParse(workbook);
   if (!parsed.success) {
@@ -17,18 +78,23 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
   }
   if (workbook.objectiveId !== objectiveId) issue('OBJECTIVE_MISMATCH', 'This draft belongs to a different learning outcome.', null, null);
   const ids = new Set<string>();
-  const prompts = new Set<string>();
-  const checkQuestion = (question: Question, activityId: string) => {
+  const seen = new Set<string>();
+  const checkQuestion = (question: Question, activity: Pick<Activity, 'id' | 'section'>, compare: boolean) => {
+    const activityId = activity.id;
     if (ids.has(question.id)) issue('DUPLICATE_ID', 'Two questions have the same identifier.', activityId, question.id);
     ids.add(question.id);
-    const key = JSON.stringify({ ...question, id: '', prompt: '' });
-    if (prompts.has(key)) issue('DUPLICATE_QUESTION', 'This question repeats an earlier question. Review whether it is useful.', activityId, question.id, 'warning');
-    prompts.add(key);
-    if (isSupportedPracticeObjective(objectiveId)) {
-      if (question.kind !== PRACTICE_OBJECTIVES[objectiveId]) {
-        issue('QUESTION_TYPE_MISMATCH', 'This question type does not practise the selected outcome.', activityId, question.id);
-        return;
-      }
+    if (compare) {
+      // Practice items are compared across guided and short sections; linked parts only within their item.
+      const scope = activity.section === 'extended' || activity.section === 'integration' ? activity.id : 'practice';
+      const key = JSON.stringify({ scope, ...question, id: '', prompt: question.kind === 'open' ? question.prompt : '' });
+      if (seen.has(key)) issue('DUPLICATE_QUESTION', 'This question repeats an earlier one. Change the numbers or regenerate this item.', activityId, question.id);
+      seen.add(key);
+      if (isTrivialQuestion(question)) issue('TRIVIAL_QUESTION', 'This question has no real calculation to do. Change the numbers or regenerate this item.', activityId, question.id);
+    }
+    const linked = activity.section === 'extended' || activity.section === 'integration';
+    if (isSupportedPracticeObjective(objectiveId) && question.kind !== PRACTICE_OBJECTIVES[objectiveId] && !(linked && question.kind === 'open')) {
+      issue('QUESTION_TYPE_MISMATCH', 'This question type does not practise the selected outcome.', activityId, question.id);
+      return;
     }
     switch (question.kind) {
       case 'math-task': {
@@ -36,8 +102,8 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
         const result = calculateMathTask(question.task);
         if (!result.ok) { issue('INVALID_MATH_TASK', result.error, activityId, question.id); return; }
         if (!mathAnswerMatches(question.task, question.expectedAnswer, result.answer)) issue('MATH_ANSWER_MISMATCH', `The checked answer is ${result.answer}. Review the working and units.`, activityId, question.id);
-        if (question.task.skill === 'coordinate-point' && question.task.operation === 'plot') issue('MANUAL_ASSESSMENT_REQUIRED', 'An adult must check the plotted point on the learner’s printed page.', activityId, question.id, 'warning');
-        if (question.task.skill === 'business-case' && question.task.part === 'decision') issue('MANUAL_ASSESSMENT_REQUIRED', 'Review the learner’s advice and reasoning using the draft scoring guide. Marks and alternative methods need teacher review.', activityId, question.id, 'warning');
+        if (question.task.skill === 'coordinate-point' && question.task.operation === 'plot') issue('MANUAL_ASSESSMENT_REQUIRED', 'A teacher must check the plotted point on the learner’s printed page.', activityId, question.id, 'warning');
+        if (question.task.skill === 'business-case' && question.task.part === 'decision') issue('MANUAL_ASSESSMENT_REQUIRED', 'Review the learner’s advice and reasoning using the proposed scoring. Accept valid alternative methods.', activityId, question.id, 'warning');
         return;
       }
       case 'signed-integer': case 'integer-expression': {
@@ -58,33 +124,23 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
         }
         return;
       }
-      case 'arithmetic': {
-        const result = question.operation === 'addition' ? question.operandA + question.operandB : question.operandA - question.operandB;
-        if (result !== question.expectedAnswer) issue('ARITHMETIC_MISMATCH', `The calculated answer is ${result}.`, activityId, question.id);
-        return;
-      }
-      case 'counting':
-        if (question.itemCount !== question.expectedAnswer) issue('COUNT_MISMATCH', 'The answer does not match the number of objects.', activityId, question.id);
-        return;
       case 'open': {
         const topic = practiceDefinition(objectiveId)?.topicId;
-        if ((topic === 'constructions' && question.visual?.kind !== 'construction') || (topic === 'data' && question.visual?.kind !== 'data-chart')) issue('QUESTION_TYPE_MISMATCH', 'The drawing or data task does not match this outcome.', activityId, question.id);
-        issue('MANUAL_ASSESSMENT_REQUIRED', 'An adult must check the drawing, data display or explanation against the assessment guidance.', activityId, question.id, 'warning'); return;
+        if (!linked && ((topic === 'constructions' && question.visual?.kind !== 'construction') || (topic === 'data' && question.visual?.kind !== 'data-chart'))) issue('QUESTION_TYPE_MISMATCH', 'The drawing or data task does not match this outcome.', activityId, question.id);
+        issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'integration'
+          ? 'A teacher assesses this task with the rubric. Automatic checks do not assess the learner’s plan or reasoning.'
+          : 'A teacher must check the drawing, data display or explanation against the assessment guidance.', activityId, question.id, 'warning');
+        return;
       }
     }
   };
   for (const activity of parsed.data.activities) {
     if (ids.has(activity.id)) issue('DUPLICATE_ID', 'Two activities have the same identifier.', activity.id, null);
     ids.add(activity.id);
-    const caseQuestions = activity.questions.filter((question) => question.kind === 'math-task' && question.task.skill === 'business-case');
-    if (activity.caseStudy || activity.format === 'assessment' || caseQuestions.length) {
-      const expectedParts = ['total-cost', 'planned-profit', 'decision'];
-      const valid = objectiveId === BLENDED_BUSINESS_OBJECTIVE && activity.format === 'assessment' && !!activity.caseStudy && activity.questions.length === 3 && activity.questions.every((question, index) => question.kind === 'math-task' && question.task.skill === 'business-case' && question.task.part === expectedParts[index] && JSON.stringify(question.task.values) === JSON.stringify(activity.caseStudy?.values));
-      if (!valid) issue('QUESTION_TYPE_MISMATCH', 'The assessment case needs one shared set of values and linked parts (a), (b), (c) for the supported profit-percentage outcome.', activity.id, null);
-    }
-    for (const question of activity.questions) checkQuestion(question, activity.id);
+    checkSection(activity, objectiveId, issue);
+    for (const question of activity.questions) checkQuestion(question, activity, true);
   }
-  if (workbook.guide) checkQuestion(workbook.guide.example, 'worked-example');
+  if (workbook.guide) checkQuestion(workbook.guide.example, { id: 'worked-example', section: 'guided' }, false);
   return issues;
 }
 
@@ -100,8 +156,6 @@ export function describeQuestion(question: Question): string {
       const symbols = { addition: '+', subtraction: '−', multiplication: '×', division: '÷' };
       return `${question.left} ${symbols[question.operation]} ${question.right} = ____ (all in base ${question.base})`;
     }
-    case 'arithmetic': return `${question.operandA} ${question.operation === 'addition' ? '+' : '−'} ${question.operandB} = ____`;
-    case 'counting': return `Count ${question.itemCount} ${question.itemLabel}.`;
     case 'open': return question.prompt;
   }
 }
@@ -118,10 +172,6 @@ export function explainAnswer(question: Question): string {
       return result.ok ? result.explanation : result.error;
     }
     case 'open': return question.assessmentGuide;
-    case 'arithmetic': return question.operation === 'addition'
-      ? `Start with ${question.operandA}. Add ${question.operandB} more.\n${question.operandA} + ${question.operandB} = ${question.operandA + question.operandB}.\nCheck by subtracting: ${question.operandA + question.operandB} − ${question.operandB} = ${question.operandA}.`
-      : `Start with ${question.operandA}. Take away ${question.operandB}.\n${question.operandA} − ${question.operandB} = ${question.operandA - question.operandB}.\nCheck by adding back: ${question.operandA - question.operandB} + ${question.operandB} = ${question.operandA}.`;
-    case 'counting': return `Point to each ${question.itemLabel} once. Say one counting number for each object.\n${Array.from({ length: question.itemCount }, (_, index) => index + 1).join(', ') || 'There are no objects to count.'}\nThe total is ${question.itemCount} ${question.itemLabel}.`;
   }
 }
 
@@ -132,6 +182,5 @@ export function displayQuestionAnswer(question: Question): string {
   if (question.kind === 'base-arithmetic' || question.kind === 'base-abacus') return `${question.expectedAnswer} (base ${question.base})`;
   if (question.kind === 'math-task') return mathTaskAnswerText(question.task, question.expectedAnswer);
   if (question.kind === 'signed-integer') return `${question.expectedAnswer}${question.situation.startsWith('money') ? ' shillings' : question.situation.startsWith('temperature') ? '°C' : ' (floor number)'}`;
-  if (question.kind === 'integer-expression') return `${question.expectedAnswer}${integerAnswerUnit(question)}`;
-  return String(question.expectedAnswer);
+  return `${question.expectedAnswer}${integerAnswerUnit(question)}`;
 }

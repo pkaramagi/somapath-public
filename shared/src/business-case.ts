@@ -30,9 +30,6 @@ export function businessCasePrompt(part: BusinessCaseTask['part']): string {
     'planned-profit': 'Find the profit from selling all the bags at the planned price. Express this profit as a percentage of the total cost.',
     decision: 'Does the buyer’s offer meet the trader’s profit target? Advise the trader and support your advice with calculations.' }[part];
 }
-export function businessCasePartLabel(part: BusinessCaseTask['part']): string {
-  return { 'total-cost': '(a)', 'planned-profit': '(b)', decision: '(c)' }[part];
-}
 
 export function calculateBusinessCase(task: BusinessCaseTask) {
   const v = task.values; const buyingCost = v.bags * v.buyingPrice; const totalCost = buyingCost + v.transport;
@@ -67,6 +64,3 @@ export function businessCaseCriteria(task: BusinessCaseTask): { marks: number; e
   ];
 }
 export function businessCaseMarks(task: BusinessCaseTask): number { return businessCaseCriteria(task).reduce((total, criterion) => total + criterion.marks, 0); }
-export function businessCaseScoringText(task: BusinessCaseTask): string {
-  return `Draft scoring guide (${businessCaseMarks(task)} marks):\n${businessCaseCriteria(task).map((criterion) => `${criterion.marks} mark: ${criterion.evidence}`).join('\n')}\nTeacher review required. Consider later method credit when a learner correctly uses an earlier arithmetic error; confirm the marking policy before use.`;
-}

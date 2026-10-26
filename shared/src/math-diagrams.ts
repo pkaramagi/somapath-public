@@ -44,7 +44,7 @@ export function mathTaskDiagram(task: MathTask, showAnswer = false): TeachingDia
   return null;
 }
 export function openTaskDiagram(visual: OpenVisual, showAnswer = false): TeachingDiagram {
-  const diagram = empty(visual.kind === 'construction' ? 'Drawing space; an adult checks the construction.' : `Fictional counts in ${visual.unit}; use the table to draw a bar chart.`);
+  const diagram = empty(visual.kind === 'construction' ? 'Drawing space; an adult checks the construction.' : `Fictional counts in ${visual.unit}; the table gives the counts; draw the bars on these axes.`);
   if (visual.kind === 'construction') {
     for (let x = 20; x <= 340; x += 20) diagram.lines.push({ x1: x, y1: 20, x2: x, y2: 220, dashed: true });
     for (let y = 20; y <= 220; y += 20) diagram.lines.push({ x1: 20, y1: y, x2: 340, y2: y, dashed: true });
@@ -55,20 +55,25 @@ export function openTaskDiagram(visual: OpenVisual, showAnswer = false): Teachin
     }
     return diagram;
   }
-  diagram.labels.push({ x: 5, y: 25, text: `Count (${visual.unit})` });
-  visual.rows.forEach((row, i) => diagram.labels.push({ x: 5, y: 45 + i * 22, text: `${row.label}: ${row.count}` }));
+  // The counts are printed in a separate bordered table (see dataTable); the chart holds only the axes.
   const maximum = Math.max(5, ...visual.rows.map((row) => row.count));
   const step = 160 / maximum;
   for (let n = 0; n <= maximum; n++) {
-    diagram.lines.push({ x1: 160, y1: 210 - n * step, x2: 350, y2: 210 - n * step, dashed: n !== 0 });
-    diagram.labels.push({ x: 142, y: 213 - n * step, text: String(n) });
+    diagram.lines.push({ x1: 50, y1: 210 - n * step, x2: 350, y2: 210 - n * step, dashed: n !== 0 });
+    diagram.labels.push({ x: 30, y: 213 - n * step, text: String(n) });
   }
-  diagram.lines.push({ x1: 160, y1: 50, x2: 160, y2: 210 });
-  diagram.labels.push({ x: 155, y: 35, text: visual.unit });
+  diagram.lines.push({ x1: 50, y1: 40, x2: 50, y2: 210 });
+  diagram.labels.push({ x: 30, y: 28, text: dataTable(visual).countLabel });
+  const width = 290 / visual.rows.length;
   visual.rows.forEach((row, i) => {
-    const x = 175 + i * 170 / visual.rows.length;
-    diagram.labels.push({ x: x - 5, y: 230, text: row.label.slice(0, 3) });
-    if (showAnswer) diagram.lines.push({ x1: x, y1: 210, x2: x, y2: 210 - row.count * step }, { x1: x, y1: 210 - row.count * step, x2: x + 22, y2: 210 - row.count * step }, { x1: x + 22, y1: 210 - row.count * step, x2: x + 22, y2: 210 });
+    const x = 65 + i * width;
+    diagram.labels.push({ x, y: 230, text: row.label.slice(0, 10) });
+    if (showAnswer) diagram.lines.push({ x1: x, y1: 210, x2: x, y2: 210 - row.count * step }, { x1: x, y1: 210 - row.count * step, x2: x + 30, y2: 210 - row.count * step }, { x1: x + 30, y1: 210 - row.count * step, x2: x + 30, y2: 210 });
   });
   return diagram;
+}
+
+/** Column headings and rows for the bordered data table printed with a data task. */
+export function dataTable(visual: Extract<OpenVisual, { kind: 'data-chart' }>): { category: string; countLabel: string; rows: { label: string; count: number }[] } {
+  return { category: visual.category ?? 'Category', countLabel: visual.countLabel ?? (visual.unit === 'number' ? 'Count' : `Number of ${visual.unit}`), rows: visual.rows };
 }

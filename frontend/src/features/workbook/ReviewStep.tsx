@@ -1,0 +1,69 @@
+import { useState } from 'react';
+import { practiceDefinition, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
+import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
+import { ActivityCard } from './ActivityCard.tsx';
+import { TeachingNotes } from './TeachingNotes.tsx';
+import type { Studio } from './useWorkbookStudio.ts';
+
+export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void }) {
+  const [showAnswers, setShowAnswers] = useState(false);
+  const review = studio.review;
+  if (!review) return null;
+  const { workbook } = review;
+  const objective = catalogue?.objectives.find((candidate) => candidate.id === workbook.objectiveId);
+  const busy = studio.session.phase === 'generating';
+  const errorCount = studio.errors.length;
+  const firstError = studio.errors[0];
+
+  return <div className="review-step">
+    <div className="step-heading">
+      <h1>Review and edit</h1>
+      <p>Read every item before printing. The studio checked the maths; you check the wording and that it suits your class.</p>
+    </div>
+
+    <div className="review-grid">
+      <aside className="review-side" aria-label="About this draft">
+        {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
+          <p>{objective.objectiveText}</p>
+        </ProvenanceBlock>}
+        <label className="switch">
+          <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
+          <span>Show answers and marking</span>
+        </label>
+        <nav aria-label="Sections in this draft" className="section-links">
+          <ul>{workbook.activities.map((activity) => {
+            const count = studio.errors.filter((issue) => issue.activityId === activity.id).length;
+            return <li key={activity.id}><a href={`#${activity.id}`}>{sectionHeading(workbook.activities, activity.id)}</a>{count > 0 && <span className="issue-count"> ({count} to fix)</span>}</li>;
+          })}</ul>
+        </nav>
+        <p className="field-help">{practiceDefinition(workbook.objectiveId)?.label} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
+      </aside>
+
+      <div className="sheet" aria-busy={busy}>
+        {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
+        {workbook.provider === 'meta' && (workbook.preparedPassages?.length ?? 0) > 0 && <p className="message message-info">The AI reworded most passages. {workbook.preparedPassages?.length} {workbook.preparedPassages?.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version changed a number, unit or name. These are labelled “Prepared wording”.</p>}
+        {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
+        <TeachingNotes workbook={workbook} />
+        {workbook.activities.map((activity) => <ActivityCard key={activity.id} workbook={workbook} activity={activity}
+          original={review.original.activities.find((candidate) => candidate.id === activity.id)}
+          provider={workbook.provider} edited={review.editedIds.includes(activity.id)} showAnswers={showAnswers}
+          issues={studio.issues.filter((issue) => issue.activityId === activity.id)} busy={busy}
+          regenerating={{ active: studio.regenerating?.id === activity.id, error: studio.regenerating?.id === activity.id ? studio.regenerating.error : null }}
+          canUndo={review.undo?.activity.id === activity.id}
+          onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
+          onRevert={() => studio.dispatch({ type: 'revert', activityId: activity.id })}
+          onRegenerate={() => void studio.regenerate(activity)}
+          onUndo={() => studio.dispatch({ type: 'undo' })}
+          onDismissError={studio.dismissRegenerationError} />)}
+        <p className="disclaimer">Generated draft. Not an official curriculum resource. Marks and rubrics are proposals for teacher review.</p>
+      </div>
+    </div>
+
+    <div className="sticky-bar">
+      <p role="status">{errorCount > 0
+        ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
+        : <>Maths checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
+      <button className="button primary" onClick={onContinue}>Continue to export</button>
+    </div>
+  </div>;
+}

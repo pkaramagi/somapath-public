@@ -13,11 +13,13 @@ export const IssueSeveritySchema = z.enum(ISSUE_SEVERITIES);
 export type IssueSeverity = z.infer<typeof IssueSeveritySchema>;
 
 export const ISSUE_CODES = [
-  'ARITHMETIC_MISMATCH',
-  'NEGATIVE_RESULT',
-  'COUNT_MISMATCH',
   'DUPLICATE_ID',
   'DUPLICATE_QUESTION',
+  'TRIVIAL_QUESTION',
+  'SECTION_STRUCTURE',
+  'SITUATION_CHANGED',
+  'ITEM_TEXT_CHANGED',
+  'METHOD_HINT',
   'ACTIVITY_COUNT_MISMATCH',
   'OBJECTIVE_MISMATCH',
   'INVALID_BASE_QUESTION',

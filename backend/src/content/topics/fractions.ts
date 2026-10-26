@@ -1,0 +1,246 @@
+import { decimalText, fractionText, simplifyFraction, type MathTask, type Rational } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from '../types.ts';
+
+const fmt = (value: number) => value.toLocaleString('en-UG');
+const task = (value: MathTask): QuestionBody => ({ kind: 'math-task', task: value });
+const ratio = (numerator: number, denominator: number): Rational => simplifyFraction(numerator, denominator);
+const OPERATIONS = ['addition', 'subtraction', 'multiplication', 'division'] as const;
+type Operation = typeof OPERATIONS[number];
+
+/** A proper fraction that does not simplify to a whole number. */
+function properFraction(build: Build): Rational {
+  const denominator = build.rng.pick(build.level === 0 ? [2, 3, 4, 5, 6, 8] : [3, 4, 5, 6, 8, 9, 10, 12]);
+  return ratio(build.rng.int(1, denominator - 1), denominator);
+}
+/** Decimals in quarters, tenths or hundredths, so every answer terminates. */
+function decimalAmount(build: Build, low: number, high: number): Rational {
+  const denominator = build.level === 0 ? 2 : build.level === 1 ? 4 : 20;
+  return ratio(build.rng.int(low * denominator, high * denominator), denominator);
+}
+const text = (value: Rational, decimal: boolean) => decimal ? decimalText(value) ?? fractionText(value) : fractionText(value);
+const compare = (a: Rational, b: Rational) => a.numerator * b.denominator - b.numerator * a.denominator;
+
+function rationalOperands(build: Build, operation: Operation, decimal: boolean): [Rational, Rational] {
+  const amount = (low: number, high: number) => decimal ? decimalAmount(build, low, high) : properFraction(build);
+  for (let attempt = 0; attempt < 30; attempt++) {
+    if (operation === 'addition') return [amount(1, 6 + build.level * 4), amount(1, 4)];
+    if (operation === 'subtraction') {
+      const [left, right] = [amount(3, 8 + build.level * 4), amount(1, 3)];
+      if (compare(left, right) > 0) return [left, right];
+      continue;
+    }
+    if (operation === 'multiplication') {
+      const whole = decimal || build.level === 0 || build.rng.chance(0.5);
+      return [amount(1, 4), whole ? ratio(build.rng.int(2, 6), 1) : properFraction(build)];
+    }
+    const size = decimal ? build.rng.pick([ratio(1, 2), ratio(1, 4), ratio(1, 5)]) : build.level === 0 ? build.rng.pick([ratio(1, 2), ratio(1, 4), ratio(1, 3)]) : properFraction(build);
+    const count = build.rng.int(3, 8 + build.level * 4);
+    return [ratio(size.numerator * count, size.denominator), size];
+  }
+  return [ratio(3, 4), ratio(1, 4)];
+}
+
+type RationalUnit = Extract<MathTask, { skill: 'rational-calculation' }>['unit'];
+/** A story setting that also fixes the unit of the answer, so the answer always matches the story. */
+interface RationalFrame { unit: RationalUnit; story: (person: Character, place: string, left: string, right: string) => string }
+
+const ADDITION: readonly RationalFrame[] = [
+  { unit: 'number', story: (p, place, l, r) => `${p.name} has a garden in ${place}. ${capitalise(p.he)} plants beans on ${l} of the garden and groundnuts on ${r} of it. What fraction of the garden is planted altogether?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of rice and ${r} kilograms of beans at a market in ${place}. What is the total mass of the food?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} fetches water for a school in ${place}. ${capitalise(p.he)} pours in ${l} litres in the morning and ${r} litres in the afternoon. How many litres are added altogether?` },
+  { unit: 'number', story: (p, place, l, r) => `${p.name} sprays a coffee field near ${place}. ${capitalise(p.he)} sprays ${l} of the field in the morning and ${r} of it in the afternoon. What fraction of the field is sprayed?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} milks two cows on a farm near ${place}. One gives ${l} litres and the other gives ${r} litres. How many litres of milk is that altogether?` },
+  { unit: 'number', story: (p, place, l, r) => `${p.name} reads a story book in ${place}. ${capitalise(p.he)} reads ${l} of the book on Saturday and ${r} of it on Sunday. What fraction of the book has ${p.he} read?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys sugar for a shop in ${place}. ${capitalise(p.he)} buys ${l} kilograms on Monday and ${r} kilograms on Friday. How many kilograms is that altogether?` },
+  { unit: 'number', story: (p, place, l, r) => `${p.name} paints a classroom in ${place}. ${capitalise(p.he)} paints ${l} of the walls on the first day and ${r} on the second day. What fraction of the walls is painted?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} weighs two sacks of groundnuts at a market in ${place}. One has ${l} kilograms and the other has ${r} kilograms. What is the total mass?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} buys cooking oil in ${place}: ${l} litres at one shop and ${r} litres at another. How many litres does ${p.he} buy altogether?` },
+];
+const SUBTRACTION: readonly RationalFrame[] = [
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of sugar at a shop in ${place}. ${capitalise(p.he)} uses ${r} kilograms to make juice for a party. How many kilograms are left?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at a dairy in ${place}. ${capitalise(p.he)} sells ${r} litres in the morning. How many litres are left?` },
+  { unit: 'litres', story: (p, place, l, r) => `A boda boda in ${place} has ${l} litres of petrol in its tank. ${p.name} uses ${r} litres on a trip. How many litres are left?` },
+  { unit: 'litres', story: (p, place, l, r) => `A water tank at a clinic in ${place} holds ${l} litres. ${p.name} uses ${r} litres to clean the rooms. How many litres are left?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of wheat flour in ${place}. ${capitalise(p.he)} uses ${r} kilograms to make mandazi. How much flour is left?` },
+  { unit: 'number', story: (p, place, l, r) => `${p.name} owns a plot of land near ${place}. ${capitalise(p.he)} uses ${l} of it for farming and sells ${r} of the plot. What fraction of the plot is still farmed?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} buys ${l} litres of paraffin for a lamp in ${place}. After a week, ${r} litres have been used. How many litres are left?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of rice at a school kitchen in ${place}. The cook uses ${r} kilograms for lunch. How many kilograms are left?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} makes ${l} litres of juice for a party in ${place}. The guests drink ${r} litres. How much juice is left?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} picks ${l} kilograms of coffee near ${place}. ${capitalise(p.he)} sells ${r} kilograms at the market. How many kilograms are left?` },
+];
+/** Multiplication by a whole number: an amount repeated. */
+const REPEATED: readonly RationalFrame[] = [
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} sells milk in ${place}. One customer buys ${l} litres every day. How many litres does the customer buy in ${r} days?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} cooks for a family in ${place} and uses ${l} kilograms of beans each day. How many kilograms are used in ${r} days?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name}'s boda boda uses ${l} litres of petrol for each trip from ${place}. How many litres are used for ${r} trips?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} packs bags of sugar in ${place}. Each bag holds ${l} kilograms. How many kilograms are in ${r} bags?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} fills jerrycans at a borehole in ${place}. Each jerrycan holds ${l} litres. How many litres are in ${r} jerrycans?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} feeds chickens on a farm near ${place}, giving ${l} kilograms of feed each day. How much feed is needed for ${r} days?` },
+];
+/** Multiplication by a fraction: part of an amount. */
+const PART_OF: readonly RationalFrame[] = [
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at a dairy in ${place}. ${capitalise(p.he)} uses ${r} of it to make yoghurt. How many litres are used?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of maize flour in ${place}. ${capitalise(p.he)} gives ${r} of it to a neighbour. How many kilograms does ${p.he} give?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} harvests ${l} kilograms of beans near ${place} and keeps ${r} of the harvest as seed. How many kilograms are kept?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} manages a water tank at a school in ${place} that holds ${l} litres. The kitchen uses ${r} of it in one day. How many litres does the kitchen use?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of meat for a party in ${place}. ${r} of it is roasted. How many kilograms are roasted?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of paint in ${place}. ${capitalise(p.he)} uses ${r} of it on a door. How many litres are used?` },
+];
+const DIVISION: readonly RationalFrame[] = [
+  { unit: 'bottles', story: (p, place, l, r) => `${p.name} makes passion fruit juice in ${place}. ${capitalise(p.he)} has ${l} litres, and each bottle holds ${r} litres. How many bottles can ${p.he} fill?` },
+  { unit: 'packets', story: (p, place, l, r) => `${p.name} packs sugar at a shop in ${place}. ${capitalise(p.he)} has ${l} kilograms, and each packet holds ${r} kilograms. How many packets can ${p.he} fill?` },
+  { unit: 'bottles', story: (p, place, l, r) => `${p.name} sells honey in ${place}. ${capitalise(p.he)} has ${l} litres, and each bottle holds ${r} litres. How many bottles can ${p.he} fill?` },
+  { unit: 'packets', story: (p, place, l, r) => `${p.name} packs groundnuts in ${place}. There are ${l} kilograms, and each packet takes ${r} kilograms. How many packets can be made?` },
+  { unit: 'bottles', story: (p, place, l, r) => `${p.name} shares ${l} litres of cooking oil into small bottles at a market in ${place}. Each bottle holds ${r} litres. How many bottles are filled?` },
+  { unit: 'packets', story: (p, place, l, r) => `${p.name} makes packets of rice for a church in ${place}. There are ${l} kilograms, and each packet holds ${r} kilograms. How many packets can be made?` },
+  { unit: 'bottles', story: (p, place, l, r) => `${p.name} fills water bottles for a sports day in ${place}. There are ${l} litres, and each bottle holds ${r} litres. How many bottles can be filled?` },
+  { unit: 'packets', story: (p, place, l, r) => `${p.name} weighs out tea leaves at a shop in ${place}. There are ${l} kilograms, and each packet holds ${r} kilograms. How many packets is that?` },
+  { unit: 'bottles', story: (p, place, l, r) => `${p.name} makes yoghurt in ${place}. ${capitalise(p.he)} has ${l} litres, and each bottle holds ${r} litres. How many bottles can ${p.he} fill?` },
+  { unit: 'packets', story: (p, place, l, r) => `${p.name} packs salt in ${place}. There are ${l} kilograms, and each packet holds ${r} kilograms. How many packets can be filled?` },
+];
+
+type Direction = Extract<MathTask, { skill: 'fraction-percent' }>['direction'];
+/** Settings for each conversion. `share` is the fraction, decimal or percentage as written in the story. */
+const CONVERSIONS: Record<Direction, readonly ((p: Character, place: string, share: string) => string)[]> = {
+  'fraction-to-percent': [
+    (p, place, share) => `${p.name} sits a mathematics test at a school in ${place} and gets ${share} questions right. Write the score as a percentage.`,
+    (p, place, share) => `In a village near ${place}, ${share} homes have a water tank. ${p.name} wants to report this as a percentage.`,
+    (p, place, share) => `${p.name} plants seeds in ${place}, and ${share} seeds grow. Write the share that grew as a percentage.`,
+  ],
+  'percent-to-fraction': [
+    (p, place, share) => `A survey at a school in ${place} finds that ${share} of the learners walk to school. ${p.name} wants this as a fraction in its simplest form.`,
+    (p, place, share) => `A shop in ${place} says that ${share} of its stock is maize flour. ${p.name} wants this as a fraction in its simplest form.`,
+    (p, place, share) => `${p.name} reads that ${share} of the land near ${place} is forest. Write this as a fraction in its simplest form.`,
+  ],
+  'decimal-to-percent': [
+    (p, place, share) => `A health report from ${place} says that ${share} of the families sleep under a mosquito net. ${p.name} wants this as a percentage.`,
+    (p, place, share) => `${p.name}'s phone battery shows ${share} of its charge left in ${place}. Write this as a percentage.`,
+    (p, place, share) => `A farm near ${place} has used ${share} of its fertiliser. ${p.name} wants this as a percentage.`,
+  ],
+  'percent-to-decimal': [
+    (p, place, share) => `A savings and credit cooperative (SACCO) in ${place} pays interest of ${share} each year. ${p.name} needs this rate as a decimal for a calculator.`,
+    (p, place, share) => `A shop in ${place} gives a discount of ${share}. ${p.name} wants to write the rate as a decimal.`,
+    (p, place, share) => `${p.name} reads that ${share} of the votes in a school election in ${place} went to one candidate. Write this as a decimal.`,
+  ],
+};
+
+interface AmountFrame { unit: 'shillings' | 'kilograms' | 'litres' | 'bags'; story: (p: Character, place: string, amount: string, percent: number) => string }
+const PERCENT_OF: readonly AmountFrame[] = [
+  { unit: 'shillings', story: (p, place, a, n) => `${p.name} earns ${a} shillings a month selling chapati in ${place} and saves ${n}% of it in a savings group. How much does ${p.he} save?` },
+  { unit: 'kilograms', story: (p, place, a, n) => `${p.name} harvests ${a} kilograms of coffee near ${place} and sells ${n}% of it to a cooperative. How many kilograms are sold?` },
+  { unit: 'shillings', story: (p, place, a, n) => `${p.name} is the bursar of a school in ${place}. The school has a budget of ${a} shillings and spends ${n}% of it on textbooks. How much is spent on textbooks?` },
+  { unit: 'litres', story: (p, place, a, n) => `${p.name} runs a dairy in ${place}. It collects ${a} litres of milk and turns ${n}% of it into yoghurt. How many litres become yoghurt?` },
+  { unit: 'shillings', story: (p, place, a, n) => `${p.name} pays ${a} shillings rent for a shop in ${place}. The landlord raises the rent by ${n}%. How many shillings is the increase?` },
+  { unit: 'bags', story: (p, place, a, n) => `${p.name} keeps a store in ${place} that holds ${a} bags of maize. ${n}% of the bags are sold this week. How many bags are sold?` },
+  { unit: 'kilograms', story: (p, place, a, n) => `${p.name} grows ${a} kilograms of tomatoes near ${place}. ${n}% of them go bad before market day. How many kilograms go bad?` },
+  { unit: 'shillings', story: (p, place, a, n) => `${p.name} leads a youth group in ${place}. The group makes ${a} shillings profit and gives ${n}% to a children's home. How much do they give?` },
+  { unit: 'litres', story: (p, place, a, n) => `${p.name} has a tank in ${place} that holds ${a} litres of water. ${n}% of it is used for the garden. How many litres are used?` },
+  { unit: 'shillings', story: (p, place, a, n) => `${p.name} sells a goat in ${place} for ${a} shillings and pays ${n}% of the price to the market agent. How much does the agent get?` },
+];
+
+function guided(build: Build, index: number): GuidedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'rational-calculation': {
+      const decimal = build.objectiveId.endsWith('FPD-D');
+      const operation = OPERATIONS[index % 4] ?? 'addition';
+      const [left, right] = rationalOperands(build, operation, decimal);
+      const rightText = right.denominator === 1 ? String(right.numerator) : text(right, decimal);
+      const frames = operation === 'addition' ? ADDITION : operation === 'subtraction' ? SUBTRACTION : operation === 'division' ? DIVISION : right.denominator === 1 ? REPEATED : PART_OF;
+      const key = operation === 'multiplication' ? (right.denominator === 1 ? 'repeated' : 'part-of') : operation;
+      const frame = pickFrame(build, `rational-${key}`, frames);
+      return { body: task({ skill: 'rational-calculation', left, right, operation, format: decimal ? 'decimal' : 'fraction', unit: frame.unit }), story: frame.story(person, place, text(left, decimal), rightText) };
+    }
+    case 'fraction-percent': {
+      const direction = (['fraction-to-percent', 'percent-to-fraction', 'decimal-to-percent', 'percent-to-decimal'] as const)[index % 4] ?? 'fraction-to-percent';
+      const denominator = build.rng.pick(build.level === 0 ? [2, 4, 5, 10] : build.level === 1 ? [4, 5, 20, 25] : [8, 20, 25, 40, 50]);
+      const fraction = { numerator: build.rng.int(1, denominator - 1), denominator };
+      const percent = decimalText(ratio(fraction.numerator * 100, denominator)) ?? '';
+      const share = direction === 'fraction-to-percent' ? `${fraction.numerator} out of ${denominator}` : direction === 'decimal-to-percent' ? decimalText(fraction) ?? '' : `${percent}%`;
+      const intro = 'A percentage is a number out of 100.';
+      return { body: task({ skill: 'fraction-percent', fraction, direction }), story: `${pickFrame(build, direction, CONVERSIONS[direction])(person, place, share)} ${intro} The share stays the same; only the way of writing it changes.` };
+    }
+    case 'percentage-amount': {
+      const percent = build.rng.pick([10, 20, 25, 50, 5, 15, 30, 40, 60, 75].slice(0, 4 + build.level * 3));
+      const frame = pickFrame(build, 'percentage-amount', PERCENT_OF);
+      const amount = frame.unit === 'shillings' ? 20_000 * build.rng.int(2, 10 + build.level * 15) : 20 * build.rng.int(2, 10 + build.level * 10);
+      return { body: task({ skill: 'percentage-amount', amount, percent, unit: frame.unit }), story: frame.story(person, place, fmt(amount), percent) };
+    }
+    default: throw new Error(`No fractions builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+function extended(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  switch (build.definition.skill) {
+    case 'rational-calculation': {
+      if (build.objectiveId.endsWith('FPD-D')) {
+        const packet = build.level === 2 ? ratio(1, 4) : ratio(1, 2);
+        const packets = build.rng.int(4, 12);
+        const remaining = ratio(packet.numerator * packets, packet.denominator);
+        const morning = decimalAmount(build, 1, 4); const afternoon = decimalAmount(build, 1, 3);
+        const sold = ratio(morning.numerator * afternoon.denominator + afternoon.numerator * morning.denominator, morning.denominator * afternoon.denominator);
+        const stock = ratio(remaining.numerator * sold.denominator + sold.numerator * remaining.denominator, remaining.denominator * sold.denominator);
+        const [stockText, morningText, afternoonText, packetText] = [stock, morning, afternoon, packet].map((value) => decimalText(value) ?? '');
+        return { title: `Selling sugar in ${place}`, facts: [stockText, morningText, afternoonText, packetText].map(Number),
+          situation: `${person.name} sells sugar at a shop in ${place}. At the start of the day ${person.he} has ${stockText} kilograms of sugar. ${he} sells ${morningText} kilograms in the morning and ${afternoonText} kilograms in the afternoon. In the evening, ${person.he} packs the sugar that is left into small packets. Each packet holds ${packetText} kilograms.`,
+          parts: [
+            { body: task({ skill: 'rational-calculation', left: morning, right: afternoon, operation: 'addition', format: 'decimal', unit: 'kilograms' }), prompt: 'How many kilograms of sugar are sold during the day?' },
+            { body: task({ skill: 'rational-calculation', left: stock, right: sold, operation: 'subtraction', format: 'decimal', unit: 'kilograms' }), prompt: 'How many kilograms are left in the evening?' },
+            { body: task({ skill: 'rational-calculation', left: remaining, right: packet, operation: 'division', format: 'decimal', unit: 'packets' }), prompt: 'How many packets can be filled with the sugar that is left?' },
+          ] };
+      }
+      let maize = properFraction(build); let beans = properFraction(build);
+      for (let attempt = 0; attempt < 30 && compare(ratio(maize.numerator * beans.denominator + beans.numerator * maize.denominator, maize.denominator * beans.denominator), ratio(1, 1)) >= 0; attempt++) { maize = properFraction(build); beans = properFraction(build); }
+      if (compare(ratio(maize.numerator * beans.denominator + beans.numerator * maize.denominator, maize.denominator * beans.denominator), ratio(1, 1)) >= 0) { maize = ratio(1, 3); beans = ratio(1, 4); }
+      const crops = ratio(maize.numerator * beans.denominator + beans.numerator * maize.denominator, maize.denominator * beans.denominator);
+      const acres = maize.denominator * beans.denominator * build.rng.int(1, 2);
+      return { title: `Sharing land in ${place}`, facts: [maize.numerator, maize.denominator, beans.numerator, beans.denominator, acres],
+        situation: `${person.name} has ${acres} acres of land near ${place}. ${he} plants maize on ${fractionText(maize)} of the land and beans on ${fractionText(beans)} of the land. The rest of the land is left as grass for the cows.`,
+        parts: [
+          { body: task({ skill: 'rational-calculation', left: maize, right: beans, operation: 'addition', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the land is planted with crops?' },
+          { body: task({ skill: 'rational-calculation', left: ratio(1, 1), right: crops, operation: 'subtraction', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the land is left as grass?' },
+          { body: task({ skill: 'rational-calculation', left: maize, right: ratio(acres, 1), operation: 'multiplication', format: 'fraction', unit: 'acres' }), prompt: 'How many acres are planted with maize?' },
+        ] };
+    }
+    case 'fraction-percent': {
+      const total = build.rng.pick([20, 25, 40, 50]);
+      const score = build.rng.int(Math.ceil(total * 0.4), total - 1);
+      const decimal = ratio(build.rng.int(30, 95), 100);
+      const pass = build.rng.pick([40, 50, 60, 75]);
+      const other = build.cast.person();
+      const first = score * 100 / total; const second = decimal.numerator * 100 / decimal.denominator;
+      return { title: `Test results in ${place}`, facts: [score, total, Number(decimalText(decimal)), pass],
+        situation: `Two S1 learners at a school in ${place} compare their mathematics test results. ${person.name} got ${score} out of ${total} marks. ${other.name}'s teacher wrote ${other.his} score as the decimal ${decimalText(decimal)}. The school's pass mark is ${pass}%.`,
+        parts: [
+          { body: task({ skill: 'fraction-percent', fraction: { numerator: score, denominator: total }, direction: 'fraction-to-percent' }), prompt: `Write ${person.name}'s score as a percentage.` },
+          { body: task({ skill: 'fraction-percent', fraction: decimal, direction: 'decimal-to-percent' }), prompt: `Write ${other.name}'s score as a percentage.` },
+          { body: task({ skill: 'fraction-percent', fraction: ratio(pass, 100), direction: 'percent-to-fraction' }), prompt: 'Write the pass mark as a fraction in its simplest form.' },
+          { body: { kind: 'open', assessmentGuide: `${person.name}: ${score}/${total} × 100 = ${decimalText(ratio(score * 100, total))}%. ${other.name}: ${decimalText(decimal)} × 100 = ${decimalText(ratio(decimal.numerator * 100, decimal.denominator))}%.\n${first === second ? 'They have the same score.' : `${first > second ? person.name : other.name} has the better score.`}\nPass mark ${pass}%: ${person.name} ${first >= pass ? 'passed' : 'did not pass'}; ${other.name} ${second >= pass ? 'passed' : 'did not pass'}.\nAward marks only when both scores are compared in the same form.` },
+            prompt: 'Who has the better score? Did each learner pass? Explain your answer.' },
+        ] };
+    }
+    case 'percentage-amount': {
+      const income = 20_000 * build.rng.int(5, 15 + build.level * 10);
+      const food = build.rng.pick([30, 40, 50]); const fees = build.rng.pick([15, 20, 25]);
+      const saved = 100 - food - fees;
+      return { title: `Planning a monthly income in ${place}`, facts: [income, food, fees],
+        situation: `${person.name} earns ${fmt(income)} shillings each month from a tailoring business in ${place}. ${he} makes a plan for the money. ${he} will spend ${food}% on food and ${fees}% on school fees. The rest will be saved in a village savings group.`,
+        parts: [
+          { body: task({ skill: 'percentage-amount', amount: income, percent: food, unit: 'shillings' }), prompt: 'How much money is planned for food?' },
+          { body: task({ skill: 'percentage-amount', amount: income, percent: fees, unit: 'shillings' }), prompt: 'How much money is planned for school fees?' },
+          { body: { kind: 'open', assessmentGuide: `Percentage saved = 100% − ${food}% − ${fees}% = ${saved}%.\nAmount saved = ${saved}/100 × ${fmt(income)} = ${fmt(income * saved / 100)} shillings.\nCheck: ${fmt(income * food / 100)} + ${fmt(income * fees / 100)} + ${fmt(income * saved / 100)} = ${fmt(income)} shillings.\nAccept subtracting parts (a) and (b) from the income.` },
+            prompt: 'What percentage of the income is saved, and how many shillings is that? Show how you checked your answer.' },
+        ] };
+    }
+    default: throw new Error(`No fractions builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const fractionsBuilder: TopicBuilder = {
+  guided, extended,
+  shortBody: (body) => body.kind === 'math-task' && body.task.skill === 'rational-calculation' ? { ...body, task: { ...body.task, unit: 'number' } } : body,
+};

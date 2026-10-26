@@ -1,5 +1,6 @@
 import type { QuestionKind } from './workbook.ts';
 import type { MathTask } from './math-tasks.ts';
+import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 
 /** Content routing keys only. Source titles, themes, terms and competencies come from the catalogue. */
 export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time'] as const;
@@ -50,7 +51,7 @@ export function isSupportedPracticeObjective(id: string): id is keyof typeof PRA
 export function practiceDefinition(id: string): PracticeDefinition | null { return isSupportedPracticeObjective(id) ? PRACTICE_DEFINITIONS[id] : null; }
 
 export function taskFitsOutcome(id: string, task: MathTask): boolean {
-  if (task.skill === 'business-case') return id === 'UG-LS-MATH-2019-S1-T3-BUS-B';
+  if (task.skill === 'business-case') return id === BLENDED_BUSINESS_OBJECTIVE;
   const definition = practiceDefinition(id);
   if (definition?.skill !== task.skill) return false;
   if (task.skill === 'number-property') return id.endsWith('INT-B') ? ['natural', 'whole', 'integer'].includes(task.property) : ['even', 'odd', 'prime', 'composite'].includes(task.property);

@@ -1,5 +1,7 @@
 import type { MathTask, PracticeDefinition, WorkbookDraft } from '@somapath/shared';
-import { scenario } from './scenarios.ts';
+import { skillNote, TOPIC_NOTES } from './topic-notes.ts';
+
+const BASES = 'A base tells us when to make a new group. In base five, five ones make one group of five, and five groups of five make one group of 25. In base ten, we make a new group each time we reach ten. A digit is one symbol in a number. Its place tells the size of the group it counts. The same number of objects can be written in different bases.';
 
 const EXPLANATIONS: Record<MathTask['skill'], string> = {
   'business-case': 'Use the same business record throughout the problem. Include every cost. Profit is sales minus total cost. Express profit as a percentage of total cost. Use calculations to support any advice about a buyer’s offer.',
@@ -21,12 +23,21 @@ const EXPLANATIONS: Record<MathTask['skill'], string> = {
   'elapsed-time': 'The 24-hour clock runs from 00:00 to 23:59. One hour has 60 minutes. For times on the same day, subtract the starting time from the finishing time. For a journey that crosses midnight, count to midnight first, then add the time after midnight. Write the time unit in the answer.',
 };
 
-export function buildLearningGuide(definition: PracticeDefinition, example: NonNullable<WorkbookDraft['guide']>['example'], seed: number): NonNullable<WorkbookDraft['guide']> {
-  const location = scenario(seed);
-  let explanation = definition.skill ? EXPLANATIONS[definition.skill] : definition.topicId === 'constructions'
-    ? 'Parallel lines are straight lines that stay the same distance apart and never meet. Perpendicular lines meet at a right angle, which is 90 degrees. Use a ruler for straight lines. A set square helps you draw a right angle. Mark the right angle with a small square. An adult checks the drawing and the labels.'
-    : 'Data are recorded facts or counts. These sample counts are fictional. A tally chart groups marks in fives. A bar chart uses separate bars with heights matching the counts. Label both axes and use a consistent scale. Collect your own non-personal object counts and check that your chart matches them. An adult checks the chart; there can be more than one correct scale or layout.';
+const KIND_EXPLANATIONS: Partial<Record<PracticeDefinition['kind'], string>> = {
+  'base-conversion': BASES, 'base-place-value': BASES, 'base-arithmetic': BASES, 'base-abacus': BASES,
+  'signed-integer': 'Integers are numbers without a fraction part, such as −2, −1, 0, 1 and 2. A plus or minus sign shows which side of zero a number is on. Positive numbers are above zero, such as money held or floors above ground. Negative numbers are below zero, such as money owed or floors below ground. On a number line, negative numbers are to the left of zero.',
+  'integer-expression': 'Integers are numbers without a fraction part. A negative number can show money paid out or a fall in temperature. When a calculation has several steps, work out brackets first. Next do multiplication and division, from left to right. Then do addition and subtraction, from left to right.',
+};
+
+export function buildLearningGuide(objectiveId: string, definition: PracticeDefinition, example: NonNullable<WorkbookDraft['guide']>['example'], story: string): NonNullable<WorkbookDraft['guide']> {
+  let explanation = definition.skill ? EXPLANATIONS[definition.skill] : KIND_EXPLANATIONS[definition.kind] ?? (definition.topicId === 'constructions'
+    ? 'Parallel lines are straight lines that stay the same distance apart and never meet. Perpendicular lines meet at a right angle, which is 90 degrees. Use a ruler for straight lines. A set square helps you draw a right angle. Mark the right angle with a small square. A teacher checks the drawing and the labels.'
+    : 'Data are recorded facts or counts. These sample counts are fictional. A tally chart groups marks in fives. A bar chart uses separate bars with heights matching the counts. Label both axes and use a consistent scale. Collect your own non-personal object counts and check that your chart matches them. A teacher checks the chart; there can be more than one correct scale or layout.');
   if (example.kind === 'math-task' && example.task.skill === 'rational-calculation' && example.task.format === 'decimal') explanation = 'Decimals show tenths, hundredths and smaller parts of a whole. When adding or subtracting, line up the decimal points. For multiplication, multiply the digits, then count the decimal places in both inputs. For division, multiply both numbers by the same power of ten until the divisor is a whole number. You can also convert terminating decimals to fractions, as the worked steps show. Keep the units: litres measure milk; bottles count containers.';
-  return { title: `${definition.label}: a story in ${location.place}`, context: example.prompt,
-    explanation, example: { ...example, id: 'worked-example-q', prompt: 'Work through this example using the numbers or diagram below.' } };
+  const topic = TOPIC_NOTES[definition.topicId];
+  const skill = skillNote(objectiveId, definition);
+  return { title: `${definition.label}: a worked example`, context: story,
+    explanation, example: { ...example, id: 'worked-example-q', prompt: 'Work through this example using the numbers or diagram below.' },
+    keyWords: topic.keyWords, startingPoint: topic.startingPoint, summary: topic.summary, teacherNote: topic.teacher,
+    ...(skill ? { steps: skill.steps, mistakes: skill.mistakes } : {}) };
 }

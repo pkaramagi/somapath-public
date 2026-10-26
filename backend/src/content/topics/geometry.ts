@@ -1,29 +1,211 @@
-import type { PracticeDefinition } from '@somapath/shared';
-import type { PreparedTask } from './numbers.ts';
-import type { PracticeContext } from '../types.ts';
-import { scenario } from '../scenarios.ts';
+import { bearingDegrees, linearEquationText, type MathTask } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from '../types.ts';
 
-export function buildGeometryTask(_context: PracticeContext, definition: PracticeDefinition, seed: number, index: number): PreparedTask {
-  const { person, place } = scenario(seed, Math.floor(index / 2));
-  switch (definition.skill) {
+const task = (value: MathTask): QuestionBody => ({ kind: 'math-task', task: value });
+const point = (value: readonly number[]) => `(${value.join(', ')})`;
+const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const;
+const DIRECTION_NAMES = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' } as const;
+const MIRRORS = { 'reflect-x': 'the x-axis', 'reflect-y': 'the y-axis', 'reflect-diagonal': 'the line y = x' } as const;
+const BEARING = 'A bearing is an angle measured clockwise from north. It is always written with three figures, such as 045°.';
+
+function gridPoint(build: Build): [number, number] {
+  const range = [4, 6, 7][build.level] ?? 6;
+  const value = () => { let n = 0; while (n === 0) n = build.rng.int(-range, range); return n; };
+  return build.level === 0 ? [Math.abs(value()), Math.abs(value())] : [value(), value()];
+}
+function linePoints(build: Build): { first: [number, number]; second: [number, number]; slope: number; intercept: number } {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const slope = build.rng.pick(build.level === 0 ? [1, 2] : [1, 2, 3, -1, -2]);
+    const intercept = build.rng.int(-3, 3);
+    const x1 = build.rng.int(-3, -1); const x2 = build.rng.int(1, 3);
+    const first: [number, number] = [x1, slope * x1 + intercept]; const second: [number, number] = [x2, slope * x2 + intercept];
+    if ([...first, ...second].every((value) => Math.abs(value) <= 8)) return { first, second, slope, intercept };
+  }
+  return { first: [-1, -1], second: [2, 5], slope: 2, intercept: 1 };
+}
+function triangleAngles(build: Build): [number, number] {
+  const first = build.rng.int(3, [9, 11, 13][build.level] ?? 11) * 5 + (build.level === 2 ? build.rng.int(0, 4) : 0);
+  const second = build.rng.int(4, Math.max(5, Math.floor((170 - first) / 5))) * 5 - (build.level === 2 ? build.rng.int(0, 3) : 0);
+  return first + second < 175 ? [first, second] : [50, 60];
+}
+
+type Setting = (person: Character, place: string) => string;
+/** Ten grid plans. Each names what the plan shows and what point P marks. */
+const GRID_PLANS: readonly { plan: Setting; feature: string }[] = [
+  { plan: (p, place) => `${p.name} is drawing a plan of a school compound in ${place} on a grid.`, feature: 'the flagpole' },
+  { plan: (p, place) => `${p.name} is drawing a plan of a market in ${place} on a grid.`, feature: 'the new water tap' },
+  { plan: (p, place) => `${p.name} is mapping a farm near ${place} on a grid.`, feature: 'the borehole' },
+  { plan: (p, place) => `${p.name} is drawing a seating plan for a hall in ${place} on a grid.`, feature: 'the head teacher’s chair' },
+  { plan: (p, place) => `${p.name} is drawing a plan of a health centre in ${place} on a grid.`, feature: 'the main gate' },
+  { plan: (p, place) => `${p.name} is designing a football pitch for a school in ${place} on a grid.`, feature: 'the centre spot' },
+  { plan: (p, place) => `${p.name} is drawing a map of a taxi park in ${place} on a grid.`, feature: 'the ticket office' },
+  { plan: (p, place) => `${p.name} is planning a tree nursery near ${place} on a grid.`, feature: 'the water tank' },
+  { plan: (p, place) => `${p.name} is drawing a plan of a church compound in ${place} on a grid.`, feature: 'the bell tower' },
+  { plan: (p, place) => `${p.name} is drawing a plan of a fish landing site near ${place} on a grid.`, feature: 'the cold room' },
+];
+/** Ten symmetrical designs for reflection. */
+const MIRROR_DESIGNS: readonly { design: Setting; object: string }[] = [
+  { design: (p, place) => `${p.name} is designing a garden for a hotel in ${place}.`, object: 'a flower bed' },
+  { design: (p, place) => `${p.name} is designing a kitenge pattern at a tailoring shop in ${place}.`, object: 'a star shape' },
+  { design: (p, place) => `${p.name} is painting a school badge for a school in ${place}.`, object: 'a small shield' },
+  { design: (p, place) => `${p.name} is planning the front of a new church in ${place}.`, object: 'a window' },
+  { design: (p, place) => `${p.name} is weaving a basket pattern in ${place}.`, object: 'a coloured square' },
+  { design: (p, place) => `${p.name} is laying tiles in a hotel lobby in ${place}.`, object: 'a dark tile' },
+  { design: (p, place) => `${p.name} is designing a signboard for a shop in ${place}.`, object: 'a light' },
+  { design: (p, place) => `${p.name} is arranging the mirrors in a hair salon in ${place}.`, object: 'a chair' },
+  { design: (p, place) => `${p.name} is drawing a butterfly for a science poster in ${place}.`, object: 'a spot on one wing' },
+  { design: (p, place) => `${p.name} is planning the plots on a farm near ${place}.`, object: 'a fruit tree' },
+];
+/** Ten journeys that start facing a direction from a fixed point. */
+const JOURNEYS: readonly ((p: Character, place: string, direction: string) => string)[] = [
+  (p, place, d) => `${p.name} rides a boda boda from the stage in ${place}. ${capitalise(p.he)} travels ${d} to deliver a parcel.`,
+  (p, place, d) => `${p.name} walks from the school gate in ${place} towards the market, which is to the ${d}.`,
+  (p, place, d) => `A fishing boat leaves the landing site near ${place} and sails ${d}. ${p.name} records the direction.`,
+  (p, place, d) => `${p.name} is a scout at a camp near ${place}. The next checkpoint is ${d} of the camp.`,
+  (p, place, d) => `${p.name} flies a small plane from the airstrip at ${place}. The pilot is told to fly ${d}.`,
+  (p, place, d) => `${p.name} is a surveyor in ${place}. A new borehole is ${d} of the health centre.`,
+  (p, place, d) => `${p.name} drives a lorry from the depot in ${place}. The next drop-off is to the ${d}.`,
+  (p, place, d) => `${p.name} takes cattle from the kraal near ${place} to graze ${d} of the kraal.`,
+  (p, place, d) => `${p.name} cycles from home in ${place} to visit a friend who lives to the ${d}.`,
+  (p, place, d) => `A ranger in a park near ${place}, ${p.name}, spots elephants to the ${d} of the camp.`,
+];
+/** Ten triangles in everyday things. */
+const TRIANGLES: readonly ((p: Character, place: string) => string)[] = [
+  (p, place) => `${p.name} is a carpenter in ${place}. ${capitalise(p.he)} makes a triangular frame for the roof of a classroom.`,
+  (p, place) => `${p.name} cuts a triangular piece of cloth for a flag at a school in ${place}.`,
+  (p, place) => `${p.name} builds a triangular support for a water tank in ${place}.`,
+  (p, place) => `${p.name} marks out a triangular flower bed in a garden in ${place}.`,
+  (p, place) => `${p.name} draws a triangular road sign for a road in ${place}.`,
+  (p, place) => `${p.name} is a welder in ${place} making a triangular bracket for a shelf.`,
+  (p, place) => `${p.name} makes a triangular kite for a children's day in ${place}.`,
+  (p, place) => `${p.name} measures a triangular plot of land near ${place}.`,
+  (p, place) => `${p.name} props a ladder against a wall in ${place}; the ladder, wall and ground make a triangle.`,
+  (p, place) => `${p.name} designs a triangular roof for a bus shelter in ${place}.`,
+];
+/** Ten straight features drawn on a grid plan. */
+const STRAIGHT_LINES: readonly ((p: Character, place: string) => string)[] = [
+  (p, place) => `${p.name} is planning a straight path across a farm near ${place}.`,
+  (p, place) => `${p.name} is drawing a straight water pipe on a plan of ${place}.`,
+  (p, place) => `${p.name} is planning a straight fence across a school field in ${place}.`,
+  (p, place) => `${p.name} is drawing a straight power line on a map of ${place}.`,
+  (p, place) => `${p.name} is marking a straight running track at a stadium in ${place}.`,
+  (p, place) => `${p.name} is planning a straight drainage channel in ${place}.`,
+  (p, place) => `${p.name} is drawing a straight road on a town plan of ${place}.`,
+  (p, place) => `${p.name} is laying a straight row of paving stones in ${place}.`,
+  (p, place) => `${p.name} is planning a straight irrigation channel on a farm near ${place}.`,
+  (p, place) => `${p.name} is drawing the straight edge of a new car park in ${place}.`,
+];
+
+function guided(build: Build, index: number): GuidedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
     case 'coordinate-point': {
-      const point: [number, number] = [1 + seed % 5, (index % 2 === 0 ? 1 : -1) * (1 + (seed + index) % 5)];
-      const operation = definition.topicId === 'reflection' ? (['reflect-x', 'reflect-y', 'reflect-diagonal'] as const)[(seed + index) % 3] ?? 'reflect-x' : index % 2 === 0 ? 'read' : 'plot';
-      return { task: { skill: 'coordinate-point', point, operation }, prompt: `${person} is drawing a tile pattern for a room in ${place}. The grid below is a plan of the pattern. Each small square is one grid unit. ${definition.topicId === 'reflection' ? 'P marks a corner of a tile. Make a mirror image of this point using the line named below. Write the coordinates of the new point.' : operation === 'read' ? 'P marks a corner of a tile. Find its position on the grid. Write the horizontal x-number first, then the vertical y-number.' : 'Add the corner P using the coordinates given below. Start where the axes cross, move across first, then move up or down. Mark the point and label it P.'}` };
+      const at = gridPoint(build);
+      if (build.definition.topicId === 'reflection') {
+        const operation = (['reflect-x', 'reflect-y', 'reflect-diagonal'] as const)[index % (build.level === 0 ? 2 : 3)] ?? 'reflect-x';
+        const { design, object } = pickFrame(build, 'reflection', MIRROR_DESIGNS);
+        return { body: task({ skill: 'coordinate-point', point: at, operation }), story: `${design(person, place)} The design is drawn on a grid, and ${object} is at point P. The design must be symmetrical about ${MIRRORS[operation]}, which acts as a mirror line. Each point and its image are the same distance from the mirror line. Find the coordinates of the image of P.` };
+      }
+      const operation = index % 2 === 0 ? 'read' : 'plot';
+      const { plan, feature } = pickFrame(build, 'grid-plan', GRID_PLANS);
+      return { body: task({ skill: 'coordinate-point', point: at, operation }), story: operation === 'read'
+        ? `${plan(person, place)} Each small square is one unit. Point P marks ${feature}. Write down the coordinates of P. Write the x-coordinate, across, first and the y-coordinate, up or down, second.`
+        : `${plan(person, place)} ${capitalise(feature)} will be at the point ${point(at)}. Start at the origin, where the axes cross. Move across for the x-coordinate, then up or down for the y-coordinate. Plot the point and label it P.` };
     }
     case 'bearing': {
-      const direction = (['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'] as const)[(seed + index) % 8] ?? 'E';
-      const names = { N: 'north', NE: 'north-east', E: 'east', SE: 'south-east', S: 'south', SW: 'south-west', W: 'west', NW: 'north-west' };
-      return { task: { skill: 'bearing', direction }, prompt: `${person} uses a practice map of a neighbourhood in ${place}. On this map, a shop is ${names[direction]} (${direction}) of the starting point. ${person} needs to describe this direction as a bearing in degrees. Start facing north and turn clockwise, in the direction the hands of a clock move. What is the shop's three-figure bearing? The map is made for this exercise.` };
+      const direction = DIRECTIONS[(index + build.rng.int(0, 7)) % 8] ?? 'E';
+      return { body: task({ skill: 'bearing', direction }), story: `${pickFrame(build, 'bearing', JOURNEYS)(person, place, DIRECTION_NAMES[direction])} ${BEARING} What is the bearing of this direction?` };
     }
     case 'missing-angle': {
-      const first = 30 + seed % 5 * 10; const second = 40 + index % 4 * 10;
-      return { task: { skill: 'missing-angle', first, second }, prompt: `${person} is making a triangular support for a market stall in ${place}. The support has three inside angles. The measurements of two angles are ${first} degrees and ${second} degrees. The last angle has not been measured. Use the angle rule for a triangle to find this missing angle. Show your calculation and give the answer in degrees.` };
+      const [first, second] = triangleAngles(build);
+      return { body: task({ skill: 'missing-angle', first, second }), story: `${pickFrame(build, 'triangle', TRIANGLES)(person, place)} Two of its angles measure ${first}° and ${second}°. The three angles inside any triangle add up to 180°. Find the size of the third angle.` };
     }
     case 'line-equation': {
-      const slope = 1 + seed % 2; const intercept = seed % 3 - 1;
-      return { task: { skill: 'line-equation', first: [-2, -2 * slope + intercept], second: [2, 2 * slope + intercept] }, prompt: `${person} is drawing a plan for a straight path in ${place}. The plan uses a coordinate grid. Points A and B, given below, are on the path. Find an equation that describes this straight line. First find the gradient, which tells how steep the line is. Then find where the line crosses the y-axis. Show how you use both values to write the equation.` };
+      const { first, second } = linePoints(build);
+      return { body: task({ skill: 'line-equation', first, second }), story: `${pickFrame(build, 'line', STRAIGHT_LINES)(person, place)} On the grid plan, it passes through A ${point(first)} and B ${point(second)}. The equation of a straight line can be written as y = mx + c. Here m is the gradient, which tells how steep the line is, and c is where the line crosses the y-axis. Find the equation of the line.` };
     }
-    default: throw new Error(`No geometry task builder for ${definition.skill}.`);
+    default: throw new Error(`No geometry builder for ${build.definition.skill ?? 'this skill'}.`);
   }
 }
+
+function extended(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'coordinate-point': {
+      const lamp = gridPoint(build);
+      if (build.definition.topicId === 'reflection') {
+        const [x, y] = lamp;
+        return { title: `A symmetrical garden in ${place}`, facts: lamp.map(Math.abs),
+          situation: `${person.name} is designing a garden for a hotel in ${place}. The plan is drawn on a grid. A lamp stands at P ${point(lamp)}. The owner wants the garden to be symmetrical, so more lamps will be placed as mirror images of P.`,
+          parts: [
+            { body: task({ skill: 'coordinate-point', point: lamp, operation: 'reflect-x' }), prompt: 'A second lamp is the image of P after a reflection in the x-axis. Write down its coordinates.' },
+            { body: task({ skill: 'coordinate-point', point: lamp, operation: 'reflect-y' }), prompt: 'A third lamp is the image of P after a reflection in the y-axis. Write down its coordinates.' },
+            { body: { kind: 'open', assessmentGuide: `Reflect P ${point(lamp)} in the x-axis: (${x}, ${-y}). Then reflect that image in the y-axis: (${-x}, ${-y}).\nThe fourth lamp is at (${-x}, ${-y}).\nBoth coordinates change sign. This is the same as a half turn (rotation of 180°) about the origin. Award marks for each reflection and a correct description.` },
+              prompt: 'A fourth lamp is placed by reflecting the second lamp in the y-axis. Where is the fourth lamp? Describe how its position is related to P.' },
+          ] };
+      }
+      let tank = gridPoint(build);
+      while (tank[0] === lamp[0] && tank[1] === lamp[1]) tank = gridPoint(build);
+      const dx = tank[0] - lamp[0]; const dy = tank[1] - lamp[1];
+      return { title: `Planning a health centre in ${place}`, facts: tank.map(Math.abs),
+        situation: `${person.name} draws a plan of a new health centre in ${place} on a grid. Each small square is 10 metres. The gate is marked P on the grid in part (a). The builders will put the water tank at the point ${point(tank)}.`,
+        parts: [
+          { body: task({ skill: 'coordinate-point', point: lamp, operation: 'read' }), prompt: 'Write down the coordinates of the gate, P.' },
+          { body: task({ skill: 'coordinate-point', point: tank, operation: 'plot' }), prompt: `On the grid in part (b), plot the water tank. Label it P.` },
+          { body: { kind: 'open', assessmentGuide: `Gate ${point(lamp)}; tank ${point(tank)}.\nAcross: ${tank[0]} − (${lamp[0]}) = ${dx} units, so ${Math.abs(dx)} ${dx >= 0 ? 'to the right' : 'to the left'} = ${Math.abs(dx) * 10} metres.\nUp or down: ${tank[1]} − (${lamp[1]}) = ${dy} units, so ${Math.abs(dy)} ${dy >= 0 ? 'up' : 'down'} = ${Math.abs(dy) * 10} metres.\nAccept the moves in either order.` },
+            prompt: 'Describe how a worker can walk from the gate to the water tank, moving only along the grid lines. Give the distances in metres.' },
+        ] };
+    }
+    case 'bearing': {
+      const picks = new Set<typeof DIRECTIONS[number]>();
+      while (picks.size < 3) picks.add(build.rng.pick(DIRECTIONS));
+      const [market, school, clinic] = [...picks] as [typeof DIRECTIONS[number], typeof DIRECTIONS[number], typeof DIRECTIONS[number]];
+      const back = (bearingDegrees(market) + 180) % 360;
+      return { title: `Boda boda trips in ${place}`, facts: [],
+        situation: `${person.name} is a boda boda rider at a stage in ${place}. From the stage, the market is to the ${DIRECTION_NAMES[market]}, the school is to the ${DIRECTION_NAMES[school]} and the clinic is to the ${DIRECTION_NAMES[clinic]}. ${BEARING}`,
+        parts: [
+          { body: task({ skill: 'bearing', direction: market }), prompt: 'Find the bearing of the market from the stage.' },
+          { body: task({ skill: 'bearing', direction: school }), prompt: 'Find the bearing of the school from the stage.' },
+          { body: task({ skill: 'bearing', direction: clinic }), prompt: 'Find the bearing of the clinic from the stage.' },
+          { body: { kind: 'open', assessmentGuide: `Bearing of the market from the stage: ${String(bearingDegrees(market)).padStart(3, '0')}°.\nThe return journey points the opposite way, so add or subtract 180°.\n${bearingDegrees(market)}° ${bearingDegrees(market) < 180 ? '+' : '−'} 180° = ${String(back).padStart(3, '0')}°.\nAward marks for the reason, the calculation and three figures.` },
+            prompt: `After the delivery, ${person.name} rides from the market back to the stage. Find the bearing of the stage from the market. Explain your answer.` },
+        ] };
+    }
+    case 'missing-angle': {
+      const apex = build.rng.int(4, 14) * 5 + (build.level === 2 ? 2 : 0);
+      const base = (180 - apex) / 2;
+      const [c, d] = triangleAngles(build);
+      const isosceles = Number.isInteger(base);
+      const [a, b] = isosceles ? [apex, base] : [apex, 180 - apex - 70];
+      const third = 180 - a - b;
+      return { title: `A roof truss in ${place}`, facts: [a, b, c, d],
+        situation: `${person.name} is a carpenter in ${place}. ${capitalise(person.he)} is making two triangular frames for the roof of a new classroom. In triangle ABC, angle A is ${a}° and angle B is ${b}°. In triangle PQR, angle P is ${c}° and angle Q is ${d}°.`,
+        parts: [
+          { body: task({ skill: 'missing-angle', first: a, second: b }), prompt: 'Find angle C in triangle ABC.' },
+          { body: task({ skill: 'missing-angle', first: c, second: d }), prompt: 'Find angle R in triangle PQR.' },
+          { body: { kind: 'open', assessmentGuide: `Triangle ABC has angles ${a}°, ${b}° and ${third}°.\n${b === third ? `Two angles are equal (${b}°), so triangle ABC is isosceles. The sides opposite the equal angles are equal.` : 'No two angles are equal, so triangle ABC is not isosceles.'}\nAward marks for using the angles from part (a) and for a correct reason.` },
+            prompt: 'Is triangle ABC an isosceles triangle? Give a reason for your answer.' },
+        ] };
+    }
+    case 'line-equation': {
+      const road = linePoints(build); let path = linePoints(build);
+      for (let attempt = 0; attempt < 20 && path.slope === road.slope && path.intercept === road.intercept; attempt++) path = linePoints(build);
+      const market: [number, number] = build.rng.chance(0.5) ? [road.second[0] + 1, road.slope * (road.second[0] + 1) + road.intercept] : [road.second[0] + 1, road.slope * (road.second[0] + 1) + road.intercept + 1];
+      const onRoad = market[1] === road.slope * market[0] + road.intercept;
+      const facts = [...road.first, ...road.second, ...path.first, ...path.second].map(Math.abs);
+      return { title: `Roads on a map of ${place}`, facts,
+        situation: `A map of part of ${place} is drawn on a grid. A new road passes through the school at A ${point(road.first)} and the health centre at B ${point(road.second)}. The market is at M ${point(market)}. A footpath passes through C ${point(path.first)} and D ${point(path.second)}.`,
+        parts: [
+          { body: task({ skill: 'line-equation', first: road.first, second: road.second }), prompt: 'Find the equation of the road.' },
+          { body: { kind: 'open', assessmentGuide: `Road: ${linearEquationText(road.slope, road.intercept)}.\nSubstitute x = ${market[0]}: y = ${road.slope} × ${market[0]} + (${road.intercept}) = ${road.slope * market[0] + road.intercept}.\nThe market has y = ${market[1]}, so the road ${onRoad ? 'passes' : 'does not pass'} through the market.\nAward marks for substitution, the comparison and the conclusion.` },
+            prompt: 'Does the road pass through the market? Show how you decide.' },
+          { body: task({ skill: 'line-equation', first: path.first, second: path.second }), prompt: 'Find the equation of the footpath.' },
+        ] };
+    }
+    default: throw new Error(`No geometry builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const geometryBuilder: TopicBuilder = { guided, extended };

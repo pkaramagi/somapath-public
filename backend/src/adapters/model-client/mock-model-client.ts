@@ -7,7 +7,7 @@ export function createMockModelClient(): ModelClient {
     async generateWorkbookDraft(input) {
       return {
         provider: 'mock', raw: input.preparedDraft,
-        meta: { model: 's1-prepared-practice-v4', durationMs: 0 },
+        meta: { model: 's1-prepared-sections-v5', durationMs: 0 },
       };
     },
   };

@@ -1,6 +1,6 @@
 ---
 name: curriculum-grounding
-description: Keep workbook generation tied to a verified Uganda ECD and Primary 1–3 curriculum objective dataset.
+description: Keep workbook generation tied to a verified curriculum objective dataset (current scope: Uganda lower secondary S1 mathematics; see AGENTS.md).
 ---
 
 # Curriculum Grounding Skill

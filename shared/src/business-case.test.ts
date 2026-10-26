@@ -26,9 +26,9 @@ describe('linked business assessment', () => {
     expect(['total-cost', 'planned-profit', 'decision'].map((part) => businessCaseMarks({ ...task, part: part as typeof task.part | 'total-cost' | 'decision' })).reduce((sum, marks) => sum + marks, 0)).toBe(10);
     const context = businessCaseStory({ person: 'Akello', place: 'Arua', values });
     const question = { id: 'part-b', kind: 'math-task', task, prompt: 'Find and express the profit as a percentage.', expectedAnswer: '20' } as const;
-    const plain = copyQuestionContent(question, { format: 'plain', includeWorking: false, context });
+    const plain = copyQuestionContent(question, { format: 'plain', includeWorking: false, context, label: '(b)', section: 'extended' });
     expect(plain).toContain('Akello'); expect(plain).toContain('40,000 shillings per bag');
     expect(plain).toContain('(b)'); expect(plain).not.toContain('Answer:');
-    expect(copyQuestionContent(question, { format: 'plain', includeWorking: true, context })).toContain('Draft scoring guide');
+    expect(copyQuestionContent(question, { format: 'plain', includeWorking: true, context, label: '(b)', section: 'extended' })).toContain('Proposed scoring (3 marks)');
   });
 });

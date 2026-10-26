@@ -10,9 +10,26 @@ The curriculum catalogue is the source of truth for exact objectives and source 
 
 The interface filters topics by term and theme and displays the exact topic competency separately from the specific outcome. Navigation follows the programme planner. Differing detailed headings/themes/periods remain visible with both page references. One catalogue response loads objectives, topics and themes, avoiding an extra metadata request.
 
-The content layer in backend/src/content prepares the learning guide, structured questions, units, expected answers, titles and fictional scenarios. Its registry selects reusable number, geometry, algebra and everyday-maths builders. The existing Number Bases and directed-integer builders live here too. A shared scenario library varies names and places across Uganda. Real locations are settings; invented maps and journeys do not claim actual geography.
+## Workbook sections (NCDC style)
 
-One provider interface receives this prepared plan and the source-backed theme/competency context. Mock mode returns the plan without a network call. Meta mode rewrites only the question prompts in simple English, using schema-constrained JSON. Stories may use up to 800 characters to explain who, where, what each quantity means and what to find. Shared content limits apply to the model schema, workbook parser and editor. Worked solutions are derived locally from structured questions; they include intermediate calculations, conversions, simplification, units and checks. Answer-key activities start on separate pages and full solutions can continue across pages. It cannot change the mathematical fields, expected answers, title, IDs, guide or curriculum metadata. Unknown properties, incorrect IDs, changed numeric quantities/units, or missing required fictional names/places cause rejection. No answer repair or silent fallback occurs. Human review still checks meaning: text guards cannot prove that an explanation or story is educationally correct.
+A workbook is built from a section plan (`sections` in the generate request), following the NCDC S1/S2 sample assessment items and the S1 prototype teacher guide. See [the question-style review](curriculum/S1-QUESTION-STYLE-REVIEW.md).
+
+| Section | Activity ID | What it holds | Marks |
+|---|---|---|---|
+| Guided practice | `guided` | Teaching stories that may explain the method, plus the printed maths line | None |
+| Short-response items | `short` | One exam-style sentence per item, generated from the checked data (`shared/src/item-text.ts`) | 2–3 per item |
+| Extended response | `extended-1`, `extended-2` | One shared `situation`, 2–4 linked parts (a)(b)(c), and `facts`: the numbers the checked parts depend on | 3–4 per part |
+| Situation of Integration | `integration` | Scenario, Support, Resources and Task, with a C1–C4 rubric (3/3/3/1) | 10 |
+
+Marks are derived from the checked question every time they are shown (`shared/src/scoring.ts`), so they cannot drift from the answers. They are labelled as proposals, not an official marking scheme. The integration rubric keeps the teacher guide's criteria and marks; its indicators are authored.
+
+`checkWorkbook` adds section rules to the maths checks: section structure, rubric marks, situation `facts` still present after edits or rewording (`SITUATION_CHANGED`), short items still containing their checked numbers (`ITEM_TEXT_CHANGED`), repeated or trivial items (errors), and method hints in assessment wording (`METHOD_HINT`, a warning). Practice items are compared for duplicates across guided and short sections; linked parts only within their own item, because a small task space such as eight compass directions would otherwise run out.
+
+## Curriculum, content and providers
+
+The content layer in backend/src/content prepares the learning guide, structured questions, units, expected answers, titles and fictional scenarios. `registry.ts` assembles the sections from one `TopicBuilder` per topic family (`topics/*.ts`): each supplies guided items and one extended item; `integration.ts` supplies a Situation of Integration per skill. A seeded generator (`random.ts`) makes a draft reproducible from its variation, and the registry retries until every item is distinct and non-trivial. `characters.ts` pairs each fictional name with its pronouns and varies names and places across Uganda. Real locations are settings; invented maps and journeys do not claim actual geography.
+
+One provider interface receives this prepared plan and the source-backed theme/competency context. Mock mode returns the plan without a network call. Meta mode rewords only teaching passages: guided stories, extended situations and integration scenarios. Short items, part questions, support, resources and tasks stay as fixed exam wording, and a plan with no passages makes no paid request. The model returns `{ passages: [{ id, text }] }` through schema-constrained JSON. Unknown properties, wrong IDs, changed numbers or units, missing names or places, and new method hints in assessment passages cause rejection. No answer repair or silent fallback occurs. Worked solutions are derived locally from structured questions. Human review still checks meaning: text guards cannot prove that a story is educationally correct.
 
 ## Mathematical notation and copying
 
@@ -46,19 +63,25 @@ Open tasks carry bounded construction or chart data plus assessment guidance. Th
 
 ## Loading, editing and recovery
 
-The session reducer retains the previous workbook until a new draft succeeds. Whole-workbook generation shows an accessible learning-guide and activity skeleton; single-activity regeneration shows a skeleton for that activity. Skeletons report actual elapsed time, use no fake percentage and respect reduced-motion preferences. Failed/cancelled generation retains the previous edits.
+The studio is three steps under one context bar (country, class, topic, outcome and a Demo or AI marker):
 
-The default is two activities, with two questions each. Teachers can choose one through four. Regeneration replaces one complete activity, including its title, preserves other edits and supports undo. Edits invalidate review. Provider changes do not relabel saved drafts; regeneration across provider modes is blocked. Browser session storage is parsed through the shared schema. Existing Number Bases and integer drafts remain readable.
+1. **Choose** (`features/curriculum/ChooseStep.tsx`): searchable topics grouped by term with readiness counts, outcome cards in syllabus wording, the section plan and difficulty, and Generate with its status and any error in place. Choosing another outcome does not discard the current draft.
+2. **Review and edit** (`features/workbook/ReviewStep.tsx`, `ActivityCard.tsx`): the draft as sections, the official outcome beside it, a "Show answers and marking" switch, and per-section Edit (Save/Cancel), New version (with Undo on that card), Show original and Restore original. The learning guide is folded into "Learn the idea". A sticky bar counts items to fix and links to the first one.
+3. **Export** (`features/export/ExportStep.tsx`): a checklist (maths checks, teacher notes to acknowledge, review sign-off), previews of both PDFs and two downloads. Every disabled control says why.
+
+The session reducer retains the previous workbook until a new draft succeeds and keeps the generated original for comparison and restore. Edits clear the review sign-off and the page says so. Replacing an edited draft asks first, in an in-page dialog. Regenerating one section sends the draft's own plan with `focus: <activity id>`; the server prepares the same plan and returns only that activity, with stable IDs. Provider changes do not relabel saved drafts; regeneration across provider modes is blocked. Drafts are saved in `localStorage` under a versioned key (`somapath-s1-workbook-v2`) and parsed through the shared schema; drafts from before the section redesign are not loaded. `lib/errors.ts` turns error codes into plain messages; provider text is never shown.
 
 ## Speed and cost controls
 
-Meta receives only selected context and concise prompts, not an instruction block for every topic or the full syllabus. It returns wording rather than solving and serializing the full mathematics. Reasoning defaults to minimal; completion tokens are capped by activity count and the configured ceiling. Automatic transient retries default to zero; explicit configuration permits at most two within one total deadline. Long Retry-After waits are returned to the user. Completion response size is bounded at 256 KiB.
+Meta receives only selected context and concise prompts, not an instruction block for every topic or the full syllabus. It returns wording rather than solving and serializing the full mathematics. Reasoning defaults to minimal; completion tokens are capped at 400 + 450 per passage and the configured ceiling. Automatic transient retries default to zero; explicit configuration permits at most two within one total deadline. Long Retry-After waits are returned to the user. Completion response size is bounded at 256 KiB.
 
 These are latency-oriented design changes, not a measured speed guarantee. No paid call or live latency benchmark was made during the 14-topic expansion, as requested. Earlier 8-10 second smoke calls used the previous full-question generation protocol. See [Meta setup and verification](meta-api.md). Limits do not enforce the account's dollar balance.
 
 ## API and print
 
-GET /api/health reports provider and prompt version without secrets. GET /api/objectives returns verified country-specific records. POST /api/workbooks/generate returns a checked draft. POST /api/workbooks/preview returns the actual unreviewed student PDF. POST /api/workbooks/export requires human review and returns either the student or answer-key PDF, never both together.
+GET /api/health reports provider and prompt version without secrets. GET /api/objectives returns verified country-specific records. POST /api/workbooks/generate returns a checked draft. POST /api/workbooks/preview returns the actual unreviewed student PDF, or the answer key when `kind` is `answer-key`. POST /api/workbooks/export requires human review and returns either the student or answer-key PDF, never both together.
+
+The student PDF opens with the learning guide, then the sections with headings ("Section A: Guided practice"), marks in the margin, boxed situations and writing space; it never contains answers. The answer key adds full working, a proposed marking table per question and the integration rubric. The renderer is split into `pdf/diagrams.tsx`, `pdf/sections.tsx` and the document in `react-pdf-renderer.tsx`; `activityMathTexts` lists every text typeset as maths so each expression is prepared once.
 
 The browser preview uses the server-rendered A4 document. Source context is resolved from the server repository by objective ID at generation and again at preview/export. It is not copied into the editable workbook, so legacy drafts keep their content and clients cannot forge the printed official context. Guides and keys include the exact topic competency; page footers retain theme, term and topic. Source discrepancies print with both claims and references. Larger bottom margins reserve room for the extra footer context.
 

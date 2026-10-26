@@ -2,7 +2,7 @@ import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
-import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording } from './workbook-prompt.ts';
+import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_RETRY_WAIT_MS = 10_000;
@@ -64,6 +64,8 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
   return {
     provider: 'meta',
     async generateWorkbookDraft(input, options) {
+      // Short-response items are fixed exam wording; with no passages there is nothing to reword.
+      if (!passagesFor(input.preparedDraft).length) return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: 0 } };
       const schema = buildPracticeSchema(input);
       const started = Date.now();
       const timeout = AbortSignal.timeout(config.timeoutMs);
@@ -71,7 +73,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       const body = JSON.stringify({
         model: config.modelId, messages: buildWorkbookMessages(input), stream: false,
         reasoning_effort: config.reasoningEffort,
-        max_completion_tokens: Math.min(config.maxOutputTokens, 700 + input.activityCount * 700),
+        max_completion_tokens: Math.min(config.maxOutputTokens, 400 + passagesFor(input.preparedDraft).length * 450),
         response_format: { type: 'json_schema', json_schema: {
           name: 'workbook_practice', schema: z.toJSONSchema(schema, { target: 'draft-7' }),
         } },
@@ -102,7 +104,8 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
           let raw: unknown;
           try { raw = JSON.parse(choice.message.content) as unknown; }
           catch { throw new ModelClientError('malformed', 'Meta returned invalid practice JSON.'); }
-          return { provider: 'meta', raw: applyPracticeWording(input, raw), meta: { model: config.modelId, durationMs: Date.now() - started } };
+          const { draft, kept } = applyPracticeWording(input, raw);
+          return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs: Date.now() - started, kept } };
         }
       } catch (error) {
         if (options?.signal?.aborted) throw options.signal.reason;

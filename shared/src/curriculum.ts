@@ -140,3 +140,16 @@ export const ListObjectivesResponseSchema = z.strictObject({
 });
 export type CurriculumCatalogue = z.infer<typeof ListObjectivesResponseSchema>;
 export type ListObjectivesResponse = z.infer<typeof ListObjectivesResponseSchema>;
+
+/**
+ * Length of one teaching period. Confirmed by the project owner on 2026-10-27; the supplied
+ * mainstream syllabus gives planned periods per topic but does not state their length.
+ */
+export const PERIOD_MINUTES = 40;
+/** "15 periods (10 hours)", from the syllabus planner's period count. */
+export function periodTimeText(periods: number): string {
+  const minutes = periods * PERIOD_MINUTES;
+  const hours = Math.floor(minutes / 60); const rest = minutes % 60;
+  const time = `${hours} ${hours === 1 ? 'hour' : 'hours'}${rest ? ` ${rest} minutes` : ''}`;
+  return `${periods} ${periods === 1 ? 'period' : 'periods'} (${time})`;
+}

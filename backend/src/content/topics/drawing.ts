@@ -1,0 +1,132 @@
+import { quantityText, type OpenVisual } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from '../types.ts';
+
+const PARALLEL_GUIDE = 'Method: Draw a straight line with a ruler and label it AB. Use a set square and ruler to draw a second line in the same direction, at the stated distance from AB. Label it CD. Measure the distance between the lines at two or more points; it must stay the same. The lines must not meet when extended. Accept horizontal, vertical or sloping lines. Assess the method, straightness, equal spacing and labels.';
+const PERPENDICULAR_GUIDE = 'Method: Draw a straight line with a ruler and label it AB. Place a set square with one edge along AB. Draw along its right-angle edge to make CD meet AB. Mark the right angle with a small square. Check the angle with a protractor: it must be 90°. Other correct methods, such as a compass construction, are acceptable. Assess the steps, straight lines, angle, labels and right-angle mark.';
+
+function chartRows(build: Build, labels: readonly string[]): { label: string; count: number }[] {
+  return labels.map((label) => ({ label, count: build.rng.int(2, [10, 15, 20][build.level] ?? 15) }));
+}
+function chartGuide(rows: readonly { label: string; count: number }[], unit: Extract<OpenVisual, { kind: 'data-chart' }>['unit']): string {
+  return `Counts: ${rows.map((row) => `${row.label}: ${quantityText(row.count, unit)}`).join('; ')}.\nTally: groups of five are four strokes crossed by a fifth, then single strokes for the rest.\nBar chart: label both axes, use equal steps starting at zero, draw bars of equal width with gaps, and make each height match its count.\nAccept other correct scales. Assess the recording, tally groups, scale, labels and heights.`;
+}
+
+type Unit = Extract<OpenVisual, { kind: 'data-chart' }>['unit'];
+interface Dataset { labels: string[]; unit: Unit; category: string; countLabel: string; title: string; story: (person: Character, place: string) => string }
+
+/** Ten different things to count, so data stories in one draft never repeat a setting. */
+const DATASETS: readonly Dataset[] = [
+  { labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], unit: 'bags', category: 'Day', countLabel: 'Bags sold', title: 'bags of maize sold each day at a shop',
+    story: (person, place) => `${person.name} sells maize at a shop in ${place}. ${capitalise(person.he)} wants to know which day is busiest, so ${person.he} writes down the number of bags sold each day. The table below shows the counts.` },
+  { labels: ['Soda', 'Water', 'Juice', 'Milk'], unit: 'bottles', category: 'Drink', countLabel: 'Bottles sold', title: 'bottles of drinks sold at a school canteen',
+    story: (person, place) => `${person.name} runs the canteen at a secondary school in ${place}. Before ordering new stock, ${person.he} counts how many bottles of each drink were sold in one week. The table below shows the counts.` },
+  { labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], unit: 'books', category: 'Day', countLabel: 'Books borrowed', title: 'books borrowed from a school library each day',
+    story: (person, place) => `${person.name} is the librarian at a school in ${place}. The school wants to know when the library is most used, so ${person.he} records the number of books borrowed each day. The table below shows the counts.` },
+  { labels: ['S1 East', 'S1 West', 'S1 North', 'S1 South'], unit: 'seedlings', category: 'Class', countLabel: 'Seedlings planted', title: 'seedlings planted by each S1 class',
+    story: (person, place) => `The environment club at a school in ${place} runs a tree-planting week. ${person.name}, the club secretary, records how many seedlings each S1 class plants. The table below shows the counts.` },
+  { labels: ['January', 'February', 'March', 'April'], unit: 'number', category: 'Month', countLabel: 'Rainy days', title: 'rainy days recorded each month at a weather station',
+    story: (person, place) => `${person.name} looks after a small weather station at a farm school near ${place}. Farmers want to know when the rains come, so ${person.he} records the number of rainy days in each month. The table below shows the counts.` },
+  { labels: ['Beans', 'Groundnuts', 'Rice', 'Millet'], unit: 'kilograms', category: 'Grain', countLabel: 'Kilograms sold', title: 'kilograms of grain sold at a market stall in one day',
+    story: (person, place) => `${person.name} sells grain at a market stall in ${place}. At the end of one day, ${person.he} works out how many kilograms of each grain were sold. The table below shows the amounts.` },
+  { labels: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], unit: 'litres', category: 'Day', countLabel: 'Litres collected', title: 'litres of milk collected each day at a dairy',
+    story: (person, place) => `${person.name} receives milk from farmers at a dairy collection centre near ${place}. ${capitalise(person.he)} records the litres collected each day to plan the cooling. The table below shows the amounts.` },
+  { labels: ['S1', 'S2', 'S3', 'S4'], unit: 'packets', category: 'Class', countLabel: 'Packets used', title: 'packets of chalk used by each class in a term',
+    story: (person, place) => `${person.name} keeps the stores at a school in ${place}. To order enough chalk, ${person.he} records how many packets each class used last term. The table below shows the counts.` },
+  { labels: ['Lions', 'Eagles', 'Cranes', 'Leopards'], unit: 'number', category: 'House team', countLabel: 'Goals scored', title: 'goals scored by each team in a school tournament',
+    story: (person, place) => `${person.name} is the games captain at a school in ${place}. After the inter-house football tournament, ${person.he} records the goals each house team scored. The table below shows the counts.` },
+  { labels: ['English', 'Maths', 'Science', 'History'], unit: 'books', category: 'Subject', countLabel: 'Textbooks sold', title: 'textbooks sold for each subject at a bookshop',
+    story: (person, place) => `${person.name} works at a bookshop in ${place}. At the start of term, ${person.he} records how many textbooks were sold for each subject. The table below shows the counts.` },
+];
+
+const PARALLEL_FRAMES: readonly ((person: Character, place: string) => string)[] = [
+  (person, place) => `${person.name} is marking out a straight footpath at a school in ${place}. The two edges of the path must be parallel.`,
+  (person, place) => `${person.name} is drawing a plan of the railway line near ${place}. The two rails must stay the same distance apart all the way.`,
+  (person, place) => `${person.name} is ruling lines in a new exercise book for a class in ${place}. Each line must be parallel to the one above it.`,
+  (person, place) => `${person.name} is painting the lines of a netball court at a school in ${place}. The two long sides must be parallel.`,
+  (person, place) => `${person.name} is designing a ladder for a carpenter in ${place}. The two side rails must be parallel.`,
+  (person, place) => `${person.name} is planning two rows of bean plants in a garden near ${place}. The rows must stay the same distance apart.`,
+  (person, place) => `${person.name} is drawing the edges of a straight road for a map of ${place}. The two edges of the road must be parallel.`,
+  (person, place) => `${person.name} is making a window frame at a workshop in ${place}. The top and bottom pieces must be parallel.`,
+  (person, place) => `${person.name} is marking parking bays at a taxi stage in ${place}. The lines between bays must be parallel.`,
+  (person, place) => `${person.name} is laying two water pipes along a trench in ${place}. The pipes must stay the same distance apart.`,
+];
+const PERPENDICULAR_FRAMES: readonly ((person: Character, place: string) => string)[] = [
+  (person, place) => `${person.name} is planning a vegetable garden in ${place}. One path must cross another path at a right angle.`,
+  (person, place) => `${person.name} is setting out the corner of a new classroom wall in ${place}. The two walls must meet at a right angle.`,
+  (person, place) => `${person.name} is drawing a plan of a road junction in ${place}. A side road joins the main road at a right angle.`,
+  (person, place) => `${person.name} is putting up a flagpole at a school in ${place}. The pole must stand at a right angle to the flat ground.`,
+  (person, place) => `${person.name} is making a shelf at a workshop in ${place}. The shelf must meet the wall at a right angle.`,
+  (person, place) => `${person.name} is marking the halfway line on a football pitch in ${place}. It must cross the touchline at a right angle.`,
+  (person, place) => `${person.name} is fixing a signpost beside a road in ${place}. The post must stand at a right angle to the road.`,
+  (person, place) => `${person.name} is cutting a sheet of paper for a poster in ${place}. Each corner must be a right angle.`,
+  (person, place) => `${person.name} is setting out a foundation for a house in ${place} with string and pegs. The two strings must meet at a right angle.`,
+  (person, place) => `${person.name} is drawing the corner of a garden fence in ${place}. The two sides of the fence must meet at a right angle.`,
+];
+
+function guided(build: Build, index: number): GuidedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.topicId === 'constructions') {
+    const parallel = index % 2 === 0;
+    const gap = build.rng.int(3, 6); const length = build.rng.int(6, 10); const meet = build.rng.int(2, length - 2);
+    const guide = parallel ? `AB is ${length} cm long. ${PARALLEL_GUIDE.replace('at the stated distance', `${gap} cm`)}` : `AB is ${length} cm long and CD meets AB at a point ${meet} cm from A. ${PERPENDICULAR_GUIDE}`;
+    const setting = pickFrame(build, parallel ? 'parallel' : 'perpendicular', parallel ? PARALLEL_FRAMES : PERPENDICULAR_FRAMES)(person, place);
+    return { body: { kind: 'open', visual: { kind: 'construction', construction: parallel ? 'parallel' : 'perpendicular', lengthCm: length, offsetCm: parallel ? gap : meet }, assessmentGuide: guide },
+      story: parallel
+        ? `${setting} Parallel lines stay the same distance apart and never meet. Draw a line AB ${length} cm long. Then use a ruler and a set square to draw a line CD parallel to AB and ${gap} cm from it.`
+        : `${setting} Lines that meet at a right angle (90°) are perpendicular. Draw a line AB ${length} cm long. Use a set square to draw a line CD perpendicular to AB at a point ${meet} cm from A. Mark the right angle.` };
+  }
+  const dataset = pickFrame(build, 'data', DATASETS);
+  const rows = chartRows(build, dataset.labels.slice(0, 3 + (build.level > 0 ? 1 : 0)));
+  const task = index % 2 === 0
+    ? 'Make a tally chart for the counts. Then draw a bar chart with the categories along the bottom and the counts up the side.'
+    : 'Draw a bar chart for the counts. Use equal steps on the scale, starting at zero, and leave gaps between the bars. Then say which category is the largest.';
+  return { body: { kind: 'open', visual: { kind: 'data-chart', unit: dataset.unit, category: dataset.category, countLabel: dataset.countLabel, title: dataset.title, rows }, assessmentGuide: chartGuide(rows, dataset.unit) },
+    story: `${dataset.story(person, place)} ${task}` };
+}
+
+function shortPrompt(body: QuestionBody): string {
+  if (body.kind !== 'open') throw new Error('Drawing prompts need an open question.');
+  if (body.visual?.kind === 'construction') {
+    const { lengthCm, offsetCm } = body.visual;
+    const line = lengthCm ? `Draw a line AB ${lengthCm} cm long. ` : 'Draw a line AB. ';
+    return body.visual.construction === 'parallel'
+      ? `${line}Using a ruler and a set square, draw a line CD parallel to AB${offsetCm ? ` and ${offsetCm} cm from it` : ''}.`
+      : `${line}Using a ruler and a set square, draw a line CD perpendicular to AB${offsetCm ? ` at a point ${offsetCm} cm from A` : ''}. Mark the right angle.`;
+  }
+  const title = body.visual?.kind === 'data-chart' ? body.visual.title ?? 'the counts' : 'the counts';
+  return `The table shows the ${title}. Draw a bar chart to show this information.`;
+}
+
+function extended(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.topicId === 'constructions') {
+    const gap = build.rng.int(4, 7); const length = gap + build.rng.int(3, 5);
+    const parallel: OpenVisual = { kind: 'construction', construction: 'parallel', lengthCm: length, offsetCm: gap };
+    const perpendicular: OpenVisual = { kind: 'construction', construction: 'perpendicular', lengthCm: length, offsetCm: Math.floor(length / 2) };
+    return { title: `Marking a football pitch in ${place}`, facts: [length, gap],
+      situation: `A secondary school in ${place} is marking out a new football pitch. ${person.name}, the games teacher, first draws a plan. On the plan, each touchline is a straight line ${length} cm long. The two touchlines must be parallel and ${gap} cm apart. The halfway line must be perpendicular to both touchlines.`,
+      parts: [
+        { body: { kind: 'open', visual: parallel, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${gap} cm`) }, prompt: 'Draw the two touchlines. Label them AB and CD.' },
+        { body: { kind: 'open', visual: perpendicular, assessmentGuide: PERPENDICULAR_GUIDE }, prompt: 'Draw the halfway line EF so that it is perpendicular to AB and CD. Mark the right angles.' },
+        { body: { kind: 'open', assessmentGuide: `Parallel: measure the gap between AB and CD at two or more places; each should be ${gap} cm. Perpendicular: measure the angle between EF and AB with a protractor or set square; it should be 90°.\nAward marks for naming a measuring tool and stating what each measurement should show.` },
+          prompt: 'Explain how you can check that the touchlines are parallel and that the halfway line is perpendicular to them.' },
+      ] };
+  }
+  const rows = chartRows(build, ['S1 East', 'S1 West', 'S1 North', 'S1 South'].slice(0, 3 + (build.level > 0 ? 1 : 0)));
+  const total = rows.reduce((sum, row) => sum + row.count, 0);
+  const most = Math.max(...rows.map((row) => row.count));
+  const winners = rows.filter((row) => row.count === most).map((row) => row.label).join(' and ');
+  const visual: OpenVisual = { kind: 'data-chart', unit: 'seedlings', category: 'Class', countLabel: 'Seedlings planted', title: 'seedlings planted by each S1 class', rows };
+  return { title: `A tree planting record in ${place}`, facts: rows.map((row) => row.count),
+    situation: `The environment club at a school in ${place} plants trees in the school compound. ${person.name}, the club secretary, records how many seedlings each S1 class planted: ${rows.map((row) => `${row.label} planted ${row.count}`).join(', ')}.`,
+    parts: [
+      { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Make a tally chart to show the number of seedlings planted by each class.' },
+      { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Draw a bar chart to show the same information.' },
+      { body: { kind: 'open', assessmentGuide: `Most seedlings: ${winners}, with ${most}.\nTotal = ${rows.map((row) => row.count).join(' + ')} = ${total} seedlings.\nAward marks for reading the chart correctly and for the total.` },
+        prompt: 'Which class planted the most seedlings? How many seedlings were planted altogether?' },
+    ] };
+}
+
+export const drawingBuilder: TopicBuilder = { guided, extended, shortPrompt };

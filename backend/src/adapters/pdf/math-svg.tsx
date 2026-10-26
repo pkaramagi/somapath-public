@@ -71,12 +71,22 @@ function PdfMathPart({ part, math, size }: { part: MathPart; math: PdfMath; size
   if (part.kind === 'text') return <Text style={{ fontSize: size, maxWidth: 510, marginLeft: /^\s/.test(part.plain) ? size * 0.28 : 0, marginRight: /\s$/.test(part.plain) ? size * 0.28 : 0 }}>{part.plain.trim().replace(/→/g, 'becomes').replace(/−/g, '-')}</Text>;
   const svg = math.get(part.latex);
   if (!svg) throw new Error('Math vector was not prepared.');
-  const scale = Math.min(size / 1000, 510 / svg.width);
-  return <Svg width={svg.width * scale} height={svg.height * scale} viewBox={svg.viewBox}><Defs>{svg.definitions}</Defs><G fill="black" stroke="black" strokeWidth={0}>{svg.element}</G></Svg>;
+  // TeX glyphs look larger and heavier than Helvetica at the same size; 0.9 keeps lines even.
+  const scale = Math.min(size * 0.9 / 1000, 510 / svg.width);
+  return <Svg width={svg.width * scale} height={svg.height * scale} viewBox={svg.viewBox} style={{ marginHorizontal: size * 0.25 }}><Defs>{svg.definitions}</Defs><G fill="black" stroke="black" strokeWidth={0}>{svg.element}</G></Svg>;
+}
+
+/** Only fractions, powers and base subscripts need typesetting; other lines read better as plain text. */
+function needsTypesetting(parts: readonly MathPart[]): boolean {
+  return parts.some((part) => part.kind === 'math' && /\\frac|\^|_\{/.test(part.latex));
 }
 
 export function PdfMathText({ text, math, size = 11 }: { text: string; math: PdfMath; size?: number }) {
-  return <View>{text.split('\n').map((line, index) => <View key={index} wrap={false} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: size * 1.6, marginBottom: 3 }}>
-    {mathTextParts(line).map((part, partIndex) => <PdfMathPart key={partIndex} part={part} math={math} size={size} />)}
-  </View>)}</View>;
+  return <View>{text.split('\n').map((line, index) => {
+    const parts = mathTextParts(line);
+    if (!needsTypesetting(parts)) return <Text key={index} style={{ fontSize: size, lineHeight: 1.5, marginBottom: 3 }}>{line.replace(/→/g, 'becomes').replace(/−/g, '-')}</Text>;
+    return <View key={index} wrap={false} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: size * 1.8, marginBottom: 6 }}>
+      {parts.map((part, partIndex) => <PdfMathPart key={partIndex} part={part} math={math} size={size} />)}
+    </View>;
+  })}</View>;
 }

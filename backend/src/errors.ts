@@ -13,6 +13,8 @@ export class AppError extends Error {
     readonly code: ErrorCode,
     message: string,
     readonly retryAfterSeconds?: number,
+    /** For server logs only: which rule failed. Never provider text or generated content. */
+    readonly reason?: string,
   ) {
     super(message);
   }

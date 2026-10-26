@@ -4,7 +4,7 @@ import helmet from '@fastify/helmet';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import {
-  ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
+  ExportKindSchema, ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
   ListCurriculaQuerySchema, WorkbookSchema, workbookFilename,
 } from '@somapath/shared';
 import type { Config } from './config.ts';
@@ -30,6 +30,7 @@ export function buildApp(deps: Dependencies) {
   app.register(rateLimit, { global: false });
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof AppError) {
+      if (error.reason) request.log.warn({ code: error.code, reason: error.reason, requestId: request.id }, 'Request rejected');
       if (error.retryAfterSeconds !== undefined) reply.header('retry-after', error.retryAfterSeconds);
       return reply.code(HTTP_STATUS_BY_CODE[error.code]).send({ error: { code: error.code, message: error.message } });
     }
@@ -59,11 +60,11 @@ export function buildApp(deps: Dependencies) {
     });
     routes.post('/api/workbooks/generate', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
       generateWorkbook(parseInput(GenerateWorkbookRequestSchema, request.body), {
-        curriculum: deps.curriculum, modelClient: deps.modelClient, promptVersion: deps.config.model.promptVersion,
+        curriculum: deps.curriculum, modelClient: deps.modelClient, promptVersion: deps.config.model.promptVersion, logger: request.log,
       }));
     routes.post('/api/workbooks/preview', async (request, reply) => {
-      const { workbook } = parseInput(z.strictObject({ workbook: WorkbookSchema }), request.body);
-      const pdf = await renderWorkbook(workbook, { kind: 'student', reviewed: false }, deps);
+      const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, deps);
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
     routes.post('/api/workbooks/export', async (request, reply) => {

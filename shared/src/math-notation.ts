@@ -2,7 +2,8 @@ import { describeQuestion, displayQuestionAnswer, explainAnswer } from './workbo
 import type { Question } from './workbook.ts';
 import { mathTaskDiagram } from './math-diagrams.ts';
 import { quantityText } from './math-tasks.ts';
-import { businessCasePartLabel, businessCaseScoringText } from './business-case.ts';
+import { scoringText } from './scoring.ts';
+import type { Section } from './workbook.ts';
 
 export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
 type Token = { latex: string; atom: boolean; fraction?: string };
@@ -100,6 +101,11 @@ export function mathTextParts(text: string): MathPart[] {
   }, []);
 }
 
+/** Extended parts carry their data in the shared situation, so no printed working line is shown. */
+export function showsPrintedTask(section: Section): boolean {
+  return section === 'guided' || section === 'short';
+}
+
 export function questionMathText(question: Question): string {
   if (question.kind !== 'base-arithmetic') return describeQuestion(question);
   const symbols = { addition: '+', subtraction: '−', multiplication: '×', division: '÷' };
@@ -111,12 +117,13 @@ export function mathTextLatex(text: string): string {
 }
 
 /** Copy always uses the original text, never DOM glyph order or hidden MathML. */
-export function copyQuestionContent(question: Question, options: { format: 'plain' | 'latex'; includeWorking: boolean; context?: string }): string {
+export function copyQuestionContent(question: Question, options: { format: 'plain' | 'latex'; includeWorking: boolean; context?: string; label?: string; section?: Section }): string {
   const hasDiagram = question.kind === 'base-abacus' || (question.kind === 'math-task' && mathTaskDiagram(question.task) !== null) || (question.kind === 'open' && !!question.visual);
   const table = question.kind === 'open' && question.visual?.kind === 'data-chart' ? `\nTable:\n${question.visual.rows.map((row) => `${row.label}: ${quantityText(row.count, question.visual?.kind === 'data-chart' ? question.visual.unit : 'number')}`).join('\n')}` : '';
   const diagram = hasDiagram ? '\n[Text copy does not include the diagram. Keep the diagram from the student PDF with this question.]' : '';
-  const caseTask = question.kind === 'math-task' && question.task.skill === 'business-case' ? question.task : null;
-  const questionText = `${options.context ? `${options.context}\n\n` : ''}${caseTask ? `${businessCasePartLabel(caseTask.part)} ${question.prompt}` : question.kind === 'open' ? question.prompt : `${question.prompt}\n${questionMathText(question)}`}${table}${diagram}`;
-  const content = options.includeWorking ? `${questionText}\n\n${question.kind === 'open' ? 'Assessment guidance' : `Answer: ${displayQuestionAnswer(question)}`}\n${explainAnswer(question)}${caseTask ? `\n${businessCaseScoringText(caseTask)}` : ''}` : questionText;
+  const printed = question.kind !== 'open' && options.section !== undefined && showsPrintedTask(options.section);
+  const scoring = options.section ? scoringText(question, options.section) : '';
+  const questionText = `${options.context ? `${options.context}\n\n` : ''}${options.label ? `${options.label} ` : ''}${printed || (!options.section && question.kind !== 'open') ? `${question.prompt}\n${questionMathText(question)}` : question.prompt}${table}${diagram}`;
+  const content = options.includeWorking ? `${questionText}\n\n${question.kind === 'open' ? 'Assessment guidance' : `Answer: ${displayQuestionAnswer(question)}`}\n${explainAnswer(question)}${scoring ? `\n${scoring}` : ''}` : questionText;
   return options.format === 'plain' ? content : mathTextLatex(content);
 }

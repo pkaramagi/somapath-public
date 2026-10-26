@@ -1,97 +1,212 @@
-import {
-  calculateBaseAnswer, isSupportedNumberBaseObjective, NUMBER_BASE_OBJECTIVES,
-  writeBaseNumber, type NumberBaseQuestion,
-} from '@somapath/shared';
-import type { PracticeContext } from '../types.ts';
-import { scenario } from '../scenarios.ts';
+import { placeValueSteps, readBaseNumber, writeBaseNumber, type NumberBaseQuestion } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from '../types.ts';
 
-function withAnswer(question: NumberBaseQuestion): NumberBaseQuestion {
-  const result = calculateBaseAnswer(question);
-  if (!result.ok) throw new Error('The prepared Number Bases question could not be calculated.');
-  return { ...question, expectedAnswer: result.answer };
+type BaseKind = NumberBaseQuestion['kind'];
+const based = (digits: string, base: number) => `${digits} (base ${base})`;
+const BASE_WORDS: Record<number, string> = { 2: 'two', 3: 'three', 4: 'four', 5: 'five', 6: 'six', 7: 'seven', 8: 'eight', 9: 'nine' };
+
+function pickBase(build: Build): number {
+  return build.rng.pick(build.level === 0 ? [5, 5, 2] : build.level === 1 ? [5, 8, 2, 4] : [3, 6, 7, 8, 9]);
+}
+/** Keeps every numeral within five digits, leaving room for answers in the six-digit limit. */
+function pickValue(build: Build, base: number): number {
+  if (base === 2) return build.rng.int(9, 31);
+  const value = build.level === 0 ? build.rng.int(12, 60) : build.level === 1 ? build.rng.int(40, 300) : build.rng.int(150, 1500);
+  return Math.min(value, base ** 5 - base * base - 1);
+}
+/** One sentence that explains the base the first time a story uses it. */
+function baseMeaning(base: number): string {
+  return `In base ${base}, a new group is made each time the count reaches ${base}.`;
+}
+/** A numeral of at least three digits, with the places (1 and up) that hold a non-zero digit. */
+function placeValueNumber(build: Build, base: number): { value: number; digits: string; positions: number[] } {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    const value = pickValue(build, base);
+    const digits = writeBaseNumber(value, base);
+    const positions = Array.from({ length: digits.length - 1 }, (_, index) => index + 1).filter((position) => digits.at(-position - 1) !== '0');
+    if (digits.length >= 3 && positions.length >= 2) return { value, digits, positions };
+  }
+  const value = base * base + base + 1;
+  return { value, digits: writeBaseNumber(value, base), positions: [1, 2] };
+}
+/** "the digit 3", or "the digit 1 in place 2" when that digit appears more than once. */
+function digitName(digits: string, position: number): string {
+  const digit = digits.at(-position - 1) ?? '';
+  return digits.split(digit).length === 2 ? `the digit ${digit}` : `the digit ${digit} in place ${position} (counting the last digit as place 0)`;
 }
 
-function buildQuestion(kind: NumberBaseQuestion['kind'], id: string, value: number, index: number): NumberBaseQuestion {
-  const base = [5, 8, 2, 5][Math.floor(index / 2) % 4] ?? 5;
-  if (base === 2) value = 7 + value % 12;
-  const common = { id, expectedAnswer: '0' };
-  const location = scenario(value, Math.floor(index / 2));
-  const scene = { person: location.person, setting: `checks stock at a shop in ${location.place}`, item: index % 4 < 2 ? 'exercise books' : 'mangoes' };
-  const opening = `${scene.person} ${scene.setting}. The stock record helps show how many items are in the shop.`;
+function conversionBody(base: number, value: number, toTen: boolean): QuestionBody {
+  return { kind: 'base-conversion', digits: writeBaseNumber(value, toTen ? base : 10), fromBase: toTen ? base : 10, toBase: toTen ? 10 : base };
+}
+function arithmeticBody(build: Build, base: number, operation: Extract<NumberBaseQuestion, { kind: 'base-arithmetic' }>['operation']): QuestionBody {
+  const small = build.rng.int(2, Math.max(2, Math.min(base - 1, 4 + build.level)));
+  const value = pickValue(build, base);
+  const [left, right] = operation === 'addition' ? [value, build.rng.int(base + 1, base * base + 1)]
+    : operation === 'subtraction' ? [value + base * 2, build.rng.int(base + 1, value)]
+      : operation === 'multiplication' ? [build.rng.int(base + 1, Math.max(base + 2, Math.floor(value / 2))), small]
+        : [small * build.rng.int(base + 1, base * base), small];
+  return { kind: 'base-arithmetic', base, operation, left: writeBaseNumber(left, base), right: writeBaseNumber(right, base) };
+}
+function abacusBody(build: Build, base: number): QuestionBody {
+  const rods = build.level === 0 ? 3 : 4;
+  return { kind: 'base-abacus', base, columns: Array.from({ length: rods }, (_, index) => build.rng.int(index === 0 ? 1 : 0, base - 1)) };
+}
+
+/** Ten record books. `things` names what is counted and `short` is the counting word on its own. */
+const RECORDS: readonly { intro: (p: Character, place: string) => string; things: string; short: string }[] = [
+  { intro: (p, place) => `${p.name} keeps the egg record for a farmers' group in ${place}.`, things: 'trays of eggs', short: 'trays' },
+  { intro: (p, place) => `${p.name} is the store keeper at a coffee cooperative in ${place}.`, things: 'bags of coffee', short: 'bags' },
+  { intro: (p, place) => `${p.name} looks after the library at a secondary school in ${place}.`, things: 'books', short: 'books' },
+  { intro: (p, place) => `${p.name} records the milk brought to a dairy cooperative in ${place}.`, things: 'cans of milk', short: 'cans' },
+  { intro: (p, place) => `${p.name} counts the seedlings at a tree nursery near ${place}.`, things: 'seedlings', short: 'seedlings' },
+  { intro: (p, place) => `${p.name} records the catch at a fish landing site near ${place}.`, things: 'fish', short: 'fish' },
+  { intro: (p, place) => `${p.name} makes bricks near ${place} and keeps a record of each firing.`, things: 'bricks', short: 'bricks' },
+  { intro: (p, place) => `${p.name} keeps the record for a poultry farm in ${place}.`, things: 'chickens', short: 'chickens' },
+  { intro: (p, place) => `${p.name} manages the school kitchen store in ${place}.`, things: 'bags of maize flour', short: 'bags' },
+  { intro: (p, place) => `${p.name} counts the harvest gifts brought to a church in ${place}.`, things: 'baskets of fruit', short: 'baskets' },
+];
+/** Ten people who use an abacus. */
+const ABACUS_USERS: readonly ((p: Character, place: string) => string)[] = [
+  (p, place) => `${p.name} is a mathematics teacher at a secondary school in ${place}. ${capitalise(p.he)} uses an abacus to show learners how numbers are built.`,
+  (p, place) => `${p.name} leads the mathematics club at a school in ${place}. The club records its quiz scores on an abacus.`,
+  (p, place) => `${p.name} runs a shop in ${place} and teaches a young relative to count stock with an abacus.`,
+  (p, place) => `${p.name} is a learner in ${place} who makes an abacus from sticks and bottle tops for a class project.`,
+  (p, place) => `${p.name} trains new cashiers at a supermarket in ${place}, starting with an abacus.`,
+  (p, place) => `${p.name} counts the goats on a farm near ${place} and records the number on an abacus.`,
+  (p, place) => `${p.name} shows a nursery class in ${place} how a counting frame works.`,
+  (p, place) => `${p.name} keeps the attendance at a youth meeting in ${place} on an abacus.`,
+  (p, place) => `${p.name} is preparing a display for a school open day in ${place} and sets up an abacus.`,
+  (p, place) => `${p.name} records the number of boats at a landing site near ${place} on an abacus.`,
+];
+/** Ten trading settings for calculations in a base. */
+const TRADES: readonly { intro: (p: Character, place: string) => string; things: string; holder: string; share: string }[] = [
+  { intro: (p, place) => `${p.name} sells tomatoes at a market in ${place}.`, things: 'tomatoes', holder: 'crate', share: 'baskets' },
+  { intro: (p, place) => `${p.name} sells mangoes at a roadside stall near ${place}.`, things: 'mangoes', holder: 'sack', share: 'buckets' },
+  { intro: (p, place) => `${p.name} keeps chickens on a farm near ${place} and sells the eggs.`, things: 'eggs', holder: 'tray', share: 'boxes' },
+  { intro: (p, place) => `${p.name} runs the bookshop at a school in ${place}.`, things: 'exercise books', holder: 'carton', share: 'classes' },
+  { intro: (p, place) => `${p.name} makes bricks near ${place}.`, things: 'bricks', holder: 'stack', share: 'wheelbarrows' },
+  { intro: (p, place) => `${p.name} supplies drinking water to shops in ${place}.`, things: 'bottles of water', holder: 'crate', share: 'shops' },
+  { intro: (p, place) => `${p.name} sells oranges at a taxi park in ${place}.`, things: 'oranges', holder: 'bag', share: 'trays' },
+  { intro: (p, place) => `${p.name} sells pencils in a stationery shop in ${place}.`, things: 'pencils', holder: 'packet', share: 'tins' },
+  { intro: (p, place) => `${p.name} raises tree seedlings at a nursery near ${place}.`, things: 'seedlings', holder: 'tray', share: 'plots' },
+  { intro: (p, place) => `${p.name} sells bananas at a market in ${place}.`, things: 'bananas', holder: 'bunch', share: 'stalls' },
+];
+
+function guided(build: Build, index: number): GuidedItem {
+  const kind = build.definition.kind as BaseKind;
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  const base = pickBase(build);
   switch (kind) {
     case 'base-conversion': {
-      const fromBase = index % 2 === 0 ? base : 10;
-      const toBase = index % 2 === 0 ? 10 : base;
-      return withAnswer({ ...common, kind, digits: writeBaseNumber(value, fromBase), fromBase, toBase,
-        prompt: index % 2 === 0
-          ? `${opening} The number below shows how many ${scene.item} there are. For this exercise, the record uses base ${base}. This base tells you the size of the groups being counted. Write the same count in base ten, which is the way we usually write numbers. Show the place value of each digit and how you add the values.`
-          : `${opening} There are ${value} ${scene.item}, counted in base ten. For this exercise, ${scene.person} wants to record the count in base ${base}. Make groups of ${base}, or use division and keep the remainders. Write the same count in base ${base}. Show your steps; the number of items stays the same.` });
+      const value = pickValue(build, base);
+      const record = pickFrame(build, 'base-record', RECORDS);
+      const intro = record.intro(person, place);
+      if (build.level === 2 && index % 3 === 2) {
+        // Ugandan papers also convert between two bases that are not ten, such as base two to base six.
+        const target = build.rng.pick([3, 4, 6, 7, 8, 9].filter((candidate) => candidate !== base));
+        const digits = writeBaseNumber(value, base);
+        return { body: { kind: 'base-conversion', digits, fromBase: base, toBase: target },
+          story: `${intro} For a mathematics club project, the old record book uses base ${base} and the new one uses base ${target}. One page shows ${based(digits, base)} ${record.things}. Write the same number in base ${target} for the new book.` };
+      }
+      const toTen = index % 2 === 0;
+      const body = conversionBody(base, value, toTen);
+      return { body, story: toTen
+        ? `${intro} For a mathematics club project, the record is written in base ${base}. ${baseMeaning(base)} The record shows ${based(writeBaseNumber(value, base), base)} ${record.things}. ${he} needs the same number in base ten for a report. How many ${record.short} is that in base ten?`
+        : `${intro} ${he} counts ${value} ${record.things}. This count is in base ten. For a mathematics club project, ${person.he} must record it in base ${base}. ${baseMeaning(base)} Write the number of ${record.short} in base ${base}. The number stays the same; only the way of writing it changes.` };
     }
     case 'base-place-value': {
-      const digits = writeBaseNumber(base === 2 ? value : value + 25, base);
-      const position = index % Math.min(2, digits.length);
-      return withAnswer({ ...common, kind, base, digits, position,
-        prompt: `${opening} The number below is in base ${base}. Look at the underlined digit. How many ${scene.item} does it count? Write your answer in base ten.` });
+      const { digits, positions } = placeValueNumber(build, base);
+      const position = build.rng.pick(positions);
+      const record = pickFrame(build, 'base-record', RECORDS);
+      return { body: { kind: 'base-place-value', base, digits, position }, story: `${record.intro(person, place)} For a class project, ${person.he} writes the counts in base ${base}. ${baseMeaning(base)} One count of ${record.things} is ${based(digits, base)}. Each digit tells how many groups of one size there are. How many ${record.short} does ${digitName(digits, position)} stand for? Give the answer in base ten.` };
     }
     case 'base-abacus': {
-      const columns = [...writeBaseNumber(value, base)].map(Number);
-      return withAnswer({ ...common, kind, base, columns,
-        prompt: `${opening} Use the beads below to count the ${scene.item}. Write the number shown in base ${base}.` });
+      const body = abacusBody(build, base);
+      return { body, story: `${pickFrame(build, 'abacus', ABACUS_USERS)(person, place)} An abacus is a frame with rods and beads used for counting. Each rod stands for one place value. This abacus is set for base ${base}, so a rod can hold at most ${base - 1} beads. What number does the abacus below show in base ${base}?` };
     }
     case 'base-arithmetic': {
       const operation = (['addition', 'subtraction', 'multiplication', 'division'] as const)[index % 4] ?? 'addition';
-      const rightValue = 2 + index % 4;
-      const leftValue = operation === 'division' ? rightValue * (3 + index) : value;
-      const left = writeBaseNumber(leftValue, base);
-      const right = writeBaseNumber(rightValue, base);
+      const body = arithmeticBody(build, base, operation);
+      if (body.kind !== 'base-arithmetic') throw new Error('Unexpected base question.');
+      const left = based(body.left, base); const right = based(body.right, base);
+      const trade = pickFrame(build, 'base-trade', TRADES);
+      const { things } = trade;
       const stories = {
-        addition: `Two boxes arrive. One has ${left} ${scene.item}. The other has ${right}. How many ${scene.item} are there altogether?`,
-        subtraction: `There are ${left} ${scene.item}. ${right} are sold. How many are left?`,
-        multiplication: `Each pack has ${left} ${scene.item}. There are ${right} packs. How many ${scene.item} are there altogether?`,
-        division: `Share ${left} ${scene.item} equally into ${right} packs. How many go in each pack?`,
+        addition: `On Monday ${person.he} had ${left} ${things}. On Tuesday ${person.he} got ${right} more. How many ${things} did ${person.he} have on the two days?`,
+        subtraction: `${he} had ${left} ${things} in the morning. ${he} sold ${right} during the day. How many ${things} were left in the evening?`,
+        multiplication: `Each ${trade.holder} holds ${left} ${things}. ${he} has ${right} full ${trade.holder}s. How many ${things} are there altogether?`,
+        division: `${he} has ${left} ${things}. ${he} shares them equally among ${right} ${trade.share}. How many ${things} go to each?`,
       };
-      return withAnswer({ ...common, kind, base, operation,
-        left, right,
-        prompt: `${opening} For this exercise, every count in the question is written in base ${base}. ${stories[operation]} Show how you work out the answer. If you change the counts to base ten to calculate, change the result back to the given base at the end.` });
+      return { body, story: `${trade.intro(person, place)} For a mathematics club project, every count in this story is written in base ${base}. ${stories[operation]} Give your answer in base ${base}.` };
     }
   }
 }
 
-export function buildNumberBasesGuide(kind: NumberBaseQuestion['kind']) {
-  const common = { id: 'worked-example-q', expectedAnswer: '0' };
-  const examples: Record<NumberBaseQuestion['kind'], NumberBaseQuestion> = {
-    'base-conversion': { ...common, kind: 'base-conversion', digits: '23', fromBase: 5, toBase: 10,
-      prompt: 'Mama Mary has two bundles of five mangoes and three single mangoes at Nakasero Market. She writes this as 23 in base five. How many mangoes does she have altogether?' },
-    'base-place-value': { ...common, kind: 'base-place-value', digits: '23', base: 5, position: 1,
-      prompt: 'Mama Mary writes her mango count as 23 in base five. The 2 counts bundles of five. How many mangoes are in those two bundles?' },
-    'base-abacus': { ...common, kind: 'base-abacus', base: 5, columns: [2, 3],
-      prompt: 'Mama Mary uses an abacus, a tool for counting with beads. She puts two beads on the fives rod and three on the ones rod. What number does it show in base five?' },
-    'base-arithmetic': { ...common, kind: 'base-arithmetic', base: 5, left: '12', right: '11', operation: 'addition',
-      prompt: 'Mama Mary brings two baskets to Nakasero Market. One has 12 mangoes in base five (7 in base ten). The other has 11 in base five (6 in base ten). How many mangoes does she have altogether? Write the answer in base five.' },
-  };
-  return {
-    title: "Mama Mary's mango stall.",
-    explanation: 'A base tells us when to make a new group. In base five, five single mangoes make one group. Five of these groups make a bigger group of 25 mangoes. In base ten, we make a new group when we reach ten. We can write the same mango count in different bases. We still have the same number of mangoes. A digit is one symbol in a number. In 23, the digits are 2 and 3.',
-    context: 'Mama Mary sells mangoes at Nakasero Market. It is the busy mango season. She puts five mangoes together to make one bundle. She has two bundles and three single mangoes. Help her count how many mangoes she has.',
-    example: withAnswer(examples[kind]),
-  };
+function extended(build: Build): ExtendedItem {
+  const kind = build.definition.kind as BaseKind;
+  const person = build.cast.person(); const place = build.cast.place();
+  const base = pickBase(build);
+  const word = BASE_WORDS[base] ?? String(base);
+  switch (kind) {
+    case 'base-abacus': {
+      const first = abacusBody(build, base); let second = abacusBody(build, base);
+      for (let attempt = 0; attempt < 10 && JSON.stringify(second) === JSON.stringify(first); attempt++) second = abacusBody(build, base);
+      const value = (body: QuestionBody) => body.kind === 'base-abacus' ? readBaseNumber(body.columns.join(''), base) ?? 0 : 0;
+      const [a, b] = [value(first), value(second)];
+      const digits = (body: QuestionBody) => body.kind === 'base-abacus' ? body.columns.join('') : '';
+      return { title: `Tree planting day in ${place}`, facts: [base],
+        situation: `Two S1 groups at a school in ${place} plant trees on a tree planting day. Each group records the number of seedlings it planted on an abacus. Both abacuses are set for base ${base}, so a rod can hold at most ${base - 1} beads. The abacus for Group A is shown in part (a). The abacus for Group B is shown in part (b).`,
+        parts: [
+          { body: first, prompt: `Write down the number of seedlings planted by Group A, in base ${base}.` },
+          { body: second, prompt: `Write down the number of seedlings planted by Group B, in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `Group A: ${based(digits(first), base)} = ${placeValueSteps(digits(first), base)} = ${a} seedlings.\nGroup B: ${based(digits(second), base)} = ${placeValueSteps(digits(second), base)} = ${b} seedlings.\n${a === b ? 'Both groups planted the same number.' : `Group ${a > b ? 'A' : 'B'} planted more: ${Math.max(a, b)} − ${Math.min(a, b)} = ${Math.abs(a - b)} more seedlings.`}\nAccept a correct comparison made in base ${base}, digit by digit from the left, with a clear reason.` },
+            prompt: 'Which group planted more seedlings, and by how many? Show how you decide.' },
+        ] };
+    }
+    case 'base-conversion': {
+      const march = pickValue(build, base); let april = pickValue(build, base);
+      if (april === march) april += 3;
+      const marchDigits = writeBaseNumber(march, base);
+      return { title: `A coffee cooperative's record in ${place}`, facts: [...(/^\d+$/.test(marchDigits) ? [Number(marchDigits)] : []), base, april],
+        situation: `${person.name} is the secretary of a coffee farmers' cooperative in ${place}. For a mathematics club project, the cooperative writes its records in base ${base} (base ${word}). In March, the record shows that the cooperative collected ${based(marchDigits, base)} bags of coffee. In April, ${person.name} counted ${april} bags in base ten.`,
+        parts: [
+          { body: conversionBody(base, march, true), prompt: 'How many bags were collected in March? Give your answer in base ten.' },
+          { body: conversionBody(base, april, false), prompt: `Write the April count as it should appear in the record, in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `March: ${based(marchDigits, base)} = ${placeValueSteps(marchDigits, base)} = ${march} bags.\nApril: ${april} bags.\n${march === april ? 'The counts are equal.' : `${march > april ? 'March' : 'April'} had more bags: ${Math.max(march, april)} − ${Math.min(march, april)} = ${Math.abs(march - april)} bags.`}\nAward the comparison only when both counts are in the same base.` },
+            prompt: 'In which month did the cooperative collect more bags, and by how many? Show your working.' },
+        ] };
+    }
+    case 'base-arithmetic': {
+      const start = pickValue(build, base) + base * base;
+      const sold = build.rng.int(base + 1, Math.floor(start / 2));
+      const delivered = build.rng.int(base + 1, base * base + base);
+      const left = start - sold; const total = left + delivered;
+      const [startDigits, soldDigits, deliveredDigits] = [start, sold, delivered].map((value) => writeBaseNumber(value, base));
+      return { title: `The school shop record in ${place}`, facts: [startDigits, soldDigits, deliveredDigits].flatMap((digits) => /^\d+$/.test(digits ?? '') ? [Number(digits)] : []).concat(base),
+        situation: `The school shop at a secondary school in ${place} keeps its stock record in base ${base} (base ${word}) for a mathematics project. On Monday morning there were ${based(startDigits ?? '', base)} exercise books in the shop. During the week, ${based(soldDigits ?? '', base)} books were sold. On Friday, a delivery of ${based(deliveredDigits ?? '', base)} books arrived.`,
+        parts: [
+          { body: { kind: 'base-arithmetic', base, operation: 'subtraction', left: startDigits ?? '', right: soldDigits ?? '' }, prompt: `How many books were left before the delivery? Give your answer in base ${base}.` },
+          { body: { kind: 'base-arithmetic', base, operation: 'addition', left: writeBaseNumber(left, base), right: deliveredDigits ?? '' }, prompt: `How many books were in the shop after the delivery? Give your answer in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `In base ten: start ${start}, sold ${sold}, delivered ${delivered}.\nBefore the delivery: ${start} − ${sold} = ${left} = ${based(writeBaseNumber(left, base), base)}.\nAfter the delivery: ${left} + ${delivered} = ${total} = ${based(writeBaseNumber(total, base), base)}.\nThe check agrees with part (b). Award marks for correct conversions and a clear comparison.` },
+            prompt: 'Check your answer to part (b) by changing all the numbers to base ten.' },
+        ] };
+    }
+    case 'base-place-value': {
+      const { value, digits, positions: places } = placeValueNumber(build, base);
+      const positions = [places.at(-1) ?? 2, places[0] ?? 1];
+      return { title: `Place value on the board in ${place}`, facts: [...(/^\d+$/.test(digits) ? [Number(digits)] : []), base],
+        situation: `${person.name}'s S1 class in ${place} is learning about place value in other bases. The teacher writes the number ${based(digits, base)} on the board. The class must explain what each digit is worth.`,
+        parts: [
+          ...positions.map((position) => ({ body: { kind: 'base-place-value', base, digits, position } as QuestionBody,
+            prompt: `What is the value, in base ten, of ${digitName(digits, position)} in this number?` })),
+          { body: { kind: 'open', assessmentGuide: `${based(digits, base)} = ${placeValueSteps(digits, base)} = ${value} in base ten.\nThe expanded form must show each digit multiplied by a power of ${base}. Accept the powers written as ${base}^2 or as their values.` },
+            prompt: 'Write the number in expanded form. Use it to find the value of the whole number in base ten.' },
+        ] };
+    }
+  }
 }
 
-export function buildNumberBasesDraft(input: PracticeContext) {
-  if (!isSupportedNumberBaseObjective(input.objectiveId)) throw new Error('Unsupported Number Bases outcome.');
-  const kind = NUMBER_BASE_OBJECTIVES[input.objectiveId];
-  const start = input.difficulty === 'easy' ? 7 : input.difficulty === 'medium' ? 18 : 43;
-  const variation = input.variation ?? 0;
-  return {
-    title: 'Number bases, in everyday life', guide: buildNumberBasesGuide(kind),
-    activities: Array.from({ length: input.activityCount }, (_, activityIndex) => {
-      const activityId = `activity-${activityIndex + 1}`;
-      return {
-        id: activityId, title: 'Read and calculate stock records',
-        instructions: 'Read the story. Check which base to use. Work one step at a time and show how you got your answer. You can draw groups of objects to help.',
-        questions: [0, 1].map((questionIndex) => buildQuestion(kind, `${activityId}-q${questionIndex + 1}`,
-          start + activityIndex * 7 + questionIndex * 3 + variation, activityIndex * 2 + questionIndex)),
-      };
-    }),
-  };
-}
+export const numberBasesBuilder: TopicBuilder = { guided, extended };

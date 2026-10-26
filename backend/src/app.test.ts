@@ -14,7 +14,7 @@ async function createApp(modelClient: ModelClient = createMockModelClient(), rat
   const app = buildApp({ curriculum, modelClient, pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }) });
   apps.push(app); return app;
 }
-const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', activityCount: 3, difficulty: 'medium', audience: 'teacher', language: 'en' };
+const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', sections: { guided: 2, short: 3, extended: 1, integration: false }, difficulty: 'medium', audience: 'teacher', language: 'en' };
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
 describe('Senior 1 workbook API', () => {
@@ -33,13 +33,12 @@ describe('Senior 1 workbook API', () => {
     const app = await createApp();
     for (const objectiveId of Object.keys(NUMBER_BASE_OBJECTIVES)) {
       for (const difficulty of ['easy', 'medium', 'challenging']) {
-        const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, activityCount: 4 } });
+        const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, sections: { guided: 2, short: 4, extended: 1, integration: true } } });
         expect(response.statusCode, response.body).toBe(200);
         const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
         expect(checkWorkbook(workbook, objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
-        expect(workbook.guide?.context).toContain('mangoes');
-        expect(workbook.guide?.context).toContain('market');
-        expect(workbook.activities).toHaveLength(4);
+        expect(workbook.guide?.explanation).toContain('base');
+        expect(workbook.activities.map((activity) => activity.section)).toEqual(['guided', 'short', 'extended', 'integration']);
       }
     }
   });
@@ -47,7 +46,8 @@ describe('Senior 1 workbook API', () => {
   it('rejects unavailable objectives and excessive activity counts', async () => {
     const app = await createApp();
     expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId: 'UG-LS-MATH-2019-S1-T1-FPD-A' } })).statusCode).toBe(404);
-    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 100 } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 100, short: 0, extended: 0, integration: false } } })).statusCode).toBe(400);
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 0, short: 0, extended: 0, integration: false } } })).statusCode).toBe(400);
   });
 
   it('generates checked integer stories for each new outcome, difficulty and regeneration variation', async () => {
@@ -55,12 +55,12 @@ describe('Senior 1 workbook API', () => {
     for (const objectiveId of Object.keys(INTEGER_OBJECTIVES)) {
       for (const difficulty of ['easy', 'medium', 'challenging']) {
         for (const variation of [0, 97]) {
-          const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, activityCount: 4, variation } });
+          const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, sections: { guided: 2, short: 4, extended: 1, integration: true }, variation } });
           expect(response.statusCode, response.body).toBe(200);
           const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
           expect(checkWorkbook(workbook, objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
           expect(workbook.guide?.title.length).toBeGreaterThan(0);
-          expect(workbook.activities).toHaveLength(4);
+          expect(workbook.activities.map((activity) => activity.section)).toEqual(['guided', 'short', 'extended', 'integration']);
         }
       }
     }
@@ -68,13 +68,13 @@ describe('Senior 1 workbook API', () => {
 
   it('checks integer answers and topic-specific PDF exports', async () => {
     const app = await createApp();
-    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1, objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-D' } });
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 1, short: 0, extended: 0, integration: false }, objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-D' } });
     const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
     const student = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: true } });
     const key = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'answer-key', reviewed: true } });
     expect(student.statusCode).toBe(200);
     expect(key.statusCode).toBe(200);
-    expect(student.headers['content-disposition']).toContain('positive-and-negative-numbers');
+    expect(student.headers['content-disposition']).toContain('use-signed-numbers-in-a-story');
     expect(student.rawPayload.equals(key.rawPayload)).toBe(false);
     const first = workbook.activities[0]?.questions[0];
     if (!first || first.kind !== 'signed-integer') throw new Error('Expected a signed integer fixture.');
@@ -98,12 +98,13 @@ describe('Senior 1 workbook API', () => {
 
   it('renders separate student, answer-key and preview PDFs', async () => {
     const app = await createApp();
-    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1, objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-001' } });
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 1, short: 0, extended: 0, integration: false }, objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-001' } });
     const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
     const student = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: true } });
     const answers = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'answer-key', reviewed: true } });
     const preview = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook } });
-    for (const response of [student, answers, preview]) {
+    const keyPreview = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook, kind: 'answer-key' } });
+    for (const response of [student, answers, preview, keyPreview]) {
       expect(response.statusCode, response.body.slice(0, 100)).toBe(200);
       expect(response.headers['content-type']).toContain('application/pdf');
       expect(response.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
@@ -126,7 +127,7 @@ describe('Senior 1 workbook API', () => {
       capturedContext = request.curriculumContext;
       return createMockModelClient().generateWorkbookDraft(request);
     } });
-    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1 } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 1, short: 0, extended: 0, integration: false } } });
     expect(response.statusCode).toBe(200);
     expect(capturedContext).toEqual({ term: 1, theme: 'Numbers', competency: 'The learner uses decimal place value to develop understanding of numbers written in other bases.' });
     const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
@@ -137,11 +138,11 @@ describe('Senior 1 workbook API', () => {
     expect(forged.statusCode).toBe(400);
   });
 
-  it('suggests fewer activities after an output-limit failure', async () => {
+  it('suggests fewer items after an output-limit failure', async () => {
     const app = await createApp({ provider: 'meta', async generateWorkbookDraft() { throw new ModelClientError('truncated', 'private-provider-content'); } });
     const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
     expect(response.statusCode).toBe(422);
-    expect(response.json().error.message).toContain('Choose fewer activities');
+    expect(response.json().error.message).toContain('Choose fewer items');
     expect(response.body).not.toContain('private-provider-content');
   });
 
@@ -165,7 +166,7 @@ describe('Senior 1 workbook API', () => {
       return { ...draft, provider: 'meta', raw };
     } };
     const app = await createApp(modelClient);
-    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1 } });
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, sections: { guided: 1, short: 0, extended: 0, integration: false } } });
     expect(generated.statusCode).toBe(200);
     const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
     expect(workbook.provider).toBe('meta');
@@ -178,6 +179,19 @@ describe('Senior 1 workbook API', () => {
     const invalid = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
     expect(invalid.statusCode).toBe(422);
     expect(invalid.json().error.code).toBe('MODEL_OUTPUT_INVALID');
+  });
+
+  it('regenerates one section in place with the same IDs and a new variation', async () => {
+    const app = await createApp();
+    const payload = { ...input, objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-H', sections: { guided: 2, short: 4, extended: 1, integration: true }, variation: 4 };
+    const { workbook } = GenerateWorkbookResponseSchema.parse((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload })).json());
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...payload, variation: 60, focus: 'extended-1' } });
+    expect(response.statusCode, response.body).toBe(200);
+    const replacement = GenerateWorkbookResponseSchema.parse(response.json()).workbook.activities;
+    expect(replacement).toHaveLength(1);
+    expect(replacement[0]?.id).toBe('extended-1');
+    expect(replacement[0]?.questions.map((question) => question.id)).toEqual(workbook.activities.find((activity) => activity.id === 'extended-1')?.questions.map((question) => question.id));
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...payload, focus: 'extended-9' } })).statusCode).toBe(400);
   });
 
   it('returns a retry delay after generation is rate limited', async () => {

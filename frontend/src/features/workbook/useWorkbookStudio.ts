@@ -1,20 +1,37 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
-import { checkWorkbook, workbookFilename, type Activity, type Difficulty, type ExportKind } from '@somapath/shared';
+import {
+  checkWorkbook, DEFAULT_SECTION_PLAN, workbookFilename,
+  type Activity, type Difficulty, type ExportKind, type SectionPlan, type Workbook,
+} from '@somapath/shared';
 import { downloadBlob, exportPdf, generateDraft, RequestError } from '../../lib/api/index.ts';
+import { describeError } from '../../lib/errors.ts';
 import { currentReview, loadSavedSession, saveSession, sessionReducer, type Session } from './session.ts';
 import { useModelProvider } from './useModelProvider.ts';
 
 const DEFAULT_OBJECTIVE = 'UG-LS-MATH-2019-S1-T1-NB-002';
-export function useWorkbookStudio() {
+type Confirm = (options: { title: string; body: string; confirmLabel: string }) => Promise<boolean>;
+export type ExportStatus = { kind: ExportKind; state: 'working' | 'done' | 'failed'; message: string };
+
+/** The section plan that produced a workbook, so one activity can be regenerated in place. */
+function planOf(workbook: Workbook): SectionPlan {
+  const count = (section: Activity['section']) => workbook.activities.filter((activity) => activity.section === section);
+  return {
+    guided: count('guided')[0]?.questions.length ?? 0,
+    short: count('short')[0]?.questions.length ?? 0,
+    extended: count('extended').length,
+    integration: count('integration').length > 0,
+  };
+}
+
+export function useWorkbookStudio(confirm: Confirm) {
   const modelProvider = useModelProvider();
   const [session, dispatch] = useReducer(sessionReducer, undefined, (): Session => loadSavedSession() ?? { phase: 'choosing' });
   const review = currentReview(session);
   const [objectiveId, setObjectiveId] = useState(() => review?.workbook.objectiveId ?? DEFAULT_OBJECTIVE);
-  const [activityCount, setActivityCount] = useState(review?.workbook.activities.length ?? 2);
+  const [sections, setSections] = useState<SectionPlan>(() => review ? planOf(review.workbook) : DEFAULT_SECTION_PLAN);
   const [difficulty, setDifficulty] = useState<Difficulty>(review?.workbook.difficulty ?? 'medium');
-  const [regeneratingId, setRegeneratingId] = useState<string | null>(null);
-  const [exportingKind, setExportingKind] = useState<ExportKind | null>(null);
-  const [notice, setNotice] = useState<string | null>(null);
+  const [regenerating, setRegenerating] = useState<{ id: string; error: string | null } | null>(null);
+  const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
   const [retryAt, setRetryAt] = useState(0);
   const [clock, setClock] = useState(0);
@@ -22,9 +39,9 @@ export function useWorkbookStudio() {
   const regeneration = useRef<AbortController | null>(null);
   const exporting = useRef<AbortController | null>(null);
   const variation = useRef(0);
-  const issues = review ? checkWorkbook(review.workbook, objectiveId) : [];
+  const issues = review ? checkWorkbook(review.workbook, review.workbook.objectiveId) : [];
   const errors = issues.filter((issue) => issue.severity === 'error');
-  const busy = session.phase === 'generating' || exportingKind !== null;
+  const warnings = issues.filter((issue) => issue.severity === 'warning');
   const retryInSeconds = Math.max(0, Math.ceil((retryAt - clock) / 1000));
 
   useEffect(() => {
@@ -37,69 +54,81 @@ export function useWorkbookStudio() {
     return () => window.clearInterval(timer);
   }, [retryAt]);
   useEffect(() => {
-    const warn = (event: BeforeUnloadEvent) => { if (review?.dirty && !review.reviewed) event.preventDefault(); };
+    const warn = (event: BeforeUnloadEvent) => { if (review?.dirty && !storageAvailable) event.preventDefault(); };
     window.addEventListener('beforeunload', warn);
     return () => window.removeEventListener('beforeunload', warn);
-  }, [review]);
+  }, [review, storageAvailable]);
   useEffect(() => () => { generation.current?.abort(); regeneration.current?.abort(); exporting.current?.abort(); }, []);
 
-  function chooseObjective(id: string) {
-    if (review && !window.confirm('Start a different learning outcome? This replaces the current draft on this device.')) return false;
-    regeneration.current?.abort();
-    setRegeneratingId(null); setObjectiveId(id); dispatch({ type: 'clear' }); setNotice(null);
-    return true;
+  function noteRetry(error: unknown) {
+    if (error instanceof RequestError && error.retryAfterSeconds > 0) { setClock(Date.now()); setRetryAt(Date.now() + error.retryAfterSeconds * 1000); }
+  }
+  function nextVariation() {
+    variation.current = (variation.current + 29 + Math.floor(Math.random() * 40)) % 101;
+    return variation.current;
   }
 
-  async function generate() {
-    if (retryInSeconds > 0) return;
-    if (review?.dirty && !window.confirm('Generate a new draft? Your edits will be replaced when the new draft is ready.')) return;
+  /** Returns true when a new draft arrived. */
+  async function generate(): Promise<boolean> {
+    if (retryInSeconds > 0) return false;
+    if (review?.dirty && !await confirm({ title: 'Replace your edited draft?', body: 'The new draft replaces your current one, including your edits. Download the PDFs first if you want to keep it.', confirmLabel: 'Generate new draft' })) return false;
     const controller = new AbortController(); generation.current = controller;
-    dispatch({ type: 'generate' }); setNotice(null);
+    dispatch({ type: 'generate' }); setExportStatus(null);
     try {
-      const result = await generateDraft({ objectiveId, activityCount, difficulty, audience: 'teacher', language: 'en' }, controller.signal);
-      if (!controller.signal.aborted) dispatch({ type: 'generated', workbook: result.workbook });
+      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation() }, controller.signal);
+      if (controller.signal.aborted) return false;
+      dispatch({ type: 'generated', workbook: result.workbook });
+      return true;
     } catch (error) {
-      if (error instanceof RequestError && error.retryAfterSeconds > 0) { setClock(Date.now()); setRetryAt(Date.now() + error.retryAfterSeconds * 1000); }
-      if (!controller.signal.aborted) dispatch({ type: 'failed', message: error instanceof Error ? error.message : 'The draft could not be generated.' });
+      noteRetry(error);
+      if (!controller.signal.aborted) dispatch({ type: 'failed', error });
+      return false;
     }
   }
 
   async function regenerate(activity: Activity) {
-    if (retryInSeconds > 0) return;
-    if (modelProvider.state.status !== 'ready' || modelProvider.state.provider !== review?.workbook.provider) {
-      setNotice('The generation mode has changed or could not be checked. Generate a new draft to use the current mode. Your edits are safe.');
+    if (retryInSeconds > 0 || !review) return;
+    const workbook = review.workbook;
+    if (modelProvider.state.status !== 'ready' || modelProvider.state.provider !== workbook.provider) {
+      setRegenerating({ id: activity.id, error: 'The drafting mode has changed since this draft was made. Generate a new draft to use the current mode.' });
       return;
     }
     const controller = new AbortController(); regeneration.current = controller;
-    setRegeneratingId(activity.id); setNotice(null); variation.current = variation.current % 90 + 7;
+    setRegenerating({ id: activity.id, error: null });
     try {
-      const result = await generateDraft({ objectiveId, activityCount: 1, difficulty, audience: 'teacher', language: 'en', variation: variation.current, ...(activity.format ? { activityFormat: activity.format } : {}) }, controller.signal);
-      if (result.workbook.provider !== review?.workbook.provider) throw new Error('The generation mode changed. Generate a new draft to use it. Your edits are safe.');
+      const result = await generateDraft({ objectiveId: workbook.objectiveId, sections: planOf(workbook), difficulty: workbook.difficulty,
+        audience: 'teacher', language: 'en', variation: nextVariation(), focus: activity.id }, controller.signal);
       const replacement = result.workbook.activities[0];
-      if (!controller.signal.aborted && replacement) dispatch({ type: 'replace', activity: replacement, targetId: activity.id });
+      if (controller.signal.aborted) return;
+      if (result.workbook.provider !== workbook.provider || replacement?.id !== activity.id) throw new RequestError('The new version did not match this draft.', 'MODEL_OUTPUT_INVALID');
+      dispatch({ type: 'replace', activity: replacement, ...(result.workbook.preparedPassages ? { preparedPassages: result.workbook.preparedPassages } : {}) });
+      setRegenerating(null);
     } catch (error) {
-      if (error instanceof RequestError && error.retryAfterSeconds > 0) { setClock(Date.now()); setRetryAt(Date.now() + error.retryAfterSeconds * 1000); }
-      if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : 'The activity could not be regenerated. Your edits are safe.');
-    } finally { if (!controller.signal.aborted) setRegeneratingId(null); }
+      noteRetry(error);
+      if (!controller.signal.aborted) { const friendly = describeError(error); setRegenerating({ id: activity.id, error: `${friendly.title}. ${friendly.detail}` }); }
+    }
   }
 
   async function download(kind: ExportKind) {
     if (!review?.reviewed || errors.length > 0) return;
-    const controller = new AbortController(); exporting.current = controller; setExportingKind(kind); setNotice(null);
+    exporting.current?.abort();
+    const controller = new AbortController(); exporting.current = controller;
+    setExportStatus({ kind, state: 'working', message: kind === 'student' ? 'Preparing the student workbook…' : 'Preparing the answer key…' });
     try {
       const blob = await exportPdf(review.workbook, kind, controller.signal);
       downloadBlob(blob, workbookFilename(review.workbook.title, kind));
-      setNotice(kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.');
+      setExportStatus({ kind, state: 'done', message: kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.' });
     } catch (error) {
-      if (!controller.signal.aborted) setNotice(error instanceof Error ? error.message : 'The download failed. Your edits are safe.');
-    } finally { setExportingKind(null); }
+      if (!controller.signal.aborted) { const friendly = describeError(error); setExportStatus({ kind, state: 'failed', message: `${friendly.title}. ${friendly.detail}` }); }
+    }
   }
 
   return {
-    modelProvider,
-    session, review, objectiveId, activityCount, difficulty, issues, errors, busy, notice, retryInSeconds,
-    storageAvailable, regeneratingId, exportingKind, dispatch, chooseObjective, setActivityCount,
-    setDifficulty, generate, regenerate, download,
+    modelProvider, session, review, objectiveId, sections, difficulty, issues, errors, warnings, retryInSeconds,
+    storageAvailable, regenerating, exportStatus, dispatch,
+    chooseObjective: setObjectiveId, setSections, setDifficulty, generate, regenerate, download,
+    dismissRegenerationError: () => setRegenerating(null),
     cancel: () => { generation.current?.abort(); dispatch({ type: 'cancel' }); },
   };
 }
+export type Studio = ReturnType<typeof useWorkbookStudio>;

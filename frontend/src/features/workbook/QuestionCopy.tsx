@@ -1,26 +1,31 @@
 import { useState } from 'react';
-import { copyQuestionContent, type Question } from '@somapath/shared';
+import { copyQuestionContent, type Question, type Section } from '@somapath/shared';
 
-export function QuestionCopy({ question, showWorking, contextText }: { question: Question; showWorking: boolean; contextText?: string }) {
+type CopyOptions = { format: 'plain' | 'latex'; includeWorking: boolean };
+
+/** One small menu per question. Copies the checked source text, never the rendered glyphs. */
+export function QuestionCopy({ question, showWorking, section, label, context }: {
+  question: Question; showWorking: boolean; section?: Section; label?: string; context?: string;
+}) {
   const [feedback, setFeedback] = useState<{ question: Question; includeWorking: boolean; notice: string; manual: string } | null>(null);
-  const visibleFeedback = feedback?.question === question && (!feedback.includeWorking || showWorking) ? feedback : null;
-  const notice = visibleFeedback?.notice ?? '';
-  const manual = visibleFeedback?.manual ?? '';
-  const copy = async (format: 'plain' | 'latex', includeWorking: boolean) => {
-    const content = copyQuestionContent(question, { format, includeWorking, ...(contextText ? { context: contextText } : {}) });
+  const visible = feedback?.question === question && (!feedback.includeWorking || showWorking) ? feedback : null;
+  const copy = async ({ format, includeWorking }: CopyOptions) => {
+    const content = copyQuestionContent(question, { format, includeWorking, ...(section ? { section } : {}), ...(label ? { label } : {}), ...(context ? { context } : {}) });
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable.');
       await navigator.clipboard.writeText(content);
       setFeedback({ question, includeWorking, manual: '', notice: `${includeWorking ? 'Question and full working' : 'Question'} copied as ${format === 'plain' ? 'plain text' : 'LaTeX'}.` });
-    } catch { setFeedback({ question, includeWorking, manual: content, notice: 'Select the text below and copy it.' }); }
+    } catch { setFeedback({ question, includeWorking, manual: content, notice: 'Copying is blocked here. Select the text below and copy it.' }); }
   };
-  return <div className="copy-controls"><details><summary>Copy</summary><div className="copy-options">
-    <button className="button quiet" onClick={() => void copy('plain', false)}>Copy question</button>
-    <button className="button quiet" onClick={() => void copy('latex', false)}>Copy question as LaTeX</button>
-    {showWorking && <><button className="button quiet" onClick={() => void copy('plain', true)}>Copy with full working</button>
-      <button className="button quiet" onClick={() => void copy('latex', true)}>Copy with full working as LaTeX</button></>}
-  </div><p className="field-help">Plain text keeps fractions, signs, bases and units. Use LaTeX in a document that supports LaTeX. Copy includes text only; use the PDF to keep diagrams.</p></details>
-    <span role="status">{notice}</span>
-    {manual && <label>Text to copy<textarea readOnly value={manual} onFocus={(event) => event.currentTarget.select()} /></label>}
+  return <div className="copy-controls">
+    <details className="menu"><summary>Copy</summary><div className="menu-items">
+      <button onClick={() => void copy({ format: 'plain', includeWorking: false })}>Question as text</button>
+      <button onClick={() => void copy({ format: 'latex', includeWorking: false })}>Question as LaTeX</button>
+      {showWorking && <><button onClick={() => void copy({ format: 'plain', includeWorking: true })}>With full working, as text</button>
+        <button onClick={() => void copy({ format: 'latex', includeWorking: true })}>With full working, as LaTeX</button></>}
+      <p className="field-help">Diagrams are not copied. Use the PDF for diagrams.</p>
+    </div></details>
+    <span role="status" className="copy-status">{visible?.notice ?? ''}</span>
+    {visible?.manual && <label className="field-label">Text to copy<textarea readOnly value={visible.manual} onFocus={(event) => event.currentTarget.select()} /></label>}
   </div>;
 }

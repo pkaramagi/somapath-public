@@ -1,6 +1,6 @@
 # SomaPath — AI Workbook Studio
 
-SomaPath turns a verified curriculum outcome into an explanation, worked example and editable practice workbook. Uganda Senior 1 Mathematics now has representative practice for **31 of 69 outcomes across all 14 topics**. Simple English and varied fictional people and places across Uganda introduce the maths, with explicit quantity units. See the [coverage and remaining work](docs/curriculum/S1-COVERAGE.md).
+SomaPath turns a verified curriculum outcome into an editable workbook in the NCDC style: guided practice, short-response items, extended items with linked parts and a Situation of Integration, with a separate answer key. Uganda Senior 1 Mathematics now has representative practice for **31 of 69 outcomes across all 14 topics**. Simple English and varied fictional people and places across Uganda introduce the maths, with explicit quantity units. See the [coverage and remaining work](docs/curriculum/S1-COVERAGE.md).
 
 ## Run locally
 
@@ -11,7 +11,7 @@ npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/** and click **Generate draft**. The API runs at `http://127.0.0.1:3001`. No API key is needed in the default, explicitly labelled mock mode. In live mode, Meta writes clear scenarios in simple English around locally prepared and checked mathematics. Full worked solutions appear on screen and in the separate answer key. Learning guides remain prepared examples.
+Open **http://127.0.0.1:5173/** and click **Generate draft**. The API runs at `http://127.0.0.1:3001`. No API key is needed in the default, explicitly labelled mock mode. In live mode, Meta rewords the teaching stories and situations in simple English; the numbers, questions, answers and marks are prepared and checked by the studio. Full worked solutions appear on screen and in the separate answer key.
 
 If npm reports a certificate-chain error and your organisation's certificate is in the Windows system trust store, use Node's system certificate store for the install:
 
@@ -24,15 +24,22 @@ For optional server settings, copy `backend/.env.example` to `backend/.env`; the
 
 ## Try the demo
 
-1. Choose **Term → Theme → Topic → Learning outcome**. Read the exact topic competency and outcome beside the selectors. The picker shows how many source outcomes currently have practice and identifies recorded source differences. Generate a draft; the default is two activities for a shorter wait.
-2. Read the scenario and worked example, then open **Practice & edit**.
-   Equations and worked solutions use proper fraction and base notation. Open **Copy** below a question to copy plain text or LaTeX. Turn on **Show answers & working** to copy the full solution. Text copying excludes diagrams; keep the PDF figure with graphical tasks. Supplied table counts are included. For reliable equation text, use these app controls instead of selecting formula glyphs in a PDF viewer.
-3. Edit an activity or expected answer. Incorrect answers are flagged and block export; they are never silently corrected. Drawings and data displays require adult assessment using the provided guidance.
-4. Regenerate one activity, or undo that replacement. Other edits stay intact. Loading skeletons show which content is being prepared, with actual elapsed time.
-5. Open **Print preview** to see the actual student PDF layout.
-6. Review the content, then download the student workbook and answer key as **separate PDFs**.
+The studio has three steps. The bar at the top always shows the topic and outcome, and whether the draft is a demo.
 
-The draft is stored in browser `sessionStorage` and survives refreshes in the same tab. No learner names, accounts or personal data are collected. PDFs include source-backed theme/topic context, with the exact topic competency in the guide and answer key. Worked examples are explained in student pages; practice answers stay in the separate key. Changing server mode does not relabel a saved draft. Existing drafts gain current catalogue context at preview/export without changing their saved content.
+1. **Choose.** Search or pick a topic (grouped by term), then a learning outcome; the card shows its exact syllabus wording. Choose what to include: guided practice, short-response items, extended-response items and an optional Situation of Integration. Then choose the difficulty and click **Generate draft**.
+2. **Review and edit.** The draft appears as sections, the same as the printed workbook. Turn on **Show answers and marking** to see full working and the proposed marks. Each section has **Edit** (with Save and Cancel), **New version** (with Undo), **Show original** and **Restore original**. Wrong answers and edits that remove a checked number are flagged and block export; they are never silently corrected. **Learn the idea** holds the explanation and worked example, which print as page 1.
+3. **Export.** Work through the checklist, preview either PDF, then download the student workbook and the answer key as **separate PDFs**. The student workbook never contains answers.
+
+Open **Copy** below a question to copy plain text or LaTeX. Text copying excludes diagrams; keep the PDF figure with graphical tasks.
+
+The draft is saved in this browser (`localStorage`) and reopens after a refresh. No learner names, accounts or personal data are collected. Marks and rubrics are proposals for teacher review, not an official NCDC marking scheme.
+
+Developer tools (offline, no model calls), run from `backend/`:
+
+```powershell
+node --import tsx scripts/dump-drafts.ts 5 INT-H     # print prepared drafts and any checked errors
+node --import tsx scripts/render-sample.ts UG-LS-MATH-2019-S1-T1-INT-H ../tmp   # render both PDFs
+```
 
 ## Checks and structure
 

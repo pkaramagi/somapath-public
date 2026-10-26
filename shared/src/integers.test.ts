@@ -53,7 +53,7 @@ describe('integer calculations', () => {
       id: '16fe3db6-80a4-43b9-9b45-ab7c607d7ca5', objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-E',
       countryCode: 'UG', title: 'Integer practice', audience: 'teacher', difficulty: 'medium', language: 'en',
       provider: 'mock', promptVersion: 'test', generatedAt: '2026-10-26T10:00:00Z',
-      activities: [{ id: 'activity-1', title: 'Deliveries', instructions: 'Show your steps.', questions: [wrong] }],
+      activities: [{ id: 'guided', section: 'guided', title: 'Deliveries', instructions: 'Show your steps.', questions: [wrong] }],
     });
     expect(checkWorkbook(workbook, workbook.objectiveId)).toContainEqual(expect.objectContaining({ code: 'INTEGER_ANSWER_MISMATCH' }));
     expect(workbook.activities[0]?.questions[0]).toMatchObject({ expectedAnswer: '24' });

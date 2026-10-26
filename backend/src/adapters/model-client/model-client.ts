@@ -11,11 +11,15 @@ export interface WorkbookGenerationInput extends PracticeContext {
   requiredPhrases?: Readonly<Record<string, readonly string[]>>;
 }
 
+/** A passage that kept its prepared wording, and the rule its rewording broke. Never the text itself. */
+export interface KeptPassage { id: string; kind: string; rule: string }
+
 export interface ModelDraft {
   provider: ModelProvider;
   /** Untrusted until the domain schema accepts it. */
   raw: unknown;
-  meta: { model: string; durationMs: number };
+  /** `kept`: passages that kept their prepared wording because the reworded text broke a rule. */
+  meta: { model: string; durationMs: number; kept?: KeptPassage[] };
 }
 
 export interface ModelClient {

@@ -1,21 +1,24 @@
 import { useEffect, useState } from 'react';
-import type { Workbook } from '@somapath/shared';
+import type { ExportKind, Workbook } from '@somapath/shared';
 import { previewPdf } from '../../lib/api/index.ts';
+import { describeError } from '../../lib/errors.ts';
 
-export function PrintPreview({ workbook }: { workbook: Workbook }) {
+/** The real server-rendered PDF, so the preview matches the printout exactly. */
+export function PrintPreview({ workbook, kind }: { workbook: Workbook; kind: ExportKind }) {
   const [preview, setPreview] = useState<{ status: 'loading' } | { status: 'ready'; url: string } | { status: 'error'; message: string }>({ status: 'loading' });
   useEffect(() => {
     const controller = new AbortController();
     let url: string | undefined;
-    void previewPdf(workbook, controller.signal).then((blob) => {
+    queueMicrotask(() => setPreview({ status: 'loading' }));
+    void previewPdf(workbook, kind, controller.signal).then((blob) => {
       url = URL.createObjectURL(blob);
       setPreview({ status: 'ready', url });
     }).catch((error: unknown) => {
-      if (!controller.signal.aborted) setPreview({ status: 'error', message: error instanceof Error ? error.message : 'The preview could not be prepared.' });
+      if (!controller.signal.aborted) { const friendly = describeError(error); setPreview({ status: 'error', message: `${friendly.title}. ${friendly.detail}` }); }
     });
     return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [workbook]);
-  if (preview.status === 'loading') return <div className="empty-sheet" role="status">Preparing your A4 PDF preview…</div>;
-  if (preview.status === 'error') return <div className="notice error" role="alert">{preview.message}</div>;
-  return <div className="print-preview"><p>This is the actual student PDF layout. Practice answers are in a separate download.</p><iframe title="Student workbook PDF preview" src={preview.url} /></div>;
+  }, [workbook, kind]);
+  if (preview.status === 'loading') return <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing the A4 preview…</p>;
+  if (preview.status === 'error') return <p className="message message-error" role="alert">{preview.message}</p>;
+  return <iframe className="pdf-frame" title={kind === 'student' ? 'Student workbook preview' : 'Answer key preview'} src={preview.url} />;
 }
