@@ -1,0 +1,70 @@
+# AI Workbook Studio — Agent Guide
+
+AI Workbook Studio turns a **verified curriculum objective** into an editable, printable workbook with a separate answer key.
+Flow: verified objective → AI-generated activities (Meta model, server-side) → deterministic validation → human review and edit → A4 PDF export.
+
+**Stack:** React + TypeScript + Vite (frontend), Node.js + TypeScript + Fastify + Zod (backend), `@react-pdf/renderer` (PDF), Vitest. No database for the MVP.
+
+Project decisions and outstanding questions are recorded in [docs/decisions.md](docs/decisions.md). Keep that record current when the user changes scope, teaching preferences or product behaviour.
+
+## Current curriculum scope
+- Uganda starts with **lower secondary**. Primary is deferred while the user checks the curriculum materials. Uganda ECD is outside this starting scope.
+- Zambia source material remains separate, including the supplied early-childhood and O-level references. Source availability alone does not make content verified or implemented.
+- This scope decision supersedes the Uganda ECD / Primary 1–3 scope in older planning documents and skill examples. Keep their source-verification, validation, privacy and separate-export rules.
+- Use the exact subject, year/level labels and learning outcomes in the supplied syllabus. Do not assume early-maths activity types or answer checks cover lower-secondary subjects.
+- Uganda sources belong in `docs/curriculum/sources/uganda/lower-secondary/`. Verify source records before adding objectives to the application catalogue.
+- Themes and topics are source-backed catalogue entities. Outcomes link through `topicId`; topics hold term, theme reference, exact competency and source discrepancies. Preserve planner and detailed-page claims separately. Never infer hierarchy from notes or ask the model to invent it. Source labels, terms and counts come from the catalogue; shared practice keys are content routing only.
+
+## Non-negotiable rules (all skills assume these)
+1. The curriculum dataset is the source of truth for objectives. The model never invents objectives, citations, or approval claims.
+2. All model output is untrusted: parse with Zod, then run deterministic checks. Never silently fix a wrong answer.
+3. API keys stay on the server. No `VITE_*` secrets. Mock mode works with no credentials and is always labeled.
+4. The student workbook and the answer key are **separate** PDFs. Student files never contain answers.
+5. No collection of children's personal data. Never log prompts or generated content in full.
+6. A human reviews before export. A failed call never destroys the user's edits.
+7. Protect the core journey first; optional features (images, extra grades) come last.
+
+## Teaching approach requested by the user
+- Explain concepts in simple English: short sentences, familiar words and one idea at a time. Explain a new maths word when it first appears, using the story or a small example. Prefer "number" or "how many" to "quantity", and explain words such as base, digit, place value, remainder and abacus before relying on them.
+- Use concrete stories with named fictional characters, familiar places and a practical reason to do the maths. Give enough context for learners with limited English: short complete sentences, one idea at a time, explicit quantities and a clear question. Do not shorten away meaning to improve speed. For example, Mama Mary at Nakasero Market groups mangoes in fives during the busy season to count her stock.
+- Keep full worked solutions in the on-screen answers, learning examples and separate answer key. Show the rule, substitution, intermediate arithmetic, conversions or simplification, and final answer with units. Show equation operations on both sides and check answers where useful. Method steps matter for assessment; do not invent official mark allocations.
+- Maths notation and copying must preserve meaning. Derive LaTeX from checked question data and original working, keep English separate, and retain a plain-text copy source with explicit fractions, signs, bases and units. Never interpret arbitrary model or edited text as TeX commands. Question-only copies exclude answers; full working is a separate action available when answers are shown. Copy controls must report clipboard failures, preserve line breaks and identify diagrams that are not included. Keep supplied table counts. Use the app copy controls for reliable text; PDF formula glyphs are vectors.
+- Follow scenario → visual/concept → worked steps → learner practice. Avoid generic prompts such as "A produce stall records a count in base five" when a relatable story can explain the task.
+- Make the maths quantities and units consistent throughout the story. Fictional counting conventions are teaching devices, not factual claims about how a real market operates.
+- Vary fictional names and places across Uganda, including Fort Portal, Nebbi, Arua and Kalangala. Avoid overusing Mama Mary. State quantity units explicitly: bags, litres, kilograms, minutes and shillings as appropriate. Scenarios serve the exact learning outcome and its intended skill.
+- Keep generated teaching stories distinct from exact official curriculum wording.
+- Ground question-setting style in the supplied NCDC S1/S2 assessment samples and supporting teacher guide, as well as the syllabus outcomes. Read `docs/curriculum/S1-QUESTION-STYLE-REVIEW.md`. Preserve a distinction between guided practice, short response and extended response. A town/name substitution is not sufficient assessment grounding. Extended tasks need meaningful context and linked parts; avoid giving away the method in independent assessment. Use only verified S1 skills when consulting combined S1/S2 material. These question-type modes are proposed and are not yet implemented.
+
+## Which skills to combine
+| Task | Use these skills |
+|---|---|
+| Add or change a backend endpoint | `backend-architecture` + `fastify-backend` + `zod-workbook-validation` + `clean-code-patterns` |
+| Meta API integration | `meta-model-api` + `backend-architecture` + `testing-and-demo-readiness` |
+| Curriculum data | `curriculum-grounding` + `zod-workbook-validation` |
+| New screen or flow | `frontend-ux-flows` + `frontend-components` + `ui-design-system` + `frontend-architecture` |
+| Restyle or polish UI | `ui-design-system` + `frontend-components` |
+| Project structure or dependency decision | `frontend-architecture` / `backend-architecture` + `react-typescript-architecture` |
+| PDF layout or export | `printable-pdf-generation` + `ui-design-system` (print parity) + `zod-workbook-validation` |
+| Any code review or refactor | `clean-code-patterns` + the area skill |
+| Pre-submission | `testing-and-demo-readiness` + all non-negotiables above |
+
+## Precedence when skills disagree
+1. Non-negotiable rules above and `curriculum-grounding` / `zod-workbook-validation`.
+2. `backend-architecture` and `frontend-architecture` (they extend, and are stricter than, `fastify-backend` and `react-typescript-architecture`).
+3. `frontend-ux-flows` and `frontend-components`.
+4. `ui-design-system` (visual decisions never override accessibility or correctness).
+5. `clean-code-patterns` applies throughout; it never justifies adding abstraction the current task does not need.
+
+## Current implementation and remaining gaps
+- There is representative practice for 31 source-checked outcomes across all 14 S1 topics. Read `docs/curriculum/S1-COVERAGE.md` before claiming coverage: 38 source outcomes remain unavailable, and broad outcomes may be only partly exercised.
+- `app.ts` builds Fastify for `inject()` tests; `server.ts` loads configuration and starts listening. CORS uses validated `FRONTEND_ORIGIN`; helmet and generation rate limits are registered before routes.
+- The explicit provider flag is `MODEL_PROVIDER=mock|meta`. Providers receive a prepared, checked plan from `backend/src/content/`; they contain no topic branches. Meta returns clear scenario wording only, with room for fuller context. Structured maths, full worked solutions, expected answers, IDs, titles and learning guides stay prepared. Unknown output fields, changed quantities/units or required names/places are rejected. Never silently fall back or repair a model answer.
+- Minimal reasoning, output caps by activity count and zero automatic retries are the speed defaults. Default frontend activity count is two. Loading skeletons cover whole drafts and individual regeneration; failed calls retain edits. Paid latency benchmarks are deferred until the expanded content is ready for user testing.
+- Keep source wording unchanged; copyright 2019 is not proof of the latest syllabus edition. Graphical tasks require explicit human-assessment guidance and warnings, with no claim that automatic checks assess the learner's drawing.
+- Meta integration references and the limited live smoke-test record are in `docs/meta-api.md`. Recheck official documentation before changing the model or protocol. Keep normal tests offline and never print the key. A saved draft keeps its provider label; do not mix providers through single-activity regeneration.
+
+## Working method
+1. Read the relevant skills, then state the smallest change that achieves the goal.
+2. Implement; keep domain logic pure and boundaries parsed.
+3. Verify: typecheck, lint, tests, and the affected user-facing behavior.
+4. Update the README or `docs/architecture.md` when structure or setup changes.

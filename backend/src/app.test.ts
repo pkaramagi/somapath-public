@@ -1,0 +1,190 @@
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { GenerateWorkbookResponseSchema, WorkbookDraftSchema, NUMBER_BASE_OBJECTIVES, INTEGER_OBJECTIVES, checkWorkbook, type Workbook } from '@somapath/shared';
+import { buildApp } from './app.ts';
+import { loadConfig } from './config.ts';
+import { loadJsonCurriculumRepository } from './adapters/curriculum/json-curriculum-repository.ts';
+import { createMockModelClient } from './adapters/model-client/mock-model-client.ts';
+import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
+import { ModelClientError, type ModelClient } from './adapters/model-client/model-client.ts';
+
+const apps: ReturnType<typeof buildApp>[] = [];
+async function createApp(modelClient: ModelClient = createMockModelClient(), rate = '600') {
+  const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
+  const app = buildApp({ curriculum, modelClient, pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }) });
+  apps.push(app); return app;
+}
+const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', activityCount: 3, difficulty: 'medium', audience: 'teacher', language: 'en' };
+afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
+
+describe('Senior 1 workbook API', () => {
+  it('serves verified country-specific objectives and the configured CORS origin', async () => {
+    const app = await createApp();
+    const response = await app.inject({ url: '/api/objectives?country=UG&stage=lower-secondary', headers: { origin: 'http://localhost:5173' } });
+    expect(response.json().objectives).toHaveLength(31);
+    expect(response.json().topics).toHaveLength(14);
+    expect(response.json().themes).toHaveLength(4);
+    expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
+    expect(response.headers['x-request-id']).toBeTruthy();
+    expect((await app.inject({ url: '/api/objectives?country=ZM' })).json().objectives).toEqual([]);
+  });
+
+  it('generates valid real-world practice for every supported outcome and difficulty', async () => {
+    const app = await createApp();
+    for (const objectiveId of Object.keys(NUMBER_BASE_OBJECTIVES)) {
+      for (const difficulty of ['easy', 'medium', 'challenging']) {
+        const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, activityCount: 4 } });
+        expect(response.statusCode, response.body).toBe(200);
+        const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
+        expect(checkWorkbook(workbook, objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
+        expect(workbook.guide?.context).toContain('mangoes');
+        expect(workbook.guide?.context).toContain('market');
+        expect(workbook.activities).toHaveLength(4);
+      }
+    }
+  });
+
+  it('rejects unavailable objectives and excessive activity counts', async () => {
+    const app = await createApp();
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId: 'UG-LS-MATH-2019-S1-T1-FPD-A' } })).statusCode).toBe(404);
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 100 } })).statusCode).toBe(400);
+  });
+
+  it('generates checked integer stories for each new outcome, difficulty and regeneration variation', async () => {
+    const app = await createApp();
+    for (const objectiveId of Object.keys(INTEGER_OBJECTIVES)) {
+      for (const difficulty of ['easy', 'medium', 'challenging']) {
+        for (const variation of [0, 97]) {
+          const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId, difficulty, activityCount: 4, variation } });
+          expect(response.statusCode, response.body).toBe(200);
+          const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
+          expect(checkWorkbook(workbook, objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
+          expect(workbook.guide?.title.length).toBeGreaterThan(0);
+          expect(workbook.activities).toHaveLength(4);
+        }
+      }
+    }
+  });
+
+  it('checks integer answers and topic-specific PDF exports', async () => {
+    const app = await createApp();
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1, objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-D' } });
+    const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
+    const student = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: true } });
+    const key = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'answer-key', reviewed: true } });
+    expect(student.statusCode).toBe(200);
+    expect(key.statusCode).toBe(200);
+    expect(student.headers['content-disposition']).toContain('positive-and-negative-numbers');
+    expect(student.rawPayload.equals(key.rawPayload)).toBe(false);
+    const first = workbook.activities[0]?.questions[0];
+    if (!first || first.kind !== 'signed-integer') throw new Error('Expected a signed integer fixture.');
+    first.expectedAnswer = String(first.magnitude);
+    const invalid = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: true } });
+    expect(invalid.statusCode).toBe(400);
+    expect(first.expectedAnswer).toBe(String(first.magnitude));
+  });
+
+  it('blocks export until review and rejects an edited wrong answer without fixing it', async () => {
+    const app = await createApp();
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: false } })).statusCode).toBe(400);
+    const edited: Workbook = { ...workbook, activities: workbook.activities.map((activity, index) => index === 0 ? {
+      ...activity, questions: activity.questions.map((question) => question.kind === 'base-conversion' ? { ...question, expectedAnswer: '999' } : question),
+    } : activity) };
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook: edited, kind: 'student', reviewed: true } })).statusCode).toBe(400);
+    expect(edited.activities[0]?.questions[0]).toMatchObject({ expectedAnswer: '999' });
+  });
+
+  it('renders separate student, answer-key and preview PDFs', async () => {
+    const app = await createApp();
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1, objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-001' } });
+    const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
+    const student = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'student', reviewed: true } });
+    const answers = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind: 'answer-key', reviewed: true } });
+    const preview = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook } });
+    for (const response of [student, answers, preview]) {
+      expect(response.statusCode, response.body.slice(0, 100)).toBe(200);
+      expect(response.headers['content-type']).toContain('application/pdf');
+      expect(response.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+    }
+    expect(student.headers['content-disposition']).toContain('student.pdf');
+    expect(answers.headers['content-disposition']).toContain('answer-key.pdf');
+    expect(student.rawPayload.equals(answers.rawPayload)).toBe(false);
+  });
+
+  it('maps provider timeouts safely without returning provider content', async () => {
+    const app = await createApp({ provider: 'mock', async generateWorkbookDraft() { throw new ModelClientError('timeout', 'private-provider-content'); } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(response.statusCode).toBe(504);
+    expect(response.body).not.toContain('private-provider-content');
+  });
+
+  it('passes canonical theme and competency to drafting and resolves them again for legacy PDF drafts', async () => {
+    let capturedContext: unknown;
+    const app = await createApp({ provider: 'mock', async generateWorkbookDraft(request) {
+      capturedContext = request.curriculumContext;
+      return createMockModelClient().generateWorkbookDraft(request);
+    } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1 } });
+    expect(response.statusCode).toBe(200);
+    expect(capturedContext).toEqual({ term: 1, theme: 'Numbers', competency: 'The learner uses decimal place value to develop understanding of numbers written in other bases.' });
+    const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
+    expect(workbook).not.toHaveProperty('curriculumContext');
+    const preview = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook } });
+    expect(preview.statusCode).toBe(200);
+    const forged = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook: { ...workbook, curriculumContext: { theme: 'Invented' } } } });
+    expect(forged.statusCode).toBe(400);
+  });
+
+  it('suggests fewer activities after an output-limit failure', async () => {
+    const app = await createApp({ provider: 'meta', async generateWorkbookDraft() { throw new ModelClientError('truncated', 'private-provider-content'); } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(response.statusCode).toBe(422);
+    expect(response.json().error.message).toContain('Choose fewer activities');
+    expect(response.body).not.toContain('private-provider-content');
+  });
+
+  it.each(['auth', 'billing', 'rate_limited'] as const)('maps Meta %s failures without leaking provider content', async (kind) => {
+    const app = await createApp({ provider: 'meta', async generateWorkbookDraft() { throw new ModelClientError(kind, 'private-provider-content', 45); } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(response.statusCode).toBe(kind === 'rate_limited' ? 429 : 502);
+    expect(response.body).not.toContain('private-provider-content');
+    if (kind === 'rate_limited') expect(response.headers['retry-after']).toBe('45');
+  });
+
+  it('rechecks live drafts and allows their reviewed PDF exports', async () => {
+    let wrongAnswer = false;
+    const modelClient: ModelClient = { provider: 'meta', async generateWorkbookDraft(request) {
+      const draft = await createMockModelClient().generateWorkbookDraft(request);
+      const raw = WorkbookDraftSchema.parse(draft.raw);
+      if (wrongAnswer) {
+        const question = raw.activities[0]?.questions[0];
+        if (question && 'expectedAnswer' in question) question.expectedAnswer = '999';
+      }
+      return { ...draft, provider: 'meta', raw };
+    } };
+    const app = await createApp(modelClient);
+    const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, activityCount: 1 } });
+    expect(generated.statusCode).toBe(200);
+    const { workbook } = GenerateWorkbookResponseSchema.parse(generated.json());
+    expect(workbook.provider).toBe('meta');
+    for (const kind of ['student', 'answer-key']) {
+      const response = await app.inject({ method: 'POST', url: '/api/workbooks/export', payload: { workbook, kind, reviewed: true } });
+      expect(response.statusCode).toBe(200);
+      expect(response.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+    }
+    wrongAnswer = true;
+    const invalid = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(invalid.statusCode).toBe(422);
+    expect(invalid.json().error.code).toBe('MODEL_OUTPUT_INVALID');
+  });
+
+  it('returns a retry delay after generation is rate limited', async () => {
+    const app = await createApp(createMockModelClient(), '1');
+    await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(response.statusCode).toBe(429);
+    expect(Number(response.headers['retry-after'])).toBeGreaterThan(0);
+  });
+});

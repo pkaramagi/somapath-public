@@ -1,0 +1,36 @@
+{
+  "name": "@somapath/backend",
+  "version": "0.1.0",
+  "private": true,
+  "description": "SomaPath API: curriculum catalogue, workbook generation (Meta Model API behind an adapter), validation and PDF export.",
+  "type": "module",
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "dev": "node --use-system-ca --watch --import tsx src/server.ts",
+    "start": "node --use-system-ca --import tsx src/server.ts",
+    "typecheck": "tsc -p tsconfig.json",
+    "lint": "oxlint src",
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.1",
+    "@fastify/helmet": "^13.0.2",
+    "@fastify/rate-limit": "^10.3.0",
+    "@mathjax/src": "^4.1.3",
+    "@react-pdf/renderer": "^4.9.0",
+    "@somapath/shared": "0.1.0",
+    "fastify": "^5.12.7",
+    "fastify-type-provider-zod": "^7.0.0",
+    "react": "^19.3.1",
+    "tsx": "^4.23.15",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22.19.0",
+    "@types/react": "^19.3.0",
+    "vitest": "^5.0.5"
+  }
+}

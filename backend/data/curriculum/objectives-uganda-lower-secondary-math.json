@@ -1,0 +1,653 @@
+[
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-NB-001",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Number Bases",
+    "objectiveText": "identify numbers in any base using abacus. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 16 (PDF p. 18), S1 Term 1, bullet 1"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner uses decimal place value to develop understanding of numbers written in other bases. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-NB"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-NB-002",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Number Bases",
+    "objectiveText": "convert numbers from one base to another. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 16 (PDF p. 18), S1 Term 1, bullet 2"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner uses decimal place value to develop understanding of numbers written in other bases. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-NB"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-NB-003",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Number Bases",
+    "objectiveText": "manipulate numbers in different bases with respect to all four operations. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 16 (PDF p. 18), S1 Term 1, bullet 3"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner uses decimal place value to develop understanding of numbers written in other bases. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-NB"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-NB-004",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Number Bases",
+    "objectiveText": "identify place value in different bases. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 16 (PDF p. 18), S1 Term 1, bullet 4"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner uses decimal place value to develop understanding of numbers written in other bases. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-NB"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "identify, read and write natural numbers as numerals and words in million, billion and trillion. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "differentiate between natural numbers and whole numbers/ integers. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "identify directed numbers. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "use directed numbers (limited to integers) in real life situations. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "use the hierarchy of operations to carry out the four mathematical operations on integers. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-F",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "identify even, odd, prime and composite numbers. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome f"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-G",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "find the prime factorisation of any number. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome g"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-H",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "relate common factors with HCF and multiples with LCM. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome h"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-INT-I",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Working with Integers",
+    "objectiveText": "work out and use divisibility tests of some numbers. (k, u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 17 (PDF p. 19), S1 Term 1, outcome i"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner carries out calculations with positive and negative integers. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; bullet/letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-INT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-FPD-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Fractions, Percentages and Decimals",
+    "objectiveText": "work out problems from real life situations. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 18 (PDF p. 20), S1 Term 1, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-FPD"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-FPD-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Fractions, Percentages and Decimals",
+    "objectiveText": "add, subtract, divide and Multiplies Decimals. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 18 (PDF p. 20), S1 Term 1, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-FPD"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-FPD-H",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Fractions, Percentages and Decimals",
+    "objectiveText": "converts fractions and decimals into percentages and vice versa. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 18 (PDF p. 20), S1 Term 1, outcome h"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-FPD"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-FPD-I",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Fractions, Percentages and Decimals",
+    "objectiveText": "calculates a percentage of a given quantity. (s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 18 (PDF p. 20), S1 Term 1, outcome i"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-FPD"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T1-COORD-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Rectangular Cartesian Coordinates in 2- Dimensions",
+    "objectiveText": "read and plot points on the Cartesian plane/coordinate grid. (k, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 19 (PDF p. 21), S1 Term 1, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-COORD"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T2-CONST-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Geometric Constructions Skills",
+    "objectiveText": "draw perpendicular and parallel lines. (k, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 20 (PDF p. 22), S1 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-CONST"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T2-SEQ-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Sequence and patterns",
+    "objectiveText": "determine terms in a sequence. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 21 (PDF p. 23), S1 Term 2, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-SEQ"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T2-BEAR-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Bearings",
+    "objectiveText": "describe the bearing of a place from a given point. (k s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 22 (PDF p. 24), S1 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-BEAR"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T2-ANGLE-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "General and angle properties of geometric figures",
+    "objectiveText": "know and use the angle sum of a triangle. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 23 (PDF p. 25), S1 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-ANGLE"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T2-DATA-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Data collection and presentation",
+    "objectiveText": "collect and represents simple data from the local environment using tally chart, bar chart (bars do not touch), pie chart and line graph. (k, u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 24 (PDF p. 26), S1 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-DATA"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-REFLECT-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Reflection",
+    "objectiveText": "apply reflection in the Cartesian plane. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 24 (PDF p. 26), S1 Term 3, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-REFLECT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-LINE-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Equation of lines and curves",
+    "objectiveText": "form linear equations with given points. (k, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 25 (PDF p. 27), S1 Term 3, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-LINE"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-ALG-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Algebra 1",
+    "objectiveText": "evaluate algebraic expressions by substituting numerical values. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 26 (PDF p. 28), S1 Term 3, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-ALG"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-ALG-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Algebra 1",
+    "objectiveText": "manipulate simple algebraic equations in one variable and solve them. (u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 26 (PDF p. 28), S1 Term 3, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-ALG"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-BUS-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Business arithmetic",
+    "objectiveText": "describe and calculate profit (includes all expenses incurred), loss, commission, interest, insurance and discount. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 27 (PDF p. 29), S1 Term 3, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-BUS"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-BUS-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Business arithmetic",
+    "objectiveText": "express profit or loss as a percentage. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 27 (PDF p. 29), S1 Term 3, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-BUS"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-BUS-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Business arithmetic",
+    "objectiveText": "solve simple interest problems. (k, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 27 (PDF p. 29), S1 Term 3, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-BUS"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S1-T3-TIME-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 1",
+    "subject": "Mathematics",
+    "topic": "Time and time tables",
+    "objectiveText": "apply the understanding of time in a range of relevant real-life contexts. (u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 28 (PDF p. 30), S1 Term 3, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    },
+    "notes": "Exact outcome checked against the rendered source learning-outcomes column. Topic navigation follows the S1 planner; detailed heading discrepancies remain recorded in S1-TOPIC-MAP.md. Availability means representative practice is implemented, not complete assessment of every skill within this outcome.",
+    "topicId": "UG-LS-MATH-2019-S1-TOPIC-TIME"
+  }
+]

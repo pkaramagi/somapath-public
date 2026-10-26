@@ -1,0 +1,77 @@
+import Fastify from 'fastify';
+import cors from '@fastify/cors';
+import helmet from '@fastify/helmet';
+import rateLimit from '@fastify/rate-limit';
+import { z } from 'zod';
+import {
+  ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
+  ListCurriculaQuerySchema, WorkbookSchema, workbookFilename,
+} from '@somapath/shared';
+import type { Config } from './config.ts';
+import type { CurriculumRepository } from './adapters/curriculum/curriculum-repository.ts';
+import type { ModelClient } from './adapters/model-client/model-client.ts';
+import type { PdfRenderer } from './adapters/pdf/pdf-renderer.ts';
+import { AppError, HTTP_STATUS_BY_CODE } from './errors.ts';
+import { generateWorkbook } from './services/generate-workbook.ts';
+import { renderWorkbook } from './services/render-workbook.ts';
+
+interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer }
+function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
+  const parsed = schema.safeParse(value);
+  if (!parsed.success) throw new AppError('INVALID_INPUT', 'Check the form and try again.');
+  return parsed.data;
+}
+
+export function buildApp(deps: Dependencies) {
+  const app = Fastify({ logger: deps.config.env === 'test' ? false : { level: deps.config.server.logLevel },
+    bodyLimit: deps.config.limits.bodyLimitBytes, requestTimeout: deps.config.limits.requestTimeoutMs });
+  app.register(cors, { origin: deps.config.frontendOrigin });
+  app.register(helmet);
+  app.register(rateLimit, { global: false });
+  app.setErrorHandler((error, request, reply) => {
+    if (error instanceof AppError) {
+      if (error.retryAfterSeconds !== undefined) reply.header('retry-after', error.retryAfterSeconds);
+      return reply.code(HTTP_STATUS_BY_CODE[error.code]).send({ error: { code: error.code, message: error.message } });
+    }
+    const statusCode = error instanceof Error && 'statusCode' in error && typeof error.statusCode === 'number' ? error.statusCode : 500;
+    if (statusCode === 429) return reply.code(429).send({ error: { code: 'RATE_LIMITED', message: 'Too many requests. Wait a minute and try again.' } });
+    if (statusCode === 400 || statusCode === 413) return reply.code(statusCode).send({ error: { code: 'INVALID_INPUT', message: 'The request could not be read. Check the content and try again.' } });
+    request.log.error({ errorName: error instanceof Error ? error.name : 'UnknownError', requestId: request.id }, 'Request failed');
+    return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Something went wrong. Your edits are safe; try again.' } });
+  });
+  app.addHook('onSend', async (request, reply) => { reply.header('x-request-id', request.id); });
+  app.register(async function studioRoutes(routes) {
+    routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, promptVersion: deps.config.model.promptVersion }));
+    routes.get('/api/curricula', async (request) => {
+      const query = parseInput(ListCurriculaQuerySchema, request.query);
+      return { curricula: await deps.curriculum.listCurricula(query.country) };
+    });
+    routes.get('/api/objectives', async (request) => {
+      const query = parseInput(ListObjectivesQuerySchema, request.query);
+      const filter = {
+        countryCode: query.country, curriculumId: query.curriculumId, stage: query.stage, includeUnverified: false,
+      };
+      const [objectives, topics, themes] = await Promise.all([
+        deps.curriculum.listObjectives(filter), deps.curriculum.listTopics(filter), deps.curriculum.listThemes(query.country, query.curriculumId),
+      ]);
+      const themeIds = new Set(topics.map((topic) => topic.themeId));
+      return { objectives, topics, themes: themes.filter((theme) => themeIds.has(theme.id)), includesUnverified: false };
+    });
+    routes.post('/api/workbooks/generate', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
+      generateWorkbook(parseInput(GenerateWorkbookRequestSchema, request.body), {
+        curriculum: deps.curriculum, modelClient: deps.modelClient, promptVersion: deps.config.model.promptVersion,
+      }));
+    routes.post('/api/workbooks/preview', async (request, reply) => {
+      const { workbook } = parseInput(z.strictObject({ workbook: WorkbookSchema }), request.body);
+      const pdf = await renderWorkbook(workbook, { kind: 'student', reviewed: false }, deps);
+      return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
+    });
+    routes.post('/api/workbooks/export', async (request, reply) => {
+      const { workbook, kind } = parseInput(ExportWorkbookRequestSchema, request.body);
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, deps);
+      return reply.type('application/pdf').header('cache-control', 'no-store')
+        .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind)}"`).send(pdf);
+    });
+  });
+  return app;
+}

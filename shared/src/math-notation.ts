@@ -1,0 +1,122 @@
+import { describeQuestion, displayQuestionAnswer, explainAnswer } from './workbook-checks.ts';
+import type { Question } from './workbook.ts';
+import { mathTaskDiagram } from './math-diagrams.ts';
+import { quantityText } from './math-tasks.ts';
+import { businessCasePartLabel, businessCaseScoringText } from './business-case.ts';
+
+export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
+type Token = { latex: string; atom: boolean; fraction?: string };
+const VARIABLES = new Set(['x', 'y', 'm', 'c', 'n', 'P', 'A', 'B', 'C']);
+const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ' };
+
+/** Escaping is for a LaTeX document, never HTML or executable model commands. */
+export function escapeLatexText(text: string): string {
+  const escaped: Readonly<Record<string, string>> = { '\\': '\\textbackslash{}', '{': '\\{', '}': '\\}', '$': '\\$', '&': '\\&', '#': '\\#', '%': '\\%', '_': '\\_', '^': '\\textasciicircum{}', '~': '\\textasciitilde{}' };
+  return text.replace(/[\\{}$&#%_^~]/g, (character) => escaped[character] ?? character);
+}
+
+function formulaTokens(source: readonly string[]): Token[] | null {
+  const tokens: Token[] = [];
+  for (let index = 0; index < source.length; index++) {
+    const value = source[index];
+    if (value === undefined) return null;
+    if (value === '(' || value === '[') {
+      let depth = 1; let end = index + 1;
+      const close = value === '(' ? ')' : ']';
+      while (end < source.length && depth > 0) {
+        if (source[end] === value) depth++;
+        if (source[end] === close) depth--;
+        if (depth > 0) end++;
+      }
+      if (depth !== 0) return null;
+      const inside = formulaTokens(source.slice(index + 1, end));
+      if (!inside) return null;
+      const content = inside.map((token) => token.latex).join(' ');
+      tokens.push({ atom: true, latex: `\\left${value}${content}\\right${close}`, fraction: content });
+      index = end;
+    } else if (NUMBER.test(value)) tokens.push({ atom: true, latex: value.replace(/,/g, '{,}') });
+    else if (VARIABLES.has(value)) tokens.push({ atom: true, latex: value });
+    else if (/^_{2,}$/.test(value)) tokens.push({ atom: true, latex: '\\rule{2em}{0.04em}' });
+    else if ([')', ']'].includes(value)) return null;
+    else tokens.push({ atom: false, latex: SYMBOLS[value] ?? value });
+  }
+  for (const operator of ['^', '/']) for (let index = 0; index < tokens.length; index++) {
+    const token = tokens[index]; const left = tokens[index - 1]; const right = tokens[index + 1];
+    if (token?.latex !== operator) continue;
+    if (!left?.atom || !right?.atom) return null;
+    const latex = token.latex === '/' ? `\\frac{${left.fraction ?? left.latex}}{${right.fraction ?? right.latex}}` : `${left.latex}^{${right.fraction ?? right.latex}}`;
+    tokens.splice(index - 1, 3, { atom: true, latex });
+    index--;
+  }
+  return tokens;
+}
+
+/** Recognise only our small arithmetic vocabulary; ambiguous text stays literal. */
+function formulaPart(plain: string): MathPart {
+  const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
+  if (plain.length > 300 || !/[=×÷/^%°→+−-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 1) return { kind: 'text', plain };
+  const tokens = formulaTokens(values);
+  return tokens ? { kind: 'math', plain, latex: tokens.map((token) => token.latex).join(' ') } : { kind: 'text', plain };
+}
+
+function arithmeticParts(text: string): MathPart[] {
+  const parts: MathPart[] = []; let candidate = ''; let literal = '';
+  const flush = () => {
+    if (!candidate) return;
+    const trimmed = candidate.trim();
+    const prefix = candidate.slice(0, candidate.length - candidate.trimStart().length);
+    const suffix = candidate.slice(candidate.trimEnd().length);
+    if (literal || prefix) parts.push({ kind: 'text', plain: literal + prefix });
+    literal = '';
+    if (trimmed) parts.push(formulaPart(trimmed));
+    if (suffix && trimmed) literal = suffix;
+    candidate = '';
+  };
+  const tokens = text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|\s+|./gu) ?? [];
+  for (const token of tokens) {
+    if (NUMBER.test(token) || VARIABLES.has(token) || /^_{2,}$/.test(token) || /^[+−×÷=/^%°→()[\],-]$/.test(token) || /^\s+$/.test(token)) candidate += token;
+    else { flush(); literal += token; }
+  }
+  flush();
+  if (literal) parts.push({ kind: 'text', plain: literal });
+  return parts;
+}
+
+export function mathTextParts(text: string): MathPart[] {
+  const parts: MathPart[] = []; let start = 0;
+  for (const match of text.matchAll(/\b([0-9A-F]+|____) \(base (ten|\d{1,2})\)/g)) {
+    parts.push(...arithmeticParts(text.slice(start, match.index)));
+    const digits = match[1] === '____' ? '\\rule{2em}{0.04em}' : match[1];
+    parts.push({ kind: 'math', plain: match[0], latex: `${digits}_{${match[2] === 'ten' ? '10' : match[2]}}` });
+    start = match.index + match[0].length;
+  }
+  parts.push(...arithmeticParts(text.slice(start)));
+  return parts.reduce<MathPart[]>((merged, part) => {
+    const previous = merged.at(-1);
+    if (previous?.kind === 'text' && part.kind === 'text') previous.plain += part.plain;
+    else merged.push({ ...part });
+    return merged;
+  }, []);
+}
+
+export function questionMathText(question: Question): string {
+  if (question.kind !== 'base-arithmetic') return describeQuestion(question);
+  const symbols = { addition: '+', subtraction: '−', multiplication: '×', division: '÷' };
+  return `${question.left} (base ${question.base}) ${symbols[question.operation]} ${question.right} (base ${question.base}) = ____ (base ${question.base})`;
+}
+
+export function mathTextLatex(text: string): string {
+  return text.split('\n').map((line) => mathTextParts(line).map((part) => part.kind === 'math' ? `\\(${part.latex}\\)` : escapeLatexText(part.plain)).join('')).join('\n\\par\n');
+}
+
+/** Copy always uses the original text, never DOM glyph order or hidden MathML. */
+export function copyQuestionContent(question: Question, options: { format: 'plain' | 'latex'; includeWorking: boolean; context?: string }): string {
+  const hasDiagram = question.kind === 'base-abacus' || (question.kind === 'math-task' && mathTaskDiagram(question.task) !== null) || (question.kind === 'open' && !!question.visual);
+  const table = question.kind === 'open' && question.visual?.kind === 'data-chart' ? `\nTable:\n${question.visual.rows.map((row) => `${row.label}: ${quantityText(row.count, question.visual?.kind === 'data-chart' ? question.visual.unit : 'number')}`).join('\n')}` : '';
+  const diagram = hasDiagram ? '\n[Text copy does not include the diagram. Keep the diagram from the student PDF with this question.]' : '';
+  const caseTask = question.kind === 'math-task' && question.task.skill === 'business-case' ? question.task : null;
+  const questionText = `${options.context ? `${options.context}\n\n` : ''}${caseTask ? `${businessCasePartLabel(caseTask.part)} ${question.prompt}` : question.kind === 'open' ? question.prompt : `${question.prompt}\n${questionMathText(question)}`}${table}${diagram}`;
+  const content = options.includeWorking ? `${questionText}\n\n${question.kind === 'open' ? 'Assessment guidance' : `Answer: ${displayQuestionAnswer(question)}`}\n${explainAnswer(question)}${caseTask ? `\n${businessCaseScoringText(caseTask)}` : ''}` : questionText;
+  return options.format === 'plain' ? content : mathTextLatex(content);
+}

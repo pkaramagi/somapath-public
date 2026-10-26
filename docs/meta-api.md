@@ -1,0 +1,59 @@
+# Meta Model API integration
+
+Official documentation checked on 2026-10-26. The user reports receiving USD 150 credit through [dev.meta.ai](https://dev.meta.ai/); the account balance and credit expiry were not independently checked.
+
+## Setup
+
+Copy `backend/.env.example` to `backend/.env` if the local file does not exist. Set the key privately in that file:
+
+```dotenv
+MODEL_PROVIDER=meta
+MODEL_API_KEY=your-private-key
+META_MODEL_BASE_URL=https://api.meta.ai/v1
+META_MODEL_ID=muse-spark-1.3
+ALLOW_CONTRIBUTOR_MODE=false
+MODEL_TIMEOUT_MS=60000
+MODEL_MAX_RETRIES=0
+MODEL_MAX_OUTPUT_TOKENS=4000
+MODEL_REASONING_EFFORT=minimal
+GENERATE_RATE_LIMIT_PER_MINUTE=5
+```
+
+Restart the backend after changing `.env`. The file is ignored by git; never put the key in chat, frontend variables, screenshots or logs. `GET /api/health` reports `modelProvider: "meta"` when live mode is running and never returns credentials. For mock mode, set `MODEL_PROVIDER=mock`; it requires no key. A live failure never falls back to mock content.
+
+The backend dev/start commands use Node's `--use-system-ca` flag so HTTPS calls trust the operating system's certificate store alongside Node's bundled certificates. This resolves the certificate-chain error observed on this Windows machine. Certificate verification remains enabled. Node 22.15 or newer is required; see the [Node 22.15 release](https://nodejs.org/en/blog/release/v22.15.0). For other Node commands, use `NODE_OPTIONS=--use-system-ca` when needed.
+
+## Verified provider contract
+
+- [Authentication](https://dev.meta.ai/docs/authentication): server-side bearer token in the Authorization header.
+- [Chat completions](https://dev.meta.ai/docs/protocols/chat-completions): POST `https://api.meta.ai/v1/chat/completions`; `model`, `messages`, `max_completion_tokens`, configured reasoning effort, and non-streaming responses. Output is read from `choices[0].message.content`; only a normal `stop` finish is accepted.
+- [Reasoning](https://dev.meta.ai/docs/reasoning): minimal is the shortest supported reasoning pass. Scenario rewriting now defaults to minimal; low remains configurable. None is unsupported and is not sent.
+- [Structured output](https://dev.meta.ai/docs/structured-output): `response_format.type: "json_schema"`. The compact wording schema is generated with Zod and requires the prepared activity count and two prompt entries per activity. IDs are checked against the prepared plan. Strict mode is omitted: Meta documents normalization in this mode, and the server parses returned JSON against the exact Zod contract.
+- [Errors](https://dev.meta.ai/docs/error-handling): authentication, billing, rate limits, invalid requests, timeouts and transient server failures are handled separately. Provider bodies and keys are never returned to the browser or logged.
+- [Pricing and limits](https://dev.meta.ai/docs/pricing-rate-limits) and [terms](https://dev.meta.ai/legal/terms-of-service): the standard `muse-spark-1.3` model is the default. Contributor variants remain blocked unless explicitly opted into in configuration.
+
+The configured destination is restricted to the official Meta API URL; redirects are rejected. No additional SDK dependency is required: the adapter uses Node's native fetch.
+
+## What the model generates
+
+The current `workbook_scenarios_v5` protocol rewrites only question prompts. The content layer prepares and checks the mathematics first. The model receives the exact verified outcome, source-backed term/theme/topic competency, class/topic context, original fictional stories and printed task descriptions. It returns compact activity/question IDs and clear rewritten prompts with enough context for learners with limited English. It does not generate or change official hierarchy, expected answers, mathematical operands, title, guide, source references or provider claims. It does not receive credentials in the prompt, existing teacher edits, full source documents or learner data.
+
+Returned prompts must retain the plan's numeric quantities, measurement units, required fictional names and Ugandan settings. Unknown output fields or mismatches are rejected, without a repair call or silent replacement. The prepared guide and mathematics remain unchanged. The UI distinguishes **AI practice draft**, **Prepared learning guide**, **Demo content** and **Edited by you**. Saved earlier live drafts keep their provenance. Source wording remains read-only, and provenance survives PDF export.
+
+Prepared answers are checked before the provider call and again after the wording is attached. Human edits are rechecked too. Invalid answers, missing fields, wrong task subtypes and unsupported arithmetic are rejected. Numerical/text guards do not establish that a story is realistic or educationally suitable: an adult reviews wording, units and answers before export. Printed drawings and data tasks require explicit human assessment.
+
+## Bounded calls and recovery
+
+- One deadline covers the complete provider operation, including any retry wait and response reads; the default is 60 seconds.
+- The default permits zero retries to avoid an unexpected second wait or paid request. Configuration permits up to two for explicit HTTP 429, 500, 502 or 503 responses only. Enabled retry waits honour Retry-After, otherwise use exponential backoff with jitter. A wait beyond ten seconds or the remaining deadline is returned to the caller.
+- Authentication, billing, invalid requests, malformed/truncated/refused output, network failures and timeouts do not trigger another paid request automatically.
+- Completion output is capped at the smaller of `MODEL_MAX_OUTPUT_TOKENS` and `700 + 700 × activityCount`; HTTP response bodies are capped at 256 KiB. The UI defaults to two activities. Generation retains the per-IP rate limit. These limits do not read or enforce the account's remaining dollar balance.
+- Previous edits survive failures. Single-activity regeneration is blocked when the saved draft's provider differs from the current server mode; this prevents mixing demo and live content under one provenance label. Start a new draft to change modes.
+
+## Verification and manual smoke test
+
+Routine tests use prepared plans and fake HTTP responses and never require the local key or spend credit. They cover all 31 supported outcomes, quantity/unit/name/ID preservation, rejected answer injection, safe errors, retries, deadlines, malformed/refused/truncated output, size limits, wrong-answer rejection, source scope, loading skeletons, recovery, provider labels, session restoration and separate PDFs.
+
+To smoke-test live mode, start the API and frontend, confirm the live service status, choose one supported outcome, select one activity and generate once. Inspect the story, its units, the expression and both expected answers; preview the actual PDF. After human review, download the student workbook and answer key separately. Check that AI draft labels remain visible and practice answers stay out of the student file. Avoid automatic loops or a full outcome sweep against a paid account.
+
+Historical live verification used two small Working with Integers outcome-e requests under the earlier full-question protocol, taking roughly 8 and 10 seconds. That protocol asked the model to generate structured maths as well as wording. During the subsequent 14-topic expansion, no additional paid request was made, at the user's request. The new compact scenario protocol and its latency still need a live smoke check after expansion; no measured speedup is claimed. Temporary earlier artifacts stay under ignored `tmp/meta-review/`, and offline expansion PDFs under `tmp/s1-expansion-review/`; neither contains a key.

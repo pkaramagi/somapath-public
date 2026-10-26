@@ -1,0 +1,62 @@
+[
+  {
+    "id": "UG-LS-MATH-2019-THEME-NUMBERS",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "title": "Numbers",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 13 (PDF p. 15), S1 programme planner"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "title": "Geometry and Measures",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 13 (PDF p. 15), S1 programme planner"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-THEME-ALGEBRA",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "title": "Patterns and Algebra",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 13 (PDF p. 15), S1 programme planner"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-THEME-DATA",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "title": "Data and Probability",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 13 (PDF p. 15), S1 programme planner"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-26"
+    }
+  }
+]

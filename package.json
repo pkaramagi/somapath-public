@@ -1,0 +1,30 @@
+{
+  "name": "somapath",
+  "private": true,
+  "version": "0.1.0",
+  "description": "SomaPath (AI Workbook Studio): verified curriculum objective -> AI draft activities -> deterministic checks -> human review -> printable workbook.",
+  "type": "module",
+  "workspaces": [
+    "shared",
+    "backend",
+    "frontend"
+  ],
+  "engines": {
+    "node": ">=22.15.0"
+  },
+  "scripts": {
+    "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev -w backend\" \"npm:dev -w frontend\"",
+    "dev:backend": "npm run dev -w backend",
+    "dev:frontend": "npm run dev -w frontend",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "lint": "npm run lint --workspaces --if-present",
+    "test": "npm run test --workspaces --if-present",
+    "build": "npm run build --workspaces --if-present",
+    "check": "npm run typecheck && npm run lint && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "oxlint": "^1.88.0",
+    "concurrently": "^9.2.1",
+    "typescript": "^7.0.2"
+  }
+}

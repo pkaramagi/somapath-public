@@ -1,0 +1,10 @@
+import { Component, type ReactNode } from 'react';
+
+export class ErrorBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  override state = { failed: false };
+  static getDerivedStateFromError() { return { failed: true }; }
+  override render() {
+    if (this.state.failed) return <main className="fatal-error"><h1>The studio could not open.</h1><p>Your saved draft stays on this device. Reload to try again.</p><button className="button primary" onClick={() => window.location.reload()}>Reload studio</button></main>;
+    return this.props.children;
+  }
+}
