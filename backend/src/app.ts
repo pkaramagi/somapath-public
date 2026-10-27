@@ -7,7 +7,7 @@ import {
   ExportKindSchema, ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
   ListCurriculaQuerySchema, WorkbookSchema, workbookFilename, AnalysePaperRequestSchema, ReviewWordingRequestSchema,
   ExportZambiaEcePackRequestSchema, GenerateZambiaEcePackRequestSchema, PreviewZambiaEcePackRequestSchema,
-  CheckZambiaEcePackRequestSchema, ZAMBIA_ECE_DEMO_LABEL, zambiaEcePackFilename, type ModelProvider,
+  CheckZambiaEcePackRequestSchema, zambiaEcePackFilename, type ModelProvider,
 } from '@somapath/shared';
 import type { Config } from './config.ts';
 import type { CurriculumRepository } from './adapters/curriculum/curriculum-repository.ts';
@@ -18,7 +18,6 @@ import { AppError, HTTP_STATUS_BY_CODE } from './errors.ts';
 import { generateWorkbook } from './services/generate-workbook.ts';
 import { renderWorkbook } from './services/render-workbook.ts';
 import { analysePaper, reviewWording } from './services/muse-features.ts';
-import { buildPreparedZambiaEcePack } from './content/zambia-ece/builder.ts';
 import { checkZambiaEcePackForUi, renderZambiaEcePack } from './services/render-zambia-ece-pack.ts';
 import { generateZambiaEcePack } from './services/generate-zambia-ece-pack.ts';
 import { ZAMBIA_ECE_STARTER_RECORD } from './content/zambia-ece/bank.ts';
@@ -105,10 +104,6 @@ export function buildApp(deps: Dependencies) {
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
     });
-    routes.post('/api/zambia-ece/packs/mock', async (request) => {
-      parseInput(GenerateZambiaEcePackRequestSchema, request.body);
-      return { pack: buildPreparedZambiaEcePack(), demoLabel: ZAMBIA_ECE_DEMO_LABEL };
-    });
     routes.get('/api/zambia-ece/catalogue', async () => ({ competences: [ZAMBIA_ECE_STARTER_RECORD] }));
     routes.post('/api/zambia-ece/packs/check', async (request) => {
       const { pack } = parseInput(CheckZambiaEcePackRequestSchema, request.body);
@@ -117,7 +112,7 @@ export function buildApp(deps: Dependencies) {
     });
     routes.post('/api/zambia-ece/packs/generate', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
       const input = parseInput(GenerateZambiaEcePackRequestSchema, request.body);
-      return generateZambiaEcePack(input.competenceId, { modelClient: deps.modelClient, logger: request.log });
+      return generateZambiaEcePack(input.competenceId, { modelClient: clientFor(input.provider), logger: request.log });
     });
     routes.post('/api/zambia-ece/packs/preview', async (request, reply) => {
       const { pack, part } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);

@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_NUMERAL_TRACES } from './zambia-ece-icons.ts';
+import { ModelProviderSchema } from './workbook.ts';
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
@@ -233,7 +234,10 @@ export type ZambiaEcePart = z.infer<typeof ZambiaEcePartSchema>;
 
 export const GenerateZambiaEcePackRequestSchema = z.strictObject({
   competenceId: z.literal(ZAMBIA_ECE_STARTER_COMPETENCE_ID),
+  /** The mode the teacher chose: demo (prepared content) or AI (Muse). Absent means the server default. */
+  provider: ModelProviderSchema.optional(),
 });
+export type GenerateZambiaEcePackRequest = z.infer<typeof GenerateZambiaEcePackRequestSchema>;
 export const GenerateZambiaEcePackResponseSchema = z.strictObject({
   pack: ZambiaEcePackSchema,
   demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL).optional(),

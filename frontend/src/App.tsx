@@ -46,7 +46,7 @@ function UgandaStudio() {
   const coverage = ready ? mathsCoverage(ready) : [];
 
   return <>
-    <ContextBar grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar country="Uganda" grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',

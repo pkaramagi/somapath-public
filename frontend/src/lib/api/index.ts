@@ -3,7 +3,7 @@ import {
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
   GenerateZambiaEcePackResponseSchema, ListZambiaEceCatalogueResponseSchema, CheckZambiaEcePackResponseSchema,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
-  type ZambiaEcePack, type ZambiaEcePart,
+  type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart,
 } from '@somapath/shared';
 
 /** A failed request. `code` is null when the server could not be reached at all. */
@@ -99,8 +99,8 @@ export async function listZambiaEceCatalogue(signal: AbortSignal) {
   return parsed.data;
 }
 
-export async function generateZambiaEcePack(competenceId: string, signal: AbortSignal) {
-  const response = await request('/zambia-ece/packs/generate', postOptions({ competenceId }, signal));
+export async function generateZambiaEcePack(input: GenerateZambiaEcePackRequest, signal: AbortSignal) {
+  const response = await request('/zambia-ece/packs/generate', postOptions(input, signal));
   const parsed = GenerateZambiaEcePackResponseSchema.safeParse(await response.json() as unknown);
   if (!parsed.success) throw new RequestError('The activity pack came back incomplete.', 'MODEL_OUTPUT_INVALID');
   return parsed.data;

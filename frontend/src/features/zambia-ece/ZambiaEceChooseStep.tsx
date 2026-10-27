@@ -1,20 +1,20 @@
 import { useState } from 'react';
-import type { ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import { ZAMBIA_ECE_STARTER_COMPETENCE_ID, type ModelProvider, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 
-export function ZambiaEceChooseStep({ records, onCreated }: { records: ZambiaEceCatalogueRecord[]; onCreated: (pack: ZambiaEcePack) => void }) {
+export function ZambiaEceChooseStep({ records, provider, onCreated }: { records: ZambiaEceCatalogueRecord[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void }) {
   const [section, setSection] = useState<'A' | 'B'>('A');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const available = records.filter((record) => record.section === section);
   const selected = available[0];
   const create = async () => {
-    if (!selected || busy) return;
+    if (!selected || selected.id !== ZAMBIA_ECE_STARTER_COMPETENCE_ID || !provider || busy) return;
     const controller = new AbortController();
     setBusy(true); setError(null);
-    try { onCreated((await generateZambiaEcePack(selected.id, controller.signal)).pack); }
+    try { onCreated((await generateZambiaEcePack({ competenceId: selected.id, provider }, controller.signal)).pack); }
     catch (cause) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   };
@@ -36,7 +36,8 @@ export function ZambiaEceChooseStep({ records, onCreated }: { records: ZambiaEce
         <p className="field-help">Only competences with an implemented, checked pack are shown.</p>
       </section>
       <section className="panel generate-panel" aria-live="polite">
-        <button className="button primary" disabled={busy} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+        <button className="button primary" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+        {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}
         {error && <p className="message message-error" role="alert">{error}</p>}
       </section>
     </>}

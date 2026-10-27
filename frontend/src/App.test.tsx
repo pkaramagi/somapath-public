@@ -61,11 +61,37 @@ describe('Zambia ECE studio', () => {
     expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
     expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
-    expect(screen.getByText('Demo content — not from live Muse')).toBeTruthy();
+    const modeSwitch = screen.getByRole('group', { name: 'Drafting mode for new drafts' });
+    expect(within(modeSwitch).getByRole('button', { name: 'Demo' })).toBeTruthy();
+    expect(within(modeSwitch).getByRole('button', { name: 'AI (Muse)' })).toBeTruthy();
+    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
     expect(screen.getByText(/Recognise numbers\./)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
     expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Generate draft' })).toBeTruthy();
+  });
+
+  it('sends the mode chosen in the Zambia header when creating a pack', async () => {
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
+    const { demoLabel: _demoLabel, ...preparedPack } = zambiaPackFixture();
+    const musePack = { ...preparedPack, provider: 'meta' as const };
+    vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack: musePack });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await screen.findByRole('heading', { name: 'Choose an activity pack' });
+    fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
+    await screen.findByRole('heading', { name: 'Review and edit' });
+    expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[0]).toEqual({ competenceId: zambiaCatalogueFixture().id, provider: 'meta' });
+  });
+
+  it('keeps an existing Zambia pack labelled with its original provider when the next-draft mode changes', async () => {
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
+    await openZambiaPack();
+    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
+    expect(screen.getByRole('button', { name: 'AI (Muse)' }).getAttribute('aria-pressed')).toBe('true');
+    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
   });
 
   it('runs Zambia choose, create, review and four-file export', async () => {

@@ -18,11 +18,12 @@ import { createZambiaEcePdfRenderer, ZAMBIA_ECE_LEARNER_MEASUREMENTS } from './a
 const apps: ReturnType<typeof buildApp>[] = [];
 const parts = ['teacher-card', 'learner-sheet', 'observation-checklist', 'parent-take-home'] as const satisfies readonly ZambiaEcePart[];
 
-async function createApp(modelClient: ModelClient = createMockModelClient(), rate = '600') {
+async function createApp(modelClient: ModelClient = createMockModelClient(), rate = '600', otherModelClient?: ModelClient) {
   const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
   const app = buildApp({
     curriculum,
     modelClient,
+    ...(otherModelClient ? { otherModelClient } : {}),
     pdf: createPdfRenderer(),
     zambiaEcePdf: createZambiaEcePdfRenderer(),
     config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }),
@@ -34,8 +35,8 @@ async function createApp(modelClient: ModelClient = createMockModelClient(), rat
 async function preparedPack(app: Awaited<ReturnType<typeof createApp>>): Promise<ZambiaEcePack> {
   const response = await app.inject({
     method: 'POST',
-    url: '/api/zambia-ece/packs/mock',
-    payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID },
+    url: '/api/zambia-ece/packs/generate',
+    payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID, provider: 'mock' },
   });
   expect(response.statusCode, response.body).toBe(200);
   const parsed = GenerateZambiaEcePackResponseSchema.parse(response.json());
@@ -84,11 +85,35 @@ describe('Zambia ECE Stage 3b API', () => {
 
   it('generates the checked demo pack through the configured mock provider', async () => {
     const app = await createApp();
-    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } });
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID, provider: 'mock' } });
     expect(response.statusCode, response.body).toBe(200);
     const parsed = GenerateZambiaEcePackResponseSchema.parse(response.json());
     expect(parsed.pack).toMatchObject({ id: 'zm-ece-pack-recognise-numbers-a-demo', provider: 'mock', demoLabel: 'Demo content — not from live Muse' });
     expect(parsed.demoLabel).toBe('Demo content — not from live Muse');
+  });
+
+  it('uses the mock client when demo mode is chosen and a Meta client is also available', async () => {
+    const mock = createMockModelClient();
+    let mockCalls = 0;
+    const trackedMock: ModelClient = { ...mock, async generateZambiaEcePack(input, options) {
+      mockCalls += 1;
+      return mock.generateZambiaEcePack(input, options);
+    } };
+    const meta: ModelClient = { ...createMockModelClient(), provider: 'meta', async generateZambiaEcePack() {
+      throw new Error('Meta must not be called for a demo request.');
+    } };
+    const app = await createApp(meta, '600', trackedMock);
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID, provider: 'mock' } });
+    expect(response.statusCode, response.body).toBe(200);
+    expect(GenerateZambiaEcePackResponseSchema.parse(response.json()).pack.provider).toBe('mock');
+    expect(mockCalls).toBe(1);
+  });
+
+  it('returns MODEL_UNAVAILABLE when AI mode is chosen without a Meta client', async () => {
+    const app = await createApp();
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID, provider: 'meta' } });
+    expect(response.statusCode).toBe(502);
+    expect(response.json().error).toMatchObject({ code: 'MODEL_UNAVAILABLE' });
   });
 
   it('serves the implemented catalogue and checks teacher edits without changing them', async () => {
@@ -106,7 +131,7 @@ describe('Zambia ECE Stage 3b API', () => {
 
   it('applies the generation rate limit to the ECE generate endpoint', async () => {
     const app = await createApp(createMockModelClient(), '1');
-    const request = { method: 'POST' as const, url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } };
+    const request = { method: 'POST' as const, url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID, provider: 'mock' } };
     expect((await app.inject(request)).statusCode).toBe(200);
     const response = await app.inject(request);
     expect(response.statusCode).toBe(429);
