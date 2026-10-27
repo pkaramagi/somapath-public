@@ -3,7 +3,7 @@ import {
   type ZambiaEcePack,
   type ZambiaEceTask,
 } from './zambia-ece.ts';
-import { ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral } from './zambia-ece-icons.ts';
+import { ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral, type ZambiaEceInitialSound } from './zambia-ece-icons.ts';
 
 export type ZambiaEceCheckCode =
   | 'RANGE_INVALID'
@@ -18,7 +18,9 @@ export type ZambiaEceCheckCode =
   | 'SCENE_MISMATCH'
   | 'PROVENANCE_INVALID'
   | 'CATALOGUE_MISMATCH'
-  | 'TEACHER_TEXT_INVALID';
+  | 'TEACHER_TEXT_INVALID'
+  | 'OPERATION_INVALID'
+  | 'SOUND_INVALID';
 
 export interface ZambiaEceCheckIssue {
   code: ZambiaEceCheckCode;
@@ -88,15 +90,23 @@ function checkMatchTask(
   const rightOrder = task.rightOrder;
   task.pairs.forEach((pair, index) => {
     const pairPath = `${path}.pairs.${index}`;
+    if (!isZambiaEceObjectIconKey(pair.right.iconKey)) issues.push(issue('ICON_UNKNOWN', `${pairPath}.right.iconKey`, 'The object icon is not in the reviewed registry.'));
+    if ('iconKey' in pair.left) {
+      if (!isZambiaEceObjectIconKey(pair.left.iconKey)) issues.push(issue('ICON_UNKNOWN', `${pairPath}.left.iconKey`, 'The object icon is not in the reviewed registry.'));
+      if (pair.left.iconKey !== pair.right.iconKey || pair.right.shownCount !== 1) issues.push(issue('MATCH_INVALID', pairPath, 'Each picture must pair with one copy of the same picture.'));
+      return;
+    }
     issues.push(...checkNumberWithinRange(pair.left.numeral, limits.written, 'Written numerals', `${pairPath}.left.numeral`));
     issues.push(...checkNumberWithinRange(pair.right.shownCount, limits.picture, 'Picture counts', `${pairPath}.right.shownCount`));
-    if (!isZambiaEceObjectIconKey(pair.right.iconKey)) issues.push(issue('ICON_UNKNOWN', `${pairPath}.right.iconKey`, 'The object icon is not in the reviewed registry.'));
     if (pair.left.numeral !== pair.right.shownCount) issues.push(issue('MATCH_INVALID', pairPath, 'Each numeral must pair with the same number of objects.'));
     const scenePair = scene.matchPairs.find((candidate) => candidate.pairId === pair.pairId);
     if (!scenePair || scenePair.numeral !== pair.left.numeral || scenePair.iconKey !== pair.right.iconKey || scenePair.shownCount !== pair.right.shownCount) {
       issues.push(issue('SCENE_MISMATCH', pairPath, 'The checked match pair must match its structured scene pair.'));
     }
   });
+  if (new Set(task.pairs.map((pair) => 'iconKey' in pair.left ? pair.left.iconKey : `n${pair.left.numeral}`)).size !== task.pairs.length) {
+    issues.push(issue('MATCH_INVALID', `${path}.pairs`, 'Each left-hand item must be different, so every match has one answer.'));
+  }
   if (new Set(pairIds).size !== pairIds.length || new Set(rightOrder).size !== rightOrder.length || rightOrder.length !== pairIds.length || pairIds.some((id) => !rightOrder.includes(id))) {
     issues.push(issue('MATCH_INVALID', `${path}.rightOrder`, 'Matching must be one-to-one and include every pair once.'));
   } else if (rightOrder.every((id, index) => id === pairIds[index])) {
@@ -114,6 +124,57 @@ function checkTraceTask(
     ...checkNumberWithinRange(numeral, limits.written, 'Written numerals', `${path}.numerals.${index}`),
     ...(isZambiaEceTraceNumeral(numeral) ? [] : [issue('ICON_UNKNOWN', `${path}.numerals.${index}`, 'The numeral trace is not in the reviewed registry.')]),
   ]);
+}
+
+function checkChoices(choices: readonly number[], correct: number, written: { min: number; max: number }, path: string): ZambiaEceCheckIssue[] {
+  const issues = choices.flatMap((choice, index) => checkNumberWithinRange(choice, written, 'Written numerals', `${path}.choices.${index}`));
+  if (new Set(choices).size !== choices.length) issues.push(issue('CHOICES_INVALID', `${path}.choices`, 'Choices must be distinct.'));
+  if (choices.filter((choice) => choice === correct).length !== 1) issues.push(issue('CHOICES_INVALID', `${path}.choices`, 'The correct numeral must appear exactly once.'));
+  return issues;
+}
+
+function checkOperationTask(
+  task: Extract<ZambiaEceTask, { kind: 'picture-operation' }>,
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
+  const maxSum = limits.operations?.maxSum ?? limits.picture.max;
+  const maxDifference = limits.operations?.maxDifference ?? limits.picture.max;
+  return task.rows.flatMap((row, index) => {
+    const rowPath = `${path}.rows.${index}`;
+    const issues: ZambiaEceCheckIssue[] = [];
+    if (!isZambiaEceObjectIconKey(row.iconKey) || !ZAMBIA_ECE_OBJECT_ICONS[row.iconKey].countable) issues.push(issue('ICON_UNKNOWN', `${rowPath}.iconKey`, 'This picture is not approved for counting.'));
+    issues.push(...checkNumberWithinRange(row.startCount, limits.picture, 'Picture counts', `${rowPath}.startCount`));
+    if (row.changeCount < 1) issues.push(issue('OPERATION_INVALID', `${rowPath}.changeCount`, 'Each row must add or take away at least one object.'));
+    if (row.operation === 'add') {
+      if (row.startCount + row.changeCount > maxSum) issues.push(issue('OPERATION_INVALID', rowPath, `The sum must stay within ${maxSum}.`));
+      if (row.correctNumeral !== row.startCount + row.changeCount) issues.push(issue('COUNT_MISMATCH', rowPath, 'The correct numeral must equal the two groups together.'));
+    } else {
+      const left = row.startCount - row.changeCount;
+      if (left < 1 || left > maxDifference) issues.push(issue('OPERATION_INVALID', rowPath, `The objects left must stay within 1–${maxDifference}.`));
+      if (row.correctNumeral !== left) issues.push(issue('COUNT_MISMATCH', rowPath, 'The correct numeral must equal the objects left.'));
+    }
+    issues.push(...checkChoices(row.choices, row.correctNumeral, limits.written, rowPath));
+    return issues;
+  });
+}
+
+function checkPatternTask(task: Extract<ZambiaEceTask, { kind: 'trace-pattern' }>, path: string): ZambiaEceCheckIssue[] {
+  return task.rows.flatMap((row, index) => [row.fromIcon, row.toIcon].flatMap((icon) => icon === undefined || isZambiaEceObjectIconKey(icon) ? []
+    : [issue('ICON_UNKNOWN', `${path}.rows.${index}`, 'The object icon is not in the reviewed registry.')]));
+}
+
+function checkSoundTask(task: Extract<ZambiaEceTask, { kind: 'initial-sound' }>, path: string): ZambiaEceCheckIssue[] {
+  return task.rows.flatMap((row, index) => {
+    const rowPath = `${path}.rows.${index}`;
+    if (row.pictures.some((key) => !isZambiaEceObjectIconKey(key))) return [issue('ICON_UNKNOWN', rowPath, 'The object icon is not in the reviewed registry.')];
+    const sounds = row.pictures.map((key) => (ZAMBIA_ECE_OBJECT_ICONS[key] as { initialSound?: ZambiaEceInitialSound }).initialSound);
+    const issues: ZambiaEceCheckIssue[] = [];
+    if (sounds.some((sound) => sound === undefined)) issues.push(issue('SOUND_INVALID', rowPath, 'Every picture needs a reviewed first sound.'));
+    if (new Set(row.pictures).size !== row.pictures.length) issues.push(issue('SOUND_INVALID', rowPath, 'The pictures in a row must be different.'));
+    if (sounds.filter((sound) => sound === row.letter).length !== 1) issues.push(issue('SOUND_INVALID', rowPath, 'Exactly one picture must start with the letter\u2019s sound.'));
+    return issues;
+  });
 }
 
 function sameNumbers(left: readonly number[], right: readonly number[]): boolean {
@@ -145,6 +206,10 @@ function taskResponses(task: ZambiaEceTask): number {
     case 'count-and-circle': return task.groups.length;
     case 'match-left-to-right': return task.pairs.length;
     case 'trace-number': return task.numerals.length * task.repetitions;
+    case 'picture-operation': return task.rows.length;
+    case 'trace-shape': return task.shapes.length;
+    case 'trace-pattern': return task.rows.length;
+    case 'initial-sound': return task.rows.length;
     default: { const exhaustive: never = task; return exhaustive; }
   }
 }
@@ -186,6 +251,10 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
       case 'count-and-circle': issues.push(...checkCountTask(task, pack.scene, catalogue.limits, path)); break;
       case 'match-left-to-right': issues.push(...checkMatchTask(task, pack.scene, catalogue.limits, path)); break;
       case 'trace-number': issues.push(...checkTraceTask(task, catalogue.limits, path)); break;
+      case 'picture-operation': issues.push(...checkOperationTask(task, catalogue.limits, path)); break;
+      case 'trace-shape': break;
+      case 'trace-pattern': issues.push(...checkPatternTask(task, path)); break;
+      case 'initial-sound': issues.push(...checkSoundTask(task, path)); break;
       default: { const exhaustive: never = task; return exhaustive; }
     }
   });

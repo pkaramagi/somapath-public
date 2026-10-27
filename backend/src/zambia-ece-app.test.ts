@@ -120,10 +120,14 @@ describe('Zambia ECE Stage 3b API', () => {
     const app = await createApp();
     const catalogue = await app.inject({ url: '/api/zambia-ece/catalogue' });
     expect(catalogue.statusCode).toBe(200);
-    expect(catalogue.json().competences).toEqual([
+    const competences = catalogue.json().competences as Array<{ id: string; level: string }>;
+    expect(competences).toHaveLength(8);
+    expect(competences.filter((record) => record.level === 'Nursery')).toHaveLength(5);
+    expect(competences.filter((record) => record.level === 'Reception')).toHaveLength(3);
+    expect(competences).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: ZAMBIA_ECE_STARTER_COMPETENCE_ID, level: 'Nursery' }),
       expect.objectContaining({ id: 'zm-ece-2024-pms-b-0.2.1.2.1', level: 'Reception', exactExpectedStandard: 'Numbers 1-20 recognised correctly' }),
-    ]);
+    ]));
     const pack = await preparedPack(app);
     pack.teacherCard.readAloud = { ...pack.teacherCard.readAloud, text: 'Ask for the learner name at https://example.com', origin: 'teacher', statusLabel: 'Edited by you' };
     const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/check', payload: { pack } });
@@ -158,8 +162,34 @@ describe('Zambia ECE Stage 3b API', () => {
 
   it('refuses a competence that has no checked pack yet', async () => {
     const app = await createApp();
-    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: 'zm-ece-2024-pms-b-0.2.1.3.1', provider: 'mock' } });
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: 'zm-ece-2024-pms-a-0.1.5.1.2', provider: 'mock' } });
     expect(response.statusCode).toBe(404);
+  });
+
+  it('creates every implemented pack in demo mode and renders each part on one A4 page', async () => {
+    const app = await createApp();
+    const catalogue = (await app.inject({ url: '/api/zambia-ece/catalogue' })).json().competences as Array<{ id: string }>;
+    for (const { id } of catalogue) {
+      const created = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: id, provider: 'mock' } });
+      expect(created.statusCode, id).toBe(200);
+      const pack = GenerateZambiaEcePackResponseSchema.parse(created.json()).pack;
+      for (const part of parts) {
+        const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/preview', payload: { pack, part } });
+        expect(response.statusCode, `${id} ${part}`).toBe(200);
+        expect((await pdfText(response.rawPayload)).pages, `${id} ${part}`).toBe(1);
+      }
+    }
+  }, 120_000);
+
+  it('labels every field when AI mode is chosen for a pack Muse does not write yet', async () => {
+    const meta: ModelClient = { ...createMockModelClient(), provider: 'meta', async generateZambiaEcePack() { throw new Error('Muse must not be called for this pack.'); } };
+    const app = await createApp(meta);
+    const created = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: 'zm-ece-2024-eng-b-0.2.8.2.1', provider: 'meta' } });
+    expect(created.statusCode).toBe(200);
+    const pack = GenerateZambiaEcePackResponseSchema.parse(created.json()).pack;
+    expect(pack.provider).toBe('meta');
+    expect(pack.scene.statusLabel).toBe('Prepared scene — Muse does not write this activity yet');
+    expect([pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts].every((text) => text.statusLabel === 'Prepared wording — Muse does not write this activity yet')).toBe(true);
   });
 
   it('previews and exports every part as one correctly oriented A4 PDF', async () => {

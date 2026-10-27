@@ -181,6 +181,40 @@ describe('Zambia ECE deterministic checks', () => {
   });
 });
 
+describe('Zambia ECE new task checks', () => {
+  const operationsRecord = { ...catalogue, id: 'zm-ece-2024-pms-a-0.1.5.1.1', allowedTaskKinds: ['picture-operation'],
+    limits: { ...catalogue.limits, operations: { maxSum: 5, maxDifference: 4 } } } as ZambiaEceCatalogueRecord;
+  const withTasks = (tasks: unknown[], record = catalogue) => ({ ...validPack(), competenceId: record.id, learnerSheet: { lowInk: true, tasks } } as unknown as ZambiaEcePack);
+  const codes = (pack: ZambiaEcePack, record: ZambiaEceCatalogueRecord) => checkZambiaEcePack(pack, record).map((item) => item.code);
+  const row = (operation: 'add' | 'take-away', startCount: number, changeCount: number, correctNumeral: number, choices: number[]) =>
+    ({ id: 'r', operation, iconKey: 'tomato-outline', startCount, changeCount, correctNumeral, choices });
+  const operationTask = (rows: unknown[]) => ({ id: 'op', kind: 'picture-operation', observationIndicatorKey: 'op', actionWords: ['Count', 'Circle'], rows });
+
+  it('keeps sums within the source sum of 5 and take-away results within the difference of 4', () => {
+    const ok = withTasks([operationTask([row('add', 3, 2, 5, [5, 4, 3]), row('take-away', 5, 1, 4, [4, 5, 3])])], operationsRecord);
+    expect(codes(ok, operationsRecord).filter((code) => code !== 'CATALOGUE_MISMATCH' && code !== 'STANDARD_CHANGED')).toEqual([]);
+    expect(codes(withTasks([operationTask([row('add', 4, 2, 6, [6, 5, 4])])], operationsRecord), operationsRecord)).toContain('OPERATION_INVALID');
+    expect(codes(withTasks([operationTask([row('take-away', 5, 0, 5, [5, 4, 3])])], operationsRecord), operationsRecord)).toContain('OPERATION_INVALID');
+    expect(codes(withTasks([operationTask([row('add', 2, 1, 4, [4, 3, 2])])], operationsRecord), operationsRecord)).toContain('COUNT_MISMATCH');
+  });
+
+  it('requires picture matches to pair one copy of the same picture', () => {
+    const match = (right: string) => ({ id: 'm', kind: 'match-left-to-right', observationIndicatorKey: 'm', actionWords: ['Match'], direction: 'left-to-right',
+      pairs: [{ pairId: 'a', left: { iconKey: 'cup-outline' }, right: { iconKey: right, shownCount: 1 } }, { pairId: 'b', left: { iconKey: 'fish-outline' }, right: { iconKey: 'fish-outline', shownCount: 1 } }],
+      rightOrder: ['b', 'a'] });
+    expect(codes(withTasks([match('cup-outline')]), catalogue)).not.toContain('MATCH_INVALID');
+    expect(codes(withTasks([match('mango-outline')]), catalogue)).toContain('MATCH_INVALID');
+  });
+
+  it('requires exactly one picture in a sound row to start with the letter sound', () => {
+    const soundRecord = { ...catalogue, allowedTaskKinds: ['initial-sound'] } as ZambiaEceCatalogueRecord;
+    const sound = (pictures: string[]) => ({ id: 's', kind: 'initial-sound', observationIndicatorKey: 's', actionWords: ['Circle'], rows: [{ id: 'p', letter: 'p', pictures }] });
+    expect(codes(withTasks([sound(['leaf-outline', 'pot-outline', 'goat-outline'])], soundRecord), soundRecord)).not.toContain('SOUND_INVALID');
+    expect(codes(withTasks([sound(['pot-outline', 'pencil-outline', 'goat-outline'])], soundRecord), soundRecord)).toContain('SOUND_INVALID');
+    expect(codes(withTasks([sound(['leaf-outline', 'stone-outline', 'goat-outline'])], soundRecord), soundRecord)).toContain('SOUND_INVALID');
+  });
+});
+
 describe('Zambia ECE picture library', () => {
   const keys = Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as Array<keyof typeof ZAMBIA_ECE_OBJECT_ICONS>;
 
@@ -189,7 +223,8 @@ describe('Zambia ECE picture library', () => {
       for (const shape of ZAMBIA_ECE_OBJECT_ICONS[key].shapes) {
         const numbers = shape.kind === 'path' ? (shape.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
           : shape.kind === 'circle' ? [shape.cx - shape.r, shape.cx + shape.r, shape.cy - shape.r, shape.cy + shape.r]
-            : [shape.cx - shape.rx, shape.cx + shape.rx, shape.cy - shape.ry, shape.cy + shape.ry];
+            : shape.kind === 'text' ? [shape.x, shape.y]
+              : [shape.cx - shape.rx, shape.cx + shape.rx, shape.cy - shape.ry, shape.cy + shape.ry];
         expect(numbers.every((value) => value >= 0 && value <= 64), key).toBe(true);
       }
     }

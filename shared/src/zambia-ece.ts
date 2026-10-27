@@ -1,5 +1,11 @@
 import { z } from 'zod';
-import { ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_NUMERAL_TRACES } from './zambia-ece-icons.ts';
+import {
+  ZAMBIA_ECE_NUMERAL_TRACES,
+  ZAMBIA_ECE_OBJECT_ICONS,
+  ZAMBIA_ECE_PATTERN_TRACES,
+  ZAMBIA_ECE_SHAPE_TRACES,
+  ZAMBIA_ECE_TARGET_SOUNDS,
+} from './zambia-ece-icons.ts';
 import { ModelProviderSchema } from './workbook.ts';
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
@@ -8,7 +14,7 @@ export const ZAMBIA_ECE_SCENE_MAX_OBJECTS = 5;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
 export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v2' as const;
 
-export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number']);
+export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number', 'picture-operation', 'trace-shape', 'trace-pattern', 'initial-sound']);
 export type ZambiaEceTaskKind = z.infer<typeof ZambiaEceTaskKindSchema>;
 
 export const ZambiaEceObjectIconKeySchema = z.enum(
@@ -55,13 +61,15 @@ export const ZambiaEceCatalogueRecordSchema = z.strictObject({
   exactExpectedStandard: z.string().min(1).max(500),
   source: SourceReferenceSchema,
   teacherTextCorrections: z.array(TeacherTextCorrectionSchema).max(20),
-  allowedTaskKinds: z.array(ZambiaEceTaskKindSchema).min(1).max(3),
+  allowedTaskKinds: z.array(ZambiaEceTaskKindSchema).min(1).max(7),
   limits: z.strictObject({
     oral: ZambiaEceNumberRangeSchema,
     picture: ZambiaEceNumberRangeSchema,
     written: ZambiaEceNumberRangeSchema,
     maxTaskBands: z.int().min(1).max(10),
     maxResponses: z.int().min(1).max(40),
+    /** Source limits for picture sums ("up to the sum of 5") and take-away results ("up to the difference of 4"). */
+    operations: z.strictObject({ maxSum: z.int().min(1).max(20), maxDifference: z.int().min(1).max(20) }).optional(),
   }),
   coverageNotes: z.array(z.string().min(1).max(500)).max(10),
 });
@@ -119,9 +127,11 @@ export const CountAndCircleTaskSchema = z.strictObject({
   })).min(1).max(5),
 });
 
-const MatchVisualSchema = z.strictObject({
-  numeral: z.int().min(0).max(20),
-});
+/** The left side of a match: a numeral to match to a group, or a picture to match to the same picture. */
+const MatchVisualSchema = z.union([
+  z.strictObject({ numeral: z.int().min(0).max(20) }),
+  z.strictObject({ iconKey: ZambiaEceObjectIconKeySchema }),
+]);
 const MatchPictureSchema = z.strictObject({
   iconKey: ZambiaEceObjectIconKeySchema,
   shownCount: z.int().min(0).max(20),
@@ -147,10 +157,57 @@ export const TraceNumberTaskSchema = z.strictObject({
   startDot: z.literal(true),
 });
 
+/** Add two pictured groups, or take some away (drawn crossed out), then circle the numeral for the result. */
+export const PictureOperationTaskSchema = z.strictObject({
+  ...CommonTaskFields,
+  kind: z.literal('picture-operation'),
+  rows: z.array(z.strictObject({
+    id: z.string().min(1).max(60),
+    operation: z.enum(['add', 'take-away']),
+    iconKey: ZambiaEceObjectIconKeySchema,
+    startCount: z.int().min(0).max(20),
+    changeCount: z.int().min(0).max(20),
+    choices: z.array(z.int().min(0).max(20)).min(2).max(4),
+    correctNumeral: z.int().min(0).max(20),
+  })).min(1).max(4),
+});
+
+export const TraceShapeTaskSchema = z.strictObject({
+  ...CommonTaskFields,
+  kind: z.literal('trace-shape'),
+  shapes: z.array(z.enum(Object.keys(ZAMBIA_ECE_SHAPE_TRACES) as [keyof typeof ZAMBIA_ECE_SHAPE_TRACES, ...(keyof typeof ZAMBIA_ECE_SHAPE_TRACES)[]])).min(1).max(4),
+});
+
+/** Pre-writing patterns traced left to right, optionally from one picture to another. */
+export const TracePatternTaskSchema = z.strictObject({
+  ...CommonTaskFields,
+  kind: z.literal('trace-pattern'),
+  rows: z.array(z.strictObject({
+    pattern: z.enum(Object.keys(ZAMBIA_ECE_PATTERN_TRACES) as [keyof typeof ZAMBIA_ECE_PATTERN_TRACES, ...(keyof typeof ZAMBIA_ECE_PATTERN_TRACES)[]]),
+    fromIcon: ZambiaEceObjectIconKeySchema.optional(),
+    toIcon: ZambiaEceObjectIconKeySchema.optional(),
+  })).min(1).max(5),
+});
+
+/** The teacher says each picture's name; the learner circles the one that starts with the letter's sound. */
+export const InitialSoundTaskSchema = z.strictObject({
+  ...CommonTaskFields,
+  kind: z.literal('initial-sound'),
+  rows: z.array(z.strictObject({
+    id: z.string().min(1).max(60),
+    letter: z.enum(ZAMBIA_ECE_TARGET_SOUNDS),
+    pictures: z.array(ZambiaEceObjectIconKeySchema).length(3),
+  })).min(1).max(4),
+});
+
 export const ZambiaEceTaskSchema = z.discriminatedUnion('kind', [
   CountAndCircleTaskSchema,
   MatchLeftToRightTaskSchema,
   TraceNumberTaskSchema,
+  PictureOperationTaskSchema,
+  TraceShapeTaskSchema,
+  TracePatternTaskSchema,
+  InitialSoundTaskSchema,
 ]);
 export type ZambiaEceTask = z.infer<typeof ZambiaEceTaskSchema>;
 

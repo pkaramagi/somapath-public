@@ -220,12 +220,18 @@ function asMetaPack(prepared: ZambiaEcePack): Omit<ZambiaEcePack, 'demoLabel'> {
   return { ...withoutDemo, provider: 'meta', promptVersion: ZAMBIA_ECE_PROMPT_VERSION };
 }
 
-type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable';
+export const ZAMBIA_ECE_NOT_SUPPORTED_REASON = 'Muse does not write this activity yet';
+
+type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable' | 'not-supported';
+
+/** The visible label for prepared content kept in AI mode. */
+function fallbackLabel(part: 'scene' | 'wording', reason: string, cause: PreparedFallbackCause): string {
+  if (cause === 'not-supported') return `Prepared ${part} — ${reason}`;
+  return cause === 'muse-unavailable' ? `Prepared ${part} — Muse was not available: ${reason}` : `Prepared ${part} — Muse version rejected: ${reason}`;
+}
 
 function rejectedText(slotId: string, text: string, reason: string, cause: PreparedFallbackCause = 'response-rejected') {
-  const statusLabel = cause === 'muse-unavailable'
-    ? `Prepared wording — Muse was not available: ${reason}`
-    : `Prepared wording — Muse version rejected: ${reason}`;
+  const statusLabel = fallbackLabel('wording', reason, cause);
   return {
     slotId,
     text,
@@ -241,9 +247,7 @@ export function keepWholePreparedZambiaEcePack(
   cause: PreparedFallbackCause = 'response-rejected',
 ): ZambiaEcePack {
   const prepared = input.preparedPack;
-  const sceneStatusLabel = cause === 'muse-unavailable'
-    ? `Prepared scene — Muse was not available: ${reason}`
-    : `Prepared scene — Muse version rejected: ${reason}`;
+  const sceneStatusLabel = fallbackLabel('scene', reason, cause);
   const pack = ZambiaEcePackSchema.parse({
     ...asMetaPack(prepared),
     scene: {

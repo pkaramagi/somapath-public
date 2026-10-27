@@ -5,8 +5,8 @@ import {
   type ZambiaEcePack,
 } from '@somapath/shared';
 import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
-import { acceptZambiaEceMuseResponse, keepWholePreparedZambiaEcePack } from '../adapters/model-client/zambia-ece-authoring.ts';
-import { ZAMBIA_ECE_IMPLEMENTED_IDS, buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
+import { ZAMBIA_ECE_NOT_SUPPORTED_REASON, acceptZambiaEceMuseResponse, keepWholePreparedZambiaEcePack } from '../adapters/model-client/zambia-ece-authoring.ts';
+import { ZAMBIA_ECE_IMPLEMENTED_IDS, ZAMBIA_ECE_MUSE_AUTHORED_IDS, buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { AppError } from '../errors.ts';
 
@@ -44,6 +44,10 @@ export async function generateZambiaEcePack(
   if (!catalogue || !ZAMBIA_ECE_IMPLEMENTED_IDS.includes(competenceId)) throw new AppError('NOT_FOUND', 'Choose an available Zambia ECE competence.');
   const preparedPack = buildPreparedZambiaEcePack(competenceId);
   const input = { catalogue, preparedPack };
+  if (deps.modelClient.provider === 'meta' && !ZAMBIA_ECE_MUSE_AUTHORED_IDS.includes(competenceId)) {
+    // AI mode was chosen, but Muse does not yet write this activity: say so on every field rather than imply it did.
+    return { pack: withServerIdentity(keepWholePreparedZambiaEcePack(input, ZAMBIA_ECE_NOT_SUPPORTED_REASON, 'not-supported')) };
+  }
   let draft;
   try {
     draft = await deps.modelClient.generateZambiaEcePack(input);

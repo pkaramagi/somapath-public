@@ -15,6 +15,8 @@ import {
 import * as React from 'react';
 import {
   ZAMBIA_ECE_NUMERAL_TRACES,
+  ZAMBIA_ECE_PATTERN_TRACES,
+  ZAMBIA_ECE_SHAPE_TRACES,
   ZAMBIA_ECE_OBJECT_ICONS,
   type ZambiaEceIconShape,
   type ZambiaEceObjectIconKey,
@@ -79,6 +81,11 @@ const styles = StyleSheet.create({
   tokenText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
   smallChoice: { width: 40, height: 40, borderWidth: 1.5, borderColor: INK, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
   smallTokenText: { fontSize: 18, fontFamily: 'Helvetica-Bold' },
+  operator: { fontSize: 34, fontFamily: 'Helvetica-Bold', marginHorizontal: 6 },
+  matchRow: { flexDirection: 'row', alignItems: 'center', minHeight: 76, paddingVertical: 3 },
+  matchSide: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  patternRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 10, minHeight: 112, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 6 },
+  letter: { fontSize: 56, fontFamily: 'Helvetica-Bold' },
   traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', minHeight: 155, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 8 },
   numeralModel: { fontSize: 54, fontFamily: 'Helvetica-Bold', width: 48, textAlign: 'center' },
   table: { borderWidth: 0.7, borderColor: INK, marginTop: 7 },
@@ -108,6 +115,7 @@ function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEc
   return <G {...(transform ? { transform } : {})}>{(ZAMBIA_ECE_OBJECT_ICONS[iconKey].shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
     if (shape.kind === 'path') return <Path key={index} d={shape.d} {...line(shape.fill)} />;
     if (shape.kind === 'circle') return <Circle key={index} cx={shape.cx} cy={shape.cy} r={shape.r} {...line(shape.fill)} />;
+    if (shape.kind === 'text') return <Text key={index} x={shape.x} y={shape.y} textAnchor="middle" fill={INK} style={{ fontSize: shape.size, fontFamily: 'Helvetica-Bold' }}>{shape.value}</Text>;
     return <Ellipse key={index} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} {...line(shape.fill)} />;
   })}</G>;
 }
@@ -248,13 +256,115 @@ function TraceBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['task
   </View>;
 }
 
+type LearnerTask = ZambiaEcePack['learnerSheet']['tasks'][number];
+const OPERATION_ICON_SIZE = 62;
+
+function Choices({ values }: { values: readonly number[] }) {
+  return <View style={styles.choices}>{values.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>;
+}
+
+/** A pictured object with a cross over it: one that is taken away. */
+function CrossedIcon({ iconKey, size }: { iconKey: ZambiaEceObjectIconKey; size: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 64 64">
+    <IconShapes iconKey={iconKey} />
+    <Path d="M 8 8 L 56 56 M 56 8 L 8 56" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
+  </Svg>;
+}
+
+function OperationBand({ task }: { task: Extract<LearnerTask, { kind: 'picture-operation' }> }) {
+  const icons = (iconKey: ZambiaEceObjectIconKey, count: number) => Array.from({ length: count }, (_, index) => <ObjectIcon key={index} iconKey={iconKey} size={OPERATION_ICON_SIZE} />);
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    {task.rows.map((row) => <View key={row.id} style={styles.countRow} wrap={false}>
+      <View style={[styles.pictureGroup, { alignItems: 'center' }]}>
+        {row.operation === 'add'
+          ? <>{icons(row.iconKey, row.startCount)}<Text style={styles.operator}>+</Text>{icons(row.iconKey, row.changeCount)}</>
+          : <>{icons(row.iconKey, row.startCount - row.changeCount)}{Array.from({ length: row.changeCount }, (_, index) => <CrossedIcon key={index} iconKey={row.iconKey} size={OPERATION_ICON_SIZE} />)}</>}
+      </View>
+      <Choices values={row.choices} />
+    </View>)}
+  </View>;
+}
+
+function MatchBand({ task }: { task: Extract<LearnerTask, { kind: 'match-left-to-right' }> }) {
+  const rightPairs = task.rightOrder.map((id) => task.pairs.find((pair) => pair.pairId === id)!);
+  const dot = <Svg width={12} height={12} viewBox="0 0 12 12"><Circle cx={6} cy={6} r={4.5} fill={INK} /></Svg>;
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    <View style={{ borderTopWidth: 0.7, borderTopColor: BORDER, paddingTop: 6 }}>
+      {task.pairs.map((pair, index) => {
+        const right = rightPairs[index]!;
+        return <View key={pair.pairId} style={styles.matchRow} wrap={false}>
+          <View style={styles.matchSide}>{'iconKey' in pair.left ? <ObjectIcon iconKey={pair.left.iconKey} size={64} /> : <Text style={styles.choiceText}>{pair.left.numeral}</Text>}{dot}</View>
+          <View style={{ flex: 1 }} />
+          <View style={styles.matchSide}>{dot}<View style={{ flexDirection: 'row' }}>{Array.from({ length: right.right.shownCount }, (_, item) => <ObjectIcon key={item} iconKey={right.right.iconKey} size={right.right.shownCount > 3 ? 40 : 64} />)}</View></View>
+        </View>;
+      })}
+    </View>
+  </View>;
+}
+
+function TraceShapeBand({ task }: { task: Extract<LearnerTask, { kind: 'trace-shape' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    <View style={styles.traceRow} wrap={false}>
+      {task.shapes.map((shape) => {
+        const trace = ZAMBIA_ECE_SHAPE_TRACES[shape];
+        return <View key={shape} style={{ flexDirection: 'row', alignItems: 'center' }}>
+          <ObjectIcon iconKey={trace.model} size={56} />
+          <Svg width={TRACE_GLYPH_WIDTH} height={TRACE_GLYPH_HEIGHT} viewBox="0 0 64 72">
+            <Rect x={1} y={1} width={62} height={70} rx={4} fill="none" stroke={BORDER} strokeWidth={1.5} />
+            <Path d={trace.path} fill="none" stroke={INK} strokeWidth={2.2} strokeDasharray="2 2" strokeLinecap="round" strokeLinejoin="round" />
+            <Circle cx={trace.start.x} cy={trace.start.y} r={3.2} fill={ACCENT} />
+          </Svg>
+        </View>;
+      })}
+    </View>
+  </View>;
+}
+
+function TracePatternBand({ task }: { task: Extract<LearnerTask, { kind: 'trace-pattern' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    {task.rows.map((row, index) => {
+      const trace = ZAMBIA_ECE_PATTERN_TRACES[row.pattern];
+      const width = row.fromIcon || row.toIcon ? 330 : 450;
+      const box = 'viewBox' in trace ? trace.viewBox : { y: 0, height: 64 };
+      return <View key={index} style={[styles.patternRow, { minHeight: Math.max(70, width * box.height / 200 + 14) }]} wrap={false}>
+        {row.fromIcon && <ObjectIcon iconKey={row.fromIcon} size={56} />}
+        <Svg width={width} height={width * box.height / 200} viewBox={`0 ${box.y} 200 ${box.height}`}>
+          <Path d={trace.path} fill="none" stroke={INK} strokeWidth={1.6} strokeDasharray="2 2" strokeLinecap="round" strokeLinejoin="round" />
+          <Circle cx={trace.start.x} cy={trace.start.y} r={3.4} fill={ACCENT} />
+        </Svg>
+        {row.toIcon && <ObjectIcon iconKey={row.toIcon} size={56} />}
+      </View>;
+    })}
+  </View>;
+}
+
+function SoundBand({ task }: { task: Extract<LearnerTask, { kind: 'initial-sound' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    {task.rows.map((row) => <View key={row.id} style={styles.countRow} wrap={false}>
+      <View style={{ width: 90, alignItems: 'center' }}><Text style={styles.letter}>{row.letter}</Text></View>
+      <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-around', borderLeftWidth: 1, borderLeftColor: BORDER }}>
+        {row.pictures.map((key) => <ObjectIcon key={key} iconKey={key} size={80} />)}
+      </View>
+    </View>)}
+  </View>;
+}
+
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" style={styles.learnerPage}>
     <LearnerFooter pack={pack} />
     {pack.learnerSheet.tasks.map((task) => {
       if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} />;
       if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
-      return null;
+      if (task.kind === 'picture-operation') return <OperationBand key={task.id} task={task} />;
+      if (task.kind === 'match-left-to-right') return <MatchBand key={task.id} task={task} />;
+      if (task.kind === 'trace-shape') return <TraceShapeBand key={task.id} task={task} />;
+      if (task.kind === 'trace-pattern') return <TracePatternBand key={task.id} task={task} />;
+      return <SoundBand key={task.id} task={task} />;
     })}
   </Page>;
 }
