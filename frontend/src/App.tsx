@@ -53,7 +53,7 @@ function UgandaStudio() {
       export: studio.review ? null : 'Generate a draft first.',
     }} />
     <main id="main" className="page">
-      {provider === 'mock' && <p className="message message-demo">Demo mode: prepared stories with checked maths. Switch to AI (Muse) at the top for stories written by Muse, reading a past paper and checking the wording.</p>}
+      {provider === 'mock' && <p className="message message-demo">Demo mode: prepared content with checked answers. Switch to AI (Muse) at the top for stories written by Muse, reading a past paper and checking the wording.</p>}
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 

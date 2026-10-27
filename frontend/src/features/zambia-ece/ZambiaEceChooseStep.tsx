@@ -37,10 +37,10 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     {!selected ? <section className="panel"><h2>2. Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
       <section className="panel" aria-labelledby="pack-choice-heading">
         <h2 id="pack-choice-heading">2. Activity</h2>
-        <div className="activity-cards" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
+        <div className="ece-activity-cards" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
           const preview = previewFor(record.id);
           const isSelected = record.id === selected.id;
-          return <label key={record.id} className={`activity-card${isSelected ? ' selected' : ''}`}>
+          return <label key={record.id} className={`ece-activity-card${isSelected ? ' selected' : ''}`}>
             <input type="radio" className="visually-hidden" name="zambia-competence" checked={isSelected} onChange={() => setChosenId(record.id)} />
             <span className="activity-pictures">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={40} />)}</span>
             <span className="activity-text"><strong>{preview?.title ?? record.exactCompetence}</strong><small>{preview?.purpose ?? record.learningArea}</small><small className="activity-area">{record.learningArea}</small></span>

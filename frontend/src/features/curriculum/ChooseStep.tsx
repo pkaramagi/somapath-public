@@ -240,6 +240,6 @@ function OutcomeOption({ objective, checked, onChange }: { objective: Objective;
 function GeneratingStatus({ provider }: { provider: 'mock' | 'meta' | null }) {
   return <div className="generating" role="status">
     <span className="spinner" aria-hidden="true" />
-    <span>{provider === 'meta' ? 'Writing the stories around checked maths. This can take up to a minute.' : 'Preparing the draft.'} Your current work is kept until the new draft is ready.</span>
+    <span>{provider === 'meta' ? 'Muse is writing the stories; the studio checks every answer. This can take up to a minute.' : 'Preparing the draft.'} Your current work is kept until the new draft is ready.</span>
   </div>;
 }

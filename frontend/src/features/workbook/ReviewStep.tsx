@@ -33,7 +33,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   return <div className="review-step">
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Review and edit</h1>
-      <p>Read every item before printing. The studio checked the maths; you check the wording and that it suits your class.</p>
+      <p>Read every item before printing. The studio checked the answers; you check the wording and that it suits your class.</p>
     </div>
 
     <div className="review-grid">
@@ -79,7 +79,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
     <div className="sticky-bar" ref={bar}>
       <p role="status">{errorCount > 0
         ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
-        : <>Maths checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
+        : <>All checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
       <div className="sticky-actions">
         <a className="jump-sections" href="#section-links">Sections</a>
         <button className="button primary" onClick={onContinue}>Continue to export</button>

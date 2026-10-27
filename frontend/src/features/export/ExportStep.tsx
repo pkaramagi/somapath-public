@@ -30,7 +30,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
         <ol className="checklist">
           <li className={errorCount ? 'todo' : 'done'}>
             <Icon name={errorCount ? 'alert' : 'check'} />
-            <div>{errorCount ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></> : <strong>Maths checks passed.</strong>}</div>
+            <div>{errorCount ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></> : <strong>All checks passed.</strong>}</div>
           </li>
           {notes.length > 0 && <li className={notesRead ? 'done' : 'todo'}>
             <Icon name={notesRead ? 'check' : 'info'} />
