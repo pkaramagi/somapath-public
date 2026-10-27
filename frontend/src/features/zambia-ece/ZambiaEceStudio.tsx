@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ContextBar } from '../../components/ContextBar.tsx';
+import { DemoBanner } from '../../components/DemoBanner.tsx';
 import { StepNav, type Step } from '../../components/StepNav.tsx';
 import { listZambiaEceCatalogue } from '../../lib/api/index.ts';
 import { useModelProvider } from '../workbook/useModelProvider.ts';
@@ -9,7 +10,7 @@ import { ZambiaEceReviewStep } from './ZambiaEceReviewStep.tsx';
 import { ZambiaEceExportStep } from './ZambiaEceExportStep.tsx';
 import { loadZambiaEceDraft, saveZambiaEceDraft, type ZambiaEceDraft } from './zambia-ece-session.ts';
 
-export function ZambiaEceStudio() {
+export function ZambiaEceStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
   const savedDraft = useMemo(() => loadZambiaEceDraft(), []);
   const modelProvider = useModelProvider();
   const [step, setStep] = useState<Step>(() => savedDraft ? 'review' : 'choose');
@@ -38,14 +39,14 @@ export function ZambiaEceStudio() {
 
   return <>
     <ContextBar country="Zambia" grade="Early childhood" subject={null} topic={draft?.pack.context.level ?? 'Choose a class'} periods={null}
-      outcome={draft?.pack.context.exactCompetence ?? null} mode={provider} available={available} onMode={modelProvider.choose} />
+      outcome={draft?.pack.context.exactCompetence ?? null} mode={provider} available={available} onMode={modelProvider.choose} onChangeCountry={onChangeCountry} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: draft ? null : 'Create an activity pack first.',
       export: draft ? null : 'Create an activity pack first.',
     }} />
     <main id="main" className="page zambia-ece">
-      {contentProvider === 'mock' && <p className="message message-demo" role="status">Demo content — not from live Muse</p>}
+      {contentProvider === 'mock' && <DemoBanner />}
       {modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved pack. <button className="button quiet" onClick={modelProvider.retry}>Check again</button></p>}
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>

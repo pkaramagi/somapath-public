@@ -10,17 +10,21 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   const [showAnswers, setShowAnswers] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const hasReview = studio.review !== null;
-  // The action bar is fixed to the bottom of the screen. Scroll padding of the same height keeps a focused
-  // control (and anything scrolled to with a link) above the bar instead of hidden behind it.
+  // The action bar is fixed to the bottom of the screen. Its measured height sets the scroll padding, the
+  // page's bottom padding and the sticky side column's height, so nothing sits hidden behind the bar.
   useEffect(() => {
     const element = bar.current;
     if (!element) return;
     const root = document.documentElement;
-    const update = () => { root.style.scrollPaddingBottom = `${Math.ceil(element.getBoundingClientRect().height) + 16}px`; };
+    const update = () => {
+      const height = Math.ceil(element.getBoundingClientRect().height);
+      root.style.scrollPaddingBottom = `${height + 16}px`;
+      root.style.setProperty('--sticky-bar-height', `${height}px`);
+    };
     update();
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(element);
-    return () => { observer?.disconnect(); root.style.scrollPaddingBottom = ''; };
+    return () => { observer?.disconnect(); root.style.scrollPaddingBottom = ''; root.style.removeProperty('--sticky-bar-height'); };
   }, [hasReview]);
   const review = studio.review;
   if (!review) return null;
@@ -29,6 +33,8 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   const busy = studio.session.phase === 'generating';
   const errorCount = studio.errors.length;
   const firstError = studio.errors[0];
+  const museItems = workbook.museItems ?? [];
+  const preparedPassages = workbook.preparedPassages ?? [];
 
   return <div className="review-step">
     <div className="step-heading">
@@ -41,6 +47,19 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
           <p>{objective.objectiveText}</p>
         </ProvenanceBlock>}
+        <section className="muse-summary" aria-labelledby="muse-summary-heading">
+          <h2 id="muse-summary-heading">Muse in this draft</h2>
+          {workbook.provider === 'mock'
+            ? <p>Demo draft: every story and item is prepared content, checked by the studio. To have Muse write the extended items and stories, choose AI (Muse) in the header and generate again.</p>
+            : <ul>
+              <li>{museItems.length > 0
+                ? `Muse wrote ${museItems.length} extended ${museItems.length === 1 ? 'item' : 'items'}: the situation, the numbers and the linked parts.`
+                : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
+              {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
+              <li>The other stories and situations were reworded by Muse and checked by the studio.</li>
+              <li>Every answer was calculated and checked by SomaPath, never by Muse.</li>
+            </ul>}
+        </section>
         <label className="switch">
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
           <span>Show answers and scoring</span>

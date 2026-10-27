@@ -29,6 +29,8 @@ function card(id: string): HTMLElement {
 
 beforeEach(() => {
   localStorage.clear(); vi.resetAllMocks();
+  // Most tests start inside the Uganda studio, as a returning teacher does; the welcome tests clear this.
+  localStorage.setItem('somapath.country', 'UG');
   // jsdom has no modal dialogs; open and close them as attributes.
   HTMLDialogElement.prototype.showModal = function showModal() { this.setAttribute('open', ''); };
   HTMLDialogElement.prototype.close = function close() { this.removeAttribute('open'); };
@@ -47,26 +49,60 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+/** Goes through the welcome screen, as the header's Change country button does. */
+async function switchCountry(name: 'Uganda' | 'Zambia') {
+  fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
+  fireEvent.click(await screen.findByRole('button', { name }));
+}
+
 async function openZambiaPack() {
   render(<App />);
-  fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+  await switchCountry('Zambia');
   await screen.findByRole('heading', { name: 'Choose an activity pack' });
   fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
   await screen.findByRole('heading', { name: 'Review and edit' });
 }
 
+describe('Welcome screen', () => {
+  it('opens on the welcome screen when no country is remembered, and starting Zambia goes to its studio', async () => {
+    localStorage.removeItem('somapath.country');
+    render(<App />);
+    expect(screen.getByRole('heading', { name: 'Printable practice from the exact syllabus' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'What Muse does here' })).toBeTruthy();
+    expect(await screen.findByText('This server runs in demo mode: no Meta API key is set.')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
+    expect(localStorage.getItem('somapath.country')).toBe('ZM');
+  });
+
+  it('returns to the welcome screen from the header and keeps the Uganda draft', async () => {
+    await openDraft();
+    fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
+    expect(screen.getByRole('heading', { name: 'Printable practice from the exact syllabus' })).toBeTruthy();
+    expect(localStorage.getItem('somapath.country')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
+  });
+
+  it('summarises what Muse did in a draft and what the studio checked', async () => {
+    await openDraft();
+    expect(screen.getByRole('heading', { name: 'Muse in this draft' })).toBeTruthy();
+    expect(screen.getByText(/Demo draft: every story and item is prepared content/)).toBeTruthy();
+  });
+});
+
 describe('Zambia ECE studio', () => {
   it('switches country without changing the Uganda flow and keeps the mock banner visible', async () => {
     render(<App />);
     expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await switchCountry('Zambia');
     expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
     const modeSwitch = screen.getByRole('group', { name: 'Drafting mode for new drafts' });
     expect(within(modeSwitch).getByRole('button', { name: 'Demo' })).toBeTruthy();
     expect(within(modeSwitch).getByRole('button', { name: 'AI (Muse)' })).toBeTruthy();
-    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Demo mode: prepared content/)).toBeTruthy();
     expect(screen.getByText(/Recognise numbers\./)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    await switchCountry('Uganda');
     expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Generate draft' })).toBeTruthy();
   });
@@ -77,7 +113,7 @@ describe('Zambia ECE studio', () => {
     const musePack = { ...preparedPack, provider: 'meta' as const };
     vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack: musePack });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
@@ -91,7 +127,7 @@ describe('Zambia ECE studio', () => {
     vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture(), reception], previews: [zambiaPreviewFixture()] });
     vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack: zambiaPackFixture() });
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     fireEvent.click(screen.getByRole('button', { name: /Reception/ }));
     fireEvent.click(screen.getByText('Syllabus details'));
@@ -104,15 +140,16 @@ describe('Zambia ECE studio', () => {
   it('keeps an existing Zambia pack labelled with its original provider when the next-draft mode changes', async () => {
     vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
     await openZambiaPack();
-    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
+    expect(screen.getByText(/Demo mode: prepared content/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
     expect(screen.getByRole('button', { name: 'AI (Muse)' }).getAttribute('aria-pressed')).toBe('true');
-    expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
+    // The pack on screen was made in demo mode, so its banner stays until a new pack is created.
+    expect(screen.getByText(/Demo mode: prepared content/)).toBeTruthy();
   });
 
   it('shows what a pack contains before creating it', async () => {
     render(<App />);
-    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     expect(screen.getByText(zambiaPreviewFixture().title)).toBeTruthy();
     expect(screen.getByText('You will get 4 pages to print')).toBeTruthy();
@@ -153,9 +190,9 @@ describe('Zambia ECE studio', () => {
     const editedStory = 'Tandi counts mangoes safely in Chipata.';
     fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
     fireEvent.change(screen.getByLabelText('Story to read aloud'), { target: { value: editedStory } });
-    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    await switchCountry('Uganda');
     await screen.findByRole('heading', { name: 'Choose what to practise' });
-    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Review and edit' });
     expect(screen.getByText(editedStory)).toBeTruthy();
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
