@@ -22,7 +22,7 @@ const money = (value: number) => `${value.toLocaleString('en-UG')} shillings`;
 
 export function businessCaseStory(study: BusinessCaseStudy): string {
   const v = study.values;
-  return `${study.person} sells beans at a shop in ${study.place}. The trader buys ${v.bags} bags of beans at ${money(v.buyingPrice)} per bag. Transport for all the bags costs ${money(v.transport)}. The trader plans to sell every bag at ${money(v.plannedPrice)}. A buyer offers ${money(v.offer)} for all the bags. The trader wants a profit of at least ${v.minimumPercent}% of the total cost.`;
+  return `${study.person} is a bean trader with a shop in ${study.place}. The trader buys ${v.bags} bags of beans at ${money(v.buyingPrice)} per bag. Transport for all the bags costs ${money(v.transport)}. The trader plans to sell every bag at ${money(v.plannedPrice)}. A buyer offers ${money(v.offer)} for all the bags. The trader wants a profit of at least ${v.minimumPercent}% of the total cost.`;
 }
 
 export function businessCasePrompt(part: BusinessCaseTask['part']): string {
@@ -60,7 +60,7 @@ export function businessCaseCriteria(task: BusinessCaseTask): { marks: number; e
     { marks: 1, evidence: 'Finds the required minimum profit using the stated percentage and total cost.' },
     { marks: 1, evidence: 'Finds minimum sales needed OR the profit from the offer.' },
     { marks: 1, evidence: 'Makes a valid comparison using consistent amounts and units.' },
-    { marks: 1, evidence: `Gives the supported conclusion: ${result.answer}. Accept a valid alternative method.` },
+    { marks: 1, evidence: `Gives the supported conclusion: ${result.answer}.` },
   ];
 }
 export function businessCaseMarks(task: BusinessCaseTask): number { return businessCaseCriteria(task).reduce((total, criterion) => total + criterion.marks, 0); }

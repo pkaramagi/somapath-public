@@ -81,7 +81,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: task({ skill: 'sequence-term', first, step, position: near, unit: 'chairs' }), prompt: `How many chairs will be in row ${near}?` },
         { body: task({ skill: 'sequence-term', first, step, position: far, unit: 'chairs' }), prompt: `How many chairs will be in row ${far}?` },
-        { body: { kind: 'open', assessmentGuide: `Each row has ${step} more chairs. Row n has ${first} + (n − 1) × ${step} chairs.\n${target} − ${first} = ${target - first}. ${target - first} ÷ ${step} = ${fits ? row - 1 : `${Math.floor((target - first) / step)} remainder ${(target - first) % step}`}.\n${fits ? `So row ${row} has exactly ${target} chairs.` : `This is not a whole number of steps, so no row has exactly ${target} chairs.`}\nAward marks for the rule, the division and the conclusion.` },
+        { body: { kind: 'open', assessmentGuide: `Each row has ${step} more chairs. Row n has ${first} + (n − 1) × ${step} chairs.\n${target} − ${first} = ${target - first}. ${target - first} ÷ ${step} = ${fits ? row - 1 : `${Math.floor((target - first) / step)} remainder ${(target - first) % step}`}.\n${fits ? `So row ${row} has exactly ${target} chairs.` : `This is not a whole number of steps, so no row has exactly ${target} chairs.`}\nAward scores for the rule, the division and the conclusion.` },
           prompt: `Could any row have exactly ${target} chairs? Explain your answer.` },
       ] };
   }
@@ -108,7 +108,7 @@ function extended(build: Build): ExtendedItem {
     parts: [
       { body: task({ skill: 'algebra', ...first, operation: 'solve', unit: 'books' }), prompt: `Form an equation and solve it to find the number of books in one box for the school in ${place}.` },
       { body: task({ skill: 'algebra', ...second, operation: 'solve', unit: 'books' }), prompt: `Form an equation and solve it to find the number of books in one box for the school in ${other}.` },
-      { body: { kind: 'open', assessmentGuide: `${place}: ${first.coefficient}x ${signed(first.constant)} = ${firstTotal}, so x = ${first.value}. Check: ${first.coefficient} × ${first.value} ${signed(first.constant)} = ${firstTotal}.\n${other}: ${second.coefficient}x ${signed(second.constant)} = ${secondTotal}, so x = ${second.value}. Check: ${second.coefficient} × ${second.value} ${signed(second.constant)} = ${secondTotal}.\n${first.value === second.value ? 'The boxes hold the same number of books.' : `The boxes for ${first.value > second.value ? place : other} hold more books.`}\nAward marks for each substitution check and the comparison.` },
+      { body: { kind: 'open', assessmentGuide: `${place}: ${first.coefficient}x ${signed(first.constant)} = ${firstTotal}, so x = ${first.value}. Check: ${first.coefficient} × ${first.value} ${signed(first.constant)} = ${firstTotal}.\n${other}: ${second.coefficient}x ${signed(second.constant)} = ${secondTotal}, so x = ${second.value}. Check: ${second.coefficient} × ${second.value} ${signed(second.constant)} = ${secondTotal}.\n${first.value === second.value ? 'The boxes hold the same number of books.' : `The boxes for ${first.value > second.value ? place : other} hold more books.`}\nAward scores for each substitution check and the comparison.` },
         prompt: 'Which school’s boxes hold more books? Check both answers by substituting them into your equations.' },
     ] };
 }
@@ -126,7 +126,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task({ skill: 'sequence-term', first, step, position: near, unit: 'seedlings' }), prompt: `How many seedlings will ${person.name} plant in week ${near}?` },
         { body: task({ skill: 'sequence-term', first, step, position: far, unit: 'seedlings' }), prompt: `How many seedlings will ${person.name} plant in week ${far}?` },
-        { body: { kind: 'open', assessmentGuide: `Week n has ${first} + (n − 1) × ${step} seedlings.\n${target} − ${first} = ${target - first}. ${target - first} ÷ ${step} = ${whole}${(target - first) % step ? ` remainder ${(target - first) % step}` : ''}.\nWeek ${whole + 1}: ${first} + ${whole} × ${step} = ${first + whole * step} seedlings, which is not more than ${target}.\nWeek ${week}: ${first} + ${whole + 1} × ${step} = ${first + (whole + 1) * step} seedlings, which is more than ${target}.\nThe second worker is needed in week ${week}.\nAward marks for the rule, checking the weeks on both sides of ${target} and the conclusion.` },
+        { body: { kind: 'open', assessmentGuide: `Week n has ${first} + (n − 1) × ${step} seedlings.\n${target} − ${first} = ${target - first}. ${target - first} ÷ ${step} = ${whole}${(target - first) % step ? ` remainder ${(target - first) % step}` : ''}.\nWeek ${whole + 1}: ${first} + ${whole} × ${step} = ${first + whole * step} seedlings, which is not more than ${target}.\nWeek ${week}: ${first} + ${whole + 1} × ${step} = ${first + (whole + 1) * step} seedlings, which is more than ${target}.\nThe second worker is needed in week ${week}.\nAward scores for the rule, checking the weeks on both sides of ${target} and the conclusion.` },
           prompt: `In which week will ${person.name} first need a second worker? Explain your answer.` },
       ] };
   }
@@ -140,7 +140,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task({ skill: 'algebra', coefficient: perTable, constant: top, value: small, operation: 'evaluate', unit: 'number' }), prompt: 'How many chairs are needed for the small wedding on Saturday?' },
         { body: task({ skill: 'algebra', coefficient: perTable, constant: top, value: large, operation: 'evaluate', unit: 'number' }), prompt: 'How many chairs are needed for the larger wedding on Sunday?' },
-        { body: { kind: 'open', assessmentGuide: `The chairs needed must not be more than ${chairs}.\n${perTable}x + ${top} ≤ ${chairs}, so ${perTable}x ≤ ${chairs} − ${top} = ${chairs - top}.\n${chairs - top} ÷ ${perTable} = ${most} remainder ${(chairs - top) % perTable}.\nCheck: x = ${most} gives ${perTable} × ${most} + ${top} = ${perTable * most + top} chairs (enough). x = ${most + 1} gives ${perTable * (most + 1) + top} chairs (too many).\nThe greatest number of round tables is ${most}.\nAward marks for substitution, the division, the check on both sides and a whole-number answer.` },
+        { body: { kind: 'open', assessmentGuide: `The chairs needed must not be more than ${chairs}.\n${perTable}x + ${top} ≤ ${chairs}, so ${perTable}x ≤ ${chairs} − ${top} = ${chairs - top}.\n${chairs - top} ÷ ${perTable} = ${most} remainder ${(chairs - top) % perTable}.\nCheck: x = ${most} gives ${perTable} × ${most} + ${top} = ${perTable * most + top} chairs (enough). x = ${most + 1} gives ${perTable * (most + 1) + top} chairs (too many).\nThe greatest number of round tables is ${most}.\nAward scores for substitution, the division, the check on both sides and a whole-number answer.` },
           prompt: 'What is the greatest number of round tables the hall can set with the chairs it owns? Show your working.' },
       ] };
   }
@@ -158,7 +158,7 @@ function extendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: task({ skill: 'algebra', ...monday, operation: 'solve', unit: 'kilograms' }), prompt: 'Form an equation and solve it to find the mass of fish in one blue cool box.' },
       { body: task({ skill: 'algebra', ...tuesday, operation: 'solve', unit: 'kilograms' }), prompt: 'Form an equation and solve it to find the mass of fish in one green cool box.' },
-      { body: { kind: 'open', assessmentGuide: `Blue box: ${monday.coefficient}x ${signed(monday.constant)} = ${mondayTotal}, so x = ${monday.value} kilograms. Check: ${monday.coefficient} × ${monday.value} ${signed(monday.constant)} = ${mondayTotal}.\n${meets(monday.value)}\nGreen box: ${tuesday.coefficient}x ${signed(tuesday.constant)} = ${tuesdayTotal}, so x = ${tuesday.value} kilograms. Check: ${tuesday.coefficient} × ${tuesday.value} ${signed(tuesday.constant)} = ${tuesdayTotal}.\n${meets(tuesday.value)}\nAward marks for each check by substitution and a correct decision for each colour of box.` },
+      { body: { kind: 'open', assessmentGuide: `Blue box: ${monday.coefficient}x ${signed(monday.constant)} = ${mondayTotal}, so x = ${monday.value} kilograms. Check: ${monday.coefficient} × ${monday.value} ${signed(monday.constant)} = ${mondayTotal}.\n${meets(monday.value)}\nGreen box: ${tuesday.coefficient}x ${signed(tuesday.constant)} = ${tuesdayTotal}, so x = ${tuesday.value} kilograms. Check: ${tuesday.coefficient} × ${tuesday.value} ${signed(tuesday.constant)} = ${tuesdayTotal}.\n${meets(tuesday.value)}\nAward scores for each check by substitution and a correct decision for each colour of box.` },
         prompt: 'Which boxes can the trader buy: the blue boxes, the green boxes or both? Check your answers by substituting them into your equations.' },
     ] };
 }

@@ -248,7 +248,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: task(day), prompt: 'How long does the day bus take? Give your answer in minutes.' },
         { body: task(night), prompt: 'How long does the night bus take? Give your answer in minutes.' },
-        { body: { kind: 'open', assessmentGuide: `Day bus: ${dayLength} minutes = ${Math.floor(dayLength / 60)} h ${dayLength % 60} min.\nNight bus: ${nightLength} minutes = ${Math.floor(nightLength / 60)} h ${nightLength % 60} min.\n${dayLength === nightLength ? 'Both journeys take the same time.' : `The ${nightLength > dayLength ? 'night' : 'day'} bus takes longer by ${Math.abs(nightLength - dayLength)} minutes = ${Math.floor(Math.abs(nightLength - dayLength) / 60)} h ${Math.abs(nightLength - dayLength) % 60} min.`}\nAward marks for the difference and the change to hours and minutes.` },
+        { body: { kind: 'open', assessmentGuide: `Day bus: ${dayLength} minutes = ${Math.floor(dayLength / 60)} h ${dayLength % 60} min.\nNight bus: ${nightLength} minutes = ${Math.floor(nightLength / 60)} h ${nightLength % 60} min.\n${dayLength === nightLength ? 'Both journeys take the same time.' : `The ${nightLength > dayLength ? 'night' : 'day'} bus takes longer by ${Math.abs(nightLength - dayLength)} minutes = ${Math.floor(Math.abs(nightLength - dayLength) / 60)} h ${Math.abs(nightLength - dayLength) % 60} min.`}\nAward scores for the difference and the change to hours and minutes.` },
           prompt: 'Which journey takes longer, and by how much? Give your answer in hours and minutes.' },
       ] };
   }
@@ -263,7 +263,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: task({ skill: 'business', operation: 'simple-interest', cost: principal, expenses: 0, sellingPrice: 0, rate: first, years: firstYears }), prompt: 'Find the interest that the SACCO would pay.' },
         { body: task({ skill: 'business', operation: 'simple-interest', cost: principal, expenses: 0, sellingPrice: 0, rate: second, years: secondYears }), prompt: 'Find the interest that the bank would pay.' },
-        { body: { kind: 'open', assessmentGuide: `SACCO: ${fmt(principal)} × ${first} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${money(principal + firstInterest)}.\nBank: ${fmt(principal)} × ${second} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${money(principal + secondInterest)}.\n${firstInterest === secondInterest ? 'Both pay the same interest.' : `The ${firstInterest > secondInterest ? 'SACCO' : 'bank'} pays ${money(Math.abs(firstInterest - secondInterest))} more.`} A good answer also notes that the bank returns the money a year sooner.\nAward marks for both amounts, the comparison and a reasoned recommendation.` },
+        { body: { kind: 'open', assessmentGuide: `SACCO: ${fmt(principal)} × ${first} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${money(principal + firstInterest)}.\nBank: ${fmt(principal)} × ${second} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${money(principal + secondInterest)}.\n${firstInterest === secondInterest ? 'Both pay the same interest.' : `The ${firstInterest > secondInterest ? 'SACCO' : 'bank'} pays ${money(Math.abs(firstInterest - secondInterest))} more.`} A good answer also notes that the bank returns the money a year sooner.\nAward scores for both amounts, the comparison and a reasoned recommendation.` },
           prompt: `Which option should ${person.name} choose? Support your advice with calculations.` },
       ] };
   }
@@ -275,7 +275,7 @@ function extended(build: Build): ExtendedItem {
     parts: [
       { body: task(sale), prompt: 'Find the profit from the phones.' },
       { body: task({ skill: 'business', operation: 'commission', cost: laptop, expenses: 0, sellingPrice: 0, rate, years: 1 }), prompt: 'Find the commission from selling the laptop.' },
-      { body: { kind: 'open', assessmentGuide: `Profit from phones = ${money(profit)}. Commission = ${money(commission)}.\nTotal income = ${fmt(profit)} + ${fmt(commission)} = ${money(profit + commission)}.\n${profit > commission ? 'The phone sales earned more.' : profit < commission ? 'The commission earned more.' : 'Both earned the same.'}\nAward marks for the total and a comparison supported by the amounts.` },
+      { body: { kind: 'open', assessmentGuide: `Profit from phones = ${money(profit)}. Commission = ${money(commission)}.\nTotal income = ${fmt(profit)} + ${fmt(commission)} = ${money(profit + commission)}.\n${profit > commission ? 'The phone sales earned more.' : profit < commission ? 'The commission earned more.' : 'Both earned the same.'}\nAward scores for the total and a comparison supported by the amounts.` },
         prompt: `How much does ${person.name} earn altogether this week? Which activity earned more?` },
     ] };
 }
@@ -294,7 +294,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task(day), prompt: 'How long is the Tuesday day shift? Give your answer in minutes.' },
         { body: task(night), prompt: 'How long is the Friday night shift? Give your answer in minutes.' },
-        { body: { kind: 'open', assessmentGuide: `Day shift: ${dayLength} minutes.\nNight shift: ${nightLength} minutes.\nTotal = ${dayLength} + ${nightLength} = ${total} minutes.\n${total} ÷ 60 = ${Math.floor(total / 60)} remainder ${total % 60}, so the total is ${Math.floor(total / 60)} h ${total % 60} min.\nAward marks for the total in minutes and the correct change to hours and minutes.` },
+        { body: { kind: 'open', assessmentGuide: `Day shift: ${dayLength} minutes.\nNight shift: ${nightLength} minutes.\nTotal = ${dayLength} + ${nightLength} = ${total} minutes.\n${total} ÷ 60 = ${Math.floor(total / 60)} remainder ${total % 60}, so the total is ${Math.floor(total / 60)} h ${total % 60} min.\nAward scores for the total in minutes and the correct change to hours and minutes.` },
           prompt: `For how long is ${person.name} on duty on the two days altogether? Give your answer in hours and minutes.` },
       ] };
   }
@@ -306,7 +306,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task(machine), prompt: 'Find the percentage profit on the sewing machine.' },
         { body: task(radio), prompt: 'Find the percentage loss on the radio.' },
-        { body: { kind: 'open', assessmentGuide: `Profit on the sewing machine = ${fmt(machine.sellingPrice)} − ${fmt(machine.cost)} = ${money(gain)}.\nLoss on the radio = ${fmt(radio.cost)} − ${fmt(radio.sellingPrice)} = ${money(lost)}.\n${net === 0 ? `The profit and the loss are equal, so ${person.name} neither gained nor lost overall.` : `Overall ${net > 0 ? 'gain' : 'loss'} = ${fmt(Math.max(gain, lost))} − ${fmt(Math.min(gain, lost))} = ${money(Math.abs(net))}.`}\nAward marks for the profit and loss in shillings and a correct overall conclusion.` },
+        { body: { kind: 'open', assessmentGuide: `Profit on the sewing machine = ${fmt(machine.sellingPrice)} − ${fmt(machine.cost)} = ${money(gain)}.\nLoss on the radio = ${fmt(radio.cost)} − ${fmt(radio.sellingPrice)} = ${money(lost)}.\n${net === 0 ? `The profit and the loss are equal, so ${person.name} neither gained nor lost overall.` : `Overall ${net > 0 ? 'gain' : 'loss'} = ${fmt(Math.max(gain, lost))} − ${fmt(Math.min(gain, lost))} = ${money(Math.abs(net))}.`}\nAward scores for the profit and loss in shillings and a correct overall conclusion.` },
           prompt: `Did ${person.name} gain or lose money on the two items together? By how many shillings?` },
       ] };
   }
@@ -322,7 +322,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task({ skill: 'business', operation: 'simple-interest', cost: motorcycle, expenses: 0, sellingPrice: 0, rate: firstRate, years: firstYears }), prompt: 'Find the interest on the motorcycle loan.' },
         { body: task({ skill: 'business', operation: 'simple-interest', cost: fuel, expenses: 0, sellingPrice: 0, rate: secondRate, years: secondYears }), prompt: 'Find the interest on the loan from the savings group.' },
-        { body: { kind: 'open', assessmentGuide: `Motorcycle loan: ${fmt(motorcycle)} × ${firstRate} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${fmt(motorcycle)} + ${fmt(firstInterest)} = ${money(motorcycle + firstInterest)}.\nSavings group loan: ${fmt(fuel)} × ${secondRate} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${fmt(fuel)} + ${fmt(secondInterest)} = ${money(fuel + secondInterest)}.\nTotal to pay back = ${fmt(motorcycle + firstInterest)} + ${fmt(fuel + secondInterest)} = ${money(repay)}.\nAward marks for each amount and the correct total, including the money borrowed.` },
+        { body: { kind: 'open', assessmentGuide: `Motorcycle loan: ${fmt(motorcycle)} × ${firstRate} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${fmt(motorcycle)} + ${fmt(firstInterest)} = ${money(motorcycle + firstInterest)}.\nSavings group loan: ${fmt(fuel)} × ${secondRate} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${fmt(fuel)} + ${fmt(secondInterest)} = ${money(fuel + secondInterest)}.\nTotal to pay back = ${fmt(motorcycle + firstInterest)} + ${fmt(fuel + secondInterest)} = ${money(repay)}.\nAward scores for each amount and the correct total, including the money borrowed.` },
           prompt: `How much must ${person.name} pay back altogether on both loans, including the money borrowed?` },
       ] };
   }
@@ -334,7 +334,7 @@ function extendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: task(chairs), prompt: 'Find the loss on the chairs.' },
       { body: task({ skill: 'business', operation: 'insurance', cost: stock, expenses: 0, sellingPrice: 0, rate, years: 1 }), prompt: 'Find the yearly insurance premium.' },
-      { body: { kind: 'open', assessmentGuide: `Loss on the chairs = ${fmt(chairs.cost)} + ${fmt(chairs.expenses)} − ${fmt(chairs.sellingPrice)} = ${money(loss)}.\nPremium = ${fmt(stock)} × ${rate} ÷ 100 = ${money(premium)}.\n${premium === loss ? 'The premium equals the loss.' : `The premium is ${money(Math.abs(premium - loss))} ${premium < loss ? 'less' : 'more'} than the loss.`} A good answer gives advice based on this comparison, for example that insurance protects against larger losses in future.\nAward marks for both amounts, the difference and a reasoned recommendation.` },
+      { body: { kind: 'open', assessmentGuide: `Loss on the chairs = ${fmt(chairs.cost)} + ${fmt(chairs.expenses)} − ${fmt(chairs.sellingPrice)} = ${money(loss)}.\nPremium = ${fmt(stock)} × ${rate} ÷ 100 = ${money(premium)}.\n${premium === loss ? 'The premium equals the loss.' : `The premium is ${money(Math.abs(premium - loss))} ${premium < loss ? 'less' : 'more'} than the loss.`} A good answer gives advice based on this comparison, for example that insurance protects against larger losses in future.\nAward scores for both amounts, the difference and a reasoned recommendation.` },
         prompt: `Compare the premium with the loss on the chairs. Should ${person.name} buy the insurance? Give a reason.` },
     ] };
 }

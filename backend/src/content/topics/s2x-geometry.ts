@@ -338,7 +338,7 @@ function similarExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task({ skill: 'similar-check', first, second: b }), prompt: 'Is truss B similar to truss A? Give a reason.' },
         { body: task({ skill: 'similar-check', first, second: c }), prompt: 'Is truss C similar to truss A? Give a reason.' },
-        { body: open(`Truss ${name} is similar to truss A. Each side of truss ${name} is ${k} times the matching side of truss A (${first.map((side) => `${side * k} ÷ ${side} = ${k}`).join(', ')}), so the scale factor is ${k}.\nAward marks for matching the sides in order of size, the equal ratios and the scale factor ${k}.`), prompt: 'For the truss that is similar to truss A, find the scale factor and explain what it tells the carpenter.' },
+        { body: open(`Truss ${name} is similar to truss A. Each side of truss ${name} is ${k} times the matching side of truss A (${first.map((side) => `${side * k} ÷ ${side} = ${k}`).join(', ')}), so the scale factor is ${k}.\nAward scores for matching the sides in order of size, the equal ratios and the scale factor ${k}.`), prompt: 'For the truss that is similar to truss A, find the scale factor and explain what it tells the carpenter.' },
       ] };
   }
   const k2 = k === 2 ? 3 : 2;
@@ -350,7 +350,7 @@ function similarExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task({ skill: 'similar-check', first, second: gate }), prompt: 'Is the gate flag similar to the pattern flag? Give a reason.' },
       { body: task({ skill: 'similar-check', first, second: hall }), prompt: 'Is the hall flag similar to the pattern flag? Give a reason.' },
-      { body: open(`Scale factor = ${shortest} ÷ ${first[0]} = 5. Other sides: ${first[1]} × 5 = ${first[1] * 5} cm and ${first[2]} × 5 = ${first[2] * 5} cm.\nAward marks for the scale factor 5 and both sides with units.`), prompt: 'Find the lengths of the other two sides of the giant flag.' },
+      { body: open(`Scale factor = ${shortest} ÷ ${first[0]} = 5. Other sides: ${first[1]} × 5 = ${first[1] * 5} cm and ${first[2]} × 5 = ${first[2] * 5} cm.\nAward scores for the scale factor 5 and both sides with units.`), prompt: 'Find the lengths of the other two sides of the giant flag.' },
     ] };
 }
 
@@ -377,7 +377,7 @@ function enlargementExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(first), prompt: 'Find the coordinates of H′, the shadow of the hand.' },
         { body: task(second), prompt: 'Find the coordinates of F′, the shadow of the foot.' },
-        { body: open(`Every length is multiplied by the scale factor, so the shadow is ${width} × ${k} = ${width * k} cm wide.\nAward marks for multiplying by ${k} and giving the unit.`), prompt: 'How wide is the shadow of the puppet? Explain.' },
+        { body: open(`Every length is multiplied by the scale factor, so the shadow is ${width} × ${k} = ${width * k} cm wide.\nAward scores for multiplying by ${k} and giving the unit.`), prompt: 'How wide is the shadow of the puppet? Explain.' },
       ] };
   }
   if (!alt) {
@@ -387,7 +387,7 @@ function enlargementExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(first), prompt: 'Find the scale factor of the enlargement, using A and A′.' },
         { body: task(second), prompt: 'Check the scale factor using B and B′.' },
-        { body: open(`The scale factor is ${k}, so every length is ${k} times as long. Width on the signboard = ${width} × ${k} = ${width * k} cm.\nAward marks for using the scale factor and giving the width with its unit.`), prompt: 'How wide is the logo on the signboard? Explain.' },
+        { body: open(`The scale factor is ${k}, so every length is ${k} times as long. Width on the signboard = ${width} × ${k} = ${width * k} cm.\nAward scores for using the scale factor and giving the width with its unit.`), prompt: 'How wide is the logo on the signboard? Explain.' },
       ] };
   }
   return { title: `A pinhole camera in ${place}`, facts: factsOf(...centre, ...a, ...a2, ...b, ...b2),
@@ -395,7 +395,7 @@ function enlargementExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(first), prompt: 'Find the scale factor of the enlargement that maps T to T′.' },
       { body: task(second), prompt: 'Find the scale factor using B and B′.' },
-      { body: open(`The scale factor is ${k}. The negative sign means the image is on the other side of the centre (the pinhole) and upside down. Its size is ${Math.abs(k) === 1 ? 'the same as the candle' : `${Math.abs(k)} times the size of the candle`}.\nAward marks for the meaning of the sign and the size.`), prompt: 'What does the scale factor tell you about the image of the candle?' },
+      { body: open(`The scale factor is ${k}. The negative sign means the image is on the other side of the centre (the pinhole) and upside down. Its size is ${Math.abs(k) === 1 ? 'the same as the candle' : `${Math.abs(k)} times the size of the candle`}.\nAward scores for the meaning of the sign and the size.`), prompt: 'What does the scale factor tell you about the image of the candle?' },
     ] };
 }
 
@@ -426,12 +426,12 @@ function circlePartExtended(build: Build, alt: boolean): ExtendedItem {
     const across = build.rng.int(6, 20) * 2;
     return { title: `A round garden in ${place}`, facts: [across],
       situation: `The sub-county offices in ${place} have a round garden with a fountain at its centre O. ${person.name}, the gardener, describes it. ${pool.map((feature) => feature.text).join(' ')} The path BC is ${across} m long.`,
-      parts: [...parts, { body: open(`OA goes from the centre to the edge, so it is half of BC, which passes through the centre: ${across} ÷ 2 = ${across / 2} m.\nAward marks for linking the radius to the diameter and giving ${across / 2} m.`), prompt: 'How long is the path OA? Explain.' }] };
+      parts: [...parts, { body: open(`OA goes from the centre to the edge, so it is half of BC, which passes through the centre: ${across} ÷ 2 = ${across / 2} m.\nAward scores for linking the radius to the diameter and giving ${across / 2} m.`), prompt: 'How long is the path OA? Explain.' }] };
   }
   const diameter = build.rng.pick([14, 21, 28, 35]);
   return { title: `A wedding cake in ${place}`, facts: [diameter],
     situation: `${person.name} bakes a round wedding cake for a reception in ${place}. The cake has a diameter of ${diameter} cm. ${pool.map((feature) => feature.text).join(' ')}`,
-    parts: [...parts, { body: open(`The ribbon goes once round the edge, the circumference: C = πd = 22/7 × ${diameter} = ${22 * diameter / 7} cm.\nAward marks for naming the circumference and the length ${22 * diameter / 7} cm.`), prompt: 'A ribbon goes once round the side of the cake. Taking π = 22/7, how long is the ribbon? Explain.' }] };
+    parts: [...parts, { body: open(`The ribbon goes once round the edge, the circumference: C = πd = 22/7 × ${diameter} = ${22 * diameter / 7} cm.\nAward scores for naming the circumference and the length ${22 * diameter / 7} cm.`), prompt: 'A ribbon goes once round the side of the cake. Taking π = 22/7, how long is the ribbon? Explain.' }] };
 }
 
 function symmetryExtended(build: Build, alt: boolean): ExtendedItem {
@@ -445,12 +445,12 @@ function symmetryExtended(build: Build, alt: boolean): ExtendedItem {
     const best = Math.max(...orders); const tile = letters[orders.indexOf(best)];
     return { title: `Floor tiles for a clinic in ${place}`, facts: [],
       situation: `${person.name} is choosing floor tiles for a new clinic in ${place}. Tile A is ${article(shapes[0] ?? '')}, tile B is ${article(shapes[1] ?? '')} and tile C is ${article(shapes[2] ?? '')}. The tiler wants a tile that can be laid in as many ways as possible, so that it still fits its space after being turned about its centre.`,
-      parts: [...parts, { body: open(`Tile ${tile} has the highest order, ${best}, so it fits in the most ways. It looks the same after every turn of 360° ÷ ${best} = ${360 / best}°.\nAward marks for choosing tile ${tile}, the reason and the angle ${360 / best}°.`), prompt: 'Which tile fits in the most ways? Through what angle must it turn each time to look the same?' }] };
+      parts: [...parts, { body: open(`Tile ${tile} has the highest order, ${best}, so it fits in the most ways. It looks the same after every turn of 360° ÷ ${best} = ${360 / best}°.\nAward scores for choosing tile ${tile}, the reason and the angle ${360 / best}°.`), prompt: 'Which tile fits in the most ways? Through what angle must it turn each time to look the same?' }] };
   }
   const halfTurn = shapes.filter((_, i) => (orders[i] ?? 1) % 2 === 0);
   return { title: `Letters for a shop sign in ${place}`, facts: [],
     situation: `${person.name} is a signwriter in ${place}. ${he(person)} cuts large wooden letters for a shop sign: the letters ${shapes.slice(0, 2).map((shape) => shape.replace('letter ', '')).join(', ')} and ${(shapes[2] ?? '').replace('letter ', '')}. Some letters may be fixed upside down by mistake, so ${person.name} wants to know how each letter looks when it is turned about its centre.`,
-    parts: [...parts, { body: open(`A letter looks the same after a half turn (180°) when its order is even. ${halfTurn.length ? `${halfTurn.map((shape, i) => `${i ? 'the' : 'The'} ${shape}`).join(' and ')} ${halfTurn.length === 1 ? 'does' : 'do'}` : 'None of these letters does'}; the others have order 1 and look different upside down.\nAward marks for each letter correctly sorted and the reason.`), prompt: 'Which of these letters still look correct if fixed upside down (turned through 180°)? Explain.' }] };
+    parts: [...parts, { body: open(`A letter looks the same after a half turn (180°) when its order is even. ${halfTurn.length ? `${halfTurn.map((shape, i) => `${i ? 'the' : 'The'} ${shape}`).join(' and ')} ${halfTurn.length === 1 ? 'does' : 'do'}` : 'None of these letters does'}; the others have order 1 and look different upside down.\nAward scores for each letter correctly sorted and the reason.`), prompt: 'Which of these letters still look correct if fixed upside down (turned through 180°)? Explain.' }] };
 }
 
 function turnExtended(build: Build, alt: boolean): ExtendedItem {
@@ -470,7 +470,7 @@ function turnExtended(build: Build, alt: boolean): ExtendedItem {
         parts: [
           { body: task(first), prompt: `Which direction does ${person.name} face after the first call?` },
           { body: task(second), prompt: `Which direction does ${person.name} face after the second call?` },
-          { body: open(`From ${COMPASS_WORDS[first.start]} to ${COMPASS_WORDS[end]} is ${steps} step${steps === 1 ? '' : 's'} of 45° clockwise: ${clockwise}° clockwise, which is the same as ${360 - clockwise}° anticlockwise.\nAward marks for either single turn with its direction.`), prompt: `What single turn would take ${person.name} straight from the starting direction to the final direction?` },
+          { body: open(`From ${COMPASS_WORDS[first.start]} to ${COMPASS_WORDS[end]} is ${steps} step${steps === 1 ? '' : 's'} of 45° clockwise: ${clockwise}° clockwise, which is the same as ${360 - clockwise}° anticlockwise.\nAward scores for either single turn with its direction.`), prompt: `What single turn would take ${person.name} straight from the starting direction to the final direction?` },
         ] };
     }
     return { title: `A fishing boat on the lake near ${place}`, facts: [Number(first.degrees), Number(second.degrees)],
@@ -478,7 +478,7 @@ function turnExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(first), prompt: 'In which direction is the boat heading after the morning turn?' },
         { body: task(second), prompt: 'In which direction is the boat heading after turning away from the storm?' },
-        { body: open(`To face the opposite way, the boat turns through 180° (either way). Opposite of ${COMPASS_WORDS[end]} is ${COMPASS_WORDS[COMPASS[(COMPASS.indexOf(end) + 4) % 8] ?? 'N']}.\nAward marks for 180° and the new direction.`), prompt: 'After the storm, the boat must head in the opposite direction to its answer in (b). Through what angle must it turn, and in which direction will it then be heading?' },
+        { body: open(`To face the opposite way, the boat turns through 180° (either way). Opposite of ${COMPASS_WORDS[end]} is ${COMPASS_WORDS[COMPASS[(COMPASS.indexOf(end) + 4) % 8] ?? 'N']}.\nAward scores for 180° and the new direction.`), prompt: 'After the storm, the boat must head in the opposite direction to its answer in (b). Through what angle must it turn, and in which direction will it then be heading?' },
       ] };
   }
 }
@@ -495,7 +495,7 @@ function distanceExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(first), prompt: `How far is ${person.name}’s seat from the centre O after the turn?` },
         { body: task(second), prompt: 'How far is the friend’s seat from O after the turn?' },
-        { body: open(`A′ = ${pt(image)}. OA′ = √(${minus(image[0])}^2 + ${minus(image[1])}^2) = √${image[0] ** 2 + image[1] ** 2} = ${Math.hypot(...image)}, the same as part (a), because a rotation does not change distances from the centre.\nAward marks for A′, the distance and the reason.`), prompt: 'Write the coordinates of A′, the new position of the seat, and check your answer to part (a).' },
+        { body: open(`A′ = ${pt(image)}. OA′ = √(${minus(image[0])}^2 + ${minus(image[1])}^2) = √${image[0] ** 2 + image[1] ** 2} = ${Math.hypot(...image)}, the same as part (a), because a rotation does not change distances from the centre.\nAward scores for A′, the distance and the reason.`), prompt: 'Write the coordinates of A′, the new position of the seat, and check your answer to part (a).' },
       ] };
   }
   return { title: `A ceiling fan in ${place}`, facts: factsOf(...p, ...q),
@@ -503,7 +503,7 @@ function distanceExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(first), prompt: 'How far is the blade tip from O after the turn?' },
       { body: task(second), prompt: 'How far is the dot of paint from O after the turn?' },
-      { body: open(`No. A rotation keeps every point the same distance from the centre, so the tip stays ${Math.hypot(...p)} units from O however far the fan turns; only the direction changes.\nAward marks for “no” and the reason.`), prompt: 'A learner says the tip gets further from the centre the longer the fan turns. Is the learner right? Explain.' },
+      { body: open(`No. A rotation keeps every point the same distance from the centre, so the tip stays ${Math.hypot(...p)} units from O however far the fan turns; only the direction changes.\nAward scores for “no” and the reason.`), prompt: 'A learner says the tip gets further from the centre the longer the fan turns. Is the learner right? Explain.' },
     ] };
 }
 
@@ -521,7 +521,7 @@ function angleExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(first), prompt: 'Describe the rotation that maps S to S′.' },
         { body: task(second), prompt: 'Describe the rotation that maps D to D′.' },
-        { body: open(`The reverse turn has the same angle in the opposite direction: ${TURN_NAMES[INVERSE[firstTurn]]} about the origin. Check: it maps S′ ${pt(p2)} back to ${pt(rotate(p2, INVERSE[firstTurn]))}.\nAward marks for the angle, the direction and a check.`), prompt: 'What rotation would move the star from S′ back to S?' },
+        { body: open(`The reverse turn has the same angle in the opposite direction: ${TURN_NAMES[INVERSE[firstTurn]]} about the origin. Check: it maps S′ ${pt(p2)} back to ${pt(rotate(p2, INVERSE[firstTurn]))}.\nAward scores for the angle, the direction and a check.`), prompt: 'What rotation would move the star from S′ back to S?' },
       ] };
   }
   return { title: `A Ferris wheel at a show in ${place}`, facts,
@@ -529,7 +529,7 @@ function angleExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(first), prompt: 'Describe the rotation of the wheel on the first ride.' },
       { body: task(second), prompt: 'Describe the rotation of the wheel on the second ride.' },
-      { body: open(`A turn of 90° clockwise ends in the same place as 270° anticlockwise, because 90° + 270° = 360°, one full turn. For example, (1, 0) goes to (0, −1) either way.\nAward marks for “yes”, the reason using 360° and an example.`), prompt: 'A friend says that a turn of 90° clockwise has the same result as a turn of 270° anticlockwise. Is this true? Explain.' },
+      { body: open(`A turn of 90° clockwise ends in the same place as 270° anticlockwise, because 90° + 270° = 360°, one full turn. For example, (1, 0) goes to (0, −1) either way.\nAward scores for “yes”, the reason using 360° and an example.`), prompt: 'A friend says that a turn of 90° clockwise has the same result as a turn of 270° anticlockwise. Is this true? Explain.' },
     ] };
 }
 
@@ -545,7 +545,7 @@ function perimeterExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(garden), prompt: 'Find the perimeter of the vegetable garden.' },
         { body: task(pen), prompt: 'Find the perimeter of the goat pen.' },
-        { body: open(`Total fence = ${answerOf(garden)} + ${answerOf(pen)} = ${total} m. Cost = ${total} × ${fmt(price)} = ${fmt(total * price)} shillings.\nAward marks for the total length, the multiplication and the cost in shillings.`), prompt: 'How much will the fencing wire for both cost?' },
+        { body: open(`Total fence = ${answerOf(garden)} + ${answerOf(pen)} = ${total} m. Cost = ${total} × ${fmt(price)} = ${fmt(total * price)} shillings.\nAward scores for the total length, the multiplication and the cost in shillings.`), prompt: 'How much will the fencing wire for both cost?' },
       ] };
   }
   const side = build.rng.int(40, 90);
@@ -558,7 +558,7 @@ function perimeterExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(mirror), prompt: 'Find the length of edging needed for the mirror.' },
       { body: task(desk), prompt: 'Find the length of edging needed for the desk top.' },
-      { body: open(`Total = ${answerOf(mirror)} + ${answerOf(desk)} = ${total} cm. ${total} ÷ ${strip} = ${(total / strip).toFixed(2).replace(/\.?0+$/, '')}, so ${Math.ceil(total / strip)} pieces are needed (round up).\nAward marks for the total, the division and rounding up.`), prompt: 'How many pieces of edging strip must the carpenter buy for both jobs?' },
+      { body: open(`Total = ${answerOf(mirror)} + ${answerOf(desk)} = ${total} cm. ${total} ÷ ${strip} = ${(total / strip).toFixed(2).replace(/\.?0+$/, '')}, so ${Math.ceil(total / strip)} pieces are needed (round up).\nAward scores for the total, the division and rounding up.`), prompt: 'How many pieces of edging strip must the carpenter buy for both jobs?' },
     ] };
 }
 
@@ -575,7 +575,7 @@ function rightAngleExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(good), prompt: 'Is corner P a right angle? Give a reason.' },
         { body: task(bad), prompt: 'Is corner Q a right angle? Give a reason.' },
-        { body: open(`Keep the two shorter sides ${base[0]} m and ${base[1]} m. For a right angle the longest side must be √(${base[0]}^2 + ${base[1]}^2) = √${base[0] ** 2 + base[1] ** 2} = ${base[2]} m, not ${bad.sides[2]} m.\nAward marks for the squares, the square root and ${base[2]} m.`), prompt: 'At corner Q, the two shorter strings are correct. How long should the longest string be?' },
+        { body: open(`Keep the two shorter sides ${base[0]} m and ${base[1]} m. For a right angle the longest side must be √(${base[0]}^2 + ${base[1]}^2) = √${base[0] ** 2 + base[1] ** 2} = ${base[2]} m, not ${bad.sides[2]} m.\nAward scores for the squares, the square root and ${base[2]} m.`), prompt: 'At corner Q, the two shorter strings are correct. How long should the longest string be?' },
       ] };
   }
   const first = checked((): RightAngle => ({ skill: 'right-angle-check', sides: rightSides(level, 100, build.rng.chance(0.5), 30), unit: 'cm' }));
@@ -586,7 +586,7 @@ function rightAngleExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(first), prompt: 'Does the first frame have a right-angled corner? Give a reason.' },
       { body: task(second), prompt: 'Does the second frame have a right-angled corner? Give a reason.' },
-      { body: open('The width, height and diagonal form a triangle. The corner is a right angle only when the square on the diagonal equals the sum of the squares on the width and height, so one diagonal measurement checks the corner without a protractor or set square.\nAward marks for linking the diagonal to the right angle and a clear reason.'), prompt: 'Explain why measuring the diagonal is a good way for a carpenter to check a corner.' },
+      { body: open('The width, height and diagonal form a triangle. The corner is a right angle only when the square on the diagonal equals the sum of the squares on the width and height, so one diagonal measurement checks the corner without a protractor or set square.\nAward scores for linking the diagonal to the right angle and a clear reason.'), prompt: 'Explain why measuring the diagonal is a good way for a carpenter to check a corner.' },
     ] };
 }
 
@@ -602,7 +602,7 @@ function areaExtended(build: Build, alt: boolean): ExtendedItem {
       parts: [
         { body: task(wall), prompt: 'Find the total area of the end wall, including the door.' },
         { body: task(door), prompt: 'Find the area of the door.' },
-        { body: open(`Area to paint = ${answerOf(wall)} − ${answerOf(door)} = ${paint} m². Tins = ${paint} ÷ ${cover} = ${(paint / cover).toFixed(2).replace(/\.?0+$/, '')}, so buy ${Math.ceil(paint / cover)} tins (round up).\nAward marks for subtracting the door, dividing by ${cover} and rounding up.`), prompt: 'How many tins of paint must be bought?' },
+        { body: open(`Area to paint = ${answerOf(wall)} − ${answerOf(door)} = ${paint} m². Tins = ${paint} ÷ ${cover} = ${(paint / cover).toFixed(2).replace(/\.?0+$/, '')}, so buy ${Math.ceil(paint / cover)} tins (round up).\nAward scores for subtracting the door, dividing by ${cover} and rounding up.`), prompt: 'How many tins of paint must be bought?' },
       ] };
   }
   const plot = checked((): Area => ({ skill: 'area', shape: 'triangle', sides: [build.rng.int(15, 40), build.rng.int(10, 30), 0], unit: 'm' }));
@@ -613,7 +613,7 @@ function areaExtended(build: Build, alt: boolean): ExtendedItem {
     parts: [
       { body: task(plot), prompt: 'Find the area of plot A.' },
       { body: task(garden), prompt: 'Find the area of plot B.' },
-      { body: open(`${t === r ? `Both plots have ${t} m², so either gives the same land.` : `Plot ${t > r ? 'A' : 'B'} is bigger by ${Math.abs(t - r)} m² (${Math.max(t, r)} − ${Math.min(t, r)}).`}\nAward marks for comparing the two areas and stating the difference.`), prompt: 'Which plot should the farmer choose? By how many square metres is it bigger?' },
+      { body: open(`${t === r ? `Both plots have ${t} m², so either gives the same land.` : `Plot ${t > r ? 'A' : 'B'} is bigger by ${Math.abs(t - r)} m² (${Math.max(t, r)} − ${Math.min(t, r)}).`}\nAward scores for comparing the two areas and stating the difference.`), prompt: 'Which plot should the farmer choose? By how many square metres is it bigger?' },
     ] };
 }
 

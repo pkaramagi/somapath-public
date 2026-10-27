@@ -190,7 +190,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: { kind: 'base-arithmetic', base, operation: 'subtraction', left: startDigits ?? '', right: soldDigits ?? '' }, prompt: `How many books were left before the delivery? Give your answer in base ${base}.` },
           { body: { kind: 'base-arithmetic', base, operation: 'addition', left: writeBaseNumber(left, base), right: deliveredDigits ?? '' }, prompt: `How many books were in the shop after the delivery? Give your answer in base ${base}.` },
-          { body: { kind: 'open', assessmentGuide: `In base ten: start ${start}, sold ${sold}, delivered ${delivered}.\nBefore the delivery: ${start} − ${sold} = ${left} = ${based(writeBaseNumber(left, base), base)}.\nAfter the delivery: ${left} + ${delivered} = ${total} = ${based(writeBaseNumber(total, base), base)}.\nThe check agrees with part (b). Award marks for correct conversions and a clear comparison.` },
+          { body: { kind: 'open', assessmentGuide: `In base ten: start ${start}, sold ${sold}, delivered ${delivered}.\nBefore the delivery: ${start} − ${sold} = ${left} = ${based(writeBaseNumber(left, base), base)}.\nAfter the delivery: ${left} + ${delivered} = ${total} = ${based(writeBaseNumber(total, base), base)}.\nThe check agrees with part (b). Award scores for correct conversions and a clear comparison.` },
             prompt: 'Check your answer to part (b) by changing all the numbers to base ten.' },
         ] };
     }
@@ -228,7 +228,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: first, prompt: `Write down the number of boats counted in the morning, in base ${base}.` },
           { body: second, prompt: `Write down the number of boats counted in the evening, in base ${base}.` },
-          { body: { kind: 'open', assessmentGuide: `Morning: ${based(digits(first), base)} = ${placeValueSteps(digits(first), base)} = ${a} boats.\nEvening: ${based(digits(second), base)} = ${placeValueSteps(digits(second), base)} = ${b} boats.\nTotal = ${a} + ${b} = ${a + b} boats in base ten.\nAward marks for changing each count to base ten and for the correct total with units.` },
+          { body: { kind: 'open', assessmentGuide: `Morning: ${based(digits(first), base)} = ${placeValueSteps(digits(first), base)} = ${a} boats.\nEvening: ${based(digits(second), base)} = ${placeValueSteps(digits(second), base)} = ${b} boats.\nTotal = ${a} + ${b} = ${a + b} boats in base ten.\nAward scores for changing each count to base ten and for the correct total with units.` },
             prompt: 'The landing site officer needs the total number of boat landings for the day in base ten. Find this total. Show your working.' },
         ] };
     }
@@ -242,7 +242,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: conversionBody(base, first, true), prompt: 'How many trips did the first rider make? Give your answer in base ten.' },
           { body: conversionBody(base, second, false), prompt: `Write the second rider's trips as they should appear in the trip book, in base ${base}.` },
-          { body: { kind: 'open', assessmentGuide: `First rider: ${based(firstDigits, base)} = ${placeValueSteps(firstDigits, base)} = ${first} trips.\nSecond rider: ${second} trips.\nTotal = ${first} + ${second} = ${total} trips in base ten.\nIn base ${base}: ${total} = ${based(writeBaseNumber(total, base), base)}.\nAward marks for adding only when both counts are in the same base, and for the total in both bases.` },
+          { body: { kind: 'open', assessmentGuide: `First rider: ${based(firstDigits, base)} = ${placeValueSteps(firstDigits, base)} = ${first} trips.\nSecond rider: ${second} trips.\nTotal = ${first} + ${second} = ${total} trips in base ten.\nIn base ${base}: ${total} = ${based(writeBaseNumber(total, base), base)}.\nAward scores for adding only when both counts are in the same base, and for the total in both bases.` },
             prompt: `Find the total number of trips made by the two riders. Give your answer in base ten and in base ${base}.` },
         ] };
     }
@@ -258,7 +258,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: { kind: 'base-arithmetic', base, operation: 'multiplication', left: crateDigits, right: cratesDigits }, prompt: `How many bottles of soap are packed altogether? Give your answer in base ${base}.` },
           { body: { kind: 'base-arithmetic', base, operation: 'division', left: totalDigits, right: schoolsDigits }, prompt: `How many bottles does each school receive? Give your answer in base ${base}.` },
-          { body: { kind: 'open', assessmentGuide: `In base ten: one carton ${perCrate}, cartons ${crates}, schools ${schools}.\nTotal: ${perCrate} × ${crates} = ${total} = ${based(totalDigits, base)}.\nEach school: ${total} ÷ ${schools} = ${each} = ${based(writeBaseNumber(each, base), base)}.\nThe check agrees with parts (a) and (b). Award marks for correct conversions and a clear comparison.` },
+          { body: { kind: 'open', assessmentGuide: `In base ten: one carton ${perCrate}, cartons ${crates}, schools ${schools}.\nTotal: ${perCrate} × ${crates} = ${total} = ${based(totalDigits, base)}.\nEach school: ${total} ÷ ${schools} = ${each} = ${based(writeBaseNumber(each, base), base)}.\nThe check agrees with parts (a) and (b). Award scores for correct conversions and a clear comparison.` },
             prompt: 'Check your answers to parts (a) and (b) by changing all the numbers to base ten.' },
         ] };
     }
@@ -271,7 +271,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           ...positions.map((position) => ({ body: { kind: 'base-place-value', base, digits, position } as QuestionBody,
             prompt: `How many visitors, in base ten, does ${digitName(digits, position)} on the display stand for?` })),
-          { body: { kind: 'open', assessmentGuide: `${based(digits, base)} = ${placeValueSteps(digits, base)} = ${value} visitors in base ten.\nThe smallest number with ${digits.length + 1} digits in base ${base} is ${based(`1${'0'.repeat(digits.length)}`, base)} = ${base}^${digits.length} = ${next}.\nMore visitors before the display needs another digit: ${next} − ${value} = ${next - value}.\nAward marks for the base-ten value of the display, the value of the next place and the correct difference.` },
+          { body: { kind: 'open', assessmentGuide: `${based(digits, base)} = ${placeValueSteps(digits, base)} = ${value} visitors in base ten.\nThe smallest number with ${digits.length + 1} digits in base ${base} is ${based(`1${'0'.repeat(digits.length)}`, base)} = ${base}^${digits.length} = ${next}.\nMore visitors before the display needs another digit: ${next} − ${value} = ${next - value}.\nAward scores for the base-ten value of the display, the value of the next place and the correct difference.` },
             prompt: 'How many more visitors must come before the counter needs one more digit? Give your answer in base ten and show your working.' },
         ] };
     }

@@ -184,7 +184,7 @@ function extended(build: Build): ExtendedItem {
         return { title: `Measuring without climbing in ${place}`, facts: [shadow, height, tree, poleTask.large],
           situation: `${person.name} and a friend want to find the heights of a tree and a flagpole at their school in ${place}. They cannot climb either one. At 10 o'clock, ${person.name} is ${height} cm tall and casts a shadow ${shadow} cm long. At the same time, the tree's shadow is ${tree} cm and the flagpole's shadow is ${poleTask.large} cm.`,
           parts: [
-            { body: open('The sun\'s rays meet the level ground at the same angle for all three objects, and each object is upright, so the triangles (object, shadow, ray) have equal angles and are similar.\nAward marks for equal angles and the word similar.'), prompt: 'Explain why the triangles formed by each object and its shadow are similar.' },
+            { body: open('The sun\'s rays meet the level ground at the same angle for all three objects, and each object is upright, so the triangles (object, shadow, ray) have equal angles and are similar.\nAward scores for equal angles and the word similar.'), prompt: 'Explain why the triangles formed by each object and its shadow are similar.' },
             { body: task(treeTask), prompt: 'Find the height of the tree in centimetres.' },
             { body: task(poleTask), prompt: 'Find the height of the flagpole in centimetres.' },
           ] };
@@ -196,7 +196,7 @@ function extended(build: Build): ExtendedItem {
       return { title: `Saucepans for the school kitchen in ${place}`, facts: [small, large, lid],
         situation: `${person.name} cooks porridge at home in ${place} in a cylindrical saucepan with a diameter of ${small} cm. It holds enough porridge for one person. The school kitchen has a similar saucepan with a diameter of ${large} cm. The lid of ${person.name}'s saucepan has an area of ${lid} cm².`,
         parts: [
-          { body: open(`Linear scale factor k = ${large} ÷ ${small} = ${factor}. Area factor = k^2 = ${factor * factor}; volume factor = k^3 = ${factor ** 3}.\nAward marks for each factor.`), prompt: 'Find the linear, area and volume scale factors from the small saucepan to the large one.' },
+          { body: open(`Linear scale factor k = ${large} ÷ ${small} = ${factor}. Area factor = k^2 = ${factor * factor}; volume factor = k^3 = ${factor ** 3}.\nAward scores for each factor.`), prompt: 'Find the linear, area and volume scale factors from the small saucepan to the large one.' },
           { body: task(volume), prompt: 'How many people can the school saucepan serve?' },
           { body: task(area), prompt: 'Find the area of the lid of the school saucepan.' },
         ] };
@@ -211,7 +211,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(value), prompt: `Find the length of fencing needed to go once around the garden.` },
           { body: task(areaTask), prompt: 'Find the area of grass needed to cover the garden.' },
-          { body: open(`Fencing cost = ${length} × ${fmt(price)} = ${fmt(Math.round(length * price))} shillings (accept a sensibly rounded value).\nAward marks for using the answer to part (a) and the price.`), prompt: 'Find the cost of the fencing.' },
+          { body: open(`Fencing cost = ${length} × ${fmt(price)} = ${fmt(Math.round(length * price))} shillings (accept a sensibly rounded value).\nAward scores for using the answer to part (a) and the price.`), prompt: 'Find the cost of the fencing.' },
         ] };
     }
     case 'rotation': {
@@ -231,7 +231,7 @@ function extended(build: Build): ExtendedItem {
         situation: `A school in ${place} is building a rectangular storeroom with a floor ${b} m long and ${a} m wide. ${person.name}, the builder, has a ladder ${lc} m long and will stand its foot ${ladder[0]} m from an upright wall on level ground.`,
         parts: [
           { body: task({ skill: 'pythagoras', legs: [a, b], find: 'hypotenuse', unit: 'm' }), prompt: 'Find the length of a diagonal of the floor.' },
-          { body: open(`The longest pole that lies flat on the floor fits along the diagonal: ${c} m. A pole longer than ${c} m will not lie flat.\nAward marks for linking the diagonal to the longest pole.`), prompt: 'What is the longest pole that can lie flat on the floor? Explain.' },
+          { body: open(`The longest pole that lies flat on the floor fits along the diagonal: ${c} m. A pole longer than ${c} m will not lie flat.\nAward scores for linking the diagonal to the longest pole.`), prompt: 'What is the longest pole that can lie flat on the floor? Explain.' },
           { body: task({ skill: 'pythagoras', legs: [ladder[0], ladder[1]], find: 'leg', unit: 'm' }), prompt: 'How high up the wall does the ladder reach?' },
         ] };
     }
@@ -248,8 +248,8 @@ function extended(build: Build): ExtendedItem {
           { body: task(tank), prompt: volume ? 'Find the volume of the cuboid tank.' : 'Find the total surface area of the cuboid box.' },
           { body: task(cube), prompt: volume ? 'Find the volume of the cube tank.' : 'Find the total surface area of the cube box.' },
           { body: open(volume
-            ? `Compare in the same units. Cuboid: ${result} ${tank.unit}³; cube: ${answerOf(cube)} ${cube.unit}³. If units differ, convert (1 m³ = 1,000,000 cm³ = 1000 litres) before comparing.\nAward marks for converting and a clear comparison.`
-            : `Total area to paint = ${result} ${tank.unit}² + ${answerOf(cube)} ${cube.unit}², after changing both to the same unit (1 m² = 10,000 cm²).\nAward marks for the conversion, the total and a sketch of a net.`), prompt: volume ? 'Which tank holds more water? Show how you compare them.' : 'Sketch a net of the cuboid box and find the total area to be painted for both boxes.' },
+            ? `Compare in the same units. Cuboid: ${result} ${tank.unit}³; cube: ${answerOf(cube)} ${cube.unit}³. If units differ, convert (1 m³ = 1,000,000 cm³ = 1000 litres) before comparing.\nAward scores for converting and a clear comparison.`
+            : `Total area to paint = ${result} ${tank.unit}² + ${answerOf(cube)} ${cube.unit}², after changing both to the same unit (1 m² = 10,000 cm²).\nAward scores for the conversion, the total and a sketch of a net.`), prompt: volume ? 'Which tank holds more water? Show how you compare them.' : 'Sketch a net of the cuboid box and find the total area to be painted for both boxes.' },
         ] };
     }
     case 'unit-conversion': {
@@ -261,7 +261,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(litres), prompt: 'Change the capacity of the pot to litres.' },
           { body: task(grams), prompt: 'Change the mass of salt to grams.' },
-          { body: open(`${answerOf(grams)} g ÷ ${packets} g = ${Number(answerOf(grams)) / packets} packets, so ${Math.floor(Number(answerOf(grams)) / packets)} full packets.\nAward marks for using grams and giving a whole number of full packets.`), prompt: `How many full packets of ${packets} g can be made? Show your working.` },
+          { body: open(`${answerOf(grams)} g ÷ ${packets} g = ${Number(answerOf(grams)) / packets} packets, so ${Math.floor(Number(answerOf(grams)) / packets)} full packets.\nAward scores for using grams and giving a whole number of full packets.`), prompt: `How many full packets of ${packets} g can be made? Show your working.` },
         ] };
     }
     default: throw new Error(`No Senior 2 measures builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -283,7 +283,7 @@ function extendedAlt(build: Build): ExtendedItem {
           parts: [
             { body: task(heightTask), prompt: 'Find the height of the enlargement.' },
             { body: task(faceTask), prompt: 'How tall is the captain’s face on the enlargement?' },
-            { body: open(`Scale factor = ${large} ÷ ${width} = ${k}. Every length on the enlargement is ${k} times the matching length on the photograph, and the angles stay the same, so the shapes are similar.\nAward marks for the scale factor and the reason.`), prompt: 'Find the scale factor and explain what it means for every length in the picture.' },
+            { body: open(`Scale factor = ${large} ÷ ${width} = ${k}. Every length on the enlargement is ${k} times the matching length on the photograph, and the angles stay the same, so the shapes are similar.\nAward scores for the scale factor and the reason.`), prompt: 'Find the scale factor and explain what it means for every length in the picture.' },
           ] };
       }
       const small = build.rng.pick([8, 10, 12]); const factor = build.rng.int(2, 3); const large = small * factor;
@@ -296,7 +296,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(volume), prompt: 'How many litres does the large tin hold?' },
           { body: task(area), prompt: 'Find the area of the label on the large tin.' },
-          { body: open(`Small tin: ${fmt(smallPrice)} ÷ ${litres} = ${fmt(smallPrice / litres)} shillings per litre. Large tin: ${fmt(largePrice)} ÷ ${litres * factor ** 3} = ${fmt(largePrice / (litres * factor ** 3))} shillings per litre. The ${smallPrice / litres <= largePrice / (litres * factor ** 3) ? 'small' : 'large'} tin is better value.\nAward marks for the price per litre of each tin and a clear choice.`), prompt: 'Which tin gives better value for money? Show how you decide.' },
+          { body: open(`Small tin: ${fmt(smallPrice)} ÷ ${litres} = ${fmt(smallPrice / litres)} shillings per litre. Large tin: ${fmt(largePrice)} ÷ ${litres * factor ** 3} = ${fmt(largePrice / (litres * factor ** 3))} shillings per litre. The ${smallPrice / litres <= largePrice / (litres * factor ** 3) ? 'small' : 'large'} tin is better value.\nAward scores for the price per litre of each tin and a clear choice.`), prompt: 'Which tin gives better value for money? Show how you decide.' },
         ] };
     }
     case 'circle': {
@@ -310,7 +310,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(lace), prompt: 'Find the length of lace needed for one table.' },
           { body: task(cloth), prompt: 'Find the area of cloth needed for one table top.' },
-          { body: open(`Lace for all tables = ${answerOf(lace)} × ${tables} = ${Number(answerOf(lace)) * tables} cm = ${metres} m. Cost = ${metres} × ${fmt(price)} = ${fmt(Math.round(metres * price))} shillings.\nAward marks for changing cm to m, multiplying by ${tables} and the cost.`), prompt: 'Find the cost of the lace for all the tables.' },
+          { body: open(`Lace for all tables = ${answerOf(lace)} × ${tables} = ${Number(answerOf(lace)) * tables} cm = ${metres} m. Cost = ${metres} × ${fmt(price)} = ${fmt(Math.round(metres * price))} shillings.\nAward scores for changing cm to m, multiplying by ${tables} and the cost.`), prompt: 'Find the cost of the lace for all the tables.' },
         ] };
     }
     case 'rotation': {
@@ -335,7 +335,7 @@ function extendedAlt(build: Build): ExtendedItem {
         situation: `A school field in ${place} is a rectangle ${b} m long and ${a} m wide. Learners walk along two sides of the field to reach the dining hall at the opposite corner. ${person.name} plans a straight path across the field instead. A phone mast near the field is held upright by a wire ${wire} m long, fixed to the level ground ${mast[0]} m from the foot of the mast.`,
         parts: [
           { body: task({ skill: 'pythagoras', legs: [a, b], find: 'hypotenuse', unit: 'm' }), prompt: 'Find the length of the straight path across the field.' },
-          { body: open(`Along two sides: ${a} + ${b} = ${a + b} m. Across: ${c} m. Saving = ${a + b} − ${c} = ${a + b - c} m.\nAward marks for both distances and the difference.`), prompt: 'How many metres shorter is the straight path than walking along two sides?' },
+          { body: open(`Along two sides: ${a} + ${b} = ${a + b} m. Across: ${c} m. Saving = ${a + b} − ${c} = ${a + b - c} m.\nAward scores for both distances and the difference.`), prompt: 'How many metres shorter is the straight path than walking along two sides?' },
           { body: task({ skill: 'pythagoras', legs: [mast[0], mast[1]], find: 'leg', unit: 'm' }), prompt: 'How high up the mast is the wire fixed?' },
         ] };
     }
@@ -350,7 +350,7 @@ function extendedAlt(build: Build): ExtendedItem {
           parts: [
             { body: task(carton), prompt: 'Find the volume of the carton.' },
             { body: task(box), prompt: 'Find the volume of one box of chalk.' },
-            { body: open(`Boxes = ${l * w * h} ÷ ${edge ** 3} = ${(l * w * h) / edge ** 3}. Check: ${l / edge} along × ${w / edge} across × ${h / edge} high = ${(l / edge) * (w / edge) * (h / edge)} boxes.\nAward marks for dividing the volumes (or counting rows) and the number of boxes.`), prompt: 'How many boxes of chalk fill the carton?' },
+            { body: open(`Boxes = ${l * w * h} ÷ ${edge ** 3} = ${(l * w * h) / edge ** 3}. Check: ${l / edge} along × ${w / edge} across × ${h / edge} high = ${(l / edge) * (w / edge) * (h / edge)} boxes.\nAward scores for dividing the volumes (or counting rows) and the number of boxes.`), prompt: 'How many boxes of chalk fill the carton?' },
           ] };
       }
       const [l, w, h] = [build.rng.int(2, 5), build.rng.int(1, 3), build.rng.int(1, 3)]; const edge = build.rng.int(1, 3);
@@ -363,7 +363,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(tank), prompt: 'Find the area of metal sheet needed for the cuboid tank.' },
           { body: task(cube), prompt: 'Find the area of metal sheet needed for the cube tank.' },
-          { body: open(`Total sheet = ${answerOf(tank)} + ${answerOf(cube)} = ${sheet} m². Cost = ${sheet} × ${fmt(price)} = ${fmt(sheet * price)} shillings.\nAward marks for the total area and the cost.`), prompt: 'Find the cost of the metal sheet for both tanks.' },
+          { body: open(`Total sheet = ${answerOf(tank)} + ${answerOf(cube)} = ${sheet} m². Cost = ${sheet} × ${fmt(price)} = ${fmt(sheet * price)} shillings.\nAward scores for the total area and the cost.`), prompt: 'Find the cost of the metal sheet for both tanks.' },
         ] };
     }
     case 'unit-conversion': {
@@ -376,7 +376,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(route), prompt: 'Change the length of the route to metres.' },
           { body: task(juice), prompt: 'Change the amount of juice to litres.' },
-          { body: open(`${fmt(cup * runners)} ml ÷ ${cup} ml = ${runners} runners. Route in metres: ${answerOf(route)} m ÷ ${lap} m = ${(Number(answerOf(route)) / lap).toFixed(2).replace(/\.?0+$/, '')} laps of the warm-up track.\nAward marks for using the same units before dividing.`), prompt: `How many runners can get a cup of juice? How many laps of the warm-up track equal the route?` },
+          { body: open(`${fmt(cup * runners)} ml ÷ ${cup} ml = ${runners} runners. Route in metres: ${answerOf(route)} m ÷ ${lap} m = ${(Number(answerOf(route)) / lap).toFixed(2).replace(/\.?0+$/, '')} laps of the warm-up track.\nAward scores for using the same units before dividing.`), prompt: `How many runners can get a cup of juice? How many laps of the warm-up track equal the route?` },
         ] };
     }
     default: throw new Error(`No Senior 2 measures builder for ${build.definition.skill ?? 'this skill'}.`);

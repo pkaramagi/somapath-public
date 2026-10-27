@@ -29,7 +29,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         </ProvenanceBlock>}
         <label className="switch">
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
-          <span>Show answers and marking</span>
+          <span>Show answers and scoring</span>
         </label>
         <nav aria-label="Sections in this draft" className="section-links">
           <ul>{workbook.activities.map((activity) => {
@@ -57,7 +57,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           onRegenerate={() => void studio.regenerate(activity)}
           onUndo={() => studio.dispatch({ type: 'undo' })}
           onDismissError={studio.dismissRegenerationError} />)}
-        <p className="disclaimer">Generated draft. Not an official curriculum resource. Marks and rubrics are proposals for teacher review.</p>
+        <p className="disclaimer">Generated draft. Not an official curriculum resource. Scores and rubrics are proposals for teacher review.</p>
       </div>
     </div>
 

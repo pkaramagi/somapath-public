@@ -47,7 +47,7 @@ export default function App() {
     <dialog ref={about} className="dialog" aria-labelledby="about-title">
       <h2 id="about-title">About this studio</h2>
       <p>SomaPath prepares Senior 1 mathematics workbooks from the NCDC lower secondary syllabus (copyright 2019; we have not confirmed it is the latest edition). Practice is ready for 31 learning outcomes across all 14 S1 topics. Other outcomes are not available yet.</p>
-      <p>Each workbook follows the NCDC sample papers and teacher guide: guided practice, short-response items, extended items with linked parts, and an optional Situation of Integration. The studio calculates and checks every answer. Marks and rubrics are proposals for teacher review, not an official marking scheme.</p>
+      <p>Each workbook follows the NCDC sample papers and teacher guide: guided practice, short-response items, extended items with linked parts, and an optional Situation of Integration. The studio calculates and checks every answer. Scores and rubrics are proposals for teacher review, not an official scoring guide.</p>
       <p>In demo mode, every story is prepared in advance. In live mode, an AI service rewords the stories only; it never changes the numbers, questions or answers. All people in the stories are fictional.</p>
       <p>The studio collects no learner names or personal details. Your draft is saved in this browser only.</p>
       <div className="dialog-actions"><button className="button primary" onClick={() => about.current?.close()}>Close</button></div>

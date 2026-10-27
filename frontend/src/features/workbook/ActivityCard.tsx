@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, sectionHeading, showsPrintedTask,
+  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
   type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook,
 } from '@somapath/shared';
@@ -34,9 +34,10 @@ function Answer({ question, activity }: { question: Question; activity: Activity
     <p className="answer-line"><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
     <div className="working"><MathText text={explainAnswer(question)} /></div>
     {criteria.length > 0 && <table className="scoring">
-      <caption>Proposed marking (not an official scheme)</caption>
-      <thead><tr><th scope="col">Marks</th><th scope="col">Award for</th></tr></thead>
-      <tbody>{criteria.map((criterion, index) => <tr key={index}><td>{criterion.marks}</td><td>{criterion.evidence}</td></tr>)}</tbody>
+      <caption>Proposed scoring (not an official scheme)</caption>
+      <thead><tr><th scope="col">Score</th><th scope="col">Award for</th></tr></thead>
+      <tbody>{criteria.map((criterion, index) => <tr key={index}><td>{criterion.marks}</td><td>{criterion.evidence}</td></tr>)}
+        {scoringNotes(question, activity.section).map((note) => <tr key={note}><td>Note</td><td>{note}</td></tr>)}</tbody>
     </table>}
   </div>;
 }
@@ -53,7 +54,7 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
     <div className="question-head">
       <span className="question-label">{label}</span>
       <div className="question-prompt">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}</div>
-      {marks > 0 && <span className="marks">{marks} {marks === 1 ? 'mark' : 'marks'}</span>}
+      {marks > 0 && <span className="marks">{scoreText(marks)}</span>}
     </div>
     <div className="question-body">
       <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
@@ -110,7 +111,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
       <div className="activity-status">
         {edited ? <Badge kind="edited">Edited</Badge> : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
-        {marks > 0 && activity.section !== 'guided' && <span className="marks">{marks} marks</span>}
+        {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
       </div>
     </header>
 
@@ -125,10 +126,11 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
           </div> : activity.situation && <div className="situation"><MathText text={activity.situation} /></div>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
+          {activity.section === 'extended' && <p className="task-label"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
             {showAnswers && activity.questions[0] && <div className="answer-block"><p className="answer-line"><strong>Expected solution outline</strong></p><div className="working"><MathText text={explainAnswer(activity.questions[0])} /></div></div>}
             {showAnswers && activity.integration && <table className="scoring rubric">
-              <caption>Proposed rubric, 10 marks (criteria shape from the NCDC S1 teacher guide)</caption>
+              <caption>Proposed rubric, 10 scores (criteria shape from the NCDC S1 teacher guide)</caption>
               <thead><tr><th scope="col">Criterion</th><th scope="col">Indicators</th></tr></thead>
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}

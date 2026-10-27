@@ -110,7 +110,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: { kind: 'open', visual: parallel, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${gap} cm`) }, prompt: 'Draw the two touchlines. Label them AB and CD.' },
         { body: { kind: 'open', visual: perpendicular, assessmentGuide: PERPENDICULAR_GUIDE }, prompt: 'Draw the halfway line EF so that it is perpendicular to AB and CD. Mark the right angles.' },
-        { body: { kind: 'open', assessmentGuide: `Parallel: measure the gap between AB and CD at two or more places; each should be ${gap} cm. Perpendicular: measure the angle between EF and AB with a protractor or set square; it should be 90°.\nAward marks for naming a measuring tool and stating what each measurement should show.` },
+        { body: { kind: 'open', assessmentGuide: `Parallel: measure the gap between AB and CD at two or more places; each should be ${gap} cm. Perpendicular: measure the angle between EF and AB with a protractor or set square; it should be 90°.\nAward scores for naming a measuring tool and stating what each measurement should show.` },
           prompt: 'Explain how you can check that the touchlines are parallel and that the halfway line is perpendicular to them.' },
       ] };
   }
@@ -124,7 +124,7 @@ function extended(build: Build): ExtendedItem {
     parts: [
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Make a tally chart to show the number of seedlings planted by each class.' },
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Draw a bar chart to show the same information.' },
-      { body: { kind: 'open', assessmentGuide: `Most seedlings: ${winners}, with ${most}.\nTotal = ${rows.map((row) => row.count).join(' + ')} = ${total} seedlings.\nAward marks for reading the chart correctly and for the total.` },
+      { body: { kind: 'open', assessmentGuide: `Most seedlings: ${winners}, with ${most}.\nTotal = ${rows.map((row) => row.count).join(' + ')} = ${total} seedlings.\nAward scores for reading the chart correctly and for the total.` },
         prompt: 'Which class planted the most seedlings? How many seedlings were planted altogether?' },
     ] };
 }
@@ -141,7 +141,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: { kind: 'open', visual: edges, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${width} cm`) }, prompt: 'Draw the two edges of the road. Label them AB and CD.' },
         { body: { kind: 'open', visual: path, assessmentGuide: `EF meets AB at a point ${crossing} cm from A. ${PERPENDICULAR_GUIDE}` }, prompt: 'Draw the footpath EF across the road, perpendicular to AB. Mark the right angle.' },
-        { body: { kind: 'open', assessmentGuide: `The footpath is perpendicular to both edges, so it is the shortest way across. On the plan it is ${width} cm long, the same as the distance between AB and CD. Any sloping path across the road is longer.\nAward marks for stating that the perpendicular path is the shortest and for giving its length on the plan as ${width} cm.` },
+        { body: { kind: 'open', assessmentGuide: `The footpath is perpendicular to both edges, so it is the shortest way across. On the plan it is ${width} cm long, the same as the distance between AB and CD. Any sloping path across the road is longer.\nAward scores for stating that the perpendicular path is the shortest and for giving its length on the plan as ${width} cm.` },
           prompt: `Why is a footpath at a right angle the shortest way across the road? How long is the footpath on the plan?` },
       ] };
   }
@@ -155,9 +155,9 @@ function extendedAlt(build: Build): ExtendedItem {
     situation: `${person.name} rides a boda boda in ${place}. To plan ${person.his} spending on fuel, ${person.he} writes down how many litres of petrol ${person.he} buys each day from Monday to ${days[days.length - 1]}:${rows.map((row) => `${row.label} ${quantityText(row.count, 'litres')}`).join(', ')}.`,
     parts: [
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'litres') }, prompt: 'Draw a bar chart to show the litres of petrol bought each day.' },
-      { body: { kind: 'open', assessmentGuide: `Most petrol: ${named(most)}, with ${quantityText(most, 'litres')}. Least petrol: ${named(least)}, with ${quantityText(least, 'litres')}.\nDifference = ${most} − ${least} = ${quantityText(most - least, 'litres')}.\nAward marks for reading the highest and lowest bars correctly and for the difference.` },
+      { body: { kind: 'open', assessmentGuide: `Most petrol: ${named(most)}, with ${quantityText(most, 'litres')}. Least petrol: ${named(least)}, with ${quantityText(least, 'litres')}.\nDifference = ${most} − ${least} = ${quantityText(most - least, 'litres')}.\nAward scores for reading the highest and lowest bars correctly and for the difference.` },
         prompt: `On which day did ${person.name} buy the most petrol, and on which day the least? How many more litres were bought on the busiest day?` },
-      { body: { kind: 'open', assessmentGuide: `Total = ${counts.join(' + ')} = ${quantityText(total, 'litres')}.\nAward marks for adding all the days correctly and giving the unit.` },
+      { body: { kind: 'open', assessmentGuide: `Total = ${counts.join(' + ')} = ${quantityText(total, 'litres')}.\nAward scores for adding all the days correctly and giving the unit.` },
         prompt: 'How many litres of petrol did the rider buy altogether in these days?' },
     ] };
 }

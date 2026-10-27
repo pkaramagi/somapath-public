@@ -32,7 +32,7 @@ const MAX_ATTEMPTS = 25;
 export const SECTION_INSTRUCTIONS = {
   guided: 'Read each story. It explains the idea and helps you choose a method. Show each step and write the units in your answer.',
   short: 'Answer all the questions in this section. Show your working.',
-  extended: 'Read the situation carefully. Answer all the parts. Show your working and give reasons where you are asked to.',
+  extended: 'Read the situation carefully. Respond to all parts of this item. Show all necessary working and give reasons where you are asked to.',
   integration: 'Read the scenario, the support and the resources. Then carry out the task. Your teacher will assess your work using the criteria for this task.',
 } as const;
 
@@ -225,6 +225,22 @@ function integrationActivity(build: Build): Activity {
     questions: [{ id: 'integration-task', kind: 'open', prompt: `As a mathematics learner, ${item.task.charAt(0).toLowerCase()}${item.task.slice(1)}`, assessmentGuide: item.guide }] };
 }
 
+/**
+ * Ugandan papers write money as "Shs 12,000" in assessment text. Guided stories keep "12,000 shillings",
+ * which is easier to read aloud. Only "<number> shillings" changes; "thousand shillings" stays.
+ */
+export function examMoney(text: string): string {
+  return text.replace(/(?<![\d,.])(\d{1,3}(?:,\d{3})+|\d+) shillings\b/g, 'Shs $1');
+}
+
+function withExamMoney(activity: Activity): Activity {
+  if (activity.section === 'guided') return activity;
+  return { ...activity,
+    ...(activity.situation ? { situation: examMoney(activity.situation) } : {}),
+    ...(activity.integration ? { integration: { ...activity.integration, support: examMoney(activity.integration.support), resources: examMoney(activity.integration.resources) } } : {}),
+    questions: activity.questions.map((question) => ({ ...question, prompt: examMoney(question.prompt) })) };
+}
+
 /** Content is selected here; providers receive a ready, checked plan and know no topics. */
 export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
   const definition = practiceDefinition(context.objectiveId);
@@ -243,7 +259,7 @@ export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
   if (sections.short) activities.push({ id: 'short', section: 'short', title: 'Short-response items', instructions: SECTION_INSTRUCTIONS.short, questions: shortQuestions(builder, build, sections.short, unique) });
   for (let index = 0; index < sections.extended; index++) activities.push(extendedActivity(builder, build, index));
   if (sections.integration) activities.push(integrationActivity(build));
-  return WorkbookDraftSchema.parse({ title: definition.label, guide: buildLearningGuide(context.objectiveId, definition, example, exampleItem.story), activities });
+  return WorkbookDraftSchema.parse({ title: definition.label, guide: buildLearningGuide(context.objectiveId, definition, example, exampleItem.story), activities: activities.map(withExamMoney) });
 }
 
 /**

@@ -4,13 +4,14 @@ import { displayQuestionAnswer, explainAnswer } from './workbook-checks.ts';
 
 /**
  * Proposed classroom scoring, derived from the checked question every time it is shown.
- * The scale follows Ugandan S1 papers: about 4 marks for each short-response item and
- * 5 for each linked part of an extended item, with marks for method, working and answer.
- * These are authored proposals, not an official marking scheme, and need teacher review.
+ * About 4 scores for each short-response item and 5 for each linked part of an extended item,
+ * for method, working and answer. New-curriculum papers and guides say "scores", not "marks"
+ * (docs/curriculum/UGANDA-PAPER-STYLE.md). These are proposals, not an official scheme.
  */
 export interface ScoringCriterion { marks: number; evidence: string }
 
 const MARKS = { short: 4, extendedPart: 5 } as const;
+const UNIT = /(?<=\d\s?)(?:%|°|\s(?:shillings|km|m|cm|mm|m²|cm²|m³|cm³|kg|g|litres?|hours?|minutes?|days?|years?|km\/h|bags?|people|learners))(?=$|[\s.,;)])/;
 
 function shorten(text: string): string {
   return text.length > 140 ? `${text.slice(0, 137).trimEnd()}…` : text;
@@ -29,10 +30,14 @@ export function questionCriteria(question: Question, section: Section): ScoringC
   const calculations = steps.slice(1, -1).filter((step) => step.includes('='));
   const middle = calculations[Math.floor(calculations.length / 2)];
   const total = section === 'short' ? MARKS.short : MARKS.extendedPart;
+  const answer = displayQuestionAnswer(question);
+  // UNEB's scoring guide gives the unit its own score; a bare number keeps that score for working.
+  const unit = UNIT.exec(answer)?.[0];
   return [
     { marks: 1, evidence: `Method: ${shorten(steps[0] ?? 'uses a correct method.')}` },
-    { marks: total - 2, evidence: `Working: correct intermediate steps${middle ? `, such as ${shorten(middle)}` : '.'}` },
-    { marks: 1, evidence: `Answer: ${displayQuestionAnswer(question)}. Accept a valid alternative method.` },
+    { marks: total - (unit ? 3 : 2), evidence: `Working: correct intermediate steps${middle ? `, such as ${shorten(middle)}` : '.'}` },
+    { marks: 1, evidence: `Answer: ${answer}.` },
+    ...(unit ? [{ marks: 1, evidence: `Unit: the answer is written with its unit (${unit.trim()}).` }] : []),
   ];
 }
 
@@ -45,15 +50,30 @@ export function activityMarks(activity: Activity): number {
   return activity.questions.reduce((total, question) => total + questionMarks(question, activity.section), 0);
 }
 
+/** "1 score", "4 scores": the word Ugandan new-curriculum papers use. */
+export function scoreText(value: number): string {
+  return `${value} ${value === 1 ? 'score' : 'scores'}`;
+}
+
+/** A part that asks for a decision or advice: either choice earns the score when its reason follows from correct figures. */
+const DECISION = /\b(?:advise|decide|should|justify|recommend|is (?:it|this|that) (?:enough|possible|fair|better|correct)|which (?:option|offer|plan|choice|shop))\b/i;
+
+/** The standard notes regional scoring guides print beside a part. */
+export function scoringNotes(question: Question, section: Section): string[] {
+  if (section !== 'short' && section !== 'extended') return [];
+  return ['Accept any other correct method.', ...(DECISION.test(question.prompt) ? ['Accept either decision when the reason follows from correct figures.'] : [])];
+}
+
 export function scoringText(question: Question, section: Section): string {
   const criteria = questionCriteria(question, section);
   if (!criteria.length) return '';
   const total = criteria.reduce((sum, criterion) => sum + criterion.marks, 0);
-  return `Proposed scoring (${total} ${total === 1 ? 'mark' : 'marks'}):\n${criteria.map((criterion) => `${criterion.marks} ${criterion.marks === 1 ? 'mark' : 'marks'}: ${criterion.evidence}`).join('\n')}`;
+  return [`Proposed scoring (${scoreText(total)}):`, ...criteria.map((criterion) => `${scoreText(criterion.marks)}: ${criterion.evidence}`), ...scoringNotes(question, section)].join('\n');
 }
 
 /**
- * "Section A: Guided practice", in the order sections appear. Several extended items share one letter.
+ * "Section A: Guided practice", in the order sections appear. Extended items are numbered
+ * "Item 1", "Item 2" within their section, as on UNEB and school papers; they share one letter.
  * The Situation of Integration is named as in the NCDC teacher guide.
  */
 export function sectionHeading(activities: readonly Pick<Activity, 'id' | 'section'>[], activityId: string): string {
@@ -63,8 +83,9 @@ export function sectionHeading(activities: readonly Pick<Activity, 'id' | 'secti
   if (activity.section === 'integration') return 'Situation of Integration';
   const letter = String.fromCharCode(65 + order.indexOf(activity.section));
   const extended = activities.filter((candidate) => candidate.section === 'extended');
-  const names = { guided: 'Guided practice', short: 'Short-response items', extended: 'Extended response' } as const;
-  return `Section ${letter}: ${names[activity.section]}${activity.section === 'extended' && extended.length > 1 ? `, item ${extended.indexOf(activity) + 1}` : ''}`;
+  if (activity.section === 'extended') return `Section ${letter}: Item ${extended.indexOf(activity) + 1}`;
+  const names = { guided: 'Guided practice', short: 'Short-response items' } as const;
+  return `Section ${letter}: ${names[activity.section]}`;
 }
 
 /** (a), (b), (c) for linked parts; 1, 2, 3 elsewhere. */

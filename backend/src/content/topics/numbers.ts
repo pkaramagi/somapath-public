@@ -186,7 +186,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'number-words', value: road, direction: 'to-words', unit: 'shillings' }), prompt: 'Write the cost of the road in words.' },
           { body: task({ skill: 'number-words', value: clinic, direction: 'to-digits', unit: 'shillings' }), prompt: 'Write the cost of the health centre in figures.' },
-          { body: { kind: 'open', assessmentGuide: `Road: ${fmt(road)} shillings. Health centre: ${fmt(clinic)} shillings.\nThe ${road > clinic ? 'road' : 'health centre'} costs more.\nDifference = ${fmt(Math.max(road, clinic))} − ${fmt(Math.min(road, clinic))} = ${fmt(difference)} shillings.\nAward marks for comparing place values from the left and for the correct difference with units.` },
+          { body: { kind: 'open', assessmentGuide: `Road: ${fmt(road)} shillings. Health centre: ${fmt(clinic)} shillings.\nThe ${road > clinic ? 'road' : 'health centre'} costs more.\nDifference = ${fmt(Math.max(road, clinic))} − ${fmt(Math.min(road, clinic))} = ${fmt(difference)} shillings.\nAward scores for comparing place values from the left and for the correct difference with units.` },
             prompt: 'Which project costs more, and by how much? Show your working.' },
         ] };
     }
@@ -204,7 +204,7 @@ function extended(build: Build): ExtendedItem {
             { body: task({ skill: 'number-property', value: a, property: 'natural' }), prompt: 'Is the morning reading a natural number? Give a reason.' },
             { body: task({ skill: 'number-property', value: b, property: 'whole' }), prompt: 'Is the midday reading a whole number? Give a reason.' },
             { body: task({ skill: 'number-property', value: c, property: 'integer' }), prompt: 'Is the evening reading an integer? Give a reason.' },
-            { body: { kind: 'open', assessmentGuide: `Readings: ${integers}.\nIn order from lowest to highest: ${[...readings].sort((x, y) => x - y).join(', ')}.\nNegative numbers are below zero, so the most negative reading is the lowest.\nAward marks for the correct order and a reason that uses the number line.` },
+            { body: { kind: 'open', assessmentGuide: `Readings: ${integers}.\nIn order from lowest to highest: ${[...readings].sort((x, y) => x - y).join(', ')}.\nNegative numbers are below zero, so the most negative reading is the lowest.\nAward scores for the correct order and a reason that uses the number line.` },
               prompt: 'Write the three readings in order, from the lowest to the highest.' },
           ] };
       }
@@ -228,7 +228,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'prime-factors', value: a }), prompt: 'Write the number of mango seedlings as a product of prime factors.' },
           { body: task({ skill: 'prime-factors', value: b }), prompt: 'Write the number of orange seedlings as a product of prime factors.' },
-          { body: { kind: 'open', assessmentGuide: `The common prime factors give the HCF: ${hcf}.\nThe greatest number of seedlings in each row is ${hcf}.\nMango rows: ${a} ÷ ${hcf} = ${a / hcf}. Orange rows: ${b} ÷ ${hcf} = ${b / hcf}. Total rows: ${a / hcf + b / hcf}.\nAward marks for using the common factors from parts (a) and (b), the HCF and the number of rows.` },
+          { body: { kind: 'open', assessmentGuide: `The common prime factors give the HCF: ${hcf}.\nThe greatest number of seedlings in each row is ${hcf}.\nMango rows: ${a} ÷ ${hcf} = ${a / hcf}. Orange rows: ${b} ÷ ${hcf} = ${b / hcf}. Total rows: ${a / hcf + b / hcf}.\nAward scores for using the common factors from parts (a) and (b), the HCF and the number of rows.` },
             prompt: 'Use your answers to find the greatest number of seedlings that can be planted in each row. How many rows will there be altogether?' },
         ] };
       const startHour = build.rng.int(7, 9);
@@ -238,7 +238,7 @@ function extended(build: Build): ExtendedItem {
         situation: `A secondary school in ${place} has two bells. The bell for the science block rings every ${a} minutes. The bell for the library rings every ${b} minutes. On Monday both bells ring together at ${startHour}:00 a.m. The head teacher, ${person.name}, also wants to share ${a} red pens and ${b} blue pens equally among some teachers, with no pens left over.`,
         parts: [
           { body: task({ skill: 'common-factor', values: [a, b], operation: 'lcm', unit: 'minutes' }), prompt: 'After how many minutes will the two bells next ring together?' },
-          { body: { kind: 'open', assessmentGuide: `The bells ring together again after ${lcm} minutes (the LCM).\n${startHour}:00 a.m. + ${lcm} minutes = ${clock} in 24-hour time.\nAward marks for the LCM, the change to hours and minutes, and the clock time.` },
+          { body: { kind: 'open', assessmentGuide: `The bells ring together again after ${lcm} minutes (the LCM).\n${startHour}:00 a.m. + ${lcm} minutes = ${clock} in 24-hour time.\nAward scores for the LCM, the change to hours and minutes, and the clock time.` },
             prompt: 'At what time will the bells next ring together? Give your answer using the 24-hour clock.' },
           { body: task({ skill: 'common-factor', values: [a, b], operation: 'hcf', unit: 'number' }), prompt: 'What is the greatest number of teachers who can share the pens in this way?' },
         ] };
@@ -252,7 +252,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'divisibility', value, divisor: divisors[0] }), prompt: `Without dividing, decide whether all the eggs can be packed in trays of ${divisors[0]}. Give a reason.` },
           { body: task({ skill: 'divisibility', value, divisor: divisors[1] }), prompt: `Without dividing, decide whether all the eggs can be packed in boxes of ${divisors[1]}. Give a reason.` },
-          { body: { kind: 'open', assessmentGuide: `${fmt(value)} ÷ ${divisors[1]} = ${fmt(full)} remainder ${left}.\n${left === 0 ? `All the eggs fill ${fmt(full)} boxes exactly.` : `${fmt(full)} boxes are full and ${left} eggs are left over.`}\nAward marks for the division, the remainder and a clear statement.` },
+          { body: { kind: 'open', assessmentGuide: `${fmt(value)} ÷ ${divisors[1]} = ${fmt(full)} remainder ${left}.\n${left === 0 ? `All the eggs fill ${fmt(full)} boxes exactly.` : `${fmt(full)} boxes are full and ${left} eggs are left over.`}\nAward scores for the division, the remainder and a clear statement.` },
             prompt: `How many full boxes of ${divisors[1]} can be packed? How many eggs, if any, are left over?` },
         ] };
     }
@@ -276,7 +276,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'number-words', value: loans, direction: 'to-digits', unit: 'shillings' }), prompt: 'Write the amount lent to members in figures.' },
           { body: task({ skill: 'number-words', value: savings, direction: 'to-words', unit: 'shillings' }), prompt: 'Write the amount saved by members in words, as it should appear on the notice board.' },
-          { body: { kind: 'open', assessmentGuide: `Savings: ${fmt(savings)} shillings. Loans: ${fmt(loans)} shillings.\nTotal = ${fmt(savings)} + ${fmt(loans)} = ${fmt(total)} shillings.\nIn words: ${numberWords(total)} shillings.\nAward marks for lining up the place values, the correct total with units, and the total written in words.` },
+          { body: { kind: 'open', assessmentGuide: `Savings: ${fmt(savings)} shillings. Loans: ${fmt(loans)} shillings.\nTotal = ${fmt(savings)} + ${fmt(loans)} = ${fmt(total)} shillings.\nIn words: ${numberWords(total)} shillings.\nAward scores for lining up the place values, the correct total with units, and the total written in words.` },
             prompt: 'Find the total amount of money saved and lent in the year. Write your answer in figures and in words.' },
         ] };
     }
@@ -294,7 +294,7 @@ function extendedAlt(build: Build): ExtendedItem {
             { body: task({ skill: 'number-property', value: a, property: 'whole' }), prompt: `Is the goal difference of ${teams[0]} House a whole number? Give a reason.` },
             { body: task({ skill: 'number-property', value: b, property: 'integer' }), prompt: `Is the goal difference of ${teams[1]} House an integer? Give a reason.` },
             { body: task({ skill: 'number-property', value: c, property: 'natural' }), prompt: `Is the goal difference of ${teams[2]} House a natural number? Give a reason.` },
-            { body: { kind: 'open', assessmentGuide: `Goal differences: ${signed(a)}, ${signed(b)} and ${signed(c)}.\nHighest: ${signed(highest)}. Lowest: ${signed(lowest)}.\nGap = ${signed(highest)} − (${signed(lowest)}) = ${highest - lowest} goals.\nOn a number line, count the steps from ${signed(lowest)} to ${signed(highest)}.\nAward marks for choosing the highest and lowest values and for the correct gap.` },
+            { body: { kind: 'open', assessmentGuide: `Goal differences: ${signed(a)}, ${signed(b)} and ${signed(c)}.\nHighest: ${signed(highest)}. Lowest: ${signed(lowest)}.\nGap = ${signed(highest)} − (${signed(lowest)}) = ${highest - lowest} goals.\nOn a number line, count the steps from ${signed(lowest)} to ${signed(highest)}.\nAward scores for choosing the highest and lowest values and for the correct gap.` },
               prompt: 'How many goals apart are the highest and the lowest goal differences? Show your working on a number line.' },
           ] };
       }
@@ -307,7 +307,7 @@ function extendedAlt(build: Build): ExtendedItem {
           { body: task({ skill: 'number-property', value: a, property: 'odd' }), prompt: `Is ${patients[0]?.name}'s ticket number odd? Give a reason.` },
           { body: task({ skill: 'number-property', value: b, property: 'composite' }), prompt: `Is ${patients[1]?.name}'s ticket number composite? Give a reason.` },
           { body: task({ skill: 'number-property', value: c, property: 'prime' }), prompt: `Is ${patients[2]?.name}'s ticket number prime? Give a reason.` },
-          { body: { kind: 'open', assessmentGuide: `Even numbers divide exactly by 2; odd numbers do not.\nLeft room (odd tickets): ${list(tickets.filter(({ value }) => value % 2 === 1))}.\nRight room (even tickets): ${list(tickets.filter(({ value }) => value % 2 === 0))}.\nAward marks for testing each ticket number for division by 2 and for naming the correct room for each patient.` },
+          { body: { kind: 'open', assessmentGuide: `Even numbers divide exactly by 2; odd numbers do not.\nLeft room (odd tickets): ${list(tickets.filter(({ value }) => value % 2 === 1))}.\nRight room (even tickets): ${list(tickets.filter(({ value }) => value % 2 === 0))}.\nAward scores for testing each ticket number for division by 2 and for naming the correct room for each patient.` },
             prompt: 'Which room does each patient go to? Explain how you decided.' },
         ] };
     }
@@ -319,7 +319,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'prime-factors', value: a }), prompt: 'Write the number of bottles of cough syrup as a product of prime factors.' },
           { body: task({ skill: 'prime-factors', value: b }), prompt: 'Write the number of packets of oral rehydration salts as a product of prime factors.' },
-          { body: { kind: 'open', assessmentGuide: `Multiply the prime factors that are common to both answers: HCF = ${hcf}.\nThe greatest number of identical boxes is ${hcf}.\nEach box holds ${a} ÷ ${hcf} = ${a / hcf} bottles of cough syrup and ${b} ÷ ${hcf} = ${b / hcf} packets of oral rehydration salts.\nAward marks for using the common prime factors from parts (a) and (b), the number of boxes and the contents of one box.` },
+          { body: { kind: 'open', assessmentGuide: `Multiply the prime factors that are common to both answers: HCF = ${hcf}.\nThe greatest number of identical boxes is ${hcf}.\nEach box holds ${a} ÷ ${hcf} = ${a / hcf} bottles of cough syrup and ${b} ÷ ${hcf} = ${b / hcf} packets of oral rehydration salts.\nAward scores for using the common prime factors from parts (a) and (b), the number of boxes and the contents of one box.` },
             prompt: 'Use your answers to find the greatest number of identical boxes that can be packed. What will each box contain?' },
         ] };
     }
@@ -331,7 +331,7 @@ function extendedAlt(build: Build): ExtendedItem {
         situation: `${person.name} plans the afternoon programme at a community radio station in ${place}. An advert for a farmers' SACCO plays every ${a} minutes. A health message about malaria plays every ${b} minutes. Both play together at 2:00 p.m., and the programme ends at 8:00 p.m. ${he} also has ${a} minutes of recorded music and ${b} minutes of recorded interviews to cut into short clips, all of the same length, with no time left over.`,
         parts: [
           { body: task({ skill: 'common-factor', values: [a, b], operation: 'lcm', unit: 'minutes' }), prompt: 'After how many minutes will the advert and the health message next play together?' },
-          { body: { kind: 'open', assessmentGuide: `They play together every ${lcm} minutes (the LCM of ${a} and ${b}).\nFrom 2:00 p.m. to 8:00 p.m. is 6 hours = 6 × 60 = 360 minutes.\n360 ÷ ${lcm} = ${times}${spare ? ` remainder ${spare}` : ''}.\nAfter 2:00 p.m., they play together ${times} more time${times === 1 ? '' : 's'} before the programme ends.\nAward marks for the LCM, changing hours to minutes and the correct count.` },
+          { body: { kind: 'open', assessmentGuide: `They play together every ${lcm} minutes (the LCM of ${a} and ${b}).\nFrom 2:00 p.m. to 8:00 p.m. is 6 hours = 6 × 60 = 360 minutes.\n360 ÷ ${lcm} = ${times}${spare ? ` remainder ${spare}` : ''}.\nAfter 2:00 p.m., they play together ${times} more time${times === 1 ? '' : 's'} before the programme ends.\nAward scores for the LCM, changing hours to minutes and the correct count.` },
             prompt: 'After 2:00 p.m., how many more times will the two play together before the programme ends? Show your working.' },
           { body: task({ skill: 'common-factor', values: [a, b], operation: 'hcf', unit: 'minutes' }), prompt: 'What is the longest possible length of each clip?' },
         ] };
@@ -346,7 +346,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'divisibility', value, divisor: divisors[1] }), prompt: `Without dividing, decide whether everyone can be put in tug-of-war teams of ${divisors[1]}. Give a reason.` },
           { body: task({ skill: 'divisibility', value, divisor: divisors[0] }), prompt: `Without dividing, decide whether everyone can be put in relay teams of ${divisors[0]}. Give a reason.` },
-          { body: { kind: 'open', assessmentGuide: `${fmt(value)} ÷ ${divisors[1]} = ${fmt(full)} remainder ${left}.\n${left === 0 ? `Everyone fits into ${fmt(full)} full tug-of-war teams, so no more people are needed.` : `${fmt(full)} teams are full and ${left} ${left === 1 ? 'person is' : 'people are'} left over. ${divisors[1]} − ${left} = ${more} more ${more === 1 ? 'person is' : 'people are'} needed to make one more full team.`}\nAward marks for the division, the remainder and the number of extra people needed.` },
+          { body: { kind: 'open', assessmentGuide: `${fmt(value)} ÷ ${divisors[1]} = ${fmt(full)} remainder ${left}.\n${left === 0 ? `Everyone fits into ${fmt(full)} full tug-of-war teams, so no more people are needed.` : `${fmt(full)} teams are full and ${left} ${left === 1 ? 'person is' : 'people are'} left over. ${divisors[1]} − ${left} = ${more} more ${more === 1 ? 'person is' : 'people are'} needed to make one more full team.`}\nAward scores for the division, the remainder and the number of extra people needed.` },
             prompt: `How many more people, if any, must register so that everyone is in a full tug-of-war team of ${divisors[1]}? Show your working.` },
         ] };
     }

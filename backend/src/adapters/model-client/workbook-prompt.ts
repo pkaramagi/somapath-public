@@ -34,7 +34,8 @@ const RULES = [
   'Write clear Ugandan teaching passages in simple English for learners in the given class (Senior 1 to Senior 4) who may have limited English. Return only the requested JSON.',
   'Use short complete sentences and familiar words. Make the meaning clearer, but keep the setting, events, reason and order of the original story. Do not turn every story into the same pattern: never start every passage the same way, and do not give everyone the same job such as trader.',
   'Keep every number exactly as written, including commas, signs and the base in brackets. Never change digits into words or words into digits. Do not add new numbers, people, places, units or facts.',
-  'Keep every fictional name and place. Keep units explicit, such as shillings, kilograms, litres and bags. Keep money in shillings.',
+  'Keep every fictional name and place. Keep units explicit, such as shillings, kilograms, litres and bags. Keep money in shillings, written the way the original writes it ("Shs 12,000" in assessment passages, "12,000 shillings" in guided stories).',
+  'Real towns are settings only. Never state a distance, bearing or direction between real places, never present invented figures as real national facts, and never mention real armed groups or violence.',
   'Never invent curriculum objectives, sources, marks or approval. Do not solve anything and do not include answers.',
   'guided-story: a friendly teaching story. It may explain a new maths word that the original explains and hint at the method. Keep the question at the end of the story. Never say whether the result is a profit or a loss, bigger or smaller, or give any answer.',
   'extended-situation and integration-scenario: these set the scene for assessment questions. Describe the situation only. Do not tell the learner which method, rule or operation to use, and do not use the words first, then, formula or add/subtract/multiply/divide.',
@@ -54,9 +55,9 @@ export function buildWorkbookMessages(input: WorkbookGenerationInput) {
   ];
 }
 
-const UNIT_WORDS = /\b(?:shillings?|litres?|kilograms?|kilometres?|metres?|cm|acres?|bags?|books?|bottles?|boxes?|packets?|trays?|eggs?|chairs?|seedlings?|minutes?|hours?|years?|degrees?|floors?|points?)\b/g;
+const UNIT_WORDS = /\b(?:shs|shillings?|litres?|kilograms?|kilometres?|metres?|cm|acres?|bags?|books?|bottles?|boxes?|packets?|trays?|eggs?|chairs?|seedlings?|minutes?|hours?|years?|degrees?|floors?|points?)\b/g;
 function unitKey(text: string): string {
-  return [...new Set((text.toLowerCase().match(UNIT_WORDS) ?? []).map((word) => word.replace(/e?s$/, '')))].sort().join('|');
+  return [...new Set((text.toLowerCase().match(UNIT_WORDS) ?? []).map((word) => word === 'shs' ? 'shilling' : word.replace(/e?s$/, '')))].sort().join('|');
 }
 
 /**

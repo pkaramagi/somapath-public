@@ -395,9 +395,9 @@ function extended(build: Build): ExtendedItem {
       return { title: `Sports teams in ${place}`, facts: [...value.domain, ...value.codomain],
         situation: `${person.name} is the games teacher at a secondary school in ${place}. ${he(person)} splits each class into equal teams for a sports competition, with nobody left out. The possible team sizes are A = ${setText(value.domain)} learners. The class sizes are B = ${setText(value.codomain)} learners. A team size in A is related to a class size in B when it "is a factor of" the class size.`,
         parts: [
-          { body: open(`Two labelled ovals: A ${setText(value.domain)} and B ${setText(value.codomain)}. Arrows: ${arrows(pairs)}.\nAward marks for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Draw an arrow diagram to represent the relation.' },
+          { body: open(`Two labelled ovals: A ${setText(value.domain)} and B ${setText(value.codomain)}. Arrows: ${arrows(pairs)}.\nAward scores for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Draw an arrow diagram to represent the relation.' },
           { body: task(value), prompt: 'Write the relation as a set of ordered pairs.' },
-          { body: open(`${counts.filter((item) => item.ways === most).map((item) => `A class of ${item.y}`).join(' and ')} can be split in ${most} ways (the most arrows). ${unused.length ? `Team size ${unused.join(' and ')} fits none of the classes, because no class size is a multiple of it.` : 'Every team size fits at least one class.'}\nAward marks for reading the arrows correctly and a reason.`), prompt: 'Which class can be split into equal teams in the most ways? Is there a team size that fits none of the classes?' },
+          { body: open(`${counts.filter((item) => item.ways === most).map((item) => `A class of ${item.y}`).join(' and ')} can be split in ${most} ways (the most arrows). ${unused.length ? `Team size ${unused.join(' and ')} fits none of the classes, because no class size is a multiple of it.` : 'Every team size fits at least one class.'}\nAward scores for reading the arrows correctly and a reason.`), prompt: 'Which class can be split into equal teams in the most ways? Is there a team size that fits none of the classes?' },
         ] };
     }
     case 'VEC-A': {
@@ -413,7 +413,7 @@ function extended(build: Build): ExtendedItem {
           { body: task({ skill: 'vector', operation: 'translate', a: centre, b: move, scalars: [1, 1] }), prompt: 'Find the coordinates of the clinic C.' },
           { body: task(out), prompt: 'Write the translation vector that takes the drone from the health centre H to the school S.' },
           { body: task(back), prompt: 'The drone flies straight back from S to H. Write the translation vector for the return flight.' },
-          { body: open(`HS = ${there} and SH = ${home}. The numbers are the same size with opposite signs, because the return flight goes the same distance in the opposite direction.\nAward marks for comparing both numbers and a reason.`), prompt: 'Compare your answers to parts (b) and (c). Explain what you notice.' },
+          { body: open(`HS = ${there} and SH = ${home}. The numbers are the same size with opposite signs, because the return flight goes the same distance in the opposite direction.\nAward scores for comparing both numbers and a reason.`), prompt: 'Compare your answers to parts (b) and (c). Explain what you notice.' },
         ] };
     }
     case 'VEC-B': {
@@ -425,7 +425,7 @@ function extended(build: Build): ExtendedItem {
           { body: task({ skill: 'quantity-type', quantity: 'distance' }), prompt: `The bus travels a distance of ${distance} km. Is distance a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'displacement' }), prompt: `The bus ends ${straight} km due north of ${place}. This is its displacement. Is displacement a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'time' }), prompt: `The trip takes ${hours} hours. Is time a scalar or a vector quantity?` },
-          { body: open(`Distance (${distance} km) is the length of the winding road actually travelled; it has no direction. Displacement (${straight} km due north) is the straight-line change in position, with a direction. The road bends, so the distance is longer than the displacement.\nAward marks for using both numbers and the idea of direction.`), prompt: `Explain why the distance (${distance} km) is greater than the displacement (${straight} km).` },
+          { body: open(`Distance (${distance} km) is the length of the winding road actually travelled; it has no direction. Displacement (${straight} km due north) is the straight-line change in position, with a direction. The road bends, so the distance is longer than the displacement.\nAward scores for using both numbers and the idea of direction.`), prompt: `Explain why the distance (${distance} km) is greater than the displacement (${straight} km).` },
         ] };
     }
     case 'VEC-C': {
@@ -439,7 +439,7 @@ function extended(build: Build): ExtendedItem {
           { body: task(vector(p, q)), prompt: 'Write the column vector PQ.' },
           { body: task(vector(q, r)), prompt: 'Write the column vector QR.' },
           { body: task(vector(p, r)), prompt: 'Write the column vector PR.' },
-          { body: open(`PQ + QR = ${vectorText(pq)} + ${vectorText(qr)} = ${vectorText(add(pq, qr))}, which equals PR. Going from P to Q and then from Q to R ends at the same place as going straight from P to R.\nAward marks for adding top and bottom numbers and a clear conclusion.`), prompt: 'Show that PQ + QR = PR. Explain what this means for the rider.' },
+          { body: open(`PQ + QR = ${vectorText(pq)} + ${vectorText(qr)} = ${vectorText(add(pq, qr))}, which equals PR. Going from P to Q and then from Q to R ends at the same place as going straight from P to R.\nAward scores for adding top and bottom numbers and a clear conclusion.`), prompt: 'Show that PQ + QR = PR. Explain what this means for the rider.' },
         ] };
     }
     case 'VEC-D': {
@@ -454,7 +454,7 @@ function extended(build: Build): ExtendedItem {
         situation: `At a science fair in ${place}, ${person.name} programs a toy robot on a grid. The robot knows two moves: a = ${vectorText(base.a)} and b = ${vectorText(base.b)}. A number in front of a move repeats it, and a minus sign makes the robot do the move backwards.`,
         parts: [
           ...tasks.map((value, i) => ({ body: task(value), prompt: `Route ${i + 1} is ${routes[i]}. Write it as a single column vector.` })),
-          { body: open(`Routes as single vectors: ${ends.map((end, i) => `route ${i + 1} = ${vectorText(end)}`).join('; ')}. The top number shows how far right the robot ends. The largest top number is ${minus(furthest)}, so route ${ends.findIndex(([x]) => x === furthest) + 1} ends furthest to the right${ends.filter(([x]) => x === furthest).length > 1 ? ' (tied)' : ''}.\nAward marks for comparing the top numbers with a reason.`), prompt: 'Which route ends furthest to the right of the start? Explain.' },
+          { body: open(`Routes as single vectors: ${ends.map((end, i) => `route ${i + 1} = ${vectorText(end)}`).join('; ')}. The top number shows how far right the robot ends. The largest top number is ${minus(furthest)}, so route ${ends.findIndex(([x]) => x === furthest) + 1} ends furthest to the right${ends.filter(([x]) => x === furthest).length > 1 ? ' (tied)' : ''}.\nAward scores for comparing the top numbers with a reason.`), prompt: 'Which route ends furthest to the right of the start? Explain.' },
         ] };
     }
     case 'GRAPH-B': {
@@ -467,7 +467,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(line), prompt: 'Do poles A, B and C lie on one straight line? Give a reason.' },
           { body: task({ skill: 'collinear', points: [a, b, pole] }), prompt: 'Do poles A, B and D lie on one straight line? Give a reason.' },
-          { body: open(`The gradient of AB is ${minus(d[1])} ÷ ${d[0]}. Moving ${k} × ${d[0]} = ${k * d[0]} units across from A means moving ${k} × ${minus(d[1])} = ${minus(k * d[1])} units up, so D should be at ${pointText(onLine)}. D must move ${Math.abs(offset)} ${Math.abs(offset) === 1 ? 'unit' : 'units'} (${Math.abs(offset) * 10} m) ${offset > 0 ? 'down' : 'up'}.\nAward marks for using the gradient and giving the new coordinates.`), prompt: `Pole D must stay at x = ${minus(pole[0])}. Where should it be placed so that it is on the same line as A and B?` },
+          { body: open(`The gradient of AB is ${minus(d[1])} ÷ ${d[0]}. Moving ${k} × ${d[0]} = ${k * d[0]} units across from A means moving ${k} × ${minus(d[1])} = ${minus(k * d[1])} units up, so D should be at ${pointText(onLine)}. D must move ${Math.abs(offset)} ${Math.abs(offset) === 1 ? 'unit' : 'units'} (${Math.abs(offset) * 10} m) ${offset > 0 ? 'down' : 'up'}.\nAward scores for using the gradient and giving the new coordinates.`), prompt: `Pole D must stay at x = ${minus(pole[0])}. Where should it be placed so that it is on the same line as A and B?` },
         ] };
     }
     case 'GRAPH-C': {
@@ -480,7 +480,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(time), prompt: 'Choose a suitable scale for the time axis: 1 cm represents how many minutes?' },
           { body: task(distance), prompt: 'Choose a suitable scale for the distance axis: 1 cm represents how many kilometres?' },
-          { body: open(`Time: ${minutes} ÷ ${t} = ${String(Number((minutes / t).toFixed(2)))} cm of the ${across} cm axis. Distance: ${km} ÷ ${s} = ${String(Number((km / s).toFixed(2)))} cm of the ${up} cm axis. Both fit, and each scale uses an easy step.\nAward marks for using the scales from parts (a) and (b) and checking that the graph fits.`), prompt: 'Using your scales, how many centimetres long will each axis need to be for the whole trip? Explain why the scales are suitable.' },
+          { body: open(`Time: ${minutes} ÷ ${t} = ${String(Number((minutes / t).toFixed(2)))} cm of the ${across} cm axis. Distance: ${km} ÷ ${s} = ${String(Number((km / s).toFixed(2)))} cm of the ${up} cm axis. Both fit, and each scale uses an easy step.\nAward scores for using the scales from parts (a) and (b) and checking that the graph fits.`), prompt: 'Using your scales, how many centimetres long will each axis need to be for the whole trip? Explain why the scales are suitable.' },
         ] };
     }
     case 'GRAPH-D': {
@@ -492,10 +492,10 @@ function extended(build: Build): ExtendedItem {
       return { title: `A bus journey from ${place}`, facts: stages.flatMap((s) => [s.minutes, s.km]).filter((value) => value > 0),
         situation: `${person.name} drives a bus from ${place} to ${to}. The bus travels ${first.km} km in ${first.minutes} minutes. It then stops at a trading centre for ${rest.minutes} minutes. Finally, it travels another ${last.km} km in ${last.minutes} minutes to reach ${to}.`,
         parts: [
-          { body: open(`Time across (minutes), distance up (km). Points: (0, 0), (${first.minutes}, ${first.km}), (${first.minutes + rest.minutes}, ${first.km}), (${first.minutes + rest.minutes + last.minutes}, ${first.km + last.km}). The stop is a flat line.\nAward marks for labelled axes with a suitable scale, correct points and straight lines.`), prompt: 'Draw a distance–time graph of the journey.' },
+          { body: open(`Time across (minutes), distance up (km). Points: (0, 0), (${first.minutes}, ${first.km}), (${first.minutes + rest.minutes}, ${first.km}), (${first.minutes + rest.minutes + last.minutes}, ${first.km + last.km}). The stop is a flat line.\nAward scores for labelled axes with a suitable scale, correct points and straight lines.`), prompt: 'Draw a distance–time graph of the journey.' },
           { body: task(travel('stage-speed', 0)), prompt: 'Find the speed of the bus before the stop, in km/h.' },
           { body: task(travel('average-speed')), prompt: 'Find the average speed for the whole journey, including the stop, in km/h.' },
-          { body: open(`Before the stop: ${v1} km/h. After the stop: ${v3} km/h. ${v1 === v3 ? 'The speeds are equal, so both sloping lines are equally steep.' : `The bus was faster ${v1 > v3 ? 'before' : 'after'} the stop, so that part of the graph is steeper.`}\nAward marks for both speeds and linking speed to steepness.`), prompt: 'Was the bus faster before or after the stop? How does the graph show this?' },
+          { body: open(`Before the stop: ${v1} km/h. After the stop: ${v3} km/h. ${v1 === v3 ? 'The speeds are equal, so both sloping lines are equally steep.' : `The bus was faster ${v1 > v3 ? 'before' : 'after'} the stop, so that part of the graph is steeper.`}\nAward scores for both speeds and linking speed to steepness.`), prompt: 'Was the bus faster before or after the stop? How does the graph show this?' },
         ] };
     }
     case 'ALG2-A': {
@@ -511,7 +511,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[0] }), prompt: `Is ${other.name}'s expression equivalent to (x + ${a})(x − ${b})? Show your working.` },
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[1] }), prompt: `Is ${friend.name}'s expression equivalent to (x + ${a})(x − ${b})? Show your working.` },
-          { body: open(`When x = ${x}: (${x} + ${a})(${x} − ${b}) = ${x + a} × ${x - b} = ${area} m². ${other.name}'s expression gives ${values[0]} and ${friend.name}'s gives ${values[1]}. Only an equivalent expression matches for every x; the one that gives ${area} here agrees with part (a) or (b).\nAward marks for correct substitution and a conclusion that matches parts (a) and (b).`), prompt: `Check your answers by finding the area of the garden when x = ${x}, using all three expressions.` },
+          { body: open(`When x = ${x}: (${x} + ${a})(${x} − ${b}) = ${x + a} × ${x - b} = ${area} m². ${other.name}'s expression gives ${values[0]} and ${friend.name}'s gives ${values[1]}. Only an equivalent expression matches for every x; the one that gives ${area} here agrees with part (a) or (b).\nAward scores for correct substitution and a conclusion that matches parts (a) and (b).`), prompt: `Check your answers by finding the area of the garden when x = ${x}, using all three expressions.` },
         ] };
     }
     case 'ALG2-C': {
@@ -523,7 +523,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: [-k, -k] }), prompt: `Is ${quadText(...square)} a perfect square? If it is, write it in the form (x + a)^2.` },
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: near }), prompt: `Is ${quadText(...rect)} a perfect square? Give a reason.` },
-          { body: open(`Garden A = (x + ${k})^2, so it is a square with side (x + ${k}) m. When x = ${x}, each side is ${x + k} m and the area is ${x + k} × ${x + k} = ${(x + k) ** 2} m². Garden B factorises to (x + ${k})(x + ${k + 2}), a rectangle that is not square.\nAward marks for the side, the area and a reason about garden B.`), prompt: `When x = ${x}, find the side and the area of the garden that is a square. Explain why the other garden is not a square.` },
+          { body: open(`Garden A = (x + ${k})^2, so it is a square with side (x + ${k}) m. When x = ${x}, each side is ${x + k} m and the area is ${x + k} × ${x + k} = ${(x + k) ** 2} m². Garden B factorises to (x + ${k})(x + ${k + 2}), a rectangle that is not square.\nAward scores for the side, the area and a reason about garden B.`), prompt: `When x = ${x}, find the side and the area of the garden that is a square. Explain why the other garden is not a square.` },
         ] };
     }
     default: throw new Error(`No Senior 2 builder for ${build.objectiveId}.`);
@@ -547,8 +547,8 @@ function extendedAlt(build: Build): ExtendedItem {
         situation: `${person.name}, a tiler in ${place}, lays square floors. A square floor with x tiles along each side uses x × x tiles. ${he(person)} can lay floors with sides of A = ${setText(value.domain)} tiles. Customers have ordered B = ${setText(value.codomain)} tiles. A side x in A is related to an order y in B when x "is the square root of" y.`,
         parts: [
           { body: task(value), prompt: 'List the ordered pairs of the relation.' },
-          { body: open(`Ovals A ${setText(value.domain)} and B ${setText(value.codomain)} with arrows ${arrows(pairs)}.\nAward marks for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Represent the relation on an arrow diagram.' },
-          { body: open(`${unused.length ? `The orders of ${unused.join(' and ')} tiles have no arrow: none of them is a square of a side in A, so they cannot make a complete square floor.` : 'Every order has an arrow, so each can make a square floor.'}\nAward marks for using the diagram and a reason.`), prompt: 'Which orders cannot be laid as one complete square floor with these sides? Explain.' },
+          { body: open(`Ovals A ${setText(value.domain)} and B ${setText(value.codomain)} with arrows ${arrows(pairs)}.\nAward scores for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Represent the relation on an arrow diagram.' },
+          { body: open(`${unused.length ? `The orders of ${unused.join(' and ')} tiles have no arrow: none of them is a square of a side in A, so they cannot make a complete square floor.` : 'Every order has an arrow, so each can make a square floor.'}\nAward scores for using the diagram and a reason.`), prompt: 'Which orders cannot be laid as one complete square floor with these sides? Explain.' },
         ] };
     }
     case 'VEC-A': {
@@ -563,7 +563,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'vector', operation: 'translate', a: site, b: go, scalars: [1, 1] }), prompt: 'Find the coordinates of the fishing ground F.' },
           { body: task(toMarket), prompt: 'Write the translation vector that takes the boat from the landing site L to the market M.' },
-          { body: open(`F is ${pointText(ground)} and M is ${pointText(market)}. ${ground[0] === market[0] ? 'They have the same x-coordinate, so neither is further east.' : `The market is ${Math.abs(market[0] - ground[0])} km further ${market[0] > ground[0] ? 'east' : 'west'} than the fishing ground (compare the x-coordinates ${minus(market[0])} and ${minus(ground[0])}).`}\nAward marks for comparing x-coordinates with a reason.`), prompt: 'Is the market further east or further west than the fishing ground, and by how many kilometres? Explain.' },
+          { body: open(`F is ${pointText(ground)} and M is ${pointText(market)}. ${ground[0] === market[0] ? 'They have the same x-coordinate, so neither is further east.' : `The market is ${Math.abs(market[0] - ground[0])} km further ${market[0] > ground[0] ? 'east' : 'west'} than the fishing ground (compare the x-coordinates ${minus(market[0])} and ${minus(ground[0])}).`}\nAward scores for comparing x-coordinates with a reason.`), prompt: 'Is the market further east or further west than the fishing ground, and by how many kilometres? Explain.' },
         ] };
     }
     case 'VEC-B': {
@@ -574,7 +574,7 @@ function extendedAlt(build: Build): ExtendedItem {
           { body: task({ skill: 'quantity-type', quantity: 'time' }), prompt: `The lap takes ${seconds} seconds. Is time a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'force' }), prompt: `${person.name} pushes the shot put with a force of ${push} newtons upwards and forwards. Is force a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'speed' }), prompt: 'Is speed a scalar or a vector quantity? Give a reason.' },
-          { body: open(`The distance run is ${lap} m, the length of the path. The displacement is 0 m, because ${person.name} ends where ${person.he} started: there is no change in position. Distance is a scalar; displacement is a vector.\nAward marks for both values and a reason.`), prompt: `What is ${person.name}'s distance and what is ${person.his} displacement after one lap? Explain the difference.` },
+          { body: open(`The distance run is ${lap} m, the length of the path. The displacement is 0 m, because ${person.name} ends where ${person.he} started: there is no change in position. Distance is a scalar; displacement is a vector.\nAward scores for both values and a reason.`), prompt: `What is ${person.name}'s distance and what is ${person.his} displacement after one lap? Explain the difference.` },
         ] };
     }
     case 'VEC-C': {
@@ -588,7 +588,7 @@ function extendedAlt(build: Build): ExtendedItem {
           { body: task(vector(a, b)), prompt: 'Write the column vector AB.' },
           { body: task(vector(b, a)), prompt: 'Write the column vector BA.' },
           { body: task(vector(c, a)), prompt: 'Water flows from the borehole at C to village A. Write the column vector CA.' },
-          { body: open(`AB = ${vectorText(ab)} and BA = ${vectorText([-ab[0], -ab[1]])}. BA = −AB: the same length in the opposite direction.\nAward marks for the relationship and a reason.`), prompt: 'How are the vectors AB and BA related? Explain.' },
+          { body: open(`AB = ${vectorText(ab)} and BA = ${vectorText([-ab[0], -ab[1]])}. BA = −AB: the same length in the opposite direction.\nAward scores for the relationship and a reason.`), prompt: 'How are the vectors AB and BA related? Explain.' },
         ] };
     }
     case 'VEC-D': {
@@ -602,7 +602,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(first), prompt: `The morning patrol is ${combineText(first.scalars)}. Write it as a single column vector.` },
           { body: task(tasks[1] as Vector), prompt: `The afternoon patrol is ${combineText(pairs[1] ?? [1, 1])}. Write it as a single column vector.` },
-          { body: open(`The morning patrol ends at ${vectorText(end)} from the camp. To return the same way, the ranger walks −(2a + 3b) = ${vectorText([-(end[0] ?? 0), -(end[1] ?? 0)])}.\nAward marks for reversing both numbers with a reason.`), prompt: 'After the morning patrol, the ranger walks straight back to the start. Write this return journey as a column vector. Explain.' },
+          { body: open(`The morning patrol ends at ${vectorText(end)} from the camp. To return the same way, the ranger walks −(2a + 3b) = ${vectorText([-(end[0] ?? 0), -(end[1] ?? 0)])}.\nAward scores for reversing both numbers with a reason.`), prompt: 'After the morning patrol, the ranger walks straight back to the start. Write this return journey as a column vector. Explain.' },
         ] };
     }
     case 'GRAPH-B': {
@@ -615,7 +615,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(crooked), prompt: 'Do the holes P, Q and R lie on one straight line? Give a reason.' },
           { body: task(straight), prompt: 'Do the holes P, Q and S lie on one straight line? Give a reason.' },
-          { body: open(`The gradient of PQ is ${minus(d[1])} ÷ ${d[0]}${d[1] % d[0] === 0 ? ` = ${minus(d[1] / d[0])}` : ''}. Hole R is off the line, so it should be moved to keep the row straight; P, Q and S can stay.\nAward marks for the gradient and naming the hole to move.`), prompt: 'Find the gradient of the line through P and Q. Which hole should be moved so that the trees are in a straight row?' },
+          { body: open(`The gradient of PQ is ${minus(d[1])} ÷ ${d[0]}${d[1] % d[0] === 0 ? ` = ${minus(d[1] / d[0])}` : ''}. Hole R is off the line, so it should be moved to keep the row straight; P, Q and S can stay.\nAward scores for the gradient and naming the hole to move.`), prompt: 'Find the gradient of the line through P and Q. Which hole should be moved so that the trees are in a straight row?' },
         ] };
     }
     case 'GRAPH-C': {
@@ -628,7 +628,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(visits), prompt: 'Choose a suitable scale for the patients axis: 1 cm represents how many people?' },
           { body: task(litres), prompt: 'Choose a suitable scale for the water axis: 1 cm represents how many litres?' },
-          { body: open(`With 1 cm to ${v} people, the tallest patients bar is ${people} ÷ ${v} = ${String(Number((people / v).toFixed(2)))} cm. With 1 cm to ${w} litres, the tallest water bar is ${water} ÷ ${w} = ${String(Number((water / w).toFixed(2)))} cm. Both fit on their axes.\nAward marks for using both scales correctly and checking that the bars fit.`), prompt: 'How tall will the tallest bar be on each graph? Do both bars fit?' },
+          { body: open(`With 1 cm to ${v} people, the tallest patients bar is ${people} ÷ ${v} = ${String(Number((people / v).toFixed(2)))} cm. With 1 cm to ${w} litres, the tallest water bar is ${water} ÷ ${w} = ${String(Number((water / w).toFixed(2)))} cm. Both fit on their axes.\nAward scores for using both scales correctly and checking that the bars fit.`), prompt: 'How tall will the tallest bar be on each graph? Do both bars fit?' },
         ] };
     }
     case 'GRAPH-D': {
@@ -657,7 +657,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[0] }), prompt: `Is ${first.name}'s answer equivalent to (x − ${p})(x + ${q})? Show your working.` },
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[1] }), prompt: `Is ${second.name}'s answer equivalent to (x − ${p})(x + ${q})? Show your working.` },
-          { body: open(`(x − ${p})(x + ${q}) = x^2 + ${q}x − ${p}x − ${p * q} = ${quadText(b, c)}. ${[first, second][wrong]?.name ?? 'One member'} wrote ${quadText(...(claims[wrong] ?? [0, 0]))}. ${slip(claims[wrong] ?? [0, 0], b, c)}\nAward marks for the correct expansion and naming the mistake.`), prompt: 'Explain the mistake in the answer that is not equivalent.' },
+          { body: open(`(x − ${p})(x + ${q}) = x^2 + ${q}x − ${p}x − ${p * q} = ${quadText(b, c)}. ${[first, second][wrong]?.name ?? 'One member'} wrote ${quadText(...(claims[wrong] ?? [0, 0]))}. ${slip(claims[wrong] ?? [0, 0], b, c)}\nAward scores for the correct expansion and naming the mistake.`), prompt: 'Explain the mistake in the answer that is not equivalent.' },
         ] };
     }
     case 'ALG2-C': {
@@ -670,7 +670,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: squareRoots }), prompt: `Is ${quadText(...square)} a perfect square? If it is, write it in the form (x + a)^2.` },
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: nearRoots }), prompt: `Is ${quadText(...near)} a perfect square? Give a reason.` },
-          { body: open(`Piece P = (x − ${k})^2, a square of side (x − ${k}) cm. When x = ${x}, the side is ${x - k} cm and the area is ${(x - k) ** 2} cm². Piece Q = (x − ${k - 1})(x − ${k + 1}), which is ${x - k + 1} cm by ${x - k - 1} cm, so it is not square.\nAward marks for choosing P, the side and the area.`), prompt: `Which piece should the tailor give the customer? When x = ${x}, find the length of its side.` },
+          { body: open(`Piece P = (x − ${k})^2, a square of side (x − ${k}) cm. When x = ${x}, the side is ${x - k} cm and the area is ${(x - k) ** 2} cm². Piece Q = (x − ${k - 1})(x − ${k + 1}), which is ${x - k + 1} cm by ${x - k - 1} cm, so it is not square.\nAward scores for choosing P, the side and the area.`), prompt: `Which piece should the tailor give the customer? When x = ${x}, find the length of its side.` },
         ] };
     }
     default: throw new Error(`No Senior 2 builder for ${build.objectiveId}.`);

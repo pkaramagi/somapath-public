@@ -89,7 +89,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: task(multiples), prompt: `List the set A of numbers that win prize A, and find n(A).` },
         { body: task(primes), prompt: 'List the set B of numbers that win prize B, and find n(B).' },
-        { body: open(`A ∩ B = {${both.join(', ')}}, so n(A ∩ B) = ${both.length}. ${both.length ? `Ball ${both.join(' and ')} wins both prizes.` : 'No ball wins both prizes.'}\nAward marks for the correct intersection and its size.`), prompt: 'Which balls win both prizes? Write A ∩ B and find n(A ∩ B).' },
+        { body: open(`A ∩ B = {${both.join(', ')}}, so n(A ∩ B) = ${both.length}. ${both.length ? `Ball ${both.join(' and ')} wins both prizes.` : 'No ball wins both prizes.'}\nAward scores for the correct intersection and its size.`), prompt: 'Which balls win both prizes? Write A ∩ B and find n(A ∩ B).' },
       ] };
   }
   const value = twoSetTask(build, { given: 'total-a-only-a-neither', ask: 'both' });
@@ -98,7 +98,7 @@ function extended(build: Build): ExtendedItem {
   return { title: `A party in ${place}`, facts: [total, a, value.onlyA, value.neither],
     situation: `${person.name} hosted a party in ${place} for ${total} guests. Chicken (C) and beef (B) were served. ${a} guests had chicken, and ${value.onlyA} guests had only chicken. ${value.neither} guests did not eat a meal.`,
     parts: [
-      { body: open(`n(U) = ${total}, n(C) = ${a}, n(C only) = ${value.onlyA}, n(C ∪ B)′ = ${value.neither}.\nVenn diagram regions: C only ${value.onlyA}, both ${value.both}, B only ${value.onlyB}, neither ${value.neither}.\nAward marks for correct notation and every region filled in.`), prompt: 'Represent the information using set notation and on a Venn diagram.' },
+      { body: open(`n(U) = ${total}, n(C) = ${a}, n(C only) = ${value.onlyA}, n(C ∪ B)′ = ${value.neither}.\nVenn diagram regions: C only ${value.onlyA}, both ${value.both}, B only ${value.onlyB}, neither ${value.neither}.\nAward scores for correct notation and every region filled in.`), prompt: 'Represent the information using set notation and on a Venn diagram.' },
       { body: task(value), prompt: 'How many guests ate both chicken and beef?' },
       { body: task(bTask), prompt: 'How many guests had beef?' },
     ] };
@@ -120,7 +120,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task(squares), prompt: 'List the members of S and find n(S).' },
         { body: task(factors), prompt: 'List the members of F and find n(F).' },
-        { body: open(`S ∩ F = {${both.join(', ')}}, so ${both.length} ${both.length === 1 ? 'locker gets' : 'lockers get'} both stripes.\nn(S ∪ F) = n(S) + n(F) − n(S ∩ F) = ${painted}, so n(S ∪ F)′ = ${upper} − ${painted} = ${upper - painted} lockers get no stripe.\nAward marks for the correct intersection and the number of unpainted lockers.`),
+        { body: open(`S ∩ F = {${both.join(', ')}}, so ${both.length} ${both.length === 1 ? 'locker gets' : 'lockers get'} both stripes.\nn(S ∪ F) = n(S) + n(F) − n(S ∩ F) = ${painted}, so n(S ∪ F)′ = ${upper} − ${painted} = ${upper - painted} lockers get no stripe.\nAward scores for the correct intersection and the number of unpainted lockers.`),
           prompt: 'Which lockers get both stripes? How many lockers get no stripe at all?' },
       ] };
   }
@@ -133,7 +133,7 @@ function extendedAlt(build: Build): ExtendedItem {
       { body: task(union), prompt: 'How many patients receive at least one of the two services?' },
       { body: task(value), prompt: 'How many patients are tested for malaria and also have their blood pressure checked?' },
       { body: task(onlyA), prompt: 'How many patients are tested for malaria only?' },
-      { body: open(`Regions: M only ${value.onlyA}, both ${value.both}, P only ${value.onlyB}, neither ${value.neither}.\nCheck: ${value.onlyA} + ${value.both} + ${value.onlyB} + ${value.neither} = ${total}.\nAward marks for a labelled Venn diagram with every region correct.`),
+      { body: open(`Regions: M only ${value.onlyA}, both ${value.both}, P only ${value.onlyB}, neither ${value.neither}.\nCheck: ${value.onlyA} + ${value.both} + ${value.onlyB} + ${value.neither} = ${total}.\nAward scores for a labelled Venn diagram with every region correct.`),
         prompt: 'Show all the information on a Venn diagram.' },
     ] };
 }

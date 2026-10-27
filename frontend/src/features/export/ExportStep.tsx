@@ -51,7 +51,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
         <h2 id="download-heading">Download</h2>
         <div className="download-list">
           {(['student', 'answer-key'] as const).map((kind) => <div key={kind} className="download-row">
-            <div><strong>{KIND_LABELS[kind]}</strong><small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : 'Full working, proposed marks and the integration rubric.'}</small></div>
+            <div><strong>{KIND_LABELS[kind]}</strong><small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : 'Full working, proposed scores and the integration rubric.'}</small></div>
             <div className="button-row">
               <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind}>{preview === kind ? 'Hide preview' : 'Preview'}</button>
               <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null || status?.state === 'working'} aria-describedby={blocked ? 'download-blocked' : undefined} onClick={() => void studio.download(kind)}>

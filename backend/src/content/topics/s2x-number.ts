@@ -313,7 +313,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           parts: [
             { body: task(fees), prompt: 'Estimate the total amount of money the learners will pay. Show your rounded numbers.' },
             { body: task(time), prompt: 'Estimate the time, in hours, that the bus takes to reach the park.' },
-            { body: open(`Estimate of the fees: ${fmt(Number(answerOf(fees)))} shillings. Exact total: ${learners} × ${fmt(fee)} = ${fmt(learners * fee)} shillings.\nThe bus hire is ${fmt(hire)} shillings, so the exact fees are ${learners * fee >= hire ? 'enough' : 'not enough'}. The estimate ${Number(answerOf(fees)) >= hire === learners * fee >= hire ? 'leads to the same decision' : 'leads to a different decision, because rounding changed the total a lot'}.\nAward marks for comparing the estimate with ${fmt(hire)}, checking with the exact total, and a clear decision.`), prompt: `The bus hire costs ${fmt(hire)} shillings. Will the fees cover it? Use your estimate, then check with the exact total.` },
+            { body: open(`Estimate of the fees: ${fmt(Number(answerOf(fees)))} shillings. Exact total: ${learners} × ${fmt(fee)} = ${fmt(learners * fee)} shillings.\nThe bus hire is ${fmt(hire)} shillings, so the exact fees are ${learners * fee >= hire ? 'enough' : 'not enough'}. The estimate ${Number(answerOf(fees)) >= hire === learners * fee >= hire ? 'leads to the same decision' : 'leads to a different decision, because rounding changed the total a lot'}.\nAward scores for comparing the estimate with ${fmt(hire)}, checking with the exact total, and a clear decision.`), prompt: `The bus hire costs ${fmt(hire)} shillings. Will the fees cover it? Use your estimate, then check with the exact total.` },
           ] };
       }
       const cost = checked((): Estimate => ({ skill: 'estimate', operation: 'multiply', values: [String(rough(build, 3_120, 8_870)), String(rough(build, 380, 460))] }));
@@ -326,7 +326,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           { body: task(cost), prompt: 'Estimate the cost of the bricks.' },
           { body: task(trips), prompt: 'Estimate the number of lorry trips needed to bring the bricks.' },
           { body: task(cement), prompt: 'Estimate the cost of the cement.' },
-          { body: open(`Exact number of trips: ${fmt(bricks)} ÷ ${fmt(load)} = ${(bricks / load).toFixed(2)}, so ${Math.ceil(bricks / load)} trips are needed, because a part load still needs a full trip. The estimate was ${answerOf(trips)}.\nAward marks for the exact division, rounding up to whole trips, and a comment on whether the estimate was good enough to plan with.`), prompt: 'How many trips are really needed? Explain why the answer must be a whole number.' },
+          { body: open(`Exact number of trips: ${fmt(bricks)} ÷ ${fmt(load)} = ${(bricks / load).toFixed(2)}, so ${Math.ceil(bricks / load)} trips are needed, because a part load still needs a full trip. The estimate was ${answerOf(trips)}.\nAward scores for the exact division, rounding up to whole trips, and a comment on whether the estimate was good enough to plan with.`), prompt: 'How many trips are really needed? Explain why the answer must be a whole number.' },
         ] };
     }
     case 'IND-C': {
@@ -341,7 +341,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
             { body: task(a), prompt: 'Write the total mass of coffee correct to 3 significant figures.' },
             { body: task(b), prompt: 'Write the average mass correct to 2 decimal places.' },
             { body: task(c), prompt: 'Write the average mass correct to 2 significant figures.' },
-            { body: open(`(b) ${answerOf(b)} kg keeps 2 digits after the decimal point. (c) ${answerOf(c)} kg keeps 2 figures counted from the first non-zero digit, so the decimal part is lost.\nAward marks for naming the difference between decimal places and significant figures, using these answers.`), prompt: 'Explain why your answers to (b) and (c) are different.' },
+            { body: open(`(b) ${answerOf(b)} kg keeps 2 digits after the decimal point. (c) ${answerOf(c)} kg keeps 2 figures counted from the first non-zero digit, so the decimal part is lost.\nAward scores for naming the difference between decimal places and significant figures, using these answers.`), prompt: 'Explain why your answers to (b) and (c) are different.' },
           ] };
       }
       const rain = decimal(build, 1_120, 1_680, 1); const mean = decimal(build, 21, 27, 4); const wet = decimal(build, 41, 89, 2);
@@ -355,7 +355,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           { body: task(a), prompt: 'Write the total rainfall correct to 3 significant figures.' },
           { body: task(b), prompt: 'Write the mean daily temperature correct to 1 decimal place.' },
           { body: task(c), prompt: 'Write the rainfall on the wettest day correct to 1 decimal place.' },
-          { body: open(`Correct to 2 significant figures, ${show(rain)} mm is ${fmt(Number(answerOf(two)))} mm, so a newspaper figure of ${fmt(Number(answerOf(two)))} mm is correct to 2 significant figures. Correct to 3 significant figures it is ${fmt(Number(answerOf(a)))} mm.\nAward marks for the 2 significant figure value and a clear statement of how many figures the newspaper used.`), prompt: `A newspaper reports the total rainfall as about ${fmt(Number(answerOf(two)))} mm. How many significant figures did it use? Is the figure correct?` },
+          { body: open(`Correct to 2 significant figures, ${show(rain)} mm is ${fmt(Number(answerOf(two)))} mm, so a newspaper figure of ${fmt(Number(answerOf(two)))} mm is correct to 2 significant figures. Correct to 3 significant figures it is ${fmt(Number(answerOf(a)))} mm.\nAward scores for the 2 significant figure value and a clear statement of how many figures the newspaper used.`), prompt: `A newspaper reports the total rainfall as about ${fmt(Number(answerOf(two)))} mm. How many significant figures did it use? Is the figure correct?` },
         ] };
     }
     case 'IND-E': {
@@ -368,7 +368,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           parts: [
             { body: task(write), prompt: `Write the number of bacteria after ${power} splits in index form.` },
             { body: task(value), prompt: 'Find the number of bacteria after these splits. Name the base and the index.' },
-            { body: open(`After one more split: 2^${power + 1} = 2 × 2^${power} = 2 × ${2 ** power} = ${2 ** (power + 1)} bacteria. The index goes up by 1 and the number doubles.\nAward marks for the new index form, its value, and the link between adding 1 to the index and doubling.`), prompt: 'Write the number of bacteria after one more split in index form and find its value. What happens to the index?' },
+            { body: open(`After one more split: 2^${power + 1} = 2 × 2^${power} = 2 × ${2 ** power} = ${2 ** (power + 1)} bacteria. The index goes up by 1 and the number doubles.\nAward scores for the new index form, its value, and the link between adding 1 to the index and doubling.`), prompt: 'Write the number of bacteria after one more split in index form and find its value. What happens to the index?' },
           ] };
       }
       const side = rng.int(3, build.level === 0 ? 5 : 6);
@@ -393,7 +393,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           parts: [
             { body: task(root), prompt: 'Find the length of one side of the plot.' },
             { body: task(cubeRoot), prompt: 'Find the length of one edge of the tank.' },
-            { body: open(`Side = ${side} m, so the perimeter is 4 × ${side} = ${4 * side} m. Cost = ${4 * side} × ${fmt(price)} = ${fmt(4 * side * price)} shillings.\nAward marks for the perimeter, the multiplication and the answer in shillings.`), prompt: `Fencing costs ${fmt(price)} shillings per metre. Find the cost of fencing all four sides of the plot.` },
+            { body: open(`Side = ${side} m, so the perimeter is 4 × ${side} = ${4 * side} m. Cost = ${4 * side} × ${fmt(price)} = ${fmt(4 * side * price)} shillings.\nAward scores for the perimeter, the multiplication and the answer in shillings.`), prompt: `Fencing costs ${fmt(price)} shillings per metre. Find the cost of fencing all four sides of the plot.` },
           ] };
       }
       const rows = rng.int(build.level === 0 ? 8 : 12, build.level === 2 ? 30 : 20); const stack = rng.int(3, build.level === 0 ? 5 : 8); const garden = rng.int(6, build.level === 0 ? 12 : 20);
@@ -419,7 +419,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           parts: [
             { body: task(first), prompt: 'Find the exact length of the short ladder in simplest surd form.' },
             { body: task(second), prompt: 'Find the exact length of the long ladder in simplest surd form.' },
-            { body: open(`Long ladder = ${answerOf(second)} m ≈ ${length.toFixed(2)} m. A ${shop} m ladder is longer than ${length.toFixed(2)} m, so it is long enough; a ${shop - 1} m ladder would be too short.\nAward marks for a decimal value of the surd, the comparison and a clear conclusion.`), prompt: `A shop in ${place} sells ladders in whole metres. What is the shortest ladder ${person.name} can buy for the second job? Explain.` },
+            { body: open(`Long ladder = ${answerOf(second)} m ≈ ${length.toFixed(2)} m. A ${shop} m ladder is longer than ${length.toFixed(2)} m, so it is long enough; a ${shop - 1} m ladder would be too short.\nAward scores for a decimal value of the surd, the comparison and a clear conclusion.`), prompt: `A shop in ${place} sells ladders in whole metres. What is the shortest ladder ${person.name} can buy for the second job? Explain.` },
           ] };
       }
       const garden = pair(); let walk = pair(); while (walk.values.join() === garden.values.join()) walk = pair();
@@ -429,7 +429,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         parts: [
           { body: task(garden), prompt: 'Find the exact length of the garden path in simplest surd form.' },
           { body: task(walk), prompt: 'Find the exact straight-line distance from the school to the farm in simplest surd form.' },
-          { body: open(`Walking: ${east} + ${north} = ${east + north} km. Straight line: ${answerOf(walk)} ≈ ${Math.sqrt(east * east + north * north).toFixed(2)} km. Saving ≈ ${(east + north - Math.sqrt(east * east + north * north)).toFixed(2)} km.\nAward marks for the decimal value of the surd, the subtraction and the units.`), prompt: 'A new straight road is built from the school to the farm. About how many kilometres shorter is it than the walk east and then north? Give your answer to 2 decimal places.' },
+          { body: open(`Walking: ${east} + ${north} = ${east + north} km. Straight line: ${answerOf(walk)} ≈ ${Math.sqrt(east * east + north * north).toFixed(2)} km. Saving ≈ ${(east + north - Math.sqrt(east * east + north * north)).toFixed(2)} km.\nAward scores for the decimal value of the surd, the subtraction and the units.`), prompt: 'A new straight road is built from the school to the farm. About how many kilometres shorter is it than the walk east and then north? Give your answer to 2 decimal places.' },
         ] };
     }
     case 'INEQ-A': {
@@ -447,7 +447,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
             { body: task(parts[0]!), prompt: 'Let x be the number of passengers on one trip. Write an inequality for x.' },
             { body: task(parts[1]!), prompt: 'Let x be the age in years of a child who pays half fare. Write an inequality for x.' },
             { body: task(parts[2]!), prompt: 'Let x be the mass in kg of the luggage a passenger may carry free. Write an inequality for x.' },
-            { body: open(`Age ${child}: ${child} < ${age} is ${child < age ? 'true, so the child pays half fare' : 'false, so the child pays full fare'}. Luggage ${luggage} kg: ${luggage} ≤ ${bag} is ${luggage <= bag ? 'true, so it is carried free' : 'false, so the child pays for the luggage'}.\nAward marks for testing each value in the right inequality and a clear conclusion for both.`), prompt: `A child aged ${child} years carries ${luggage} kg of luggage. Does the child pay half fare? Is the luggage free? Explain using your inequalities.` },
+            { body: open(`Age ${child}: ${child} < ${age} is ${child < age ? 'true, so the child pays half fare' : 'false, so the child pays full fare'}. Luggage ${luggage} kg: ${luggage} ≤ ${bag} is ${luggage <= bag ? 'true, so it is carried free' : 'false, so the child pays for the luggage'}.\nAward scores for testing each value in the right inequality and a clear conclusion for both.`), prompt: `A child aged ${child} years carries ${luggage} kg of luggage. Does the child pay half fare? Is the luggage free? Explain using your inequalities.` },
           ] };
       }
       const young = rng.int(12, 14); const old = young + rng.int(3, 5); const squad = rng.pick([18, 20, 22, 25]);
@@ -462,7 +462,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           { body: task(parts[0]!), prompt: 'Let x be the age of a player in years. Write an inequality for the lowest age allowed.' },
           { body: task(parts[1]!), prompt: 'Let x be the age of a player in years. Write an inequality for the age limit at the top.' },
           { body: task(parts[2]!), prompt: 'Let x be the number of players a team brings. Write an inequality for x.' },
-          { body: open(`Both conditions together: ${young} ≤ x < ${old}. A player aged ${old} is not allowed, because ${old} < ${old} is false; a player aged ${young} is allowed.\nAward marks for the combined inequality with the correct signs at each end and the check of ages ${young} and ${old}.`), prompt: `Write one combined inequality for the age of a player. Can a player aged ${old} take part? Explain.` },
+          { body: open(`Both conditions together: ${young} ≤ x < ${old}. A player aged ${old} is not allowed, because ${old} < ${old} is false; a player aged ${young} is allowed.\nAward scores for the combined inequality with the correct signs at each end and the check of ages ${young} and ${old}.`), prompt: `Write one combined inequality for the age of a player. Can a player aged ${old} take part? Explain.` },
         ] };
     }
     case 'INEQ-B': {
@@ -475,7 +475,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           parts: [
             { body: task(fridge), prompt: 'The first number line shows the safe temperatures for the fridge. Let x be the temperature in °C. Write the inequality shown.' },
             { body: task(freezer), prompt: 'The second number line shows the temperatures allowed in the freezer. Let x be the temperature in °C. Write the inequality shown.' },
-            { body: open(`The fridge range is ${answerOf(fridge).replace(/-/g, '−')}. ${reading} °C is above ${fridge.upper?.value ?? 8} °C, so it is outside the range and the vaccines are not safe. The nurse should report it and move the vaccines to a working fridge.\nAward marks for testing ${reading} in the inequality, the conclusion and a sensible action.`), prompt: `One morning the fridge thermometer shows ${reading} °C. Is this temperature safe? Explain what the nurse should do.` },
+            { body: open(`The fridge range is ${answerOf(fridge).replace(/-/g, '−')}. ${reading} °C is above ${fridge.upper?.value ?? 8} °C, so it is outside the range and the vaccines are not safe. The nurse should report it and move the vaccines to a working fridge.\nAward scores for testing ${reading} in the inequality, the conclusion and a sensible action.`), prompt: `One morning the fridge thermometer shows ${reading} °C. Is this temperature safe? Explain what the nurse should do.` },
           ] };
       }
       const revise = numberLineTask(build, () => ({ lower: end(rng.int(1, 2), false), upper: end(rng.int(3, 5), true) }));
@@ -486,7 +486,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         parts: [
           { body: task(revise), prompt: 'The first number line shows the hours of revision. Let x be the number of hours. Write the inequality shown.' },
           { body: task(sleep), prompt: 'The second number line shows the hours of sleep. Let x be the number of hours. Write the inequality shown.' },
-          { body: open(`Revision: ${planRevise} hours is more than the top value ${revise.upper?.value ?? 4}, so it is outside the range. Sleep: ${planSleep} hours is below ${sleep.lower?.value ?? 7}, so it is outside the range. The plan follows neither rule.\nAward marks for testing each value against the right inequality and a clear conclusion.`), prompt: `${person.name} plans to revise for ${planRevise} hours and sleep for ${planSleep} hours. Does this plan follow both number lines? Explain.` },
+          { body: open(`Revision: ${planRevise} hours is more than the top value ${revise.upper?.value ?? 4}, so it is outside the range. Sleep: ${planSleep} hours is below ${sleep.lower?.value ?? 7}, so it is outside the range. The plan follows neither rule.\nAward scores for testing each value against the right inequality and a clear conclusion.`), prompt: `${person.name} plans to revise for ${planRevise} hours and sleep for ${planSleep} hours. Does this plan follow both number lines? Explain.` },
         ] };
     }
     case 'INEQ-D': {
@@ -512,7 +512,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
             { body: task(graze), prompt: `Is ${what} ${label(graze)} ${items.a}? Give a reason.` },
             { body: task(second), prompt: `Is ${what} ${label(second)} ${items.a}? Give a reason.` },
             { body: task(fence), prompt: `Is ${what} ${label(fence)} ${items.c}? Give a reason.` },
-            { body: open(`${example ? `One answer: ${pointText(example)}. Check: it satisfies ${inequality(graze)} and does not satisfy ${inequality(fence)}.` : 'No grid point works; accept a correct explanation.'} Other correct points are possible.\nAward marks for a point, substituting it into both inequalities, and a correct conclusion.`), prompt: `Give a point with whole-number coordinates that ${items.d}. Show your check.` },
+            { body: open(`${example ? `One answer: ${pointText(example)}. Check: it satisfies ${inequality(graze)} and does not satisfy ${inequality(fence)}.` : 'No grid point works; accept a correct explanation.'} Other correct points are possible.\nAward scores for a point, substituting it into both inequalities, and a correct conclusion.`), prompt: `Give a point with whole-number coordinates that ${items.d}. Show your check.` },
           ] };
       }
     }
@@ -524,7 +524,7 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const facts = [...new Set([...first.point, ...second.point].map(Math.abs))];
         const [x, y] = first.point;
         const inSecond = (() => { const left = second.vertical ? x : y; const right = second.c; return { '<': left < right, '>': left > right, '≤': left <= right, '≥': left >= right }[second.symbol]; })();
-        const guide = `(a) ${inequality(first)} (b) ${inequality(second)}.\nThe point ${pointText(first.point)} ${inSecond ? 'satisfies' : 'does not satisfy'} ${inequality(second)}, so it ${inSecond ? 'is' : 'is not'} in both regions.\nAward marks for substituting the point into the second inequality and a clear conclusion.`;
+        const guide = `(a) ${inequality(first)} (b) ${inequality(second)}.\nThe point ${pointText(first.point)} ${inSecond ? 'satisfies' : 'does not satisfy'} ${inequality(second)}, so it ${inSecond ? 'is' : 'is not'} in both regions.\nAward scores for substituting the point into the second inequality and a clear conclusion.`;
         if (alt) return { title: `Fishing zones on a lake near ${place}`, facts,
           situation: `${person.name} works for the fisheries office near ${place}. On a grid map of the lake, the zone for small boats is bounded by the line ${line(first)}, drawn as a ${style(first)} line, and boat P at ${pointText(first.point)} is inside it. The zone for nets is bounded by the line ${line(second)}, drawn as a ${style(second)} line, and boat Q at ${pointText(second.point)} is inside it.`,
           parts: [

@@ -82,7 +82,7 @@ describe('Choose step', () => {
       sections: { guided: 2, short: 6, extended: 1, integration: true } });
     expect(screen.getByRole('heading', { name: 'Section A: Guided practice' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'Section B: Short-response items' })).toBeTruthy();
-    expect(screen.getByRole('heading', { name: 'Section C: Extended response' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Section C: Item 1' })).toBeTruthy();
     expect(screen.getAllByText('Demo draft').length).toBeGreaterThan(0);
   });
 
@@ -140,11 +140,11 @@ describe('Review step', () => {
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });
 
-  it('shows answers with proposed marking only when asked', async () => {
+  it('shows answers with proposed scoring only when asked', async () => {
     await openDraft();
-    expect(screen.queryByText('Proposed marking (not an official scheme)')).toBeNull();
-    fireEvent.click(screen.getByLabelText('Show answers and marking'));
-    expect(screen.getAllByText('Proposed marking (not an official scheme)').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Proposed scoring (not an official scheme)')).toBeNull();
+    fireEvent.click(screen.getByLabelText('Show answers and scoring'));
+    expect(screen.getAllByText('Proposed scoring (not an official scheme)').length).toBeGreaterThan(0);
     expect(within(card('short')).getAllByText(/39/).length).toBeGreaterThan(0);
   });
 

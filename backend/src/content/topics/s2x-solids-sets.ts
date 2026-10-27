@@ -70,7 +70,7 @@ function netExtended(build: Build): ExtendedItem {
       { body: task(nameFromNet(p)), prompt: 'Name the solid made from net P.' },
       { body: task(nameFromNet(q)), prompt: 'Name the solid made from net Q.' },
       { body: task(nameFromNet(r)), prompt: 'Name the solid made from net R.' },
-      { body: open(`P is a ${p} (${SOLIDS[p].faces} faces), Q is a ${q} (${SOLIDS[q].faces} faces) and R is a ${r} (${SOLIDS[r].faces} faces).\n${rolls.length ? `The ${rolls.join(' and the ')} can roll because ${rolls.length === 1 ? 'it has' : 'they have'} a curved surface.` : 'None of the three can roll: every face is flat.'}\nAward marks for the correct choice and a reason that refers to the faces of the solid.`),
+      { body: open(`P is a ${p} (${SOLIDS[p].faces} faces), Q is a ${q} (${SOLIDS[q].faces} faces) and R is a ${r} (${SOLIDS[r].faces} faces).\n${rolls.length ? `The ${rolls.join(' and the ')} can roll because ${rolls.length === 1 ? 'it has' : 'they have'} a curved surface.` : 'None of the three can roll: every face is flat.'}\nAward scores for the correct choice and a reason that refers to the faces of the solid.`),
         prompt: 'A customer wants a container that can roll along a table. Which net, if any, should be used? Give a reason.' },
     ] };
 }
@@ -82,7 +82,7 @@ function netExtendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: task(nameFromNet(x)), prompt: 'Name the solid that net X makes.' },
       { body: task(nameFromNet(y)), prompt: 'Name the solid that net Y makes.' },
-      { body: open(`The visitor is wrong. When 6 squares in one row are folded, the first and fifth squares cover the same side and two sides stay open.\nA correct cube net has a row of 4 squares with one square above and one below the row (or another arrangement of 6 squares where no two squares overlap when folded).\nAward marks for saying "no", a clear reason and a correct sketch of a cube net.`),
+      { body: open(`The visitor is wrong. When 6 squares in one row are folded, the first and fifth squares cover the same side and two sides stay open.\nA correct cube net has a row of 4 squares with one square above and one below the row (or another arrangement of 6 squares where no two squares overlap when folded).\nAward scores for saying "no", a clear reason and a correct sketch of a cube net.`),
         prompt: 'Is the visitor right? Explain your answer and sketch a correct net of a cube.' },
     ] };
 }
@@ -125,7 +125,7 @@ function propertyExtended(build: Build): ExtendedItem {
       { body: task({ skill: 'solid-property', solid, ask: 'edges' }), prompt: `How many sticks does one model need?` },
       { body: task({ skill: 'solid-property', solid, ask: 'vertices' }), prompt: 'How many balls of clay does one model need?' },
       { body: task({ skill: 'solid-property', solid, ask: 'faces' }), prompt: 'How many pieces of paper cover one model?' },
-      { body: open(`One model needs ${info.edges} sticks, so ${models} models need ${models} × ${info.edges} = ${models * info.edges} sticks.\nOne model needs ${info.vertices} balls of clay, so ${models} models need ${models} × ${info.vertices} = ${models * info.vertices} balls.\nCheck: faces + vertices − edges = ${info.faces} + ${info.vertices} − ${info.edges} = 2.\nAward marks for both totals with working.`),
+      { body: open(`One model needs ${info.edges} sticks, so ${models} models need ${models} × ${info.edges} = ${models * info.edges} sticks.\nOne model needs ${info.vertices} balls of clay, so ${models} models need ${models} × ${info.vertices} = ${models * info.vertices} balls.\nCheck: faces + vertices − edges = ${info.faces} + ${info.vertices} − ${info.edges} = 2.\nAward scores for both totals with working.`),
         prompt: `How many sticks and how many balls of clay are needed for all ${models} models?` },
     ] };
 }
@@ -140,7 +140,7 @@ function propertyExtendedAlt(build: Build): ExtendedItem {
       { body: task({ skill: 'solid-property', solid: first, ask: 'edges' }), prompt: `How many edges does the ${first} have?` },
       { body: task({ skill: 'solid-property', solid: second, ask: 'edges' }), prompt: `How many edges does the ${second} have?` },
       { body: task({ skill: 'solid-property', solid: second, ask: 'vertices' }), prompt: `How many stickers does the ${second} need?` },
-      { body: open(`${first}: ${a.edges} edges; ${second}: ${b.edges} edges.\nThe ${more} needs more tape: ${Math.max(a.edges, b.edges)} − ${Math.min(a.edges, b.edges)} = ${Math.abs(a.edges - b.edges)} more ${Math.abs(a.edges - b.edges) === 1 ? 'edge' : 'edges'} (if the edges are the same length).\nAward marks for the correct package and the difference.`),
+      { body: open(`${first}: ${a.edges} edges; ${second}: ${b.edges} edges.\nThe ${more} needs more tape: ${Math.max(a.edges, b.edges)} − ${Math.min(a.edges, b.edges)} = ${Math.abs(a.edges - b.edges)} more ${Math.abs(a.edges - b.edges) === 1 ? 'edge' : 'edges'} (if the edges are the same length).\nAward scores for the correct package and the difference.`),
         prompt: 'Which package needs tape along more edges, and how many more?' },
     ] };
 }
@@ -185,7 +185,7 @@ function unitExtended(build: Build): ExtendedItem {
       { body: task(unitTask('the mass of a lorry of sugar')), prompt: 'Write the missing unit for the lorry of sugar.' },
       { body: task(unitTask('the mass of a sack of maize')), prompt: 'Write the missing unit for the sack of maize.' },
       { body: task(unitTask('a dose of cough syrup')), prompt: 'Write the missing unit for the dose of cough syrup.' },
-      { body: open(`${water} ml is about two spoonfuls, far too little to fill a jerrycan, so the unit must be litres: ${water} litres.\nAward marks for "no" and a reason that compares the size of the amount with the unit.`),
+      { body: open(`${water} ml is about two spoonfuls, far too little to fill a jerrycan, so the unit must be litres: ${water} litres.\nAward scores for "no" and a reason that compares the size of the amount with the unit.`),
         prompt: `A customer reads the jerrycan line as ${water} ml. Is that sensible? Give a reason.` },
     ] };
 }
@@ -199,7 +199,7 @@ function unitExtendedAlt(build: Build): ExtendedItem {
       { body: task(unitTask('the distance between two towns')), prompt: 'Write the unit for the distance from the town centre.' },
       { body: task(unitTask('the length of a classroom')), prompt: 'Write the unit for the length of a classroom.' },
       { body: task(unitTask('the area of a farm')), prompt: 'Write the unit for the area of the school farm.' },
-      { body: open(`The floor area is ${length} m × ${width} m = ${floor} m². It is an area, so it needs a square unit; "${floor} m" would be a length.\nAward marks for m² and a reason that says area is measured in square units.`),
+      { body: open(`The floor area is ${length} m × ${width} m = ${floor} m². It is an area, so it needs a square unit; "${floor} m" would be a length.\nAward scores for m² and a reason that says area is measured in square units.`),
         prompt: `A builder writes the floor area as ${floor} m. Explain the mistake and give the correct unit.` },
     ] };
 }
@@ -243,7 +243,7 @@ function listExtended(build: Build): ExtendedItem {
     parts: [
       { body: task(evens), prompt: 'List the members of D.' },
       { body: task(primes), prompt: 'List the members of M.' },
-      { body: open(`D = {x: ${lower} ≤ x ≤ ${upper}, x is an even number} and M = {x: ${lower} ≤ x ≤ ${upper}, x is a prime number}.\n${lower <= 2 ? `Only 2 is both even and prime, so the member with card 2 is in both groups: D ∩ M = {2}.` : 'The only even prime number is 2, which is not on any card, so no member is in both groups.'}\nAward marks for correct set-builder notation and the correct conclusion.`),
+      { body: open(`D = {x: ${lower} ≤ x ≤ ${upper}, x is an even number} and M = {x: ${lower} ≤ x ≤ ${upper}, x is a prime number}.\n${lower <= 2 ? `Only 2 is both even and prime, so the member with card 2 is in both groups: D ∩ M = {2}.` : 'The only even prime number is 2, which is not on any card, so no member is in both groups.'}\nAward scores for correct set-builder notation and the correct conclusion.`),
         prompt: 'Describe D and M in set-builder notation. Is any member in both groups? Explain.' },
     ] };
 }
@@ -255,7 +255,7 @@ function listExtendedAlt(build: Build): ExtendedItem {
   return { title: `Night temperatures in ${place}`, facts: [Math.abs(lower), upper],
     situation: `${person.name} records the night temperature in ${place} every day for a geography project. All the readings are whole numbers of degrees Celsius. They are greater than ${signed(lower)} °C and at most ${upper} °C. Let T be the set of possible readings.`,
     parts: [
-      { body: open(`T = {x: ${signed(lower)} < x ≤ ${upper}, x is an integer}.\nAward marks for the correct signs: < at ${signed(lower)} (not included) and ≤ at ${upper} (included).`), prompt: 'Describe T in set-builder notation.' },
+      { body: open(`T = {x: ${signed(lower)} < x ≤ ${upper}, x is an integer}.\nAward scores for the correct signs: < at ${signed(lower)} (not included) and ≤ at ${upper} (included).`), prompt: 'Describe T in set-builder notation.' },
       { body: task(all), prompt: 'List the members of T.' },
       { body: task(odd), prompt: 'The odd readings are set O. List the members of O.' },
     ] };
@@ -321,7 +321,7 @@ function operationExtended(build: Build): ExtendedItem {
       { body: task(union), prompt: 'List A ∪ B, the learners in at least one club.' },
       { body: task(intersection), prompt: 'List A ∩ B, the learners in both clubs.' },
       { body: task(complement), prompt: 'List A′, the learners who are not in the Science Club.' },
-      { body: open(`A only: ${setText(onlyA)}; A ∩ B: ${setText(both)}; B only: ${setText(onlyB)}; outside both: ${outside.length ? setText(outside) : '{ }'}.\nAward marks for a Venn diagram with every register number in the correct region.`),
+      { body: open(`A only: ${setText(onlyA)}; A ∩ B: ${setText(both)}; B only: ${setText(onlyB)}; outside both: ${outside.length ? setText(outside) : '{ }'}.\nAward scores for a Venn diagram with every register number in the correct region.`),
         prompt: 'Draw a Venn diagram and write each register number in its correct region.' },
     ] };
 }
@@ -336,7 +336,7 @@ function operationExtendedAlt(build: Build): ExtendedItem {
       { body: task(difference), prompt: 'List T ∩ N′, the days with tilapia but no Nile perch.' },
       { body: task(union), prompt: 'List T ∪ N, the days when at least one kind of fish is available.' },
       { body: task(complement), prompt: 'List T′, the days with no tilapia.' },
-      { body: open(`n(T ∪ N) = ${difference.universal - neither}, so n(T ∪ N)′ = ${difference.universal} − ${difference.universal - neither} = ${neither}.\nOn ${neither} ${neither === 1 ? 'day' : 'days'} the restaurant gets no fish.\nAward marks for the correct number with working.`),
+      { body: open(`n(T ∪ N) = ${difference.universal - neither}, so n(T ∪ N)′ = ${difference.universal} − ${difference.universal - neither} = ${neither}.\nOn ${neither} ${neither === 1 ? 'day' : 'days'} the restaurant gets no fish.\nAward scores for the correct number with working.`),
         prompt: 'On how many days can the restaurant get no fish at all? Show how you know.' },
     ] };
 }
@@ -394,7 +394,7 @@ function vennExtended(build: Build): ExtendedItem {
       { body: task(venn(x)), prompt: `Which regions make up ${x.replaceAll('A', 'N').replaceAll('B', 'L')}, ${EXPRESSION_WORDS[x]('families', 'have a mosquito net', 'have a pit latrine')}?` },
       { body: task(venn(y)), prompt: `Which regions make up ${y.replaceAll('A', 'N').replaceAll('B', 'L')}?` },
       { body: task(venn(z)), prompt: `Which regions make up ${z.replaceAll('A', 'N').replaceAll('B', 'L')}?` },
-      { body: open('Region 4 is the families with no mosquito net and no pit latrine, written (N ∪ L)′.\nThese families are at most risk of malaria and of diseases spread by poor sanitation, so the health worker should visit them first.\nAward marks for a correct description in words and a sensible reason.'),
+      { body: open('Region 4 is the families with no mosquito net and no pit latrine, written (N ∪ L)′.\nThese families are at most risk of malaria and of diseases spread by poor sanitation, so the health worker should visit them first.\nAward scores for a correct description in words and a sensible reason.'),
         prompt: 'Describe the families in region 4 in words. Why might the health worker visit them first?' },
     ] };
 }
@@ -409,9 +409,9 @@ function vennExtendedAlt(build: Build): ExtendedItem {
     situation: `${person.name} records which learners in a class in ${place} took part in races (set R) and in the long jump (set J) on sports day. The Venn diagram has ${r1} learners in region 1 (R only), ${r2} in region 2 (R ∩ J), ${r3} in region 3 (J only) and ${r4} in region 4 (outside both).`,
     parts: [
       { body: task(venn(x)), prompt: `Which regions make up ${x.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
-      { body: open(`${x.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[x].join(', ')}: ${counts(x).join(' + ')} = ${sum(x)} learners.\nAward marks for the correct regions and the correct total.`), prompt: `How many learners are in ${x.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
+      { body: open(`${x.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[x].join(', ')}: ${counts(x).join(' + ')} = ${sum(x)} learners.\nAward scores for the correct regions and the correct total.`), prompt: `How many learners are in ${x.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
       { body: task(venn(y)), prompt: `Which regions make up ${y.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
-      { body: open(`${y.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[y].join(', ')}: ${counts(y).join(' + ')} = ${sum(y)} learners.\nAward marks for the correct regions and the correct total.`), prompt: `How many learners are in ${y.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
+      { body: open(`${y.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[y].join(', ')}: ${counts(y).join(' + ')} = ${sum(y)} learners.\nAward scores for the correct regions and the correct total.`), prompt: `How many learners are in ${y.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
     ] };
 }
 

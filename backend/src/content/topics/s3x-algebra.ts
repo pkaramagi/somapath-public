@@ -310,7 +310,7 @@ function extended(build: Build): ExtendedItem {
             { body: task(p), prompt: 'State the gradient of road P.' },
             { body: task(q), prompt: 'State the gradient of road Q.' },
             { body: task(r), prompt: 'State the gradient of road R.' },
-            { body: open(`Gradients: P = ${mp}, Q = ${mq}, R = ${mr}. P and Q have the same gradient (and different equations), so they are parallel and never meet. ${mp} × ${mr} = −1, so road R crosses road P at right angles.\nAward marks for comparing the gradients and a reason for each conclusion.`), prompt: 'Which two roads are parallel? Which road crosses road P at right angles? Give reasons.' },
+            { body: open(`Gradients: P = ${mp}, Q = ${mq}, R = ${mr}. P and Q have the same gradient (and different equations), so they are parallel and never meet. ${mp} × ${mr} = −1, so road R crosses road P at right angles.\nAward scores for comparing the gradients and a reason for each conclusion.`), prompt: 'Which two roads are parallel? Which road crosses road P at right angles? Give reasons.' },
           ] };
       }
       throw new Error('Could not prepare the road plan.');
@@ -325,7 +325,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(road), prompt: 'Find the equation of the new road through S.' },
           { body: task(path), prompt: 'Find the equation of the footpath through C.' },
-          { body: open(`The new road has gradient ${minus(m)} (the same as the main road). The footpath has gradient ${fraction(-1, m)}. ${minus(m)} × ${fraction(-1, m)} = −1, so the footpath also crosses the new road at right angles.\nAward marks for both gradients, the product −1 and a conclusion.`), prompt: 'Does the footpath also cross the new road at right angles? Give a reason.' },
+          { body: open(`The new road has gradient ${minus(m)} (the same as the main road). The footpath has gradient ${fraction(-1, m)}. ${minus(m)} × ${fraction(-1, m)} = −1, so the footpath also crosses the new road at right angles.\nAward scores for both gradients, the product −1 and a conclusion.`), prompt: 'Does the footpath also cross the new road at right angles? Give a reason.' },
         ] };
     }
     case 'BUS3-B': {
@@ -337,7 +337,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(value), prompt: `How much will be in the account after ${years(value.years)}? Give your answer to the nearest shilling.` },
           { body: task(interest), prompt: 'How much compound interest will the savings earn? Give your answer to the nearest shilling.' },
-          { body: open(`Simple interest = ${fmt(value.principal)} × ${value.rate} × ${value.years} ÷ 100 = ${fmt(simple)} shillings. Compound interest = ${fmt(amount - value.principal)} shillings. The SACCO pays ${fmt(amount - value.principal - simple)} shillings more, because each year's interest also earns interest.\nAward marks for the simple interest, the difference and the reason.`), prompt: `A bank offers simple interest at ${value.rate}% per annum for the same time. How much more does the SACCO pay than the bank? Explain why.` },
+          { body: open(`Simple interest = ${fmt(value.principal)} × ${value.rate} × ${value.years} ÷ 100 = ${fmt(simple)} shillings. Compound interest = ${fmt(amount - value.principal)} shillings. The SACCO pays ${fmt(amount - value.principal - simple)} shillings more, because each year's interest also earns interest.\nAward scores for the simple interest, the difference and the reason.`), prompt: `A bank offers simple interest at ${value.rate}% per annum for the same time. How much more does the SACCO pay than the bank? Explain why.` },
         ] };
     }
     case 'BUS3-D': {
@@ -350,7 +350,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(kes), prompt: 'How many Uganda shillings did the shoes sell for?' },
           { body: task(usd), prompt: 'How many US dollars does the trader buy?' },
-          { body: open(`${fmt(kes.amount)} × 28 = ${fmt(received)} Uganda shillings received. ${fmt(received)} − ${fmt(usd.amount)} = ${fmt(received - usd.amount)} Uganda shillings left.\nAward marks for using the answer to part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings are left after buying the dollars?' },
+          { body: open(`${fmt(kes.amount)} × 28 = ${fmt(received)} Uganda shillings received. ${fmt(received)} − ${fmt(usd.amount)} = ${fmt(received - usd.amount)} Uganda shillings left.\nAward scores for using the answer to part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings are left after buying the dollars?' },
         ] };
     }
     case 'MAT-C': {
@@ -362,7 +362,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(matrixTask(m, 'determinant')), prompt: 'Find the determinant of M.' },
           { body: task(matrixTask(n, 'determinant')), prompt: 'Find the determinant of N.' },
-          { body: open(`With M: ${area} × ${Math.abs(d)} = ${area * Math.abs(d)} cm². With N: the determinant is 0, so the area becomes 0 cm²: the logo is squashed onto a straight line and cannot be seen as a shape.\nAward marks for the new area and a reason linked to the determinant 0.`), prompt: 'Find the area of the logo after it is changed by M. What happens to the logo if N is used? Explain.' },
+          { body: open(`With M: ${area} × ${Math.abs(d)} = ${area * Math.abs(d)} cm². With N: the determinant is 0, so the area becomes 0 cm²: the logo is squashed onto a straight line and cannot be seen as a shape.\nAward scores for the new area and a reason linked to the determinant 0.`), prompt: 'Find the area of the logo after it is changed by M. What happens to the logo if N is used? Explain.' },
         ] };
     }
     case 'MAT-D': {
@@ -377,7 +377,7 @@ function extended(build: Build): ExtendedItem {
         situation: `${person.name} runs a coding club at a school in ${place}. Letters are numbered A = 1, B = 2 and so on up to Z = 26. Two letters are written as a column (first over second) and multiplied by the key K = ${matrixText(unit)}. ${friend.name} receives the coded column (${coded[0]} over ${coded[1]}). A member suggests a new key L = ${matrixText(bad)}.`,
         parts: [
           { body: task(matrixTask(unit, 'inverse')), prompt: 'Find the inverse of K.' },
-          { body: open(`K^-1 × (${coded[0]} over ${coded[1]}) = (${letters[0]} over ${letters[1]}). The letters are ${letters[0]} = ${word[0]} and ${letters[1]} = ${word[1]}, so the message is "${word}".\nAward marks for multiplying by the inverse correctly and reading the letters.`), prompt: `Decode the column (${coded[0]} over ${coded[1]}) to find the two-letter word.` },
+          { body: open(`K^-1 × (${coded[0]} over ${coded[1]}) = (${letters[0]} over ${letters[1]}). The letters are ${letters[0]} = ${word[0]} and ${letters[1]} = ${word[1]}, so the message is "${word}".\nAward scores for multiplying by the inverse correctly and reading the letters.`), prompt: `Decode the column (${coded[0]} over ${coded[1]}) to find the two-letter word.` },
           { body: task(matrixTask(bad, 'inverse')), prompt: 'Find the inverse of L, or explain why L cannot be used as a key.' },
         ] };
     }
@@ -390,9 +390,9 @@ function extended(build: Build): ExtendedItem {
       return { title: `Shopping at the market in ${place}`, facts: [a1, b1, c1, a2, b2, c2],
         situation: `${person.name} and ${other.name} buy beans and rice from the same seller at the market in ${place}. ${person.name} pays ${c1} thousand shillings for ${a1} kg of beans and ${b1} kg of rice. ${other.name} pays ${c2} thousand shillings for ${a2} kg of beans and ${b2} kg of rice.`,
         parts: [
-          { body: open(`Let x be the price of 1 kg of beans and y the price of 1 kg of rice, in thousands of shillings. ${generalLineText(a1, b1, c1)} and ${generalLineText(a2, b2, c2)}.\nAward marks for defining both letters and writing both equations.`), prompt: 'Using x for the price of 1 kg of beans and y for the price of 1 kg of rice, in thousands of shillings, write two equations for the information.' },
+          { body: open(`Let x be the price of 1 kg of beans and y the price of 1 kg of rice, in thousands of shillings. ${generalLineText(a1, b1, c1)} and ${generalLineText(a2, b2, c2)}.\nAward scores for defining both letters and writing both equations.`), prompt: 'Using x for the price of 1 kg of beans and y for the price of 1 kg of rice, in thousands of shillings, write two equations for the information.' },
           { body: task(value), prompt: `Solve your equations by ${method} to find the price of 1 kg of beans and 1 kg of rice.` },
-          { body: open(`${p} kg of beans and ${q} kg of rice cost ${p} × ${x} + ${q} × ${y} = ${p * x + q * y} thousand shillings. ${budget >= p * x + q * y ? `${budget} thousand is enough, with ${budget - (p * x + q * y)} thousand left.` : `${budget} thousand is not enough: ${p * x + q * y - budget} thousand more is needed.`}\nAward marks for using both prices and a clear conclusion.`), prompt: `A third customer has ${budget} thousand shillings. Is this enough to buy ${p} kg of beans and ${q} kg of rice from the same seller? Explain.` },
+          { body: open(`${p} kg of beans and ${q} kg of rice cost ${p} × ${x} + ${q} × ${y} = ${p * x + q * y} thousand shillings. ${budget >= p * x + q * y ? `${budget} thousand is enough, with ${budget - (p * x + q * y)} thousand left.` : `${budget} thousand is not enough: ${p * x + q * y - budget} thousand more is needed.`}\nAward scores for using both prices and a clear conclusion.`), prompt: `A third customer has ${budget} thousand shillings. Is this enough to buy ${p} kg of beans and ${q} kg of rice from the same seller? Explain.` },
         ] };
     }
     default: throw new Error(`No Senior 3 builder for ${build.objectiveId}.`);
@@ -414,7 +414,7 @@ function extendedAlt(build: Build): ExtendedItem {
           parts: [
             { body: task(kitchen), prompt: 'State the gradient of the kitchen rafter.' },
             { body: task(store), prompt: 'State the gradient of the store rafter.' },
-            { body: open(`Kitchen: ${fraction(-kitchen.a, kitchen.b)}; store: ${fraction(-store.a, store.b)}. Compare the sizes of the gradients (ignore the sign): the ${steeper} rafter has the larger size, so it is steeper and rain runs off it faster. The kitchen line crosses the y-axis at y = ${fraction(kitchen.c, kitchen.b)}.\nAward marks for comparing the sizes of the gradients and the y-intercept.`), prompt: 'Which rafter is steeper? Explain. Where does the kitchen rafter line cross the y-axis?' },
+            { body: open(`Kitchen: ${fraction(-kitchen.a, kitchen.b)}; store: ${fraction(-store.a, store.b)}. Compare the sizes of the gradients (ignore the sign): the ${steeper} rafter has the larger size, so it is steeper and rain runs off it faster. The kitchen line crosses the y-axis at y = ${fraction(kitchen.c, kitchen.b)}.\nAward scores for comparing the sizes of the gradients and the y-intercept.`), prompt: 'Which rafter is steeper? Explain. Where does the kitchen rafter line cross the y-axis?' },
           ] };
       }
       throw new Error('Could not prepare two roofs.');
@@ -432,7 +432,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(pipe), prompt: 'Find the equation of the pipe through P.' },
           { body: task(hedge), prompt: 'Find the equation of the hedge through G.' },
-          { body: open(`Hedge: ${slope(hedge)}. At x = ${minus(tank[0])}: y = ${minus(m)} × ${minus(tank[0])} ${hedgeC < 0 ? '−' : '+'} ${Math.abs(hedgeC)} = ${minus(m * tank[0] + hedgeC)}. ${onHedge ? `This equals ${minus(tank[1])}, so T is on the hedge line.` : `T has y = ${minus(tank[1])}, so T is not on the hedge line.`}\nAward marks for substituting x into the hedge equation and a correct conclusion.`), prompt: 'Does the water tank T lie on the hedge line? Show your working.' },
+          { body: open(`Hedge: ${slope(hedge)}. At x = ${minus(tank[0])}: y = ${minus(m)} × ${minus(tank[0])} ${hedgeC < 0 ? '−' : '+'} ${Math.abs(hedgeC)} = ${minus(m * tank[0] + hedgeC)}. ${onHedge ? `This equals ${minus(tank[1])}, so T is on the hedge line.` : `T has y = ${minus(tank[1])}, so T is not on the hedge line.`}\nAward scores for substituting x into the hedge equation and a correct conclusion.`), prompt: 'Does the water tank T lie on the hedge line? Show your working.' },
         ] };
     }
     case 'BUS3-B': {
@@ -446,7 +446,7 @@ function extendedAlt(build: Build): ExtendedItem {
           parts: [
             { body: task(a), prompt: 'Find the compound interest charged by lender A, to the nearest shilling.' },
             { body: task(b), prompt: 'Find the compound interest charged by lender B, to the nearest shilling.' },
-            { body: open(`Lender A: ${fmt(ia)} shillings. Lender B: ${fmt(ib)} shillings. Borrowing from lender ${ia < ib ? 'A' : 'B'} saves ${fmt(Math.abs(ia - ib))} shillings.\nAward marks for comparing both interests and clear advice with the saving.`), prompt: 'Which lender should the hairdresser choose? How much money does this choice save?' },
+            { body: open(`Lender A: ${fmt(ia)} shillings. Lender B: ${fmt(ib)} shillings. Borrowing from lender ${ia < ib ? 'A' : 'B'} saves ${fmt(Math.abs(ia - ib))} shillings.\nAward scores for comparing both interests and clear advice with the saving.`), prompt: 'Which lender should the hairdresser choose? How much money does this choice save?' },
           ] };
       }
       throw new Error('Could not prepare two loans.');
@@ -461,7 +461,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(usd), prompt: 'How many Uganda shillings does the visitor get on arrival?' },
           { body: task(eur), prompt: 'How many euros does the visitor get at the end of the visit?' },
-          { body: open(`Received ${fmt(received)} Uganda shillings; left ${fmt(eur.amount)}. Spent ${fmt(received)} − ${fmt(eur.amount)} = ${fmt(received - eur.amount)} Uganda shillings.\nAward marks for using part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings did the visitor spend in Kasese?' },
+          { body: open(`Received ${fmt(received)} Uganda shillings; left ${fmt(eur.amount)}. Spent ${fmt(received)} − ${fmt(eur.amount)} = ${fmt(received - eur.amount)} Uganda shillings.\nAward scores for using part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings did the visitor spend in Kasese?' },
         ] };
     }
     case 'MAT-C': {
@@ -475,7 +475,7 @@ function extendedAlt(build: Build): ExtendedItem {
           situation: `${person.name} leads a coding club at a school in ${place}. Members suggest three key matrices: K1 = ${matrixText(keys[0] as Entries)}, K2 = ${matrixText(keys[1] as Entries)} and K3 = ${matrixText(keys[2] as Entries)}. The club only uses a key whose determinant is not 0, because only then can a coded message be decoded.`,
           parts: [
             ...keys.map((e, i) => ({ body: task(matrixTask(e, 'determinant')), prompt: `Find the determinant of K${i + 1}.` })),
-            { body: open(`Determinants: ${keys.map((e, i) => `K${i + 1} = ${minus(det(e))}`).join(', ')}. The club can use ${good.join(' and ')}. K${zero} has determinant 0, so a message coded with it cannot be decoded.\nAward marks for using the three determinants and a reason.`), prompt: 'Which keys can the club use? Explain.' },
+            { body: open(`Determinants: ${keys.map((e, i) => `K${i + 1} = ${minus(det(e))}`).join(', ')}. The club can use ${good.join(' and ')}. K${zero} has determinant 0, so a message coded with it cannot be decoded.\nAward scores for using the three determinants and a reason.`), prompt: 'Which keys can the club use? Explain.' },
           ] };
       }
       throw new Error('Could not prepare three keys.');
@@ -489,7 +489,7 @@ function extendedAlt(build: Build): ExtendedItem {
         situation: `${person.name}, a game designer in ${place}, moves a character on the screen with the matrix T = ${matrixText(t)}. After the move, a corner of the character is at the point ${pointText(image)}. A second effect in the game uses the matrix S = ${matrixText(s)}.`,
         parts: [
           { body: task(matrixTask(t, 'inverse')), prompt: 'Find the inverse of T.' },
-          { body: open(`T^-1 × (${minus(image[0])} over ${minus(image[1])}) = (${corner[0]} over ${corner[1]}). The corner started at ${pointText(corner)}. Check: T × (${corner[0]} over ${corner[1]}) = (${minus(image[0])} over ${minus(image[1])}).\nAward marks for multiplying by the inverse and checking.`), prompt: 'Where was the corner before the move?' },
+          { body: open(`T^-1 × (${minus(image[0])} over ${minus(image[1])}) = (${corner[0]} over ${corner[1]}). The corner started at ${pointText(corner)}. Check: T × (${corner[0]} over ${corner[1]}) = (${minus(image[0])} over ${minus(image[1])}).\nAward scores for multiplying by the inverse and checking.`), prompt: 'Where was the corner before the move?' },
           { body: task(matrixTask(s, 'inverse')), prompt: 'Can the effect of S be undone? Find the inverse of S, or explain why it has none.' },
         ] };
     }
@@ -503,8 +503,8 @@ function extendedAlt(build: Build): ExtendedItem {
         situation: `${person.name}, a poultry farmer near ${place}, keeps chickens and goats in one compound. At the evening count, ${person.he} finds ${heads} heads and ${legs} legs. A chicken has 2 legs and a goat has 4 legs.`,
         parts: [
           { body: task(value), prompt: `Form two equations, with x chickens and y goats, and solve them by ${method}.` },
-          { body: open(`${chickens} chickens × ${hen} thousand = ${chickens * hen} thousand; ${goats} goats × ${goat} thousand = ${goats * goat} thousand. Total = ${chickens * hen + goats * goat} thousand shillings.\nAward marks for using both numbers of animals and a correct total.`), prompt: `A chicken sells for ${hen} thousand shillings and a goat for ${goat} thousand shillings. What are all the animals worth?` },
-          { body: open(`Heads: ${chickens} + ${goats} = ${heads}. Legs: 2 × ${chickens} + 4 × ${goats} = ${legs}. Both totals match, so the answer is correct.\nAward marks for checking both totals.`), prompt: 'Show that your answer gives the correct number of heads and legs.' },
+          { body: open(`${chickens} chickens × ${hen} thousand = ${chickens * hen} thousand; ${goats} goats × ${goat} thousand = ${goats * goat} thousand. Total = ${chickens * hen + goats * goat} thousand shillings.\nAward scores for using both numbers of animals and a correct total.`), prompt: `A chicken sells for ${hen} thousand shillings and a goat for ${goat} thousand shillings. What are all the animals worth?` },
+          { body: open(`Heads: ${chickens} + ${goats} = ${heads}. Legs: 2 × ${chickens} + 4 × ${goats} = ${legs}. Both totals match, so the answer is correct.\nAward scores for checking both totals.`), prompt: 'Show that your answer gives the correct number of heads and legs.' },
         ] };
     }
     default: throw new Error(`No Senior 3 builder for ${build.objectiveId}.`);

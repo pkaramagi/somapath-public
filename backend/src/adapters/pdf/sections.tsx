@@ -1,7 +1,7 @@
 import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
-  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, sectionHeading, showsPrintedTask,
+  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   type Activity, type ExportKind, type Question, type Workbook,
 } from '@somapath/shared';
 import { printable, QuestionDiagram } from './diagrams.tsx';
@@ -48,10 +48,22 @@ function ScoringTable({ question, activity, MathContent }: { question: Question;
   const criteria = questionCriteria(question, activity.section);
   if (!criteria.length) return null;
   return <View style={styles.table} wrap={false}>
-    <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Marks</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
+    <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Score</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
     {criteria.map((criterion, index) => <View key={index} style={styles.tableRow}>
       <Text style={styles.cellMarks}>{criterion.marks}</Text><View style={styles.cell}><MathContent text={criterion.evidence} size={9} /></View>
     </View>)}
+    {scoringNotes(question, activity.section).map((note) => <View key={note} style={styles.tableRow}><Text style={styles.cellMarks}>Note</Text><Text style={styles.cell}>{note}</Text></View>)}
+  </View>;
+}
+
+/** The regional-guide summary under an extended item: the score for each part and the item total. */
+function ItemTotal({ activity }: { activity: Activity }) {
+  const total = activityMarks(activity);
+  if (!total) return null;
+  return <View style={[styles.table, { marginTop: 12, width: 220 }]} wrap={false}>
+    <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Part</Text><Text style={styles.cell}>Score (proposed)</Text></View>
+    {activity.questions.map((question, index) => <View key={question.id} style={styles.tableRow}><Text style={styles.cellMarks}>{questionLabel('extended', index)}</Text><Text style={styles.cell}>{questionMarks(question, 'extended')}</Text></View>)}
+    <View style={styles.tableRow}><Text style={[styles.cellMarks, styles.label]}>Total</Text><Text style={[styles.cell, styles.label]}>{total}</Text></View>
   </View>;
 }
 
@@ -65,7 +77,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
           <Text style={{ width: 22 }}>{questionLabel(activity.section, index)}</Text>
           <View style={{ flex: 1 }}>{activity.section === 'short' ? <MathContent text={question.prompt} /> : <Text>{printable(question.prompt)}</Text>}</View>
         </View>
-        {marks > 0 && <Text style={styles.marks}>({marks} {marks === 1 ? 'mark' : 'marks'})</Text>}
+        {marks > 0 && <Text style={styles.marks}>({scoreText(marks)})</Text>}
       </View>
       {question.kind !== 'open' && showsPrintedTask(activity.section) && activity.section === 'guided' && <View style={{ marginVertical: 6, marginLeft: 22 }}><MathContent size={13} text={printedTask(question)} /></View>}
       <View style={{ marginLeft: 22 }}><QuestionDiagram question={question} withAnswer={kind === 'answer-key'} /></View>
@@ -80,27 +92,28 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
   </View>;
 }
 
-function IntegrationContent({ activity, kind, MathContent }: { activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
+function IntegrationContent({ activity, kind, MathContent, head }: { activity: Activity; kind: ExportKind; MathContent: MathRenderer; head: React.ReactElement }) {
   const task = activity.questions[0];
   if (!activity.integration || !task) return null;
   return <View>
-    <View style={styles.situation} wrap={false}>
+    {/* The heading never ends a page without its scenario. */}
+    <View wrap={false}>{head}<View style={styles.situation}>
       <Text><Text style={styles.label}>Scenario: </Text>{printable(activity.situation ?? '')}</Text>
       <Text style={{ marginTop: 6 }}><Text style={styles.label}>Support: </Text>{printable(activity.integration.support)}</Text>
       <Text style={{ marginTop: 6 }}><Text style={styles.label}>Resources: </Text>{printable(activity.integration.resources)}</Text>
       <Text style={{ marginTop: 6 }}><Text style={styles.label}>Task: </Text>{printable(task.prompt)}</Text>
-    </View>
-    {kind === 'student' ? <><WritingLines count={14} /><Text style={styles.note}>Your teacher will assess this task using four criteria: interpretation, use of resources, flow of ideas and excellence (10 marks).</Text></> : <>
+    </View></View>
+    {kind === 'student' ? <><WritingLines count={14} /><Text style={styles.note}>Your teacher will assess this task using four criteria: interpretation, use of resources, flow of ideas and excellence (10 scores).</Text></> : <>
       <Text style={styles.answer}>Expected solution outline</Text>
       <MathContent text={explainAnswer(task)} />
-      <Text style={styles.answer}>Proposed rubric (10 marks)</Text>
+      <Text style={styles.answer}>Proposed rubric (10 scores)</Text>
       <View style={styles.table} wrap={false}>
         {activity.integration.rubric.map((criterion) => <View key={criterion.code} style={styles.tableRow}>
           <Text style={styles.cellMarks}>{criterion.code} /{criterion.marks}</Text>
           <View style={styles.cell}><Text style={styles.label}>{criterion.title}</Text>{criterion.indicators.map((indicator, index) => <Text key={index}>• {printable(indicator)}</Text>)}</View>
         </View>)}
       </View>
-      <Text style={styles.note}>Criteria shape and marks follow the NCDC S1 prototype teacher guide. The indicators are a proposal, not an official marking scheme.</Text>
+      <Text style={styles.note}>Criteria shape and scores follow the NCDC S1 prototype teacher guide. The indicators are a proposal, not an official scoring guide.</Text>
     </>}
   </View>;
 }
@@ -109,18 +122,20 @@ export type MathRenderer = (props: { text: string; size?: number }) => React.Rea
 
 export function ActivitySection({ workbook, activity, kind, MathContent }: { workbook: Workbook; activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
   const total = activityMarks(activity);
-  return <View>
-    <View wrap={false} minPresenceAhead={180}>
-      <View style={styles.row}>
-        <Text style={styles.section}>{sectionHeading(workbook.activities, activity.id)}</Text>
-        {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{total} marks</Text>}
-      </View>
-      {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
-      <Text style={styles.instructions}>{activity.instructions}</Text>
+  const head = <View>
+    <View style={styles.row}>
+      <Text style={styles.section}>{sectionHeading(workbook.activities, activity.id)}</Text>
+      {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
-    {activity.section === 'integration' ? <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} /> : <>
-      {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} /></View>}
-      {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} />)}
-    </>}
+    {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
+    <Text style={styles.instructions}>{activity.instructions}</Text>
+  </View>;
+  if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;
+  return <View>
+    <View wrap={false} minPresenceAhead={180}>{head}</View>
+    {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} /></View>}
+    {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
+    {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} />)}
+    {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} />}
   </View>;
 }

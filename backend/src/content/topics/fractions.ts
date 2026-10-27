@@ -219,7 +219,7 @@ function extended(build: Build): ExtendedItem {
           { body: task({ skill: 'fraction-percent', fraction: { numerator: score, denominator: total }, direction: 'fraction-to-percent' }), prompt: `Write ${person.name}'s score as a percentage.` },
           { body: task({ skill: 'fraction-percent', fraction: decimal, direction: 'decimal-to-percent' }), prompt: `Write ${other.name}'s score as a percentage.` },
           { body: task({ skill: 'fraction-percent', fraction: ratio(pass, 100), direction: 'percent-to-fraction' }), prompt: 'Write the pass mark as a fraction in its simplest form.' },
-          { body: { kind: 'open', assessmentGuide: `${person.name}: ${score}/${total} × 100 = ${decimalText(ratio(score * 100, total))}%. ${other.name}: ${decimalText(decimal)} × 100 = ${decimalText(ratio(decimal.numerator * 100, decimal.denominator))}%.\n${first === second ? 'They have the same score.' : `${first > second ? person.name : other.name} has the better score.`}\nPass mark ${pass}%: ${person.name} ${first >= pass ? 'passed' : 'did not pass'}; ${other.name} ${second >= pass ? 'passed' : 'did not pass'}.\nAward marks only when both scores are compared in the same form.` },
+          { body: { kind: 'open', assessmentGuide: `${person.name}: ${score}/${total} × 100 = ${decimalText(ratio(score * 100, total))}%. ${other.name}: ${decimalText(decimal)} × 100 = ${decimalText(ratio(decimal.numerator * 100, decimal.denominator))}%.\n${first === second ? 'They have the same score.' : `${first > second ? person.name : other.name} has the better score.`}\nPass mark ${pass}%: ${person.name} ${first >= pass ? 'passed' : 'did not pass'}; ${other.name} ${second >= pass ? 'passed' : 'did not pass'}.\nAward scores only when both scores are compared in the same form.` },
             prompt: 'Who has the better score? Did each learner pass? Explain your answer.' },
         ] };
     }
@@ -286,7 +286,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'fraction-percent', fraction: { numerator: done, denominator: total }, direction: 'fraction-to-percent' }), prompt: 'What percentage of the babies due were vaccinated in March?' },
           { body: task({ skill: 'fraction-percent', fraction: ratio(target, 100), direction: 'percent-to-decimal' }), prompt: 'Write the district target as a decimal for the office computer.' },
-          { body: { kind: 'open', assessmentGuide: `Rate: ${done}/${total} × 100 = ${decimalText(ratio(done * 100, total))}%.\nTarget: ${target}% of ${total} = ${target}/100 × ${total} = ${needed} babies.\n${rate >= target ? `The health centre met the target, with ${done - needed} ${done - needed === 1 ? 'baby' : 'babies'} above the ${needed} needed.` : `The health centre did not meet the target. It needed ${needed - done} more ${needed - done === 1 ? 'baby' : 'babies'} vaccinated.`}\nAward marks for comparing the rate and the target in the same form and a clear conclusion in the story.` },
+          { body: { kind: 'open', assessmentGuide: `Rate: ${done}/${total} × 100 = ${decimalText(ratio(done * 100, total))}%.\nTarget: ${target}% of ${total} = ${target}/100 × ${total} = ${needed} babies.\n${rate >= target ? `The health centre met the target, with ${done - needed} ${done - needed === 1 ? 'baby' : 'babies'} above the ${needed} needed.` : `The health centre did not meet the target. It needed ${needed - done} more ${needed - done === 1 ? 'baby' : 'babies'} vaccinated.`}\nAward scores for comparing the rate and the target in the same form and a clear conclusion in the story.` },
           prompt: 'Did the health centre meet the district target? Explain your answer using the number of babies.' },
       ] };
     }
@@ -299,7 +299,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task({ skill: 'percentage-amount', amount: last, percent: rise, unit: 'kilograms' }), prompt: 'By how many kilograms did the harvest grow this season?' },
           { body: task({ skill: 'percentage-amount', amount: harvest, percent: sell, unit: 'kilograms' }), prompt: 'How many kilograms of coffee are sold to the exporter this season?' },
-          { body: { kind: 'open', assessmentGuide: `Increase = ${rise}/100 × ${fmt(last)} = ${fmt(increase)} kilograms.\nThis season = ${fmt(last)} + ${fmt(increase)} = ${fmt(harvest)} kilograms.\nSold = ${sell}/100 × ${fmt(harvest)} = ${fmt(sold)} kilograms.\nIn the store = ${fmt(harvest)} − ${fmt(sold)} = ${fmt(harvest - sold)} kilograms (or ${100 - sell}% of ${fmt(harvest)}).\nAward marks for the new harvest, the amount sold and the amount kept, with units.` },
+          { body: { kind: 'open', assessmentGuide: `Increase = ${rise}/100 × ${fmt(last)} = ${fmt(increase)} kilograms.\nThis season = ${fmt(last)} + ${fmt(increase)} = ${fmt(harvest)} kilograms.\nSold = ${sell}/100 × ${fmt(harvest)} = ${fmt(sold)} kilograms.\nIn the store = ${fmt(harvest)} − ${fmt(sold)} = ${fmt(harvest - sold)} kilograms (or ${100 - sell}% of ${fmt(harvest)}).\nAward scores for the new harvest, the amount sold and the amount kept, with units.` },
           prompt: 'How many kilograms of coffee stay in the cooperative store? Show your working.' },
       ] };
     }

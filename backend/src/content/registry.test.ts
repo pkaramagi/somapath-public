@@ -3,7 +3,7 @@ import {
   checkWorkbook, hasMethodHint, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
   type SectionPlan,
 } from '@somapath/shared';
-import { buildPreparedDraft, wordingPhrases } from './registry.ts';
+import { buildPreparedDraft, examMoney, wordingPhrases } from './registry.ts';
 import { FICTIONAL_NAMES, UGANDA_PLACES, WOMEN_NAMES } from './characters.ts';
 import type { PracticeContext } from './types.ts';
 
@@ -73,6 +73,14 @@ describe('NCDC-style prepared workbooks', () => {
       const texts = [draft.guide?.context ?? '', ...draft.activities.flatMap((activity) => [activity.situation ?? '', ...activity.questions.map((question) => question.prompt)])];
       for (const text of texts) expect(text, `${objectiveId}: ${text}`).not.toMatch(gendered);
     }
+  });
+
+  it('writes money as "Shs 12,000" in assessment sections and keeps "shillings" in guided stories', () => {
+    expect(examMoney('A bag costs 35,000 shillings; the fare is 2 thousand shillings.')).toBe('A bag costs Shs 35,000; the fare is 2 thousand shillings.');
+    const draft = buildPreparedDraft(context('UG-LS-MATH-2019-S1-T3-BUS-B', { variation: 4 }));
+    const assessed = draft.activities.filter((activity) => activity.section === 'short' || activity.section === 'extended');
+    for (const activity of assessed) for (const text of [activity.situation ?? '', ...activity.questions.map((question) => question.prompt)]) expect(text).not.toMatch(/\d shillings/);
+    expect(draft.activities.find((activity) => activity.section === 'guided')?.questions.some((question) => /\d shillings/.test(question.prompt))).toBe(true);
   });
 
   it('lists the names and places each reworded passage must keep', () => {

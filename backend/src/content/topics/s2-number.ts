@@ -180,7 +180,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(first), prompt: 'Write the number of people correct to 2 significant figures.' },
           { body: task(second), prompt: 'Write the health budget correct to 3 significant figures.' },
-          { body: open(`Using rounded values: ${answerOf(second)} ÷ ${answerOf(first)} ≈ ${fmt(Math.round(Number(answerOf(second)) / Number(answerOf(first))))} shillings per person. Exact value: about ${fmt(perPerson)} shillings.\nAward marks for using the rounded values, a sensible estimate, and a comment that rounding makes the figures easier to read.`), prompt: 'Use your rounded figures to estimate the budget for each person. Why do reports often use rounded numbers?' },
+          { body: open(`Using rounded values: ${answerOf(second)} ÷ ${answerOf(first)} ≈ ${fmt(Math.round(Number(answerOf(second)) / Number(answerOf(first))))} shillings per person. Exact value: about ${fmt(perPerson)} shillings.\nAward scores for using the rounded values, a sensible estimate, and a comment that rounding makes the figures easier to read.`), prompt: 'Use your rounded figures to estimate the budget for each person. Why do reports often use rounded numbers?' },
         ] };
     }
     case 'standard-form': {
@@ -191,7 +191,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(large), prompt: 'Write the volume of water in standard form.' },
           { body: task(small), prompt: 'Write the length of the germ in standard form.' },
-          { body: open(`Volume: ${formText(large)}. Length: ${formText(small)}.\nThe power of ten is positive for numbers greater than 10 and negative for numbers less than 1. Standard form makes very large and very small numbers shorter and easier to compare.\nAward marks for the comparison of the indices and a clear reason.`), prompt: 'Explain how standard form shows which numbers are very large and which are very small.' },
+          { body: open(`Volume: ${formText(large)}. Length: ${formText(small)}.\nThe power of ten is positive for numbers greater than 10 and negative for numbers less than 1. Standard form makes very large and very small numbers shorter and easier to compare.\nAward scores for the comparison of the indices and a clear reason.`), prompt: 'Explain how standard form shows which numbers are very large and which are very small.' },
         ] };
     }
     case 'index-laws': {
@@ -223,7 +223,7 @@ function extended(build: Build): ExtendedItem {
         parts: [
           { body: task(diagonal), prompt: `Simplify √${2 * side * side}.` },
           { body: task(pair), prompt: `${capitalise(person.he)} places one small tile and one large tile corner to corner. Find the total length of the two diagonals as a single surd.` },
-          { body: open(`Total = ${answerOf(pair)} cm. Using √2 ≈ 1.414: ${side + otherSide} × 1.414 ≈ ${((side + otherSide) * 1.414).toFixed(2)} cm.\nAward marks for the substitution and a sensible rounded answer.`), prompt: 'Taking √2 ≈ 1.414, estimate the total length to 2 decimal places.' },
+          { body: open(`Total = ${answerOf(pair)} cm. Using √2 ≈ 1.414: ${side + otherSide} × 1.414 ≈ ${((side + otherSide) * 1.414).toFixed(2)} cm.\nAward scores for the substitution and a sensible rounded answer.`), prompt: 'Taking √2 ≈ 1.414, estimate the total length to 2 decimal places.' },
         ] };
     }
     default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -246,7 +246,7 @@ function extendedAlt(build: Build): ExtendedItem {
           { body: task(first), prompt: 'Write the number of litres sold correct to 2 significant figures.' },
           { body: task(third), prompt: 'Write the number of litres sold correct to 3 significant figures.' },
           { body: task(second), prompt: 'Write the money taken correct to 3 significant figures.' },
-          { body: open(`Using the rounded values: ${fmt(Number(answerOf(second)))} ÷ ${fmt(Number(answerOf(first)))} ≈ ${fmt(Math.round(rough))} shillings per litre. Exact: ${fmt(takings)} ÷ ${fmt(litres)} ≈ ${fmt(Math.round(takings / litres))} shillings per litre.\nAward marks for dividing the rounded values, a sensible price per litre and a comment on how close the estimate is.`), prompt: 'Use your answers to (a) and (c) to estimate the average price of one litre of fuel.' },
+          { body: open(`Using the rounded values: ${fmt(Number(answerOf(second)))} ÷ ${fmt(Number(answerOf(first)))} ≈ ${fmt(Math.round(rough))} shillings per litre. Exact: ${fmt(takings)} ÷ ${fmt(litres)} ≈ ${fmt(Math.round(takings / litres))} shillings per litre.\nAward scores for dividing the rounded values, a sensible price per litre and a comment on how close the estimate is.`), prompt: 'Use your answers to (a) and (c) to estimate the average price of one litre of fuel.' },
         ] };
     }
     case 'standard-form': {
@@ -258,7 +258,7 @@ function extendedAlt(build: Build): ExtendedItem {
         parts: [
           { body: task(cells), prompt: 'Write the number of red blood cells in 1 mm³ in standard form.' },
           { body: task(width), prompt: 'Write the width of one red blood cell as an ordinary decimal number.' },
-          { body: open(`Count: ${formText(cells)}; width: ${ordinaryNumber(width)} m.\nThe count has a positive power of ten because it is a very large number; the width has a negative power of ten because it is much smaller than 1.\nAward marks for comparing the signs of the indices and a clear reason.`), prompt: 'One number has a positive power of ten and the other has a negative power. Explain why.' },
+          { body: open(`Count: ${formText(cells)}; width: ${ordinaryNumber(width)} m.\nThe count has a positive power of ten because it is a very large number; the width has a negative power of ten because it is much smaller than 1.\nAward scores for comparing the signs of the indices and a clear reason.`), prompt: 'One number has a positive power of ten and the other has a negative power. Explain why.' },
         ] };
     }
     case 'index-laws': {

@@ -72,7 +72,7 @@ function diceExtended(build: Build): ExtendedItem {
       { body: task(dice('double')), prompt: 'Find the probability that a player gets an extra turn.' },
       { body: task(dice('sum-equals', target)), prompt: 'Find the probability that a counter lands on the winning square with one throw.' },
       { body: task(dice('sum-at-least', jump)), prompt: 'Find the probability that a counter can jump across the river with one throw.' },
-      { body: open(`The probability space is a 6 × 6 table of the 36 outcomes (first die, second die).\nA total of 7 comes from ${sevenCount} outcomes, so P(7) = ${fractionText(seven)}. A total of ${target} comes from ${targetCount} outcomes, so P(${target}) = ${fractionText(chance)}.\n${friend.name} is right: 7 is the most likely total of all.\nAward marks for a complete probability space, both counts and a conclusion that compares the two probabilities.`),
+      { body: open(`The probability space is a 6 × 6 table of the 36 outcomes (first die, second die).\nA total of 7 comes from ${sevenCount} outcomes, so P(7) = ${fractionText(seven)}. A total of ${target} comes from ${targetCount} outcomes, so P(${target}) = ${fractionText(chance)}.\n${friend.name} is right: 7 is the most likely total of all.\nAward scores for a complete probability space, both counts and a conclusion that compares the two probabilities.`),
         prompt: `${friend.name} says that a total of 7 is more likely than a total of ${target}. Draw the probability space and decide whether ${friend.name} is right.` },
     ] };
 }
@@ -87,7 +87,7 @@ function diceExtendedAlt(build: Build): ExtendedItem {
       { body: task(dice('product-even')), prompt: `Find the probability that ${first.name} scores a point on one throw.` },
       { body: task(dice('sum-at-least', atLeast)), prompt: `Find the probability that ${second.name} scores a point on one throw.` },
       { body: task(dice('sum-equals', bonus)), prompt: 'Find the probability of a bonus point on one throw.' },
-      { body: open(`Expected points from the main rules: ${first.name}: ${throws} × ${fractionText(even)} = ${expected(even)}; ${second.name}: ${throws} × ${fractionText(high)} = ${expected(high)}.\nThe bonus point is the same for both, so it does not change who is favoured.\nThe game is not fair: ${first.name} is far more likely to win.\nAward marks for both expected numbers and a conclusion with a reason.`),
+      { body: open(`Expected points from the main rules: ${first.name}: ${throws} × ${fractionText(even)} = ${expected(even)}; ${second.name}: ${throws} × ${fractionText(high)} = ${expected(high)}.\nThe bonus point is the same for both, so it does not change who is favoured.\nThe game is not fair: ${first.name} is far more likely to win.\nAward scores for both expected numbers and a conclusion with a reason.`),
         prompt: `Is the game fair? Estimate how many points each player should expect from the main rules in ${throws} throws, and explain.` },
     ] };
 }
@@ -176,7 +176,7 @@ function countsExtended(build: Build): ExtendedItem {
     parts: [
       { body: task(make(['on foot'])), prompt: 'One learner from the survey is chosen at random. Find the probability that the learner comes on foot.' },
       { body: task(make(['by boda boda', 'by taxi'])), prompt: 'Find the probability that a learner chosen at random pays for transport by boda boda or by taxi.' },
-      { body: open(`P(on foot) = ${fractionText(walk)}.\nEstimate = ${fmt(school)} × ${fractionText(walk)} ≈ ${fmt(estimate)} learners.\nThis is only an estimate: the survey is one year group, so the whole school may travel differently.\nAward marks for the probability, the multiplication and a sensible whole-number estimate with a comment.`),
+      { body: open(`P(on foot) = ${fractionText(walk)}.\nEstimate = ${fmt(school)} × ${fractionText(walk)} ≈ ${fmt(estimate)} learners.\nThis is only an estimate: the survey is one year group, so the whole school may travel differently.\nAward scores for the probability, the multiplication and a sensible whole-number estimate with a comment.`),
         prompt: `The whole school has ${fmt(school)} learners. Estimate how many of them come to school on foot. Is your estimate reliable? Explain.` },
     ] };
 }
@@ -192,7 +192,7 @@ function countsExtendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: task(make(['a strong seedling'])), prompt: 'Estimate the probability that a seed from this packet gives a strong seedling.' },
       { body: task(make(['a strong seedling', 'a weak seedling'])), prompt: 'Estimate the probability that a seed from this packet germinates (gives any seedling).' },
-      { body: open(`P(no seedling) = ${fractionText(fail)}.\nExpected seeds that fail = ${fmt(plan)} × ${fractionText(fail)} ≈ ${fmt(Math.round((plan * fraction(fail).n) / fraction(fail).d))}.\nGood advice: plant a few extra seeds, or fill the gaps later.\nAward marks for the probability, the estimate and advice linked to it.`),
+      { body: open(`P(no seedling) = ${fractionText(fail)}.\nExpected seeds that fail = ${fmt(plan)} × ${fractionText(fail)} ≈ ${fmt(Math.round((plan * fraction(fail).n) / fraction(fail).d))}.\nGood advice: plant a few extra seeds, or fill the gaps later.\nAward scores for the probability, the estimate and advice linked to it.`),
         prompt: `${person.name} plans to plant ${fmt(plan)} seeds from the same packet. Estimate how many will give no seedling, and advise ${person.him} what to do.` },
     ] };
 }
@@ -277,7 +277,7 @@ function notationExtended(build: Build): ExtendedItem {
     parts: [
       { body: task(value(trip, 'f')), prompt: `Find f(${trip}), the fare in thousands of shillings for the trader.` },
       { body: task(value(paid, 'f-inverse')), prompt: `Find f^-1(${paid}). What does this number tell you about the passenger’s trip?` },
-      { body: open(`The learner needs ${functionText(a, b, false)} ≤ ${budget}, so ${a}x ≤ ${budget - b} and x ≤ ${Number(((budget - b) / a).toFixed(2))}.\nThe longest whole-kilometre trip is ${most} km, costing f(${most}) = ${a * most + b} thousand shillings.\nAward marks for a correct inequality or trial of values, the answer ${most} km and a check of its fare.`),
+      { body: open(`The learner needs ${functionText(a, b, false)} ≤ ${budget}, so ${a}x ≤ ${budget - b} and x ≤ ${Number(((budget - b) / a).toFixed(2))}.\nThe longest whole-kilometre trip is ${most} km, costing f(${most}) = ${a * most + b} thousand shillings.\nAward scores for a correct inequality or trial of values, the answer ${most} km and a check of its fare.`),
         prompt: 'What is the longest trip, in whole kilometres, that the learner can afford? Show how you know.' },
     ] };
 }
@@ -293,7 +293,7 @@ function notationExtendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: task(value(minutes, 'f')), prompt: `Find f(${minutes}), the temperature when ${person.name} checks the water.` },
       { body: task(value(reading, 'f-inverse')), prompt: `Find f^-1(${reading}) and explain what it means.` },
-      { body: open(`f(x) = 100 gives ${a}x + ${b} = 100, so x = ${100 - b} ÷ ${a} = ${Number(((100 - b) / a).toFixed(1))} minutes.\nAfter the water boils, its temperature stays at 100 °C, so the rule no longer fits.\nAward marks for the equation, the time and a reason why the rule stops working.`),
+      { body: open(`f(x) = 100 gives ${a}x + ${b} = 100, so x = ${100 - b} ÷ ${a} = ${Number(((100 - b) / a).toFixed(1))} minutes.\nAfter the water boils, its temperature stays at 100 °C, so the rule no longer fits.\nAward scores for the equation, the time and a reason why the rule stops working.`),
         prompt: 'After how many minutes does the water start to boil? Explain why the rule cannot describe the temperature after that.' },
     ] };
 }
@@ -354,7 +354,7 @@ function compositeExtended(build: Build): ExtendedItem {
     parts: [
       { body: task(value(first, 'gf')), prompt: `Find gf(${first}), the holiday fare for the ${first} km trip.` },
       { body: task(value(second, 'gf')), prompt: `How much, in thousands of shillings, does the passenger who travels ${second} km pay?` },
-      { body: open(`gf(x) = g(${functionText(a, b, false)}) = ${functionText(a, b - off, false)}.\nfg(${first}) = f(${first} − ${off}) = ${wrong}, but gf(${first}) = ${right}.\nfg takes ${off} km off the distance, not ${off} thousand shillings off the fare, so it does not give the holiday fare.\nAward marks for the expression for gf(x), the value of fg(${first}) and a reason about the order of the functions.`),
+      { body: open(`gf(x) = g(${functionText(a, b, false)}) = ${functionText(a, b - off, false)}.\nfg(${first}) = f(${first} − ${off}) = ${wrong}, but gf(${first}) = ${right}.\nfg takes ${off} km off the distance, not ${off} thousand shillings off the fare, so it does not give the holiday fare.\nAward scores for the expression for gf(x), the value of fg(${first}) and a reason about the order of the functions.`),
         prompt: `Write gf(x) in terms of x. ${person.name} works out fg(${first}) instead. Find this value and explain why it is not the holiday fare.` },
     ] };
 }
@@ -372,7 +372,7 @@ function compositeExtendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task(value(one, 'fg')), prompt: `The first visitor puts ${signed(one)} into machine g and the result into machine f. Find fg(${signed(one)}).` },
         { body: task(value(two, 'gf')), prompt: `The second visitor puts ${signed(two)} into machine f and the result into machine g. Find gf(${signed(two)}).` },
-        { body: open(`fg(x) = f(${functionText(c, e, false)}) = ${functionText(a * c, a * e + b, false)}.\n${functionText(a * c, a * e + b, false)} = ${signed(target)} gives ${functionText(a * c, 0, false)} = ${signed(target - a * e - b)}, so x = ${signed(root)}.\nCheck: g(${signed(root)}) = ${signed(c * root + e)} and f(${signed(c * root + e)}) = ${signed(target)}.\nAward marks for the expression for fg(x), the equation and the value of x with a check.`),
+        { body: open(`fg(x) = f(${functionText(c, e, false)}) = ${functionText(a * c, a * e + b, false)}.\n${functionText(a * c, a * e + b, false)} = ${signed(target)} gives ${functionText(a * c, 0, false)} = ${signed(target - a * e - b)}, so x = ${signed(root)}.\nCheck: g(${signed(root)}) = ${signed(c * root + e)} and f(${signed(c * root + e)}) = ${signed(target)}.\nAward scores for the expression for fg(x), the equation and the value of x with a check.`),
           prompt: `A third visitor goes through machine g and then machine f, and gets ${signed(target)}. What number did the visitor start with?` },
       ] };
   });
@@ -468,7 +468,7 @@ function spaceExtended(build: Build): ExtendedItem {
       parts: [
         { body: task(first), prompt: 'Find the distance PA.' },
         { body: task(second), prompt: 'Find the distance AB.' },
-        { body: open(`Total distance = PA + AB = ${answerOf(first)} + ${answerOf(second)} = ${total} m.\nTime = ${total} ÷ ${speed} = ${Number((total / speed).toFixed(1))} seconds.\nAward marks for adding the two distances, dividing by the speed and giving the unit.`),
+        { body: open(`Total distance = PA + AB = ${answerOf(first)} + ${answerOf(second)} = ${total} m.\nTime = ${total} ÷ ${speed} = ${Number((total / speed).toFixed(1))} seconds.\nAward scores for adding the two distances, dividing by the speed and giving the unit.`),
           prompt: `The drone flies at ${speed} metres per second. How long does it take to fly from P to A and on to B?` },
       ] };
   }
@@ -490,7 +490,7 @@ function spaceExtendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: task(corner), prompt: 'Find the length OG.' },
         { body: task(cable), prompt: 'A cable runs in a straight line from S to T. Find its length.' },
-        { body: open(`OG = ${diagonal} m. ${diagonal <= roll ? `One roll of ${roll} m is long enough, with ${roll - diagonal} m to spare.` : `One roll of ${roll} m is ${diagonal - roll} m too short, so ${Math.ceil(diagonal / roll)} rolls are needed.`}\nAward marks for using OG and a correct comparison with the roll length.`),
+        { body: open(`OG = ${diagonal} m. ${diagonal <= roll ? `One roll of ${roll} m is long enough, with ${roll - diagonal} m to spare.` : `One roll of ${roll} m is ${diagonal - roll} m too short, so ${Math.ceil(diagonal / roll)} rolls are needed.`}\nAward scores for using OG and a correct comparison with the roll length.`),
           prompt: `A straight line of decorations will hang from O to G. Is one roll long enough? Explain.` },
       ] };
   }

@@ -29,6 +29,6 @@ describe('linked business assessment', () => {
     const plain = copyQuestionContent(question, { format: 'plain', includeWorking: false, context, label: '(b)', section: 'extended' });
     expect(plain).toContain('Akello'); expect(plain).toContain('40,000 shillings per bag');
     expect(plain).toContain('(b)'); expect(plain).not.toContain('Answer:');
-    expect(copyQuestionContent(question, { format: 'plain', includeWorking: true, context, label: '(b)', section: 'extended' })).toContain('Proposed scoring (3 marks)');
+    expect(copyQuestionContent(question, { format: 'plain', includeWorking: true, context, label: '(b)', section: 'extended' })).toContain('Proposed scoring (3 scores)');
   });
 });

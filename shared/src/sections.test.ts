@@ -3,7 +3,7 @@ import { WorkbookSchema, RUBRIC_MARKS, type Activity, type Question } from './wo
 import { checkWorkbook } from './workbook-checks.ts';
 import { keyNumbers, shortItemText } from './item-text.ts';
 import { linearEquationText, mathAnswerMatches } from './math-tasks.ts';
-import { activityMarks, questionCriteria, sectionHeading } from './scoring.ts';
+import { activityMarks, questionCriteria, sectionHeading, scoreText, scoringNotes, scoringText } from './scoring.ts';
 import { hasMethodHint, missingFacts, numbersInText, quantityKey } from './wording.ts';
 
 const HCF_OUTCOME = 'UG-LS-MATH-2019-S1-T1-INT-H';
@@ -89,7 +89,17 @@ describe('exam wording, notation and marks', () => {
     expect(questionCriteria(item, 'short').reduce((sum, criterion) => sum + criterion.marks, 0)).toBe(4);
     const activities: Activity[] = [{ id: 'short', section: 'short', title: 'S', instructions: 'A.', questions: [item] }, extended()];
     expect(sectionHeading(activities, 'short')).toBe('Section A: Short-response items');
-    expect(sectionHeading(activities, 'extended-1')).toBe('Section B: Extended response');
+    expect(sectionHeading(activities, 'extended-1')).toBe('Section B: Item 1');
     expect(activityMarks(extended())).toBe(10);
+  });
+
+  it('scores the unit separately and prints the regional-guide notes, with the decision note only on decision parts', () => {
+    const item = shortItem(hcf('short-q1', 24, 36));
+    const decision = { ...item, prompt: 'Advise Okello whether the offer is enough. Support your advice with calculations.' };
+    expect(scoringNotes(item, 'short')).toEqual(['Accept any other correct method.']);
+    expect(scoringNotes(decision, 'extended')).toContain('Accept either decision when the reason follows from correct figures.');
+    expect(scoringNotes(item, 'guided')).toEqual([]);
+    expect(scoringText(item, 'short')).toMatch(/^Proposed scoring \(4 scores\):/);
+    expect(scoreText(1)).toBe('1 score');
   });
 });

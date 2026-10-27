@@ -135,7 +135,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
           {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
           <div className="count-grid">
             <CountField label="Guided practice" help="Stories that explain the idea and hint at the method." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />
-            <CountField label="Short-response items" help="Exam-style questions with marks. No hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
+            <CountField label="Short-response items" help="Exam-style questions with scores. No hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
             <CountField label="Extended-response items" help="One situation with linked parts (a), (b), (c)." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(extended) => setPlan({ extended })} />
           </div>
           <label className="check-field">

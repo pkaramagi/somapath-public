@@ -182,7 +182,7 @@ function extended(build: Build): ExtendedItem {
       parts: [
         { body: { kind: 'signed-integer', magnitude: saved, situation: 'money-held' }, prompt: `Write ${saver.name}'s balance as a signed number.` },
         { body: { kind: 'signed-integer', magnitude: owed, situation: 'money-owed' }, prompt: `Write ${borrower.name}'s balance before the payment as a signed number.` },
-        { body: { kind: 'open', assessmentGuide: `Balance before the payment: −${owed}.\nAfter paying ${repaid}: −${owed} + ${repaid} = ${balance > 0 ? '+' : ''}${balance} shillings.\n${balance < 0 ? `${borrower.name} still owes ${fmt(-balance)} shillings.` : balance === 0 ? `${borrower.name} owes nothing.` : `${borrower.name} has now saved ${fmt(balance)} shillings.`}\nAward marks for the correct signed starting balance, the addition and a clear meaning of the answer.` },
+        { body: { kind: 'open', assessmentGuide: `Balance before the payment: −${owed}.\nAfter paying ${repaid}: −${owed} + ${repaid} = ${balance > 0 ? '+' : ''}${balance} shillings.\n${balance < 0 ? `${borrower.name} still owes ${fmt(-balance)} shillings.` : balance === 0 ? `${borrower.name} owes nothing.` : `${borrower.name} has now saved ${fmt(balance)} shillings.`}\nAward scores for the correct signed starting balance, the addition and a clear meaning of the answer.` },
           prompt: `Write ${borrower.name}'s new balance as a signed number. Explain what it means.` },
       ] };
   }
@@ -214,7 +214,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: first, prompt: `Find ${person.name}'s balance after the ${weeks} weeks of payments.` },
         { body: second, prompt: `Find ${person.name}'s balance at the end of the ${sick} weeks of sickness.` },
-        { body: { kind: 'open', assessmentGuide: `Part (a): −${owed} + ${pay} × ${weeks} = −${owed} + ${pay * weeks} = ${afterPaying} thousand shillings.\nPart (b): ${afterPaying} + (−${borrow}) × ${sick} = ${afterPaying} + (${-borrow * sick}) = ${final} thousand shillings.\nMeaning: ${meaning(final)}.\nAward marks for the correct signs for paying and borrowing, multiplying before adding, and a clear meaning of the final balance.` },
+        { body: { kind: 'open', assessmentGuide: `Part (a): −${owed} + ${pay} × ${weeks} = −${owed} + ${pay * weeks} = ${afterPaying} thousand shillings.\nPart (b): ${afterPaying} + (−${borrow}) × ${sick} = ${afterPaying} + (${-borrow * sick}) = ${final} thousand shillings.\nMeaning: ${meaning(final)}.\nAward scores for the correct signs for paying and borrowing, multiplying before adding, and a clear meaning of the final balance.` },
           prompt: 'What does the sign of the final balance tell the SACCO about the loan? Explain using the story.' },
       ] };
   }
@@ -226,7 +226,7 @@ function extendedAlt(build: Build): ExtendedItem {
       parts: [
         { body: { kind: 'signed-integer', magnitude: deposit, situation: 'money-held' }, prompt: `Write ${early.name}'s balance in the credit book as a signed number.` },
         { body: { kind: 'signed-integer', magnitude: owed, situation: 'money-owed' }, prompt: `Write ${late.name}'s balance in the credit book as a signed number.` },
-        { body: { kind: 'open', assessmentGuide: `${early.name}: +${deposit}. ${late.name}: −${owed}.\nDifference = ${deposit} − (−${owed}) = ${deposit} + ${owed} = ${fmt(deposit + owed)} shillings.\nAccept counting on a number line from −${owed} to +${deposit}.\nAward marks for both signed balances, subtracting a negative number correctly and the answer in shillings.` },
+        { body: { kind: 'open', assessmentGuide: `${early.name}: +${deposit}. ${late.name}: −${owed}.\nDifference = ${deposit} − (−${owed}) = ${deposit} + ${owed} = ${fmt(deposit + owed)} shillings.\nAccept counting on a number line from −${owed} to +${deposit}.\nAward scores for both signed balances, subtracting a negative number correctly and the answer in shillings.` },
           prompt: `How many shillings apart are the two balances? Show your working.` },
       ] };
   }
@@ -236,7 +236,7 @@ function extendedAlt(build: Build): ExtendedItem {
     parts: [
       { body: { kind: 'signed-integer', magnitude: cold, situation: 'temperature-below-zero' }, prompt: 'Write the morning temperature as a signed number.' },
       { body: { kind: 'signed-integer', magnitude: warm, situation: 'temperature-above-zero' }, prompt: 'Write the evening temperature as a signed number.' },
-      { body: { kind: 'open', assessmentGuide: `Morning: −${cold}°C. Evening: +${warm}°C.\nRise = ${warm} − (−${cold}) = ${warm} + ${cold} = ${warm + cold}°C.\nAccept counting up a thermometer from −${cold} to +${warm}.\nAward marks for both signed temperatures, the subtraction and the answer in °C.` },
+      { body: { kind: 'open', assessmentGuide: `Morning: −${cold}°C. Evening: +${warm}°C.\nRise = ${warm} − (−${cold}) = ${warm} + ${cold} = ${warm + cold}°C.\nAccept counting up a thermometer from −${cold} to +${warm}.\nAward scores for both signed temperatures, the subtraction and the answer in °C.` },
         prompt: 'By how many degrees did the temperature rise during the power cut? Show your working.' },
     ] };
 }
