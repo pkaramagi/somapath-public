@@ -38,6 +38,7 @@ async function requestDraft(modelClient: ModelClient, input: WorkbookGenerationI
 export async function generateWorkbook(request: GenerateWorkbookRequest, deps: GenerationDependencies): Promise<GenerateWorkbookResponse> {
   const objective = await deps.curriculum.findObjective(request.objectiveId);
   if (!objective || objective.verification.status !== 'verified') throw new AppError('NOT_FOUND', 'Choose an available, verified learning outcome.');
+  if (objective.subject === 'English' && request.sections.integration) throw new AppError('INVALID_INPUT', 'A Situation of Integration is not available for English yet. Turn it off and generate again.');
   if (!isPracticeObjective(objective.id)) throw new AppError('INVALID_INPUT', 'This outcome is not ready for practice yet. Choose an available outcome.');
   const hierarchy = await curriculumContextFor(objective, deps.curriculum);
   const context: PracticeContext = {

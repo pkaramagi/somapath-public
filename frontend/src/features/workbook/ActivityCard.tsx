@@ -166,7 +166,9 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
           </div> : activity.situation && <div className="situation"><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
-          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.</p>}
+          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{workbook.objectiveId.startsWith('UG-LS-ENG-')
+            ? 'Muse wrote these items. SomaPath checked their structure (for example, a punctuation answer keeps every word and a rewrite uses the required structure). It cannot prove an answer key is complete: check the keys before marking.'
+            : 'Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.'}</p>}
           {activity.section === 'extended' && <p className="task-label"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
             {showAnswers && activity.questions[0] && <div className="answer-block"><p className="answer-line"><strong>Expected solution outline</strong></p><div className="working"><MathText text={explainAnswer(activity.questions[0])} /></div></div>}

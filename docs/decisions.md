@@ -236,3 +236,13 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Stories fit their numbers.** "Part of one whole" stories (a garden, a book) are used only when every part and the total are at most one; decimal practice uses kilograms and litres. Real-world quadratic stories have exactly one positive root and say why the negative one is rejected. Multi-storey buildings with lifts are set in large towns.
 - **Linear programming uses whole-number corners** where possible; a fractional corner is never used to work out a profit. The working tests the whole-number points next to it instead.
 - **Assessment items do not give the equations to form.** Extended quadratic items ask the learner to form the equation; guided simultaneous-equation stories ask the learner to write the two equations. Naming the method stays only where the outcome is the method (SIMEQ-A, SIMEQ-B, ALG2-E).
+
+### English fixes from the paper study and item-design review
+
+- **Writing rubric** uses the categories of the UNEB 2024 English sample scoring guide: format (or form) 3, content 3, then one score each for spelling, tense, punctuation, sentence construction and vocabulary or register (11). The allocation is labelled a SomaPath proposal; word ranges are labelled SomaPath suggestions.
+- **Controlled items score 1**, as in the NCDC S1–S2 sample items.
+- **Writing space** in the student PDF follows the task: about one line per ten words asked for, up to two pages.
+- **No English Situation of Integration** until an English rubric exists; the C1–C4 shape is not an English writing grid.
+- **Muse-written guides for open English questions** are marked "not checked"; the note on Muse items says SomaPath checks structure, not that a key is complete.
+- **Writing tasks say "You may invent names and details"**, so no learner has to disclose personal or family information.
+- **British English** is required in every Muse prompt (Uganda uses British English).

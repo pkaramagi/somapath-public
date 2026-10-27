@@ -81,7 +81,9 @@ function ItemTotal({ activity }: { activity: Activity }) {
 
 function QuestionBlock({ question, index, activity, kind, MathContent }: { question: Question; index: number; activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
   const marks = questionMarks(question, activity.section);
-  const lines = activity.section === 'extended' ? 6 : activity.section === 'short' ? 3 : 2;
+  // A writing task gets about one line per ten words it asks for, up to two pages of lines.
+  const words = Number(/Write \d+–(\d+) words/.exec(question.prompt)?.[1] ?? 0);
+  const lines = words ? Math.min(45, Math.ceil(words / 10)) : activity.section === 'extended' ? 6 : activity.section === 'short' ? 3 : 2;
   return <View style={styles.question} wrap={kind === 'answer-key'}>
     <View wrap={false}>
       <View style={styles.row}>

@@ -95,7 +95,9 @@ export function acceptEnglishItems(input: WorkbookGenerationInput, raw: unknown)
     if (!entry || entry.id !== prepared.id || !item) throw new Error(`English item IDs did not match the plan at ${prepared.id}.`);
     const problem = shortProblem(definition, item);
     if (problem) { kept.push({ id: prepared.id, kind: 'english-item', rule: problem }); return; }
-    replaced.set(prepared.id, { id: prepared.id, kind: 'open', prompt: englishPrompt(item).slice(0, WORKBOOK_LIMITS.maxPromptLength), assessmentGuide: englishGuide(item), criteria: englishCriteria(definition.kind, item) });
+    // A guide Muse wrote for an open question is its own suggestion: nothing independent checks it.
+    const guide = 'guide' in item ? `Suggested answer written by Muse (not checked; confirm before marking): ${englishGuide(item)}` : englishGuide(item);
+    replaced.set(prepared.id, { id: prepared.id, kind: 'open', prompt: englishPrompt(item).slice(0, WORKBOOK_LIMITS.maxPromptLength), assessmentGuide: guide.slice(0, WORKBOOK_LIMITS.maxGuidanceLength), criteria: englishCriteria(definition.kind, item) });
   });
   const tasks = new Map<string, Activity>();
   writing.forEach((prepared, index) => {

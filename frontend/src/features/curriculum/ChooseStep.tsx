@@ -64,7 +64,9 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
   const chooseTopic = (next: CurriculumTopic) => {
     setTopicId(next.id);
-    studio.setSections(suggestedSectionPlan(periodsPerOutcome(next)));
+    const plan = suggestedSectionPlan(periodsPerOutcome(next));
+    // English has no Situation of Integration yet: its C1–C4 rubric is not an English writing rubric.
+    studio.setSections(next.subject === 'English' ? { ...plan, integration: false } : plan);
     const first = available.find((objective) => objective.topicId === next.id);
     if (first) studio.chooseObjective(first.id);
   };
@@ -156,10 +158,10 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
             <CountField label="Short-response items" help="Exam-style questions with scores. No hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
             <CountField label="Extended-response items" help="One situation with linked parts (a), (b), (c)." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(extended) => setPlan({ extended })} />
           </div>
-          <label className="check-field">
+          {subject !== 'English' && <label className="check-field">
             <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
-            <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, marked out of 10 with criteria C1 to C4.</small></span>
-          </label>
+            <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, scored out of 10 with criteria C1 to C4.</small></span>
+          </label>}
           <div className="local-context">
             <label htmlFor="local-context" className="field-label">Make it local (optional)</label>
             <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"

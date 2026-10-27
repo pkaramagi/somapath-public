@@ -77,7 +77,7 @@ export const OpenQuestionSchema = z.strictObject({
   assessmentGuide: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxGuidanceLength),
   visual: OpenVisualSchema.optional(),
   /** Server-set scoring for this question (English items and writing rubrics); proposals, never official. */
-  criteria: z.array(z.strictObject({ marks: z.int().min(1).max(10), evidence: z.string().trim().min(1).max(300) })).min(1).max(6).optional(),
+  criteria: z.array(z.strictObject({ marks: z.int().min(1).max(10), evidence: z.string().trim().min(1).max(300) })).min(1).max(8).optional(),
 });
 
 export const QuestionSchema = z.discriminatedUnion('kind', [

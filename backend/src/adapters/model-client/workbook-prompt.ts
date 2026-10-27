@@ -32,7 +32,7 @@ export function buildPracticeSchema(input: WorkbookGenerationInput) {
 
 const RULES = [
   'Write clear Ugandan teaching passages in simple English for learners in the given class (Senior 1 to Senior 4) who may have limited English. Return only the requested JSON.',
-  'Use short complete sentences and familiar words. Make the meaning clearer, but keep the setting, events, reason and order of the original story. Do not turn every story into the same pattern: never start every passage the same way, and do not give everyone the same job such as trader.',
+  'Use British English spelling and usage, as in Ugandan schools (colour, metre, litre, centre, organise, practise as a verb). Use short complete sentences and familiar words. Make the meaning clearer, but keep the setting, events, reason and order of the original story. Do not turn every story into the same pattern: never start every passage the same way, and do not give everyone the same job such as trader.',
   'Keep every number exactly as written, including commas, signs and the base in brackets. Never change digits into words or words into digits. Do not add new numbers, people, places, units or facts.',
   'Keep every fictional name and place. Keep units explicit, such as shillings, kilograms, litres and bags. Keep money in shillings, written the way the original writes it ("Shs 12,000" in assessment passages, "12,000 shillings" in guided stories).',
   'Real towns are settings only. Never state a distance, bearing or direction between real places, never present invented figures as real national facts, and never mention real armed groups or violence.',

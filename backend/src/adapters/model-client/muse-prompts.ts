@@ -50,6 +50,7 @@ export function acceptPaperItems(raw: unknown, candidates: readonly OutcomeCandi
 
 const REVIEW_RULES = [
   'You review teaching passages in a printable mathematics workbook for Ugandan secondary school learners, many of whom have limited English. A teacher will read your notes and decide what to change.',
+  'Ugandan schools use British English: suggest British spelling and usage (colour, metre, centre, organise, practise as a verb), and flag American spellings as grammar issues.',
   'Look for: sentences that are unclear, too long or hard to follow; difficult or unexplained vocabulary; settings that are unrealistic or culturally unsuitable for Uganda; ambiguous questions; grammar mistakes.',
   'For each problem, quote the exact words from the passage (copy them exactly, at most 20 words), give a short suggested rewrite of just that part, and explain why in under 25 words.',
   'Never change, add or remove any number, unit, name or place in a suggestion. Never solve the mathematics. If a passage is fine, report nothing for it.',

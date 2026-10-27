@@ -31,29 +31,37 @@ export function englishGuide(item: PunctuationEntry | TransformEntry | FormatQue
 }
 
 export function englishCriteria(kind: EnglishDefinition['kind'], item: PunctuationEntry | TransformEntry | FormatQuestion) {
-  if (kind === 'punctuation') return [{ marks: 1, evidence: 'Capital letters and the end mark are correct.' }, { marks: 1, evidence: 'The marks inside the sentence are correct, as in the accepted answers.' }];
-  if ('structure' in item) return [{ marks: 1, evidence: `Uses “${item.structure}” correctly.` }, { marks: 1, evidence: 'Keeps the meaning of the source, with correct grammar, spelling and punctuation.' }];
+  // One score for a tightly controlled response, as in the NCDC S1–S2 sample items.
+  if (kind === 'punctuation') return [{ marks: 1, evidence: 'Every capital letter and punctuation mark is correct, as in the accepted answers.' }];
+  if ('structure' in item) return [{ marks: 1, evidence: `Uses “${item.structure}” correctly and keeps the meaning of the source, with correct grammar.` }];
   return [{ marks: 2, evidence: 'Gives the answer described in the guide. Accept other correct answers.' }];
 }
 
-/** The writing rubric: a proposal for teacher review, not an official marking scheme. */
+/**
+ * The writing rubric: a proposal for teacher review, not an official marking scheme. It uses the
+ * categories of the UNEB 2024 English sample scoring guide: format 3, content 3, then one score each
+ * for spelling, tense, punctuation, sentence construction and vocabulary or register.
+ */
 export function writingCriteria(kind: EnglishDefinition['kind']) {
   return [
-    { marks: 4, evidence: 'Task and content: answers the task and includes the points listed.' },
-    { marks: 3, evidence: 'Organisation: ideas are in a sensible order, in paragraphs, with linking words.' },
-    { marks: 3, evidence: kind === 'functional' ? 'Format and register: the correct layout (addresses, date, salutation, closing) and a polite, formal tone.' : 'Development and voice: ideas are developed with details and examples, in a clear voice.' },
-    { marks: 5, evidence: 'Language: clear sentences, correct grammar, spelling and punctuation, and suitable vocabulary.' },
+    { marks: 3, evidence: kind === 'functional' ? 'Format: the layout and parts the text type needs (for a letter: addresses, date, salutation, subject, closing).' : 'Form: a title and a clear beginning, middle and end, in paragraphs.' },
+    { marks: 3, evidence: 'Content: answers the task, includes the points listed and develops them with relevant detail.' },
+    { marks: 1, evidence: 'Spelling is mostly correct.' },
+    { marks: 1, evidence: 'Tenses are correct and consistent.' },
+    { marks: 1, evidence: 'Punctuation is mostly correct.' },
+    { marks: 1, evidence: 'Sentences are complete and well built.' },
+    { marks: 1, evidence: 'Vocabulary and register suit the audience and purpose.' },
   ];
 }
 
 export function writingPrompt(task: WritingTask): string {
-  return `${task.task} Include: ${task.requiredContent.map((point, index) => `(${String.fromCharCode(97 + index)}) ${point}`).join('; ')}. Write ${task.words[0]}–${task.words[1]} words.`;
+  return `${task.task} Include: ${task.requiredContent.map((point, index) => `(${String.fromCharCode(97 + index)}) ${point}`).join('; ')}. Write ${task.words[0]}–${task.words[1]} words. You may invent names and details.`;
 }
 
 function writingGuide(kind: EnglishDefinition['kind'], task: WritingTask): string {
   return [`Points to look for: ${task.requiredContent.join('; ')}.`, `Length: about ${task.words[0]}–${task.words[1]} words.`,
     ...writingCriteria(kind).map((criterion) => `${criterion.marks}: ${criterion.evidence}`),
-    'Scores are a proposal for teacher review, not an official marking scheme. Credit any relevant, well-written response.'].join('\n');
+    'The categories follow the UNEB 2024 English sample scoring guide; this allocation is a SomaPath proposal, not an official marking scheme. The word range is a SomaPath suggestion. Credit any relevant, well-written response, including one with invented details.'].join('\n');
 }
 
 /** Distinct items without replacement, in a reproducible order. */
