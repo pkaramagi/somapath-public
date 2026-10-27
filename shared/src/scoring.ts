@@ -58,10 +58,15 @@ export function scoreText(value: number): string {
 /** A part that asks for a decision or advice: either choice earns the score when its reason follows from correct figures. */
 const DECISION = /\b(?:advise|decide|should|justify|recommend|is (?:it|this|that) (?:enough|possible|fair|better|correct)|which (?:option|offer|plan|choice|shop))\b/i;
 
+/** A part that asks for a decision or advice, as the last part of most UNEB items does. */
+export function isDecisionPart(question: Pick<Question, 'prompt'>): boolean {
+  return DECISION.test(question.prompt);
+}
+
 /** The standard notes regional scoring guides print beside a part. */
 export function scoringNotes(question: Question, section: Section): string[] {
   if (section !== 'short' && section !== 'extended') return [];
-  return ['Accept any other correct method.', ...(DECISION.test(question.prompt) ? ['Accept either decision when the reason follows from correct figures.'] : [])];
+  return ['Accept any other correct method.', ...(isDecisionPart(question) ? ['Accept either decision when the reason follows from correct figures.'] : [])];
 }
 
 export function scoringText(question: Question, section: Section): string {
