@@ -54,7 +54,7 @@ function PreparedLabel() {
   return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
-function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string }) {
+function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string; english: boolean }) {
   const marks = questionMarks(question, activity.section);
   const label = questionLabel(activity.section, index);
   return <li className="question" id={question.id}>
@@ -68,7 +68,7 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
       <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
       {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
       <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
+      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
     </div>
   </li>;
 }
@@ -183,7 +183,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
+          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay english={workbook.objectiveId.startsWith('UG-LS-ENG-')} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 

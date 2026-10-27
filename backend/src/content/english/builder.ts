@@ -10,8 +10,8 @@ import { ENGLISH_BANK } from './bank.ts';
  */
 
 export const ENGLISH_INSTRUCTIONS = {
-  guided: 'Read each example and the hint. Then do the task. Check your answer against the hint.',
-  short: 'Answer all the questions in this section.',
+  guided: 'Read each example and the hint. Then do the task. Write each answer as a full sentence, with correct punctuation.',
+  short: 'Answer all the questions in this section. Write each answer as a full, correctly punctuated sentence. A short or unfinished sentence scores nothing.',
   extended: 'Read the situation carefully. Plan your writing, then write your answer. Check your spelling and punctuation.',
   integration: 'Read the scenario, the support and the resources. Then carry out the task. Your teacher will assess your work using the criteria for this task.',
 } as const;
@@ -37,9 +37,10 @@ export function passageGuide(question: PassageQuestion): string {
 
 /** Scores for a passage question: one for a fact or a meaning; two for an inference or opinion with its support. */
 export function passageCriteria(question: PassageQuestion) {
-  if (question.type === 'inference') return [{ marks: 1, evidence: 'A sensible inference.' }, { marks: 1, evidence: 'Supported by details from the passage.' }];
-  if (question.type === 'opinion') return [{ marks: 1, evidence: 'A clear opinion that answers the question.' }, { marks: 1, evidence: 'A reason linked to the passage.' }];
-  return [{ marks: 1, evidence: question.type === 'vocabulary' ? 'A meaning that fits the word in this passage.' : 'The correct detail from the passage.' }];
+  // A short or unfinished sentence scores nothing, as in Ugandan marking.
+  if (question.type === 'inference') return [{ marks: 1, evidence: 'A sensible inference, in a full, correctly punctuated sentence.' }, { marks: 1, evidence: 'Supported by details from the passage.' }];
+  if (question.type === 'opinion') return [{ marks: 1, evidence: 'A clear opinion that answers the question, in a full, correctly punctuated sentence.' }, { marks: 1, evidence: 'A reason linked to the passage.' }];
+  return [{ marks: 1, evidence: `${question.type === 'vocabulary' ? 'A meaning that fits the word in this passage' : 'The correct detail from the passage'}, in a full, correctly punctuated sentence. A short or unfinished sentence scores 0.` }];
 }
 
 export function englishGuide(item: ShortItem): string {
@@ -104,7 +105,7 @@ export function writingActivity(kind: EnglishDefinition['kind'], task: WritingTa
 export function readingActivity(reading: ReadingPassage, id: string): Activity {
   // A passage that repeats its title as the first line shows the title once.
   const text = reading.passage.trim().startsWith(reading.title.trim()) ? reading.passage.trim().slice(reading.title.trim().length).trim() : reading.passage;
-  return { id, section: 'extended', title: reading.title, instructions: 'Read the passage carefully, then answer the questions that follow in full sentences.',
+  return { id, section: 'extended', title: reading.title, instructions: 'Read the passage carefully, then answer the questions that follow. Write each answer as a full, correctly punctuated sentence. A short or unfinished sentence scores nothing.',
     situation: 'Read the passage below and answer the questions that follow.', passage: { title: reading.title, text },
     questions: reading.questions.map((question, index) => ({ id: `${id}-${String.fromCharCode(97 + index)}`, kind: 'open', prompt: question.question,
       assessmentGuide: passageGuide(question), criteria: passageCriteria(question) })) };

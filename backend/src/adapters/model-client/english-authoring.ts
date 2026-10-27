@@ -80,6 +80,7 @@ export function buildEnglishMessages(input: WorkbookGenerationInput) {
     KIND_RULES[definition.kind],
     extendedRule(definition, writing.length),
     'Nothing unsafe or unsuitable for a school: no violence, crime, alcohol, romance or real people, brands or organisations. Use gender-neutral job titles (head teacher, chairperson). Never copy text from books, papers or the internet; invent any facts and figures and do not present them as real statistics.',
+    'Every proposed answer must be a full sentence: a capital letter at the start, a full stop or question mark at the end, a subject and a verb, correct grammar and punctuation. Never a word, a phrase or an unfinished sentence (write "Every rider must have a helmet and water.", not "A helmet and water."). The studio refuses fragments.',
     'Keep the item IDs exactly as given, in the same order.',
     'teacherContext, when given, describes where the learners live; set items in that world where it fits.',
   ];

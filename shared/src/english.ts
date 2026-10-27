@@ -71,6 +71,8 @@ export function punctuationProblem(source: string, answers: readonly string[]): 
     if (wordsOf(answer).join(' ') !== words) return 'an answer changes, adds or removes words';
     if (!/[.?!]["”']?$/.test(answer.trim())) return 'an answer does not end with a full stop, question mark or exclamation mark';
     if (!/^["“]?[A-Z]/.test(answer.trim())) return 'an answer does not start with a capital letter';
+    const sentence = sentenceProblem(answer);
+    if (sentence) return sentence;
   }
   if (new Set(answers.map((answer) => answer.trim())).size !== answers.length) return 'two answers are the same';
   return null;
@@ -92,6 +94,8 @@ export function transformProblem(sources: readonly string[], structure: string, 
     const kept = contentWords(answer);
     if (ideas.length && ideas.filter((word) => kept.includes(word)).length / ideas.length < 0.6) return 'an answer drops the ideas of the source sentences';
     if (sources.some((source) => wordsOf(source).join(' ') === wordsOf(answer).join(' '))) return 'an answer only repeats a source sentence';
+    const sentence = sentenceProblem(answer);
+    if (sentence) return sentence;
   }
   if (new Set(answers.map((answer) => answer.trim())).size !== answers.length) return 'two answers are the same';
   return null;
@@ -109,6 +113,30 @@ export function writingProblem(className: EnglishDefinition['className'], task: 
   if (task.requiredContent.length < 2 || task.requiredContent.length > 6) return 'a writing task needs two to six points to include';
   if (wordsOf(task.situation).length < 20) return 'the situation is too short to write from';
   return commonProblems(task.situation, task.task, ...task.requiredContent);
+}
+
+/* ---------- full sentences ---------- */
+
+// A sentence may end with a preposition ("nothing to be proud of."), but not with a conjunction or an article.
+const ENDS_UNFINISHED = /\b(and|but|or|because|the|a|an|whose|than)\s*[.?!]["”’']?$/i;
+/** A small set of verbs and verb endings; a sentence with none of them is almost always a fragment ("At Lira market."). */
+const VERB = /\b(am|is|are|was|were|be|been|being|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|let|let's|said|told|asked|went|came|got|made|took|gave|saw|knew|thought|felt|left|kept|met|paid|sold|bought|brought|taught|caught|found|put|set|ran|sat|stood|wrote|read|spoke|ate|drank|grew|began|became|won|lost|built|sent|spent|meant|heard|held)\b|\b\w{2,}(ed|es|s|ing)\b/i;
+
+/**
+ * A full English sentence: a capital letter at the start, a full stop, question mark or exclamation
+ * mark at the end, at least four words, a verb, no unfinished ending and closed quotation marks.
+ * Ugandan marking treats a short or unfinished sentence as wrong, so every proposed answer must pass.
+ */
+export function sentenceProblem(text: string): string | null {
+  const sentence = text.trim();
+  if (!/^["“‘']?[A-Z0-9]/.test(sentence)) return 'an answer does not start with a capital letter';
+  if (!/[.?!]["”’']?$/.test(sentence)) return 'an answer does not end with a full stop, question mark or exclamation mark';
+  if (wordCount(sentence) < 4) return 'an answer is too short to be a full sentence';
+  if (ENDS_UNFINISHED.test(sentence)) return 'an answer is an unfinished sentence';
+  if (!VERB.test(sentence)) return 'an answer has no verb, so it is not a full sentence';
+  const straight = (sentence.match(/"/g) ?? []).length;
+  if (straight % 2 !== 0 || (sentence.match(/“/g) ?? []).length !== (sentence.match(/”/g) ?? []).length) return 'an answer has unclosed quotation marks';
+  return null;
 }
 
 /* ---------- reading and summary ---------- */
@@ -148,7 +176,7 @@ export function passageQuestionProblem(passage: string, item: PassageQuestion): 
     if (answerWords.length && answerWords.filter((word) => passageWords.has(word)).length / answerWords.length < 0.5) return 'a literal answer is not found in the passage';
   }
   if (normaliseText(item.question).includes(normaliseText(item.answer))) return 'the question gives the answer away';
-  return commonProblems(item.question, item.answer);
+  return sentenceProblem(item.answer) ?? commonProblems(item.question, item.answer);
 }
 
 /** A full comprehension passage: realistic length, four to six distinct questions, literal and inference both asked. */
