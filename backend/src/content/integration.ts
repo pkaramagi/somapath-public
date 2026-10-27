@@ -4,6 +4,7 @@ import type { Build, IntegrationItem } from './types.ts';
 import { S2_INTEGRATION } from './s2-integration.ts';
 import { s3xAlgebraIntegration } from './topics/s3x-algebra.ts';
 import { s34xMixedIntegration } from './topics/s34x-mixed.ts';
+import { s3bSkillIntegration, s3bTopicIntegration } from './topics/s3b-business.ts';
 import type { S2TopicKey } from './s2-notes.ts';
 
 /**
@@ -25,7 +26,7 @@ function indicators(resources: string[]): IntegrationItem['indicators'] {
 
 type Builder = (build: Build) => IntegrationItem;
 /** Topics with several skills get one scenario per skill, so each scenario serves its outcome. */
-type IntegrationKey = TopicId | 'number-words' | 'number-sets' | 'number-kinds' | 'factors' | 'divisibility' | 'fraction-percent' | 'percentage-amount' | 'simple-interest';
+type IntegrationKey = TopicId | 'number-words' | 'number-sets' | 'number-kinds' | 'factors' | 'divisibility' | 'fraction-percent' | 'percentage-amount' | 'simple-interest' | keyof typeof s3bSkillIntegration;
 
 function integrationKey(build: Build): IntegrationKey {
   switch (build.definition.skill) {
@@ -35,11 +36,13 @@ function integrationKey(build: Build): IntegrationKey {
     case 'divisibility': return 'divisibility';
     case 'fraction-percent': return 'fraction-percent';
     case 'percentage-amount': return 'percentage-amount';
+    case 'percent-change': case 'depreciation': case 'hire-purchase': case 'income-tax': return build.definition.skill;
     default: return build.objectiveId.endsWith('BUS-C') ? 'simple-interest' : build.definition.topicId;
   }
 }
 
 const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
+  ...s3bSkillIntegration,
   'number-words': (build) => {
     const place = build.cast.place(); const officer = build.cast.person();
     const items = ['road repairs', 'a new classroom block', 'clean water', 'health workers'];
@@ -144,7 +147,7 @@ const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
   },
 };
 
-const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraIntegration | keyof typeof s34xMixedIntegration>, Builder> = {
+const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraIntegration | keyof typeof s34xMixedIntegration | keyof typeof s3bTopicIntegration>, Builder> = {
   'number-bases': (build) => {
     const place = build.cast.place(); const officer = build.cast.person();
     const sizes = Array.from({ length: 6 }, () => build.rng.int(3, 12));
@@ -323,7 +326,7 @@ const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraI
   },
 };
 
-const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION, ...s3xAlgebraIntegration, ...s34xMixedIntegration };
+const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION, ...s3xAlgebraIntegration, ...s34xMixedIntegration, ...s3bTopicIntegration };
 
 export function buildIntegration(build: Build): IntegrationItem {
   const key = integrationKey(build);

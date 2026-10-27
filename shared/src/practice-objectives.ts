@@ -5,7 +5,8 @@ import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 /** Content routing keys only. Source titles, themes, terms and competencies come from the catalogue. */
 export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time',
   'mappings', 'vectors', 'graphs', 'indices', 'inequalities', 'quadratics', 'similarity', 'circles', 'rotation', 'length-area', 'solids', 'surds', 'sets',
-  'straight-lines', 'business-3', 'matrices', 'simultaneous', 'probability', 'composite-functions', 'three-d'] as const;
+  'straight-lines', 'business-3', 'matrices', 'simultaneous', 'probability', 'composite-functions', 'three-d',
+  'ratio'] as const;
 export type TopicId = typeof PRACTICE_TOPIC_KEYS[number];
 export interface PracticeDefinition { kind: QuestionKind; label: string; topicId: TopicId; skill: MathTask['skill'] | null }
 function define<K extends QuestionKind>(kind: K, label: string, topicId: TopicId, skill: MathTask['skill'] | null = null) {
@@ -68,6 +69,11 @@ export const PRACTICE_DEFINITIONS = {
   'UG-LS-MATH-2019-S3-T1-SLINE-E': define('math-task', 'Parallel and perpendicular lines', 'straight-lines', 'line-through'),
   'UG-LS-MATH-2019-S3-T2-BUS3-B': define('math-task', 'Calculate compound interest', 'business-3', 'compound-interest'),
   'UG-LS-MATH-2019-S3-T2-BUS3-D': define('math-task', 'Convert currencies', 'business-3', 'currency'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-A': define('math-task', 'Use a multiplier for percentage change', 'business-3', 'percent-change'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-C': define('math-task', 'Calculate depreciation and appreciation', 'business-3', 'depreciation'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-E': define('math-task', 'Calculate hire purchase', 'business-3', 'hire-purchase'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-G': define('math-task', 'Calculate income tax from tax bands', 'business-3', 'income-tax'),
+  'UG-LS-MATH-2019-S3-T2-RATIO-B': define('math-task', 'Use direct and inverse proportion', 'ratio', 'proportion'),
   'UG-LS-MATH-2019-S3-T2-MAT-C': define('math-task', 'Find the determinant of a matrix', 'matrices', 'matrix-2x2'),
   'UG-LS-MATH-2019-S3-T2-MAT-D': define('math-task', 'Find the inverse of a matrix', 'matrices', 'matrix-2x2'),
   'UG-LS-MATH-2019-S3-T3-SIMEQ-A': define('math-task', 'Solve simultaneous equations by substitution', 'simultaneous', 'simultaneous'),
