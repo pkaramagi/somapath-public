@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
 import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
+import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_RETRY_WAIT_MS = 10_000;
@@ -54,6 +55,11 @@ async function readCompletion(response: Response): Promise<unknown> {
   catch { throw new ModelClientError('malformed', 'Meta returned invalid JSON.'); }
 }
 
+interface JsonRequest {
+  messages: unknown[]; schemaName: string; schema: z.ZodType; maxTokens: number;
+  reasoning?: string; signal?: AbortSignal | undefined;
+}
+
 /** Native fetch keeps the vendor transport small; schema and maths checks stay independent. */
 export function createMetaModelClient(config: Config['model'], overrides: Partial<Transport> = {}): ModelClient {
   if (!config.apiKey) throw new ModelClientError('auth', 'Meta requires a server API key.');
@@ -61,58 +67,76 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
     fetch: overrides.fetch ?? globalThis.fetch,
     wait: overrides.wait ?? (async (milliseconds, signal) => { await delay(milliseconds, undefined, { signal }); }),
   };
+
+  /** One bounded, non-streaming structured request. Returns the parsed JSON content, still untrusted. */
+  async function completeJson(request: JsonRequest): Promise<{ raw: unknown; durationMs: number }> {
+    const started = Date.now();
+    const timeout = AbortSignal.timeout(config.timeoutMs);
+    const signal = request.signal ? AbortSignal.any([timeout, request.signal]) : timeout;
+    const body = JSON.stringify({
+      model: config.modelId, messages: request.messages, stream: false,
+      reasoning_effort: request.reasoning ?? config.reasoningEffort,
+      max_completion_tokens: Math.min(config.maxOutputTokens, request.maxTokens),
+      response_format: { type: 'json_schema', json_schema: { name: request.schemaName, schema: z.toJSONSchema(request.schema, { target: 'draft-7' }) } },
+    });
+    try {
+      for (let attempt = 0; ; attempt++) {
+        signal.throwIfAborted();
+        const response = await transport.fetch(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
+          method: 'POST', redirect: 'error', signal,
+          headers: { authorization: `Bearer ${config.apiKey}`, 'content-type': 'application/json' }, body,
+        });
+        if (!response.ok) {
+          const failure = httpFailure(response);
+          await response.body?.cancel();
+          const transient = [429, 500, 502, 503].includes(response.status);
+          const waitMs = failure.retryAfterSeconds !== undefined ? failure.retryAfterSeconds * 1000 : 500 * 2 ** attempt + Math.floor(Math.random() * 250);
+          if (!transient || attempt >= config.maxRetries || waitMs > MAX_RETRY_WAIT_MS || Date.now() + waitMs >= started + config.timeoutMs) throw failure;
+          await transport.wait(waitMs, signal);
+          continue;
+        }
+        const completion = CompletionSchema.safeParse(await readCompletion(response));
+        if (!completion.success) throw new ModelClientError('malformed', 'Meta returned an invalid completion.');
+        const choice = completion.data.choices[0];
+        if (!choice) throw new ModelClientError('malformed', 'Meta returned no completion.');
+        if (choice.message.refusal || choice.finish_reason === 'content_filter') throw new ModelClientError('refused', 'Meta declined the request.');
+        if (choice.finish_reason === 'length') throw new ModelClientError('truncated', 'Meta reached the output limit.');
+        if (choice.finish_reason !== 'stop' || !choice.message.content) throw new ModelClientError('malformed', 'Meta returned an incomplete answer.');
+        try { return { raw: JSON.parse(choice.message.content) as unknown, durationMs: Date.now() - started }; }
+        catch { throw new ModelClientError('malformed', 'Meta returned invalid practice JSON.'); }
+      }
+    } catch (error) {
+      if (request.signal?.aborted) throw request.signal.reason;
+      if (timeout.aborted) throw new ModelClientError('timeout', 'Meta exceeded the request deadline.');
+      if (error instanceof ModelClientError) throw error;
+      throw new ModelClientError('unavailable', 'Meta could not be reached.');
+    }
+  }
+  /** A reply that parses as JSON but breaks the contract is rejected whole, never repaired. */
+  const contract = <T>(accept: () => T): T => {
+    try { return accept(); }
+    catch (error) { if (error instanceof ModelClientError) throw error; throw new ModelClientError('malformed', 'Meta returned data that broke its contract.'); }
+  };
+
   return {
     provider: 'meta',
     async generateWorkbookDraft(input, options) {
       // Short-response items are fixed exam wording; with no passages there is nothing to reword.
       if (!passagesFor(input.preparedDraft).length) return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: 0 } };
-      const schema = buildPracticeSchema(input);
-      const started = Date.now();
-      const timeout = AbortSignal.timeout(config.timeoutMs);
-      const signal = options?.signal ? AbortSignal.any([timeout, options.signal]) : timeout;
-      const body = JSON.stringify({
-        model: config.modelId, messages: buildWorkbookMessages(input), stream: false,
-        reasoning_effort: config.reasoningEffort,
-        max_completion_tokens: Math.min(config.maxOutputTokens, 400 + passagesFor(input.preparedDraft).length * 450),
-        response_format: { type: 'json_schema', json_schema: {
-          name: 'workbook_practice', schema: z.toJSONSchema(schema, { target: 'draft-7' }),
-        } },
-      });
-      try {
-        for (let attempt = 0; ; attempt++) {
-          signal.throwIfAborted();
-          const response = await transport.fetch(`${config.baseUrl.replace(/\/$/, '')}/chat/completions`, {
-            method: 'POST', redirect: 'error', signal,
-            headers: { authorization: `Bearer ${config.apiKey}`, 'content-type': 'application/json' }, body,
-          });
-          if (!response.ok) {
-            const failure = httpFailure(response);
-            await response.body?.cancel();
-            const transient = [429, 500, 502, 503].includes(response.status);
-            const waitMs = failure.retryAfterSeconds !== undefined ? failure.retryAfterSeconds * 1000 : 500 * 2 ** attempt + Math.floor(Math.random() * 250);
-            if (!transient || attempt >= config.maxRetries || waitMs > MAX_RETRY_WAIT_MS || Date.now() + waitMs >= started + config.timeoutMs) throw failure;
-            await transport.wait(waitMs, signal);
-            continue;
-          }
-          const completion = CompletionSchema.safeParse(await readCompletion(response));
-          if (!completion.success) throw new ModelClientError('malformed', 'Meta returned an invalid completion.');
-          const choice = completion.data.choices[0];
-          if (!choice) throw new ModelClientError('malformed', 'Meta returned no completion.');
-          if (choice.message.refusal || choice.finish_reason === 'content_filter') throw new ModelClientError('refused', 'Meta declined the request.');
-          if (choice.finish_reason === 'length') throw new ModelClientError('truncated', 'Meta reached the output limit.');
-          if (choice.finish_reason !== 'stop' || !choice.message.content) throw new ModelClientError('malformed', 'Meta returned an incomplete answer.');
-          let raw: unknown;
-          try { raw = JSON.parse(choice.message.content) as unknown; }
-          catch { throw new ModelClientError('malformed', 'Meta returned invalid practice JSON.'); }
-          const { draft, kept } = applyPracticeWording(input, raw);
-          return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs: Date.now() - started, kept } };
-        }
-      } catch (error) {
-        if (options?.signal?.aborted) throw options.signal.reason;
-        if (timeout.aborted) throw new ModelClientError('timeout', 'Meta exceeded the request deadline.');
-        if (error instanceof ModelClientError) throw error;
-        throw new ModelClientError('unavailable', 'Meta could not be reached.');
-      }
+      const { raw, durationMs } = await completeJson({ messages: buildWorkbookMessages(input), schemaName: 'workbook_practice', schema: buildPracticeSchema(input),
+        maxTokens: 400 + passagesFor(input.preparedDraft).length * 450, signal: options?.signal });
+      const { draft, kept } = applyPracticeWording(input, raw);
+      return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs, kept } };
+    },
+    async analysePaper(input, options) {
+      const { raw, durationMs } = await completeJson({ messages: paperMessages(input), schemaName: 'paper_outcomes', schema: paperSchema(input.candidates),
+        maxTokens: 6000, reasoning: 'low', signal: options?.signal });
+      return { provider: 'meta', items: contract(() => acceptPaperItems(raw, input.candidates)), durationMs, demo: false };
+    },
+    async reviewWording(input, options) {
+      const { raw, durationMs } = await completeJson({ messages: reviewMessages(input), schemaName: 'wording_review', schema: reviewSchema,
+        maxTokens: 800 + input.passages.length * 350, reasoning: 'low', signal: options?.signal });
+      return { provider: 'meta', issues: contract(() => acceptReviewIssues(raw, input)), durationMs, demo: false };
     },
   };
 }

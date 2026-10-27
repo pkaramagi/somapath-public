@@ -246,4 +246,79 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
-export const s2AlgebraBuilder: TopicBuilder = { guided, extended };
+/** A second, clearly different scenario for each outcome that `extended` handles. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'mapping': {
+      if (build.objectiveId.endsWith('MAP-C')) {
+        const homes = relationPairs(build, [1, 6], [1, 9], true);
+        const sports = relationPairs(build, [1, 6], [1, 5], false);
+        const repeated = sports.find(([x], index) => sports.findIndex(([other]) => other === x) !== index)?.[0] ?? 0;
+        return { title: `Learners' records in ${place}`, facts: [...new Set([...homes.flat(), ...sports.flat()])],
+          situation: `${person.name}, a teacher at a school in ${place}, keeps two records for a group of learners, numbered 1 to 6. Relation H pairs each learner with the number of the district where the learner lives: ${pairsText(homes)}. Relation S pairs each learner with the number of a sport the learner plays: ${pairsText(sports)}.`,
+          parts: [
+            { body: task({ skill: 'mapping', pairs: homes, ask: 'function' }), prompt: 'Is relation H a function? Give a reason for your answer.' },
+            { body: task({ skill: 'mapping', pairs: sports, ask: 'function' }), prompt: 'Is relation S a function? Give a reason for your answer.' },
+            { body: open(`H is a function: each learner lives in exactly one district. S is not a function: learner ${repeated} is paired with two sports, because a learner can play more than one sport.\nAward marks for a reason about each relation that uses the real situation.`), prompt: 'Explain, using the situation, why one relation is a function and the other is not.' },
+          ] };
+      }
+      const pairs = relationPairs(build, [1, 7], [3, 25], true);
+      const busiest = pairs.reduce((best, pair) => (pair[1] > best[1] ? pair : best));
+      return { title: `Immunisation days in ${place}`, facts: pairs.flat(),
+        situation: `${person.name}, a nurse at a health centre in ${place}, records an immunisation week. Each pair shows (day number, number of babies immunised): ${pairsText(pairs)}.`,
+        parts: [
+          { body: task({ skill: 'mapping', pairs, ask: 'range' }), prompt: 'Write down the range of the relation.' },
+          { body: task({ skill: 'mapping', pairs, ask: 'domain' }), prompt: 'Write down the domain of the relation.' },
+          { body: open(`The largest member of the range is ${busiest[1]}, paired with day ${busiest[0]}, so day ${busiest[0]} was the busiest.\nAward marks for using the range and naming the matching day.`), prompt: 'On which day were the most babies immunised? Explain how the range helps you.' },
+        ] };
+    }
+    case 'table-of-values': {
+      const perDay = build.rng.int(2, 3); const days = build.rng.int(3, Math.floor(10 / perDay)); const full = perDay * days;
+      const value: Extract<MathTask, { skill: 'table-of-values' }> = { skill: 'table-of-values', gradient: -perDay, intercept: full, xs: Array.from({ length: days + 1 }, (_, x) => x) };
+      return { title: `A water tank in ${place}`, facts: [full, perDay],
+        situation: `A water tank at a boarding school in ${place} holds ${fmt(full * 100)} litres, which is ${full} hundred litres. ${person.name}, the school bursar, notes that ${fmt(perDay * 100)} litres (${perDay} hundred litres) are used each day and none is added. After x days, the water left in hundreds of litres is y = ${linearText(-perDay, full)}.`,
+        parts: [
+          { body: task(value), prompt: `Complete a table of values of y for x = ${value.xs.join(', ')}.` },
+          { body: open(`Plot the points (x, y) from part (a) and join them with a straight line that slopes down. A scale such as 2 cm to 1 day and 1 cm to 1 hundred litres works.\nAward marks for labelled axes, a suitable scale, correct points and a ruled line.`), prompt: 'Draw the graph of the water left against the number of days.' },
+          { body: open(`y = 0 when ${perDay}x = ${full}, so x = ${days}. The tank is empty after ${days} days, where the line meets the x-axis.\nAccept a value read from a correct graph.`), prompt: 'After how many days will the tank be empty? Explain how your graph shows this.' },
+        ] };
+    }
+    case 'linear-inequality': {
+      const weekly = build.rng.int(2, 6); const start = build.rng.int(5, 20); const weeks = build.rng.int(5, 12); const target = start + weekly * weeks;
+      const exact = ineq([weekly, start], [0, target], '≥');
+      return { title: `Saving for school fees in ${place}`, facts: [weekly * 1000, start * 1000, target * 1000],
+        situation: `${person.name} sells chapati in ${place} to raise money for school fees. ${capitalise(person.he)} has already saved ${fmt(start * 1000)} shillings and saves another ${fmt(weekly * 1000)} shillings every week. The fees are ${fmt(target * 1000)} shillings.`,
+        parts: [
+          { body: open(`${weekly}x + ${start} ≥ ${target} (in thousands of shillings), or ${fmt(weekly * 1000)}x + ${fmt(start * 1000)} ≥ ${fmt(target * 1000)}.\nAward marks for the savings expression and the sign "at least" (≥).`), prompt: 'Let x be the number of weeks. Write an inequality to show that the savings are enough for the fees.' },
+          { body: task(exact), prompt: `Solve the inequality ${weekly}x + ${start} ≥ ${target}, which uses thousands of shillings.` },
+          { body: open(`From part (b), x ≥ ${weeks}. The smallest number of weeks is ${weeks}. Savings then = ${fmt(start * 1000)} + ${fmt(weekly * 1000)} × ${weeks} = ${fmt(target * 1000)} shillings, exactly the fees.\nAward marks for a whole number of weeks and a check.`), prompt: `What is the smallest number of weeks ${person.name} must save? Check your answer.` },
+        ] };
+    }
+    case 'quadratic': {
+      const operation = quadraticOperation(build);
+      if (operation === 'expand') {
+        const p = build.rng.int(3, 9); const q = build.rng.int(1, p - 1); const x = build.rng.int(q + 5, q + 20);
+        return { title: `A tablecloth in ${place}`, facts: [p, q],
+          situation: `${person.name}, a tailor in ${place}, makes a rectangular tablecloth for a table that is x cm wide. The cloth is ${p} cm longer than x and ${q} cm shorter than x, so its sides are (x + ${p}) cm and (x − ${q}) cm.`,
+          parts: [
+            { body: task({ skill: 'quadratic', operation: 'expand', roots: [-p, q] }), prompt: `Expand (x + ${p})(x − ${q}) to find an expression for the area of the cloth.` },
+            { body: open(`Area = ${x * x} + ${p - q} × ${x} − ${p * q} = ${(x + p) * (x - q)} cm². Check: (${x} + ${p})(${x} − ${q}) = ${x + p} × ${x - q} = ${(x + p) * (x - q)} cm².\nAward marks for correct substitution and the unit.`), prompt: `Find the area of the cloth when x = ${x}. Check your answer using the brackets.` },
+            { body: open(`The cloth is (x + ${p}) − (x − ${q}) = ${p + q} cm longer than it is wide, whatever the value of x.\nAward marks for subtracting the expressions and a clear conclusion.`), prompt: 'How much longer than its width is the cloth? Explain why the answer does not depend on x.' },
+          ] };
+      }
+      const rows = build.rng.int(6, 20); const extra = build.rng.int(2, 8); const chairs = rows * (rows + extra);
+      const main = task({ skill: 'quadratic', operation, roots: [rows, -(rows + extra)] });
+      return { title: `Chairs in a hall in ${place}`, facts: [extra, chairs],
+        situation: `${person.name} arranges chairs in a school hall in ${place} for a prize-giving day. Each row has ${extra} more chairs than there are rows, and there are ${chairs} chairs in total.`,
+        parts: [
+          { body: open(`x rows of (x + ${extra}) chairs: x(x + ${extra}) = ${chairs}, so x^2 + ${extra}x − ${chairs} = 0.\nAward marks for the product and the equation set equal to zero.`), prompt: `Let the number of rows be x. Show that x^2 + ${extra}x − ${chairs} = 0.` },
+          { body: main, prompt: operation === 'factorise' ? `Factorise x^2 + ${extra}x − ${chairs}.` : `Solve the equation x^2 + ${extra}x − ${chairs} = 0.` },
+          { body: open(`x = ${rows} or x = −${rows + extra}. The number of rows cannot be negative, so there are ${rows} rows of ${rows + extra} chairs. Check: ${rows} × ${rows + extra} = ${chairs}.\nAward marks for rejecting the negative value with a reason and the check.`), prompt: 'How many rows are there, and how many chairs are in each row? Explain why one value of x is rejected.' },
+        ] };
+    }
+    default: throw new Error(`No Senior 2 algebra builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const s2AlgebraBuilder: TopicBuilder = { guided, extended, extendedAlt };

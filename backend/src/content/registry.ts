@@ -18,6 +18,10 @@ import { s2AlgebraBuilder } from './topics/s2-algebra.ts';
 import { s2NumberBuilder } from './topics/s2-number.ts';
 import { s2MeasuresBuilder } from './topics/s2-measures.ts';
 import { s2SetsBuilder } from './topics/s2-sets.ts';
+import { s2xAlgebraBuilder } from './topics/s2x-algebra.ts';
+import { s2xNumberBuilder } from './topics/s2x-number.ts';
+import { s2xGeometryBuilder } from './topics/s2x-geometry.ts';
+import { s2xSolidsSetsBuilder } from './topics/s2x-solids-sets.ts';
 import { buildLearningGuide } from './learning-guides.ts';
 import { buildIntegration } from './integration.ts';
 
@@ -30,7 +34,49 @@ export const SECTION_INSTRUCTIONS = {
   integration: 'Read the scenario, the support and the resources. Then carry out the task. Your teacher will assess your work using the criteria for this task.',
 } as const;
 
-function builderFor(definition: PracticeDefinition): TopicBuilder {
+/** Senior 2 outcomes whose builders live in their own files, by outcome code. */
+const OUTCOME_BUILDERS: Readonly<Record<string, TopicBuilder>> = {
+  'MAP-A': s2xAlgebraBuilder,
+  'VEC-A': s2xAlgebraBuilder,
+  'VEC-B': s2xAlgebraBuilder,
+  'VEC-C': s2xAlgebraBuilder,
+  'VEC-D': s2xAlgebraBuilder,
+  'GRAPH-B': s2xAlgebraBuilder,
+  'GRAPH-C': s2xAlgebraBuilder,
+  'GRAPH-D': s2xAlgebraBuilder,
+  'ALG2-A': s2xAlgebraBuilder,
+  'ALG2-C': s2xAlgebraBuilder,
+  'IND-A': s2xNumberBuilder,
+  'IND-C': s2xNumberBuilder,
+  'IND-E': s2xNumberBuilder,
+  'IND-G': s2xNumberBuilder,
+  'SURD-A': s2xNumberBuilder,
+  'INEQ-A': s2xNumberBuilder,
+  'INEQ-B': s2xNumberBuilder,
+  'INEQ-D': s2xNumberBuilder,
+  'INEQ-E': s2xNumberBuilder,
+  'SIM-A': s2xGeometryBuilder,
+  'SIM-C': s2xGeometryBuilder,
+  'SIM-D': s2xGeometryBuilder,
+  'CIRC-A': s2xGeometryBuilder,
+  'ROT-A': s2xGeometryBuilder,
+  'ROT-B': s2xGeometryBuilder,
+  'ROT-C': s2xGeometryBuilder,
+  'ROT-D': s2xGeometryBuilder,
+  'LA-A': s2xGeometryBuilder,
+  'LA-B': s2xGeometryBuilder,
+  'LA-D': s2xGeometryBuilder,
+  'NETS-A': s2xSolidsSetsBuilder,
+  'NETS-B': s2xSolidsSetsBuilder,
+  'NETS-C': s2xSolidsSetsBuilder,
+  'SET-A': s2xSolidsSetsBuilder,
+  'SET-B': s2xSolidsSetsBuilder,
+  'SET-D': s2xSolidsSetsBuilder,
+};
+
+function builderFor(definition: PracticeDefinition, objectiveId = ''): TopicBuilder {
+  const code = /-S2-T\d-(.+)$/.exec(objectiveId)?.[1];
+  if (code && OUTCOME_BUILDERS[code]) return OUTCOME_BUILDERS[code];
   if (definition.topicId === 'number-bases') return numberBasesBuilder;
   if (definition.kind === 'signed-integer' || definition.kind === 'integer-expression') return integersBuilder;
   switch (definition.topicId) {
@@ -108,12 +154,14 @@ const ASK = /\?$|^(?:find|write|solve|work out|calculate|simplify|express|list|h
 /**
  * Explanations are given once per draft. A sentence already said in the worked example or an
  * earlier story (word for word) is dropped from later stories, so definitions do not repeat.
+ * Sentences with a number are always kept: they may carry data the question needs (π = 3.142).
  */
 export function trimRepeatedSentences(stories: readonly string[]): string[] {
   const seen = new Set<string>();
+  const keep = (sentence: string) => /\d/.test(sentence) || (ASK.test(sentence) && !/to help you\.$/.test(sentence)) || !seen.has(sentence);
   return stories.map((story) => {
     const sentences = story.split(/(?<=[.?!])\s+(?=[A-Z(])/);
-    const kept = sentences.filter((sentence) => (ASK.test(sentence.trim()) && !/to help you.$/.test(sentence.trim())) || !seen.has(sentence.trim()));
+    const kept = sentences.filter((sentence) => keep(sentence.trim()));
     for (const sentence of sentences) seen.add(sentence.trim());
     return kept.join(' ');
   });
@@ -165,7 +213,7 @@ function integrationActivity(build: Build): Activity {
 export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
   const definition = practiceDefinition(context.objectiveId);
   if (!definition) throw new Error('No prepared practice for the selected outcome.');
-  const builder = builderFor(definition);
+  const builder = builderFor(definition, context.objectiveId);
   const rng = createRng(hashText(`${context.objectiveId}:${context.difficulty}`) ^ Math.imul(context.variation ?? 0, 2654435761));
   const build: Build = { objectiveId: context.objectiveId, definition, level: LEVELS[context.difficulty], rng, cast: createCast(rng), usedFrames: new Map() };
   const unique = createUniqueness();
@@ -182,9 +230,14 @@ export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
   return WorkbookDraftSchema.parse({ title: definition.label, guide: buildLearningGuide(context.objectiveId, definition, example, exampleItem.story), activities });
 }
 
-/** Names and places in each passage the model may reword. Every one must survive the rewording. */
-export function wordingPhrases(draft: WorkbookDraft): Readonly<Record<string, readonly string[]>> {
-  const phrases = (text: string) => [...UGANDA_PLACES, ...FICTIONAL_NAMES].filter((phrase) => new RegExp(`\\b${phrase}\\b`).test(text));
+/**
+ * Names and places in each passage the model may reword. Every one must survive the rewording.
+ * With a teacher's local context, towns are only settings, so Muse may move a story to the
+ * teacher's area; names, numbers and units stay locked.
+ */
+export function wordingPhrases(draft: WorkbookDraft, options: { keepPlaces?: boolean } = {}): Readonly<Record<string, readonly string[]>> {
+  const locked = options.keepPlaces === false ? FICTIONAL_NAMES : [...UGANDA_PLACES, ...FICTIONAL_NAMES];
+  const phrases = (text: string) => locked.filter((phrase) => new RegExp(`\\b${phrase}\\b`).test(text));
   return Object.fromEntries(draft.activities.flatMap((activity) => [
     ...(activity.situation ? [[activity.id, phrases(activity.situation)] as const] : []),
     ...activity.questions.map((question) => [question.id, phrases(question.prompt)] as const),

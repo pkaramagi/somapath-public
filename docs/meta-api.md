@@ -57,3 +57,15 @@ Routine tests use prepared plans and fake HTTP responses and never require the l
 To smoke-test live mode, start the API and frontend, confirm the live service status, choose one supported outcome, select one activity and generate once. Inspect the story, its units, the expression and both expected answers; preview the actual PDF. After human review, download the student workbook and answer key separately. Check that AI draft labels remain visible and practice answers stay out of the student file. Avoid automatic loops or a full outcome sweep against a paid account.
 
 Historical live verification used two small Working with Integers outcome-e requests under the earlier full-question protocol, taking roughly 8 and 10 seconds. That protocol asked the model to generate structured maths as well as wording. During the subsequent 14-topic expansion, no additional paid request was made, at the user's request. The new compact scenario protocol and its latency still need a live smoke check after expansion; no measured speedup is claimed. Temporary earlier artifacts stay under ignored `tmp/meta-review/`, and offline expansion PDFs under `tmp/s1-expansion-review/`; neither contains a key.
+
+## Live call log (approved budget: about 50 small calls during the hackathon week)
+
+| Date | Feature | Calls | Result |
+|---|---|---|---|
+| 2026-10-28 | Past paper → outcomes (`/api/papers/analyse`), NCDC S1/S2 sample items page 2 as a JPEG | 1 | HTTP 200 in 7.6 s. All three questions mapped correctly: abacus → S1 NB-001, arrow diagram → S2 MAP-A, domain and range → S2 MAP-B. |
+| 2026-10-28 | Review wording (`/api/workbooks/review`), 9 passages of a prepared S1 BUS-B draft | up to 3 | Two attempts were cut off when the watching dev server restarted mid-request (they may or may not have reached Meta); the third returned HTTP 200 in 15.4 s with four verified suggestions. One found a real content bug: a male character called "the matron" (fixed: gender-neutral roles only). |
+
+No key, page content or model text is written to logs; the server logs only counts and durations.
+| 2026-10-28 | Story rewording with a local context (prompt `workbook_sections_v9`), S1 BUS-B, 2 guided + 1 extended | 2 | Both HTTP 200 in about 6–7 s; every passage accepted (none kept prepared wording). First run kept the original towns (they were locked), which read oddly ("a shop in Entebbe near people who dig Irish potatoes"). With a local context, towns are now settings Muse may change; the second run set all three stories near Lake Bunyonyi in Kabale. This is also the first live check of the sections protocol since the redesign. |
+
+Running total: about 6 live calls.

@@ -3,6 +3,7 @@ import { practiceDefinition, sectionHeading, type CurriculumCatalogue } from '@s
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
 import { TeachingNotes } from './TeachingNotes.tsx';
+import { WordingReview } from './WordingReview.tsx';
 import type { Studio } from './useWorkbookStudio.ts';
 
 export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void }) {
@@ -36,6 +37,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
             return <li key={activity.id}><a href={`#${activity.id}`}>{sectionHeading(workbook.activities, activity.id)}</a>{count > 0 && <span className="issue-count"> ({count} to fix)</span>}</li>;
           })}</ul>
         </nav>
+        <WordingReview workbook={workbook} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
         <p className="field-help">{practiceDefinition(workbook.objectiveId)?.label} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
       </aside>
 

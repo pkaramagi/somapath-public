@@ -9,6 +9,7 @@ import { fixtureCatalogue, makeWorkbook } from './features/workbook/workbook-fix
 vi.mock('./lib/api/index.ts', async (importOriginal) => ({
   ...await importOriginal<typeof import('./lib/api/index.ts')>(),
   getHealth: vi.fn(), listObjectives: vi.fn(), generateDraft: vi.fn(), exportPdf: vi.fn(), previewPdf: vi.fn(), downloadBlob: vi.fn(),
+  analysePaper: vi.fn(), reviewWording: vi.fn(),
 }));
 const generated = (workbook = makeWorkbook()) => ({ workbook, validation: { issues: [] }, generation: { provider: workbook.provider, model: 'demo', durationMs: 0, promptVersion: 'test' } });
 
@@ -183,5 +184,36 @@ describe('Export step', () => {
     fireEvent.click(key as HTMLButtonElement);
     expect(await screen.findByText('Answer key downloaded.')).toBeTruthy();
     expect(vi.mocked(api.exportPdf).mock.calls.map((call) => call[1])).toEqual(['student', 'answer-key']);
+  });
+});
+
+describe('Muse features', () => {
+  it('reads a past paper page and opens the matching outcome for practice', async () => {
+    vi.mocked(api.analysePaper).mockResolvedValue({ provider: 'meta', demo: false, durationMs: 1200, items: [
+      { label: '3(b)', summary: 'Change a base-five count to base ten.', outcomeId: 'UG-LS-MATH-2019-S1-T1-NB-002', confidence: 'high', reason: 'A base conversion.' },
+      { label: '4', summary: 'Find the volume of a cone.', outcomeId: null, confidence: 'low', reason: 'No outcome with practice covers cones.' },
+    ] });
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getByText('Start from a past paper'));
+    const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
+    expect(await screen.findByText(/Change a base-five count to base ten/)).toBeTruthy();
+    expect(screen.getByText(/No matching outcome with practice ready yet/)).toBeTruthy();
+    expect(vi.mocked(api.analysePaper).mock.calls[0]?.[0]).toMatchObject({ file: { name: 'mock-exam.jpg', mediaType: 'image/jpeg' } });
+    fireEvent.click(screen.getByRole('button', { name: 'Practise this outcome' }));
+    expect((screen.getByRole('radio', { name: /Convert between bases/ }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('shows wording suggestions and applies one only when the teacher chooses', async () => {
+    vi.mocked(api.reviewWording).mockResolvedValue({ provider: 'meta', demo: false, durationMs: 900, issues: [
+      { passageId: 'guided::guided-q1', type: 'unclear', quote: 'counts 33 (base 5) bags of coffee', suggestion: 'records 33 (base 5) bags of coffee at the store', explanation: 'Says where the count happens.' },
+    ] });
+    await openDraft();
+    fireEvent.click(screen.getByRole('button', { name: 'Check wording with Muse' }));
+    expect(await screen.findByText('Says where the count happens.')).toBeTruthy();
+    expect(card('guided').textContent).toContain('counts 33 (base 5) bags of coffee');
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() => expect(card('guided').textContent).toContain('records 33 (base 5) bags of coffee at the store'));
   });
 });

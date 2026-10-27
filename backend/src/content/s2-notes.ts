@@ -1,4 +1,4 @@
-import type { S2Task } from '@somapath/shared';
+import type { S2BTask, S2Task } from '@somapath/shared';
 import type { SkillNote, TopicNote } from './topic-notes.ts';
 
 /**
@@ -216,3 +216,32 @@ export function s2SkillNoteKey(objectiveId: string, skill: string): string | nul
   if (skill === 'solid') return objectiveId.endsWith('NETS-F') ? 'solid-volume' : 'solid-area';
   return null;
 }
+
+export const S2B_EXPLANATIONS: Record<S2BTask['skill'], string> = {
+  vector: 'A vector describes a movement with a size and a direction. A column vector (3 over −2) means 3 units across to the right and 2 units down. A translation slides every point by the same vector: add the top number to x and the bottom number to y. The vector from A to B is B minus A.',
+  'quantity-type': 'A scalar has size only, such as a mass of 5 kg or a time of 10 minutes. A vector has size and direction, such as a velocity of 60 km/h towards Gulu or a force pushing down. Ask: does the direction matter? If yes, it is a vector.',
+  'relation-pairs': 'A relation links members of one set (the domain) with members of another (the codomain) by a rule, such as "is a factor of". An arrow diagram draws an arrow for each linked pair. The same links can be written as ordered pairs (x, y).',
+  collinear: 'Points are collinear when they lie on one straight line. Between any two points on a straight line the gradient (change in y ÷ change in x) is the same. If the gradients differ, the points do not lie on one line.',
+  'graph-scale': 'A scale tells how much each centimetre on an axis stands for. Divide the largest value by the length of the axis, then choose an easy step such as 1, 2, 5, 10, 20, 25 or 50 that is at least that big. A good scale uses most of the graph paper.',
+  'travel-graph': 'A distance–time graph shows a journey. A sloping line means moving; a flat line means resting. Speed = distance ÷ time; change minutes to hours by dividing by 60. Average speed = total distance ÷ total time, including rests.',
+  estimate: 'An estimate is a quick, rough answer. Round each number to 1 significant figure, then calculate. Estimates help you check that an exact answer is sensible.',
+  'index-form': 'Index form writes repeated multiplication shortly: 2 × 2 × 2 = 2^3. The base is the number being multiplied (2) and the index or power tells how many times (3). Group equal factors and count them.',
+  'power-root': 'Squaring multiplies a number by itself: 7^2 = 49. Cubing multiplies it three times: 4^3 = 64. A square root undoes squaring, √49 = 7, and a cube root undoes cubing. A calculator has keys for these, but knowing small squares and cubes helps you check.',
+  'inequality-words': 'Inequality symbols compare amounts: < less than, > greater than, ≤ less than or equal to, ≥ greater than or equal to. "At least" means ≥ and "at most" means ≤. "More than" and "less than" do not include the number itself.',
+  'number-line': 'On a number line, an open circle means the end number is not included (< or >) and a filled circle means it is included (≤ or ≥). An arrow shows that the values continue in that direction. A line between two circles shows values between two numbers.',
+  region: 'A straight line splits a graph into two regions. An inequality such as y > 2x + 1 describes one side. A broken line means the line itself is not included; a solid line means it is. Test a point by substituting its coordinates.',
+  'similar-check': 'Two triangles are similar when they have the same shape: every pair of corresponding sides is in the same ratio. Match the sides from shortest to longest and divide each pair. If all the ratios are equal, the triangles are similar.',
+  enlargement: 'An enlargement changes the size of a shape from a fixed centre. Every distance from the centre is multiplied by the scale factor k. If k is bigger than 1 the image is bigger; if k is negative the image is on the other side of the centre and upside down.',
+  'circle-part': 'The parts of a circle have names: the centre, the radius (centre to edge), the diameter (across through the centre), the circumference (the distance around), a chord, an arc, a sector (like a slice of cake), a segment and a tangent (touching at one point).',
+  'rotational-symmetry': 'A shape has rotational symmetry when it looks the same after a turn of less than a full turn. The order is the number of times it looks the same in one complete turn. A regular polygon has order equal to its number of sides.',
+  turn: 'A clockwise turn goes the same way as the hands of a clock; anticlockwise goes the other way. On a compass, each 45° turn moves one step between N, NE, E, SE, S, SW, W and NW. A quarter turn is 90°, a half turn 180°.',
+  'rotation-property': 'A rotation turns a shape about a centre. It keeps lengths, angles and shape the same, so the image is congruent to the object, and every point stays the same distance from the centre. Comparing a point with its image shows the angle and direction of the turn.',
+  perimeter: 'Perimeter is the distance all the way around a shape. Add the lengths of all the sides. For a rectangle, perimeter = 2 × (length + width). Give the answer in length units such as m or cm.',
+  'right-angle-check': 'Pythagoras’ theorem says that in a right-angled triangle the square of the longest side equals the sum of the squares of the other two. It also works backwards: if c^2 = a^2 + b^2 for the longest side c, the triangle has a right angle.',
+  area: 'Area is the space inside a flat shape, measured in square units. Area of a rectangle = length × width. A triangle is half of a rectangle, so its area = ½ × base × height. Split a combined shape into simple parts and add their areas.',
+  'solid-property': 'A solid has faces (flat or curved surfaces), edges (where faces meet) and vertices (corners). A net is the flat shape that folds up to make the solid. For solids with flat faces, faces + vertices − edges = 2.',
+  'unit-choice': 'Choose a unit that gives a sensible number. Long distances use kilometres, rooms use metres, small objects use centimetres or millimetres. Heavy loads use tonnes, people and sacks use kilograms, small items use grams. Large capacities use litres; doses use millilitres.',
+  'set-list': 'A set can be described by a rule, such as A = {x: 3 < x ≤ 9, x is odd}. "<" leaves out the end number and "≤" includes it. List every member that fits the rule, inside braces, each one once.',
+  'set-operation': 'A ∪ B (union) holds members in A or B or both. A ∩ B (intersection) holds members in both. A′ (complement) holds members of U that are not in A. Two sets with no common members are disjoint; the empty set is { }.',
+  'venn-region': 'A two-set Venn diagram has four regions: A only, A ∩ B, B only and outside both. Each set expression is made of some of these regions. Shade the regions that belong to the expression.',
+};

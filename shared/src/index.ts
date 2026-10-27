@@ -8,6 +8,8 @@ export * from './integers.ts';
 export * from './practice-objectives.ts';
 export * from './math-tasks.ts';
 export * from './s2-tasks.ts';
+export * from './s2b-tasks.ts';
+export * from './muse.ts';
 export * from './math-diagrams.ts';
 export * from './math-notation.ts';
 export * from './business-case.ts';

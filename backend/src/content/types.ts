@@ -9,6 +9,8 @@ export interface PracticeContext {
   sections: SectionPlan; difficulty: Difficulty; language: Language; promptVersion: string;
   variation?: number;
   curriculumContext?: { term: number | null; theme: string | null; competency: string | null };
+  /** The teacher's one-line description of the learners' surroundings (AI mode only). */
+  localContext?: string;
 }
 
 type Distribute<T> = T extends Question ? Omit<T, 'id' | 'prompt' | 'expectedAnswer'> : never;

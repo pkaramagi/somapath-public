@@ -1,5 +1,9 @@
 import type { PracticeDefinition, TopicId } from '@somapath/shared';
 import { S2_SKILL_NOTES, S2_TOPIC_NOTES, s2SkillNoteKey, type S2TopicKey } from './s2-notes.ts';
+import { s2xAlgebraNotes } from './topics/s2x-algebra.ts';
+import { s2xNumberNotes } from './topics/s2x-number.ts';
+import { s2xGeometryNotes } from './topics/s2x-geometry.ts';
+import { s2xSolidsSetsNotes } from './topics/s2x-solids-sets.ts';
 
 /**
  * Topic explanations, structured as the NCDC textbook specification asks for each chapter:
@@ -396,6 +400,11 @@ export function skillNoteKey(objectiveId: string, definition: PracticeDefinition
   return definition.skill;
 }
 
+/** Notes written per outcome for the later Senior 2 outcomes, by outcome code such as 'VEC-A'. */
+const OUTCOME_NOTES: Readonly<Record<string, SkillNote>> = { ...s2xAlgebraNotes, ...s2xNumberNotes, ...s2xGeometryNotes, ...s2xSolidsSetsNotes };
+
 export function skillNote(objectiveId: string, definition: PracticeDefinition): SkillNote | undefined {
+  const code = /-S2-T\d-(.+)$/.exec(objectiveId)?.[1];
+  if (code && OUTCOME_NOTES[code]) return OUTCOME_NOTES[code];
   return SKILL_NOTES[skillNoteKey(objectiveId, definition)];
 }

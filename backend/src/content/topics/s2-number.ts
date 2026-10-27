@@ -230,4 +230,69 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
-export const s2NumberBuilder: TopicBuilder = { guided, extended };
+/** A second, different situation for each outcome, used for the second extended item. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'rounding': {
+      const litres = build.rng.int(120_000, 190_000); const takings = litres * build.rng.int(4_850, 5_150) + build.rng.int(1, 999);
+      const first = checked((): Rounding => ({ skill: 'rounding', value: String(litres), places: 2, mode: 'significant-figures' }));
+      const second = checked((): Rounding => ({ skill: 'rounding', value: String(takings), places: 3, mode: 'significant-figures' }));
+      const third = checked((): Rounding => ({ skill: 'rounding', value: String(litres), places: 3, mode: 'significant-figures' }));
+      const rough = Number(answerOf(second)) / Number(answerOf(first));
+      return { title: `A fuel station's month in ${place}`, facts: [litres, takings],
+        situation: `${person.name} manages a fuel station in ${place}. Last month the station sold ${fmt(litres)} litres of fuel and took ${fmt(takings)} shillings.`,
+        parts: [
+          { body: task(first), prompt: 'Write the number of litres sold correct to 2 significant figures.' },
+          { body: task(third), prompt: 'Write the number of litres sold correct to 3 significant figures.' },
+          { body: task(second), prompt: 'Write the money taken correct to 3 significant figures.' },
+          { body: open(`Using the rounded values: ${fmt(Number(answerOf(second)))} ÷ ${fmt(Number(answerOf(first)))} ≈ ${fmt(Math.round(rough))} shillings per litre. Exact: ${fmt(takings)} ÷ ${fmt(litres)} ≈ ${fmt(Math.round(takings / litres))} shillings per litre.\nAward marks for dividing the rounded values, a sensible price per litre and a comment on how close the estimate is.`), prompt: 'Use your answers to (a) and (c) to estimate the average price of one litre of fuel.' },
+        ] };
+    }
+    case 'standard-form': {
+      const cells = checked((): Standard => ({ skill: 'standard-form', mantissa: `${build.rng.int(4, 5)}.${build.rng.int(1, 9)}`, exponent: 6, direction: 'to-standard' }));
+      const width = checked((): Standard => ({ skill: 'standard-form', mantissa: `${build.rng.int(6, 8)}.${build.rng.int(1, 9)}`, exponent: -6, direction: 'from-standard' }));
+      const count = Number(ordinaryNumber(cells).replace(/,/g, ''));
+      return { title: `Looking at blood in a laboratory in ${place}`, facts: [count, Number(width.mantissa)],
+        situation: `${person.name} is a laboratory assistant at a hospital in ${place}. ${capitalise(person.he)} reads that 1 mm³ of healthy blood holds about ${ordinaryNumber(cells)} red blood cells, and that one red blood cell is about ${formText(width)} m wide.`,
+        parts: [
+          { body: task(cells), prompt: 'Write the number of red blood cells in 1 mm³ in standard form.' },
+          { body: task(width), prompt: 'Write the width of one red blood cell as an ordinary decimal number.' },
+          { body: open(`Count: ${formText(cells)}; width: ${ordinaryNumber(width)} m.\nThe count has a positive power of ten because it is a very large number; the width has a negative power of ten because it is much smaller than 1.\nAward marks for comparing the signs of the indices and a clear reason.`), prompt: 'One number has a positive power of ten and the other has a negative power. Explain why.' },
+        ] };
+    }
+    case 'index-laws': {
+      const letter = build.rng.pick(LETTERS);
+      const side = { coefficient: build.rng.int(2, 5), power: build.rng.int(2, 4) };
+      const height = { coefficient: build.rng.int(2, 4), power: build.rng.int(1, 3) };
+      const label = { coefficient: side.coefficient * build.rng.int(2, 4), power: side.power + build.rng.int(2, 4) };
+      const term = (t: { coefficient: number; power: number }) => `${t.coefficient === 1 ? '' : t.coefficient}${letter}${t.power === 1 ? '' : `^${t.power}`}`;
+      const base: Indices = { skill: 'index-laws', letter, operation: 'power', first: side, second: { coefficient: 1, power: 2 } };
+      const face: Indices = { skill: 'index-laws', letter, operation: 'multiply', first: side, second: height };
+      const strip: Indices = { skill: 'index-laws', letter, operation: 'divide', first: label, second: side };
+      return { title: `A wooden box from a workshop in ${place}`, facts: [side.coefficient, side.power, height.coefficient, height.power, label.coefficient, label.power].filter((value) => value > 1),
+        situation: `${person.name}, a carpenter in ${place}, makes a box with a square base. In the plan, each side of the base is ${term(side)} cm and the height of the box is ${term(height)} cm. A rectangular label with an area of ${term(label)} cm² is stuck along one side of the base, and its length is equal to that side.`,
+        parts: [
+          { body: task(base), prompt: 'Find an expression for the area of the base.' },
+          { body: task(face), prompt: 'Find an expression for the area of one side face of the box.' },
+          { body: task(strip), prompt: 'Find an expression for the width of the label.' },
+        ] };
+    }
+    case 'surd': {
+      const path = surdTask(build, 'simplify');
+      const pair = surdTask(build, 'add');
+      const sign = surdTask(build, 'multiply');
+      const [a] = path.values; const [b, c] = pair.values; const [m, n] = sign.values;
+      return { title: `Paths and a sign at a school in ${place}`, facts: [a, b, c, m, n],
+        situation: `${person.name} is planning a school garden in ${place}. A straight path across the garden is √${a} m long. A second path is made of two straight parts, √${b} m and √${c} m long. At the gate there is a rectangular sign √${m} m wide and √${n} m tall.`,
+        parts: [
+          { body: task(path), prompt: 'Write the length of the first path in its simplest surd form.' },
+          { body: task(pair), prompt: 'Find the total length of the second path as a single surd.' },
+          { body: task(sign), prompt: 'Find the area of the sign in its simplest form.' },
+        ] };
+    }
+    default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const s2NumberBuilder: TopicBuilder = { guided, extended, extendedAlt };

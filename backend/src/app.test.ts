@@ -9,7 +9,9 @@ import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
 import { ModelClientError, type ModelClient } from './adapters/model-client/model-client.ts';
 
 const apps: ReturnType<typeof buildApp>[] = [];
-async function createApp(modelClient: ModelClient = createMockModelClient(), rate = '600') {
+/** Test doubles only need to override what they exercise; the Muse features default to demo mode. */
+async function createApp(override: Pick<ModelClient, 'provider' | 'generateWorkbookDraft'> & Partial<ModelClient> = createMockModelClient(), rate = '600') {
+  const modelClient: ModelClient = { ...createMockModelClient(), ...override };
   const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
   const app = buildApp({ curriculum, modelClient, pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }) });
   apps.push(app); return app;
@@ -21,7 +23,7 @@ describe('Senior 1 and Senior 2 workbook API', () => {
   it('serves verified country-specific objectives and the configured CORS origin', async () => {
     const app = await createApp();
     const response = await app.inject({ url: '/api/objectives?country=UG&stage=lower-secondary', headers: { origin: 'http://localhost:5173' } });
-    expect(response.json().objectives).toHaveLength(31 + 21);
+    expect(response.json().objectives).toHaveLength(31 + 57);
     expect(response.json().topics).toHaveLength(14 + 13);
     expect(response.json().themes).toHaveLength(4);
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
@@ -156,7 +158,7 @@ describe('Senior 1 and Senior 2 workbook API', () => {
 
   it('rechecks live drafts and allows their reviewed PDF exports', async () => {
     let wrongAnswer = false;
-    const modelClient: ModelClient = { provider: 'meta', async generateWorkbookDraft(request) {
+    const modelClient: ModelClient = { ...createMockModelClient(), provider: 'meta', async generateWorkbookDraft(request) {
       const draft = await createMockModelClient().generateWorkbookDraft(request);
       const raw = WorkbookDraftSchema.parse(draft.raw);
       if (wrongAnswer) {

@@ -27,7 +27,8 @@ export const S2_TASK_SCHEMAS = [
   /** left[0]·x + left[1]  symbol  right[0]·x + right[1]. */
   z.strictObject({ skill: z.literal('linear-inequality'), left: z.tuple([Small, z.int().min(-500).max(500)]), right: z.tuple([Small, z.int().min(-500).max(500)]), symbol: z.enum(['<', '>', '≤', '≥']) }),
   /** The quadratic (x − r1)(x − r2), expanded, factorised or solved. */
-  z.strictObject({ skill: z.literal('quadratic'), operation: z.enum(['expand', 'factorise', 'solve']), roots: z.tuple([z.int().min(-30).max(30), z.int().min(-30).max(30)]) }),
+  /** equivalent: is (x − r1)(x − r2) the same as x^2 + claim[0]x + claim[1]? perfect-square: is the expanded form a perfect square? */
+  z.strictObject({ skill: z.literal('quadratic'), operation: z.enum(['expand', 'factorise', 'solve', 'equivalent', 'perfect-square']), roots: z.tuple([z.int().min(-30).max(30), z.int().min(-30).max(30)]), claim: z.tuple([z.int().min(-100).max(100), z.int().min(-900).max(900)]).optional() }),
   /** Corresponding lengths `small` and `large`; `known` is a length, area or volume of the smaller figure. */
   z.strictObject({ skill: z.literal('similar-figures'), measure: z.enum(['length', 'area', 'volume']), small: z.int().min(1).max(200), large: z.int().min(1).max(500), known: z.int().min(1).max(5000), unit: S2LengthUnitSchema,
     /** What the known amount counts when it is not a plain area or volume, such as people served. */
@@ -39,7 +40,7 @@ export const S2_TASK_SCHEMAS = [
   z.strictObject({ skill: z.literal('solid'), solid: z.enum(['cube', 'cuboid']), measure: z.enum(['volume', 'surface-area']), length: z.int().min(1).max(100), width: z.int().min(1).max(100), height: z.int().min(1).max(100), unit: S2LengthUnitSchema }),
   z.strictObject({ skill: z.literal('unit-conversion'), value: Decimal, from: ConversionUnitSchema, to: ConversionUnitSchema }),
   /** simplify uses values[0]; add and subtract combine √values[0] and √values[1]; multiply finds their product. */
-  z.strictObject({ skill: z.literal('surd'), operation: z.enum(['simplify', 'add', 'subtract', 'multiply']), values: z.tuple([z.int().min(2).max(500), z.int().min(1).max(500)]) }),
+  z.strictObject({ skill: z.literal('surd'), operation: z.enum(['simplify', 'add', 'subtract', 'multiply', 'hypotenuse']), values: z.tuple([z.int().min(2).max(500), z.int().min(1).max(500)]) }),
   /** U = {1, 2, …, upper}; A is the members with the property (k is the multiple; factor uses upper). */
   z.strictObject({ skill: z.literal('set-count'), upper: z.int().min(5).max(50), property: z.enum(['even', 'odd', 'multiple', 'square', 'prime', 'factor']), k: z.int().min(2).max(12) }),
   /** The four regions of a two-set Venn diagram; `given` names which totals the question states. */
@@ -230,6 +231,8 @@ export function describeS2Task(task: S2Task): string {
     case 'linear-inequality': return `Solve ${inequalityText(task)}.`;
     case 'quadratic': {
       const [p, q] = [-task.roots[0], -task.roots[1]];
+      if (task.operation === 'equivalent') return `Is ${factorsText(p, q)} equivalent to ${quadraticText(task.claim?.[0] ?? 0, task.claim?.[1] ?? 0)}? Expand to check.`;
+      if (task.operation === 'perfect-square') return `Is ${quadraticText(p + q, p * q)} a perfect square? If it is, write it as (x + a)^2.`;
       return task.operation === 'expand' ? `Expand ${factorsText(p, q)}.` : task.operation === 'factorise' ? `Factorise ${quadraticText(p + q, p * q)}.` : `Solve ${quadraticText(p + q, p * q)} = 0.`;
     }
     case 'similar-figures': return task.measure === 'length'
@@ -246,6 +249,7 @@ export function describeS2Task(task: S2Task): string {
     case 'unit-conversion': return `Change ${groupDigits(task.value)} ${task.from} to ${task.to}.`;
     case 'surd': {
       const [a, b] = task.values;
+      if (task.operation === 'hypotenuse') return `A right-angled triangle has shorter sides ${a} and ${b}. Find the exact length of the hypotenuse in simplest surd form.`;
       return task.operation === 'simplify' ? `Simplify √${a}.` : task.operation === 'multiply' ? `Simplify √${a} × √${b}.` : `Simplify √${a} ${task.operation === 'add' ? '+' : '−'} √${b}.`;
     }
     case 'set-count': return `U = {1, 2, 3, …, ${task.upper}}. A = {${setDescription(task)}}. Find n(A).`;
@@ -264,6 +268,8 @@ export function s2ItemText(task: S2Task): string {
     case 'linear-inequality': return `Solve the inequality ${inequalityText(task)}.`;
     case 'quadratic': {
       const [p, q] = [-task.roots[0], -task.roots[1]];
+      if (task.operation === 'equivalent') return `Show whether ${factorsText(p, q)} and ${quadraticText(task.claim?.[0] ?? 0, task.claim?.[1] ?? 0)} are equivalent expressions.`;
+      if (task.operation === 'perfect-square') return `Determine whether ${quadraticText(p + q, p * q)} is a perfect square. If it is, write it in the form (x + a)^2.`;
       return task.operation === 'expand' ? `Expand and simplify ${factorsText(p, q)}.` : task.operation === 'factorise' ? `Factorise completely ${quadraticText(p + q, p * q)}.` : `Solve the equation ${quadraticText(p + q, p * q)} = 0.`;
     }
     case 'similar-figures': return task.measure === 'length'
@@ -278,7 +284,7 @@ export function s2ItemText(task: S2Task): string {
       ? `Find the ${task.measure === 'volume' ? 'volume' : 'total surface area'} of a cube of side ${task.length} ${task.unit}.`
       : `Find the ${task.measure === 'volume' ? 'volume' : 'total surface area'} of a closed cuboid ${task.length} ${task.unit} long, ${task.width} ${task.unit} wide and ${task.height} ${task.unit} high.`;
     case 'unit-conversion': return `Convert ${groupDigits(task.value)} ${task.from} to ${task.to}.`;
-    case 'surd': return `${describeS2Task(task).replace('Simplify', 'Simplify')} Leave your answer in surd form where necessary.`;
+    case 'surd': return task.operation === 'hypotenuse' ? describeS2Task(task) : `${describeS2Task(task)} Leave your answer in surd form where necessary.`;
     case 'set-count': return `Given that U = {1, 2, 3, …, ${task.upper}} and A = {${setDescription(task)}}, list the members of A and state n(A).`;
     case 'two-sets': return `Given that ${twoSetFacts(task).map(([label, value]) => `${label} = ${value}`).join(', ')}, find ${TWO_SET_LABELS[task.ask]}.`;
   }
@@ -293,7 +299,7 @@ export function s2KeyNumbers(task: S2Task): number[] {
     case 'standard-form': return task.direction === 'from-standard' ? [Number(task.mantissa), Math.abs(task.exponent)] : [];
     case 'index-laws': return [task.first.power, task.second.power].filter((power) => power > 1);
     case 'linear-inequality': return [...task.left, ...task.right].map(Math.abs).filter((value) => value > 1);
-    case 'quadratic': return [];
+    case 'quadratic': return task.operation === 'equivalent' && task.claim ? task.claim.map(Math.abs).filter((value) => value > 1) : [];
     case 'similar-figures': return [task.small, task.large, task.known];
     case 'circle': return [task.length];
     case 'rotation': return task.point.map(Math.abs);
@@ -403,6 +409,19 @@ export function calculateS2Task(task: S2Task): Calculation {
     }
     case 'quadratic': {
       const [r1, r2] = task.roots; const p = -r1; const q = -r2; const b = p + q; const c = p * q;
+      if (task.operation === 'equivalent') {
+        if (!task.claim) return invalid('Give the expression to compare.');
+        const same = task.claim[0] === b && task.claim[1] === c;
+        return done(same ? 'yes' : 'no', ['Two expressions are equivalent when they are equal for every value of x. Expand the brackets and compare.',
+          `${factorsText(p, q)} = x^2 + (${minus(p)} + ${minus(q)})x + (${minus(p)} × ${minus(q)}) = ${quadraticText(b, c)}.`,
+          same ? `This matches ${quadraticText(task.claim[0], task.claim[1])}, so they are equivalent.` : `This is not the same as ${quadraticText(task.claim[0], task.claim[1])}, so they are not equivalent.`, `Answer: ${same ? 'yes' : 'no'}.`]);
+      }
+      if (task.operation === 'perfect-square') {
+        const square = r1 === r2 && r1 !== 0;
+        return done(square ? factorsText(p, q, true) : 'no', ['A perfect square has the form x^2 + 2ax + a^2 = (x + a)^2: the last term is a square and the middle term is twice its square root.',
+          `Here the middle coefficient is ${minus(b)}, so half of it is ${minus(b / 2)}, and (${minus(b / 2)})^2 = ${b * b / 4}.`,
+          square ? `The last term is ${minus(c)}, which matches, so ${quadraticText(b, c)} = ${factorsText(p, q)}.` : `The last term is ${minus(c)}, not ${b * b / 4}, so it is not a perfect square.`, `Answer: ${square ? factorsText(p, q) : 'not a perfect square'}.`]);
+      }
       if (task.operation === 'expand') return done(quadraticText(b, c, true), ['Multiply each term in the first bracket by each term in the second bracket.',
         `x × x = x^2; x × ${bracket(q)} = ${minus(q)}x; ${bracket(p)} × x = ${minus(p)}x; ${bracket(p)} × ${bracket(q)} = ${minus(c)}.`,
         `Collect the like terms: ${minus(q)}x + ${bracket(p)}x = ${minus(b)}x.`, `Answer: ${quadraticText(b, c)}.`]);
@@ -486,6 +505,11 @@ export function calculateS2Task(task: S2Task): Calculation {
     }
     case 'surd': {
       const [a, b] = task.values;
+      if (task.operation === 'hypotenuse') {
+        const total = a * a + b * b; const split = squareSplit(total);
+        if (split.inside === 1) return invalid('Choose sides whose hypotenuse is not a whole number.');
+        return done(surdText(split.outside, split.inside, true), ['By Pythagoras’ theorem, hypotenuse^2 = a^2 + b^2.', `${a}^2 + ${b}^2 = ${a * a} + ${b * b} = ${total}.`, `Hypotenuse = √${total}. ${total} is not a square number, so the exact length is a surd.`, ...(split.outside === 1 ? [] : [`√${total} = √${split.outside * split.outside} × √${split.inside} = ${surdText(split.outside, split.inside)}.`]), `Answer: ${surdText(split.outside, split.inside)}.`]);
+      }
       const first = squareSplit(a); const second = squareSplit(b);
       const simplify = (value: number, split: { outside: number; inside: number }) => split.outside === 1 ? `√${value} cannot be simplified.` : `√${value} = √(${split.outside * split.outside} × ${split.inside}) = √${split.outside * split.outside} × √${split.inside} = ${surdText(split.outside, split.inside)}.`;
       if (task.operation === 'simplify') {
@@ -579,6 +603,7 @@ export function s2AnswerMatches(task: S2Task, expected: string, actual: string):
       return normalise(expected) === normalise(actual) || normalise(expected) === reversed;
     }
     case 'quadratic': {
+      if (task.operation === 'equivalent' || (task.operation === 'perfect-square' && expected === 'no')) return clean(actual).startsWith(expected) || (expected === 'no' && clean(actual).startsWith('not'));
       if (task.operation === 'solve') return sameSet(numbersIn(expected), numbersIn(actual)) && numbersIn(actual).length > 0;
       if (task.operation === 'expand') { const left = quadraticCoefficients(expected); const right = quadraticCoefficients(actual); return !!left && !!right && left.join() === right.join(); }
       const left = factorConstants(expected); const right = factorConstants(actual);

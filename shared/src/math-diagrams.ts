@@ -1,9 +1,11 @@
 import { bearingDegrees, type MathTask, type OpenVisual } from './math-tasks.ts';
+import { s2Diagram } from './s2-diagrams.ts';
 
 export interface TeachingDiagram {
   label: string; width: number; height: number;
   lines: { x1: number; y1: number; x2: number; y2: number; dashed?: boolean }[];
-  circles: { x: number; y: number; radius: number }[];
+  /** Filled dots, or rings when hollow (an open circle on a number line). */
+  circles: { x: number; y: number; radius: number; hollow?: boolean }[];
   labels: { x: number; y: number; text: string }[];
 }
 function empty(label: string): TeachingDiagram { return { label, width: 360, height: 260, lines: [], circles: [], labels: [] }; }
@@ -41,7 +43,7 @@ export function mathTaskDiagram(task: MathTask, showAnswer = false): TeachingDia
     diagram.circles.push({ x: 180 + Math.sin(radians) * 60, y: 90 - Math.cos(radians) * 60, radius: 3 });
     return diagram;
   }
-  return null;
+  return s2Diagram(task, showAnswer);
 }
 export function openTaskDiagram(visual: OpenVisual, showAnswer = false): TeachingDiagram {
   const diagram = empty(visual.kind === 'construction' ? 'Drawing space; an adult checks the construction.' : `Fictional counts in ${visual.unit}; the table gives the counts; draw the bars on these axes.`);

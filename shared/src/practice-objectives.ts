@@ -63,6 +63,42 @@ export const PRACTICE_DEFINITIONS = {
   'UG-LS-MATH-2019-S2-T3-SURD-B': define('math-task', 'Simplify and combine surds', 'surds', 'surd'),
   'UG-LS-MATH-2019-S2-T3-SET-C': define('math-task', 'Count the members of a set', 'sets', 'set-count'),
   'UG-LS-MATH-2019-S2-T3-SET-E': define('math-task', 'Solve problems with Venn diagrams', 'sets', 'two-sets'),
+  'UG-LS-MATH-2019-S2-T1-MAP-A': define('math-task', 'Represent relations with arrow diagrams', 'mappings', 'relation-pairs'),
+  'UG-LS-MATH-2019-S2-T1-VEC-A': define('math-task', 'Translate points with vectors', 'vectors', 'vector'),
+  'UG-LS-MATH-2019-S2-T1-VEC-B': define('math-task', 'Tell scalars from vectors', 'vectors', 'quantity-type'),
+  'UG-LS-MATH-2019-S2-T1-VEC-C': define('math-task', 'Write column vectors between points', 'vectors', 'vector'),
+  'UG-LS-MATH-2019-S2-T1-VEC-D': define('math-task', 'Combine vectors', 'vectors', 'vector'),
+  'UG-LS-MATH-2019-S2-T1-GRAPH-B': define('math-task', 'Check points on a straight line', 'graphs', 'collinear'),
+  'UG-LS-MATH-2019-S2-T1-GRAPH-C': define('math-task', 'Choose a scale for a graph', 'graphs', 'graph-scale'),
+  'UG-LS-MATH-2019-S2-T1-GRAPH-D': define('math-task', 'Read distance–time graphs', 'graphs', 'travel-graph'),
+  'UG-LS-MATH-2019-S2-T1-IND-A': define('math-task', 'Estimate answers by rounding', 'indices', 'estimate'),
+  'UG-LS-MATH-2019-S2-T1-IND-C': define('math-task', 'Significant figures and decimal places', 'indices', 'rounding'),
+  'UG-LS-MATH-2019-S2-T1-IND-E': define('math-task', 'Base, index and index form', 'indices', 'index-form'),
+  'UG-LS-MATH-2019-S2-T1-IND-G': define('math-task', 'Find powers and roots', 'indices', 'power-root'),
+  'UG-LS-MATH-2019-S2-T2-INEQ-A': define('math-task', 'Use inequality symbols', 'inequalities', 'inequality-words'),
+  'UG-LS-MATH-2019-S2-T2-INEQ-B': define('math-task', 'Inequalities on a number line', 'inequalities', 'number-line'),
+  'UG-LS-MATH-2019-S2-T2-INEQ-D': define('math-task', 'Test points in a region', 'inequalities', 'region'),
+  'UG-LS-MATH-2019-S2-T2-INEQ-E': define('math-task', 'Write inequalities for regions', 'inequalities', 'region'),
+  'UG-LS-MATH-2019-S2-T2-ALG2-A': define('math-task', 'Recognise equivalent expressions', 'quadratics', 'quadratic'),
+  'UG-LS-MATH-2019-S2-T2-ALG2-C': define('math-task', 'Identify perfect squares', 'quadratics', 'quadratic'),
+  'UG-LS-MATH-2019-S2-T2-SIM-A': define('math-task', 'Identify similar figures', 'similarity', 'similar-check'),
+  'UG-LS-MATH-2019-S2-T2-SIM-C': define('math-task', 'Find a scale factor of enlargement', 'similarity', 'enlargement'),
+  'UG-LS-MATH-2019-S2-T2-SIM-D': define('math-task', 'Enlarge points from a centre', 'similarity', 'enlargement'),
+  'UG-LS-MATH-2019-S2-T2-CIRC-A': define('math-task', 'Name the parts of a circle', 'circles', 'circle-part'),
+  'UG-LS-MATH-2019-S2-T2-ROT-A': define('math-task', 'Find the order of rotational symmetry', 'rotation', 'rotational-symmetry'),
+  'UG-LS-MATH-2019-S2-T2-ROT-B': define('math-task', 'Clockwise and anticlockwise turns', 'rotation', 'turn'),
+  'UG-LS-MATH-2019-S2-T2-ROT-C': define('math-task', 'Rotation keeps distances', 'rotation', 'rotation-property'),
+  'UG-LS-MATH-2019-S2-T2-ROT-D': define('math-task', 'Describe a rotation', 'rotation', 'rotation-property'),
+  'UG-LS-MATH-2019-S2-T3-LA-A': define('math-task', 'Find perimeters', 'length-area', 'perimeter'),
+  'UG-LS-MATH-2019-S2-T3-LA-B': define('math-task', 'Test for a right angle', 'length-area', 'right-angle-check'),
+  'UG-LS-MATH-2019-S2-T3-LA-D': define('math-task', 'Find areas of triangles and rectangles', 'length-area', 'area'),
+  'UG-LS-MATH-2019-S2-T3-NETS-A': define('math-task', 'Recognise solids from their nets', 'solids', 'solid-property'),
+  'UG-LS-MATH-2019-S2-T3-NETS-B': define('math-task', 'Count faces, edges and vertices', 'solids', 'solid-property'),
+  'UG-LS-MATH-2019-S2-T3-NETS-C': define('math-task', 'Choose units of measure', 'solids', 'unit-choice'),
+  'UG-LS-MATH-2019-S2-T3-SURD-A': define('math-task', 'Write exact lengths as surds', 'surds', 'surd'),
+  'UG-LS-MATH-2019-S2-T3-SET-A': define('math-task', 'Describe sets and list members', 'sets', 'set-list'),
+  'UG-LS-MATH-2019-S2-T3-SET-B': define('math-task', 'Union, intersection and complement', 'sets', 'set-operation'),
+  'UG-LS-MATH-2019-S2-T3-SET-D': define('math-task', 'Shade regions of a Venn diagram', 'sets', 'venn-region'),
 } as const;
 
 // Object.fromEntries loses literal keys; each value comes directly from its typed definition.
@@ -81,8 +117,14 @@ export function taskFitsOutcome(id: string, task: MathTask): boolean {
   if (task.skill === 'coordinate-point') return definition.topicId === 'coordinates' ? ['read', 'plot'].includes(task.operation) : task.operation.startsWith('reflect-');
   if (task.skill === 'algebra') return task.operation === (id.endsWith('ALG-D') ? 'evaluate' : 'solve');
   if (task.skill === 'mapping') return id.endsWith('MAP-C') ? task.ask === 'function' : task.ask !== 'function';
-  if (task.skill === 'rounding') return task.mode === 'significant-figures';
-  if (task.skill === 'quadratic') return task.operation === (id.endsWith('ALG2-B') ? 'expand' : id.endsWith('ALG2-D') ? 'factorise' : 'solve');
+  if (task.skill === 'rounding') return id.endsWith('IND-C') || task.mode === 'significant-figures';
+  if (task.skill === 'quadratic') return task.operation === (id.endsWith('ALG2-A') ? 'equivalent' : id.endsWith('ALG2-B') ? 'expand' : id.endsWith('ALG2-C') ? 'perfect-square' : id.endsWith('ALG2-D') ? 'factorise' : 'solve');
+  if (task.skill === 'vector') return id.endsWith('VEC-A') ? ['translate', 'find-translation'].includes(task.operation) : id.endsWith('VEC-C') ? task.operation === 'between-points' : task.operation === 'combine';
+  if (task.skill === 'region') return task.operation === (id.endsWith('INEQ-D') ? 'test-point' : 'describe');
+  if (task.skill === 'enlargement') return task.operation === (id.endsWith('SIM-C') ? 'scale-factor' : 'image');
+  if (task.skill === 'rotation-property') return task.operation === (id.endsWith('ROT-C') ? 'distance' : 'angle');
+  if (task.skill === 'solid-property') return id.endsWith('NETS-A') ? task.ask === 'name-from-net' : task.ask !== 'name-from-net';
+  if (task.skill === 'surd') return id.endsWith('SURD-A') ? task.operation === 'hypotenuse' : task.operation !== 'hypotenuse';
   if (task.skill === 'similar-figures') return id.endsWith('SIM-B') ? task.measure === 'length' : task.measure !== 'length';
   if (task.skill === 'solid') return task.measure === (id.endsWith('NETS-F') ? 'volume' : 'surface-area');
   if (task.skill === 'business') return id.endsWith('BUS-C') ? task.operation === 'simple-interest' : id.endsWith('BUS-B') ? task.operation === 'profit-percent' : task.operation !== 'profit-percent';

@@ -1,7 +1,7 @@
 import { setDescription, type MathTask } from '@somapath/shared';
 import type { Character } from '../characters.ts';
 import { pickFrame } from '../frames.ts';
-import { checked, open, task } from '../s2-kit.ts';
+import { checked, he, open, task } from '../s2-kit.ts';
 import type { Build, ExtendedItem, GuidedItem, TopicBuilder } from '../types.ts';
 
 type Count = Extract<MathTask, { skill: 'set-count' }>;
@@ -15,7 +15,7 @@ const LISTS: readonly ((p: Character, place: string, upper: number, a: string) =
   (p, place, upper, a) => `${p.name} arranges ${upper} chairs, numbered 1 to ${upper}, in a church hall in ${place}. Ribbons go on the chairs numbered with ${a}. List these chair numbers. How many chairs get ribbons?`,
   (p, place, upper, a) => `Houses on a new street in ${place} are numbered 1 to ${upper}. ${p.name}, the village council secretary, visits the houses whose numbers are ${a}. List the house numbers and find how many houses ${p.he} visits.`,
   (p, place, upper, a) => `In a mathematics game at a school in ${place}, cards are numbered 1 to ${upper}. ${p.name} picks out the ${a}. Write the set of cards picked and give the number of members.`,
-  (p, place, upper, a) => `A market in ${place} has ${upper} stalls numbered 1 to ${upper}. ${p.name}, the market master, inspects the stalls with numbers that are ${a}. List the stall numbers and state how many stalls are inspected.`,
+  (p, place, upper, a) => `A market in ${place} has ${upper} stalls numbered 1 to ${upper}. ${p.name}, the market manager, inspects the stalls with numbers that are ${a}. List the stall numbers and state how many stalls are inspected.`,
 ];
 function countTask(build: Build): Count {
   return checked((): Count => {
@@ -104,4 +104,38 @@ function extended(build: Build): ExtendedItem {
     ] };
 }
 
-export const s2SetsBuilder: TopicBuilder = { guided, extended };
+/** A second scenario for each case, in a different setting from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.skill === 'set-count') {
+    const upper = build.rng.pick([24, 30, 36, 40, 48]);
+    const squares: Count = { skill: 'set-count', upper, property: 'square', k: 2 };
+    const factors: Count = { skill: 'set-count', upper, property: 'factor', k: 2 };
+    const numbers = Array.from({ length: upper }, (_, i) => i + 1);
+    const isSquare = (n: number) => Number.isInteger(Math.sqrt(n));
+    const both = numbers.filter((n) => isSquare(n) && upper % n === 0);
+    const painted = numbers.filter((n) => isSquare(n) || upper % n === 0).length;
+    return { title: `Painting lockers in ${place}`, facts: [upper],
+      situation: `A secondary school in ${place} has ${upper} lockers numbered 1 to ${upper}. ${person.name}, the caretaker, paints a blue stripe on every locker whose number is a square number (set S). ${he(person)} paints a red stripe on every locker whose number is a factor of ${upper} (set F).`,
+      parts: [
+        { body: task(squares), prompt: 'List the members of S and find n(S).' },
+        { body: task(factors), prompt: 'List the members of F and find n(F).' },
+        { body: open(`S ∩ F = {${both.join(', ')}}, so ${both.length} ${both.length === 1 ? 'locker gets' : 'lockers get'} both stripes.\nn(S ∪ F) = n(S) + n(F) − n(S ∩ F) = ${painted}, so n(S ∪ F)′ = ${upper} − ${painted} = ${upper - painted} lockers get no stripe.\nAward marks for the correct intersection and the number of unpainted lockers.`),
+          prompt: 'Which lockers get both stripes? How many lockers get no stripe at all?' },
+      ] };
+  }
+  const value = twoSetTask(build, { given: 'total-a-b-neither', ask: 'both' });
+  const a = value.onlyA + value.both; const b = value.onlyB + value.both; const total = a + value.onlyB + value.neither;
+  const onlyA: TwoSets = { ...value, ask: 'only-a' }; const union: TwoSets = { ...value, ask: 'union' };
+  return { title: `A clinic day in ${place}`, facts: [total, a, b, value.neither],
+    situation: `On a clinic day at a health centre in ${place}, ${person.name}, the nurse in charge, sees ${total} patients. ${a} patients are tested for malaria (M) and ${b} patients have their blood pressure checked (P). ${value.neither} patients receive neither service; they only collect medicine.`,
+    parts: [
+      { body: task(union), prompt: 'How many patients receive at least one of the two services?' },
+      { body: task(value), prompt: 'How many patients are tested for malaria and also have their blood pressure checked?' },
+      { body: task(onlyA), prompt: 'How many patients are tested for malaria only?' },
+      { body: open(`Regions: M only ${value.onlyA}, both ${value.both}, P only ${value.onlyB}, neither ${value.neither}.\nCheck: ${value.onlyA} + ${value.both} + ${value.onlyB} + ${value.neither} = ${total}.\nAward marks for a labelled Venn diagram with every region correct.`),
+        prompt: 'Show all the information on a Venn diagram.' },
+    ] };
+}
+
+export const s2SetsBuilder: TopicBuilder = { guided, extended, extendedAlt };

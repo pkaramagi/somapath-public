@@ -5,7 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import {
   ExportKindSchema, ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
-  ListCurriculaQuerySchema, WorkbookSchema, workbookFilename,
+  ListCurriculaQuerySchema, WorkbookSchema, workbookFilename, AnalysePaperRequestSchema, ReviewWordingRequestSchema,
 } from '@somapath/shared';
 import type { Config } from './config.ts';
 import type { CurriculumRepository } from './adapters/curriculum/curriculum-repository.ts';
@@ -14,6 +14,7 @@ import type { PdfRenderer } from './adapters/pdf/pdf-renderer.ts';
 import { AppError, HTTP_STATUS_BY_CODE } from './errors.ts';
 import { generateWorkbook } from './services/generate-workbook.ts';
 import { renderWorkbook } from './services/render-workbook.ts';
+import { analysePaper, reviewWording } from './services/muse-features.ts';
 
 interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
@@ -62,6 +63,11 @@ export function buildApp(deps: Dependencies) {
       generateWorkbook(parseInput(GenerateWorkbookRequestSchema, request.body), {
         curriculum: deps.curriculum, modelClient: deps.modelClient, promptVersion: deps.config.model.promptVersion, logger: request.log,
       }));
+    // Muse reads a teacher's exam page and maps it to verified outcomes. The file is not stored or logged.
+    routes.post('/api/papers/analyse', { bodyLimit: 9_000_000, config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
+      analysePaper(parseInput(AnalysePaperRequestSchema, request.body), { curriculum: deps.curriculum, modelClient: deps.modelClient, logger: request.log }));
+    routes.post('/api/workbooks/review', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
+      reviewWording(parseInput(ReviewWordingRequestSchema, request.body), { curriculum: deps.curriculum, modelClient: deps.modelClient, logger: request.log }));
     routes.post('/api/workbooks/preview', async (request, reply) => {
       const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
       const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, deps);

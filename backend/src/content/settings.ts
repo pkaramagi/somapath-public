@@ -6,7 +6,7 @@
 
 /** Jobs and positions of responsibility, written to follow a name: "Apio, the bursar of a secondary school, …". */
 export const ROLES = [
-  'the chairperson of a village council', 'a village health team (VHT) member', 'the bursar of a secondary school', 'the matron of a boarding school',
+  'the chairperson of a village council', 'a village health team (VHT) member', 'the bursar of a secondary school', 'the boarding house warden at a school',
   'an agricultural extension officer', 'the treasurer of a SACCO', 'the secretary of a women’s group', 'the chairperson of a youth group',
   'a nurse at a health centre', 'a laboratory assistant at a hospital', 'a primary school teacher', 'the head prefect of a secondary school',
   'a parish chief', 'an accounts assistant at a district office', 'a police officer at a station', 'a ranger in a national park',

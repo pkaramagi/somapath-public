@@ -5,6 +5,7 @@ import {
 } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { describeError } from '../../lib/errors.ts';
+import { PaperUpload } from './PaperUpload.tsx';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
 const DIFFICULTY_LABELS: Record<Difficulty, { label: string; help: string }> = {
@@ -63,6 +64,15 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
     if (first) studio.chooseObjective(first.id);
   };
 
+  /** From the past-paper panel: jump to the outcome's class and topic, keeping the teacher's sections. */
+  const pickOutcome = (objectiveId: string) => {
+    const objective = available.find((candidate) => candidate.id === objectiveId);
+    if (!objective) return;
+    setGrade(objective.gradeOrAgeBand); setSearch(''); setTopicId(objective.topicId ?? '');
+    studio.chooseObjective(objective.id);
+    document.getElementById('outcome-heading')?.scrollIntoView?.({ behavior: 'smooth' });
+  };
+
   const chooseClass = (next: string) => {
     setGrade(next); setSearch('');
     const first = allTopics.find((candidate) => candidate.gradeOrAgeBand === next);
@@ -74,6 +84,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
       <h1>Choose what to practise</h1>
       <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
     </div>
+    <PaperUpload catalogue={catalogue} grade={grade} onPick={pickOutcome} />
     {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
       {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
     </div>}
@@ -131,6 +142,14 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
             <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
             <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, marked out of 10 with criteria C1 to C4.</small></span>
           </label>
+          <div className="local-context">
+            <label htmlFor="local-context" className="field-label">Make it local (optional)</label>
+            <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"
+              aria-describedby="local-context-help" onChange={(event) => studio.setLocalContext(event.target.value)} />
+            <small id="local-context-help" className="field-help">{studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'meta'
+              ? 'Muse sets the stories where your learners live. Numbers, names and answers stay checked. Do not include learners\' names.'
+              : 'Used in AI mode: Muse sets the stories where your learners live. Demo drafts keep the prepared stories.'}</small>
+          </div>
           <fieldset className="difficulty-field">
             <legend>Difficulty</legend>
             {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className="radio-card">

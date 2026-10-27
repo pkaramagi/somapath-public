@@ -268,4 +268,119 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
-export const s2MeasuresBuilder: TopicBuilder = { guided, extended };
+/** A second scenario for each outcome, in a different setting from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'similar-figures': {
+      if (build.objectiveId.endsWith('SIM-B')) {
+        const width = build.rng.pick([10, 12, 15, 20]); const k = build.rng.int(3, 5); const large = width * k;
+        const height = build.rng.int(8, 14); const face = build.rng.int(2, 5);
+        const heightTask: Similar = { skill: 'similar-figures', measure: 'length', small: width, large, known: height, unit: 'cm' };
+        const faceTask: Similar = checked(() => ({ skill: 'similar-figures', measure: 'length', small: width, large, known: face === height ? face + 1 : face, unit: 'cm' }));
+        return { title: `A photograph for the notice board in ${place}`, facts: [width, large, height, faceTask.known],
+          situation: `${person.name} has a photograph of the school football team in ${place}. The photograph is ${width} cm wide and ${height} cm tall. In it, the captain’s face is ${faceTask.known} cm tall. A printing shop makes a similar enlargement for the notice board, ${large} cm wide.`,
+          parts: [
+            { body: task(heightTask), prompt: 'Find the height of the enlargement.' },
+            { body: task(faceTask), prompt: 'How tall is the captain’s face on the enlargement?' },
+            { body: open(`Scale factor = ${large} ÷ ${width} = ${k}. Every length on the enlargement is ${k} times the matching length on the photograph, and the angles stay the same, so the shapes are similar.\nAward marks for the scale factor and the reason.`), prompt: 'Find the scale factor and explain what it means for every length in the picture.' },
+          ] };
+      }
+      const small = build.rng.pick([8, 10, 12]); const factor = build.rng.int(2, 3); const large = small * factor;
+      const litres = build.rng.int(1, 4); const label = build.rng.int(4, 12) * 10;
+      const volume: Similar = { skill: 'similar-figures', measure: 'volume', small, large, known: litres, unit: 'cm', quantity: 'litres' };
+      const area: Similar = { skill: 'similar-figures', measure: 'area', small, large, known: label, unit: 'cm' };
+      const [smallPrice, largePrice] = [litres * build.rng.int(8, 12) * 1000, litres * factor ** 3 * build.rng.int(6, 9) * 1000];
+      return { title: `Tins of paint at a hardware shop in ${place}`, facts: [small, large, litres, label, smallPrice, largePrice],
+        situation: `A hardware shop in ${place} sells paint in two similar tins. The small tin is ${small} cm tall and holds ${litres} ${litres === 1 ? 'litre' : 'litres'}. The large tin is ${large} cm tall. The label on the small tin has an area of ${label} cm². The small tin costs ${fmt(smallPrice)} shillings and the large tin costs ${fmt(largePrice)} shillings. ${person.name} needs paint for a classroom.`,
+        parts: [
+          { body: task(volume), prompt: 'How many litres does the large tin hold?' },
+          { body: task(area), prompt: 'Find the area of the label on the large tin.' },
+          { body: open(`Small tin: ${fmt(smallPrice)} ÷ ${litres} = ${fmt(smallPrice / litres)} shillings per litre. Large tin: ${fmt(largePrice)} ÷ ${litres * factor ** 3} = ${fmt(largePrice / (litres * factor ** 3))} shillings per litre. The ${smallPrice / litres <= largePrice / (litres * factor ** 3) ? 'small' : 'large'} tin is better value.\nAward marks for the price per litre of each tin and a clear choice.`), prompt: 'Which tin gives better value for money? Show how you decide.' },
+        ] };
+    }
+    case 'circle': {
+      const diameter = build.rng.pick([70, 84, 98, 112, 126, 140]);
+      const lace: Circle = { skill: 'circle', measure: 'circumference', given: 'diameter', length: diameter, pi: '22/7', unit: 'cm' };
+      const cloth: Circle = { ...lace, measure: 'area' };
+      const tables = build.rng.int(10, 30); const price = build.rng.int(2, 6) * 500;
+      const metres = Number(answerOf(lace)) * tables / 100;
+      return { title: `Round tables for a wedding reception in ${place}`, facts: [diameter, tables, price],
+        situation: `${person.name} is decorating ${tables} round tables for a wedding reception in ${place}. Each table top is a circle with a diameter of ${diameter} cm. Every table gets a cloth that covers the top exactly and a lace border round its edge. Lace costs ${fmt(price)} shillings per metre. Take π = 22/7.`,
+        parts: [
+          { body: task(lace), prompt: 'Find the length of lace needed for one table.' },
+          { body: task(cloth), prompt: 'Find the area of cloth needed for one table top.' },
+          { body: open(`Lace for all tables = ${answerOf(lace)} × ${tables} = ${Number(answerOf(lace)) * tables} cm = ${metres} m. Cost = ${metres} × ${fmt(price)} = ${fmt(Math.round(metres * price))} shillings.\nAward marks for changing cm to m, multiplying by ${tables} and the cost.`), prompt: 'Find the cost of the lace for all the tables.' },
+        ] };
+    }
+    case 'rotation': {
+      const turn = build.rng.pick(['90-clockwise', '90-anticlockwise'] as const);
+      let a: [number, number] = [build.rng.int(1, 5), build.rng.int(1, 5)];
+      let b: [number, number] = [-build.rng.int(1, 5), build.rng.int(1, 5)];
+      if (build.rng.chance(0.5)) [a, b] = [[a[0], -a[1]], [b[0], -b[1]]];
+      return { title: `A windmill on a school farm in ${place}`, facts: [...a, ...b].map(Math.abs),
+        situation: `A windmill pumps water on a school farm in ${place}. ${person.name} draws it on a grid with the centre of the blades at the origin. The tip of blade A is at A ${pointText(a)} and the tip of blade B is at B ${pointText(b)}. The wind turns the blades ${TURN_WORDS[turn]}.`,
+        parts: [
+          { body: task({ skill: 'rotation', point: a, turn }), prompt: 'Find the coordinates of A′, the new position of tip A.' },
+          { body: task({ skill: 'rotation', point: b, turn }), prompt: 'Find the coordinates of B′, the new position of tip B.' },
+          { body: task({ skill: 'rotation', point: a, turn: '180' }), prompt: 'Later the blades stop after a half turn (180°) from the start instead. Where is tip A then?' },
+        ] };
+    }
+    case 'pythagoras': {
+      const [x, y] = build.rng.pick(TRIPLES); const k = Math.max(2, Math.ceil(build.rng.int(60, 120) / Math.hypot(x, y)));
+      const [a, b] = [x * k, y * k]; const c = Math.round(Math.hypot(a, b));
+      const base = build.rng.pick(TRIPLES.filter((triple) => triple[0] !== x)); const m = Math.max(1, Math.round(25 / Math.hypot(...base)));
+      const mast: [number, number] = [base[0] * m, base[1] * m]; const wire = Math.round(Math.hypot(...mast));
+      return { title: `A short cut across a school field in ${place}`, facts: [a, b, wire, mast[0]],
+        situation: `A school field in ${place} is a rectangle ${b} m long and ${a} m wide. Learners walk along two sides of the field to reach the dining hall at the opposite corner. ${person.name} plans a straight path across the field instead. A phone mast near the field is held upright by a wire ${wire} m long, fixed to the level ground ${mast[0]} m from the foot of the mast.`,
+        parts: [
+          { body: task({ skill: 'pythagoras', legs: [a, b], find: 'hypotenuse', unit: 'm' }), prompt: 'Find the length of the straight path across the field.' },
+          { body: open(`Along two sides: ${a} + ${b} = ${a + b} m. Across: ${c} m. Saving = ${a + b} − ${c} = ${a + b - c} m.\nAward marks for both distances and the difference.`), prompt: 'How many metres shorter is the straight path than walking along two sides?' },
+          { body: task({ skill: 'pythagoras', legs: [mast[0], mast[1]], find: 'leg', unit: 'm' }), prompt: 'How high up the mast is the wire fixed?' },
+        ] };
+    }
+    case 'solid': {
+      if (build.objectiveId.endsWith('NETS-F')) {
+        const edge = build.rng.pick([5, 6, 8, 10]);
+        const [l, w, h] = [edge * build.rng.int(3, 6), edge * build.rng.int(2, 4), edge * build.rng.int(2, 4)];
+        const carton: Solid = { skill: 'solid', solid: 'cuboid', measure: 'volume', length: l, width: w, height: h, unit: 'cm' };
+        const box: Solid = { skill: 'solid', solid: 'cube', measure: 'volume', length: edge, width: edge, height: edge, unit: 'cm' };
+        return { title: `Packing chalk at a stationery shop in ${place}`, facts: [l, w, h, edge],
+          situation: `${person.name} runs a stationery shop in ${place}. Boxes of chalk are cubes with edges of ${edge} cm. They are packed into a carton shaped like a cuboid, ${l} cm long, ${w} cm wide and ${h} cm high, with no space left over.`,
+          parts: [
+            { body: task(carton), prompt: 'Find the volume of the carton.' },
+            { body: task(box), prompt: 'Find the volume of one box of chalk.' },
+            { body: open(`Boxes = ${l * w * h} ÷ ${edge ** 3} = ${(l * w * h) / edge ** 3}. Check: ${l / edge} along × ${w / edge} across × ${h / edge} high = ${(l / edge) * (w / edge) * (h / edge)} boxes.\nAward marks for dividing the volumes (or counting rows) and the number of boxes.`), prompt: 'How many boxes of chalk fill the carton?' },
+          ] };
+      }
+      const [l, w, h] = [build.rng.int(2, 5), build.rng.int(1, 3), build.rng.int(1, 3)]; const edge = build.rng.int(1, 3);
+      const tank: Solid = { skill: 'solid', solid: 'cuboid', measure: 'surface-area', length: l, width: w === l ? w + 1 : w, height: h, unit: 'm' };
+      const cube: Solid = { skill: 'solid', solid: 'cube', measure: 'surface-area', length: edge, width: edge, height: edge, unit: 'm' };
+      const price = build.rng.int(4, 9) * 5000;
+      const sheet = Number(answerOf(tank)) + Number(answerOf(cube));
+      return { title: `Metal water tanks in ${place}`, facts: [l, tank.width, h, edge, price],
+        situation: `${person.name} is a metal worker in ${place}. ${capitalise(person.he)} makes closed water tanks from metal sheet. One tank is a cuboid ${l} m long, ${tank.width} m wide and ${h} m high. Another tank is a cube with edges of ${edge} m. Metal sheet costs ${fmt(price)} shillings per square metre.`,
+        parts: [
+          { body: task(tank), prompt: 'Find the area of metal sheet needed for the cuboid tank.' },
+          { body: task(cube), prompt: 'Find the area of metal sheet needed for the cube tank.' },
+          { body: open(`Total sheet = ${answerOf(tank)} + ${answerOf(cube)} = ${sheet} m². Cost = ${sheet} × ${fmt(price)} = ${fmt(sheet * price)} shillings.\nAward marks for the total area and the cost.`), prompt: 'Find the cost of the metal sheet for both tanks.' },
+        ] };
+    }
+    case 'unit-conversion': {
+      const route: Conversion = { skill: 'unit-conversion', value: `${build.rng.int(2, 9)}.${build.rng.int(1, 9)}`, from: 'km', to: 'm' };
+      const cup = build.rng.pick([200, 250, 300]); const runners = build.rng.int(40, 120);
+      const juice: Conversion = { skill: 'unit-conversion', value: String(cup * runners), from: 'ml', to: 'litres' };
+      const lap = build.rng.pick([400, 500, 600]);
+      return { title: `A cross-country race in ${place}`, facts: [Number(route.value), cup * runners, cup, lap],
+        situation: `${person.name} is organising a cross-country race for schools in ${place}. The route is ${route.value} km long, and the warm-up track is ${lap} m round. The school has prepared ${fmt(cup * runners)} ml of juice, and each runner will get a cup of ${cup} ml at the finish.`,
+        parts: [
+          { body: task(route), prompt: 'Change the length of the route to metres.' },
+          { body: task(juice), prompt: 'Change the amount of juice to litres.' },
+          { body: open(`${fmt(cup * runners)} ml ÷ ${cup} ml = ${runners} runners. Route in metres: ${answerOf(route)} m ÷ ${lap} m = ${(Number(answerOf(route)) / lap).toFixed(2).replace(/\.?0+$/, '')} laps of the warm-up track.\nAward marks for using the same units before dividing.`), prompt: `How many runners can get a cup of juice? How many laps of the warm-up track equal the route?` },
+        ] };
+    }
+    default: throw new Error(`No Senior 2 measures builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const s2MeasuresBuilder: TopicBuilder = { guided, extended, extendedAlt };

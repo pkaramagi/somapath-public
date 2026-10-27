@@ -197,3 +197,12 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Notation.** Surds (√), set symbols (∪, ∩, ′), inequalities (≤, ≥, <, >) and π are typeset on screen and in the PDF, because Helvetica cannot print them. Universal set is U; "A only" is written n(A ∩ B′). π is given as 22/7 or 3.142, as in Ugandan papers.
 - **Style sources.** The NCDC S1/S2 sample items and syllabus sample assessment strategies ground the question shapes. Fresh-Teacher S2 papers and notes were studied for style only; they mix old-curriculum and S1 content and contain errors, so no item is copied.
 - **Repository.** The project is pushed to a private GitHub repository, github.com/pkaramagi/somapath (branches master, ncdc-sections-redesign, s2-mathematics).
+
+## 2026-10-28: All S2 outcomes, less repetition, Muse features for the hackathon
+
+- **Hackathon.** SomaPath is entered in Meta's Global AI Developer Hackathon (submission due 2026-11-04, 9 PM ET). The user chose Muse features first, then a few S3/S4 topics; full S3/S4 and English follow the hackathon. Small paid live calls are approved (about 50, each logged in `docs/meta-api.md`).
+- **All 57 S2 outcomes** have practice, including Vectors and translation (column vectors are written "(3 over −2)" and typeset as columns).
+- **Repetition.** Explanations are said once per draft: a sentence repeated word for word in a later guided story is dropped, unless it is a question or carries a number. Every outcome (S1 and S2) has a second, different extended scenario for the second extended item.
+- **Diagrams** are drawn by code from checked data for distance–time graphs, number lines (open and filled circles), inequality regions, Venn regions, vectors, enlargement, rotation, right-angled triangles and arrow diagrams. Muse Image is not used for maths diagrams because it cannot guarantee exact labels.
+- **Muse features.** (1) Past paper → outcomes: Muse reads a photo or PDF and maps each question to an outcome ID restricted to the verified catalogue; the file is not stored. (2) Local context: one teacher line sets stories where learners live; with it, towns may change but names, numbers and units stay locked. (3) Wording review: suggestions are kept only when their quote exists and their numbers are unchanged, and are applied only by the teacher.
+- **Gender-neutral roles.** Story names are random, so job titles are gender-neutral (a live Muse review caught "Ssemwanga, the matron"); a test enforces this.

@@ -1,6 +1,7 @@
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
-  type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
+  AnalysePaperResponseSchema, ReviewWordingResponseSchema,
+  type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
 } from '@somapath/shared';
 
 /** A failed request. `code` is null when the server could not be reached at all. */
@@ -73,4 +74,18 @@ export function downloadBlob(blob: Blob, filename: string) {
   const anchor = document.createElement('a');
   anchor.href = url; anchor.download = filename; anchor.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+export async function analysePaper(input: AnalysePaperRequest, signal: AbortSignal) {
+  const response = await request('/papers/analyse', postOptions(input, signal));
+  const parsed = AnalysePaperResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The paper reading came back incomplete.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
+}
+
+export async function reviewWording(input: ReviewWordingRequest, signal: AbortSignal) {
+  const response = await request('/workbooks/review', postOptions(input, signal));
+  const parsed = ReviewWordingResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The wording review came back incomplete.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
 }

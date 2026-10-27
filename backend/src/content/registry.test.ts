@@ -66,6 +66,15 @@ describe('NCDC-style prepared workbooks', () => {
     }
   });
 
+  it('uses only gender-neutral job titles, because story names are drawn at random', () => {
+    const gendered = /\b(matron|headmistress|headmaster|chairman|chairwoman|policeman|policewoman|businessman|businesswoman|salesman|saleswoman|waitress|landlady|landlord)\b/i;
+    for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [5, 77]) {
+      const draft = buildPreparedDraft(context(objectiveId, { variation, sections: { guided: 4, short: 4, extended: 2, integration: true } }));
+      const texts = [draft.guide?.context ?? '', ...draft.activities.flatMap((activity) => [activity.situation ?? '', ...activity.questions.map((question) => question.prompt)])];
+      for (const text of texts) expect(text, `${objectiveId}: ${text}`).not.toMatch(gendered);
+    }
+  });
+
   it('lists the names and places each reworded passage must keep', () => {
     const draft = buildPreparedDraft(context('UG-LS-MATH-2019-S1-T1-INT-H', { variation: 9 }));
     const phrases = wordingPhrases(draft);
@@ -98,11 +107,11 @@ describe('NCDC-style prepared workbooks', () => {
   });
 
   it('covers all mapped topics and keeps partial coverage explicit', () => {
-    // S1: all 14 topics. S2: 12 of 13 topics; Vectors and translation has no practice yet.
-    expect(new Set(Object.values(PRACTICE_DEFINITIONS).map((definition) => definition.topicId)).size).toBe(14 + 12);
+    // S1: all 14 topics; S2: all 13 topics.
+    expect(new Set(Object.values(PRACTICE_DEFINITIONS).map((definition) => definition.topicId)).size).toBe(14 + 13);
     expect(PRACTICE_TOPIC_KEYS.length).toBe(14 + 13);
     expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => id.includes('-S1-'))).toHaveLength(31);
-    expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => id.includes('-S2-'))).toHaveLength(21);
+    expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => id.includes('-S2-'))).toHaveLength(57);
     for (const place of ['Fort Portal', 'Nebbi', 'Arua', 'Kalangala']) expect(UGANDA_PLACES).toContain(place);
     expect(new Set(FICTIONAL_NAMES).size).toBeGreaterThan(30);
   });

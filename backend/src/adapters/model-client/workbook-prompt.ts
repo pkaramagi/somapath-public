@@ -39,6 +39,7 @@ const RULES = [
   'guided-story: a friendly teaching story. It may explain a new maths word that the original explains and hint at the method. Keep the question at the end of the story. Never say whether the result is a profit or a loss, bigger or smaller, or give any answer.',
   'extended-situation and integration-scenario: these set the scene for assessment questions. Describe the situation only. Do not tell the learner which method, rule or operation to use, and do not use the words first, then, formula or add/subtract/multiply/divide.',
   `Keep each passage under ${WORKBOOK_LIMITS.maxSituationLength} characters, usually four to six sentences. Do not repeat ideas or add filler.`,
+  'teacherContext, when given, describes where the learners live and what they know. Where it fits naturally, set the stories and situations in that world (local work, crops, places, activities) so learners recognise it; you may replace a town with a place from teacherContext. Keep every number, unit and name of a person; do not add numbers, people or facts the maths depends on.',
   'Preserve every passage ID exactly and return the passages in the same order. The outcome and read-only context are for understanding only. No personal learner information.',
 ];
 
@@ -48,6 +49,7 @@ export function buildWorkbookMessages(input: WorkbookGenerationInput) {
     { role: 'user', content: JSON.stringify({ outcome: input.objectiveText, class: input.gradeOrAgeBand,
       topic: input.topic, country: input.countryCode, difficulty: input.difficulty,
       ...(input.curriculumContext ? { curriculumContext: input.curriculumContext } : {}),
+      ...(input.localContext ? { teacherContext: input.localContext } : {}),
       passages: passagesFor(input.preparedDraft) }) },
   ];
 }

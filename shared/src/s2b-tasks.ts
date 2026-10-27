@@ -367,7 +367,7 @@ export function calculateS2BTask(task: S2BTask): Calculation {
       const meaning = { union: 'in A or B or both', intersection: 'in both A and B', complement: 'in U but not in A', difference: 'in A but not in B' }[task.operation];
       return done(setAnswer(result), [`${SET_OP_TEXT[task.operation]} means the members ${meaning}.`, `${SET_OP_TEXT[task.operation]} = ${setText(result)}.`]);
     }
-    case 'venn-region': { const regions = VENN_EXPRESSIONS[task.expression]; return done(regions.join(', '), [`Regions: 1 = A only, 2 = A ∩ B, 3 = B only, 4 = outside both.`, `${task.expression} is regions ${regions.join(', ')}.`]); }
+    case 'venn-region': { const regions = VENN_EXPRESSIONS[task.expression]; return done(regions.join(', '), ['Region 1 is A only. Region 2 is the overlap, A ∩ B. Region 3 is B only. Region 4 is outside both circles.', `${task.expression} is made of regions ${regions.join(' and ')}.`]); }
   }
 }
 

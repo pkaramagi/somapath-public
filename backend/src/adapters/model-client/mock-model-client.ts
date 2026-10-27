@@ -1,4 +1,5 @@
 import type { ModelClient } from './model-client.ts';
+import { demoReview } from './muse-prompts.ts';
 
 /** Deterministic, explicitly labelled practice; no provider key or network. */
 export function createMockModelClient(): ModelClient {
@@ -7,8 +8,20 @@ export function createMockModelClient(): ModelClient {
     async generateWorkbookDraft(input) {
       return {
         provider: 'mock', raw: input.preparedDraft,
-        meta: { model: 's1-prepared-sections-v5', durationMs: 0 },
+        meta: { model: 'prepared-sections-v5', durationMs: 0 },
       };
+    },
+    // Demo mode cannot read the page: it returns a clearly labelled example mapping.
+    async analysePaper(input) {
+      const pick = (fragment: string) => input.candidates.find((candidate) => candidate.id.includes(fragment))?.id ?? null;
+      return { provider: 'mock', demo: true, durationMs: 0, items: [
+        { label: '1', summary: 'Example only: write a number shown on an abacus in base eight.', outcomeId: pick('NB-001'), confidence: 'high', reason: 'Demo mapping; the uploaded page was not read.' },
+        { label: '2', summary: 'Example only: draw an arrow diagram for mountains and countries, then give the domain and range.', outcomeId: pick('MAP-B'), confidence: 'high', reason: 'Demo mapping; the uploaded page was not read.' },
+        { label: '3', summary: 'Example only: find the width of a rectangular garden from its area and length.', outcomeId: pick('LA-D'), confidence: 'medium', reason: 'Demo mapping; the uploaded page was not read.' },
+      ] };
+    },
+    async reviewWording(input) {
+      return { provider: 'mock', demo: true, durationMs: 0, issues: demoReview(input) };
     },
   };
 }

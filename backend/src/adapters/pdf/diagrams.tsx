@@ -45,7 +45,7 @@ export function VectorDiagram({ diagram }: { diagram: TeachingDiagram }) {
   return <View style={{ width: 300, height: diagram.height * scale, marginVertical: 8 }}>
     <Svg width={300} height={diagram.height * scale} viewBox={`0 0 ${diagram.width} ${diagram.height}`}>
       {diagram.lines.map((line, index) => <Line key={index} x1={line.x1} x2={line.x2} y1={line.y1} y2={line.y2} stroke="black" strokeWidth={line.dashed ? 0.5 : 2} {...(line.dashed ? { strokeDasharray: '2 3' } : {})} />)}
-      {diagram.circles.map((circle, index) => <Circle key={index} cx={circle.x} cy={circle.y} r={circle.radius} fill="black" />)}
+      {diagram.circles.map((circle, index) => <Circle key={index} cx={circle.x} cy={circle.y} r={circle.radius} fill={circle.hollow ? "white" : "black"} stroke="black" strokeWidth={1.5} />)}
     </Svg>
     {diagram.labels.map((label, index) => <Text key={index} style={{ position: 'absolute', left: label.x * scale, top: (label.y - 7.5) * scale, fontSize: 9 * scale }}>{printable(label.text)}</Text>)}
   </View>;

@@ -30,6 +30,7 @@ export function useWorkbookStudio(confirm: Confirm) {
   const [objectiveId, setObjectiveId] = useState(() => review?.workbook.objectiveId ?? DEFAULT_OBJECTIVE);
   const [sections, setSections] = useState<SectionPlan>(() => review ? planOf(review.workbook) : DEFAULT_SECTION_PLAN);
   const [difficulty, setDifficulty] = useState<Difficulty>(review?.workbook.difficulty ?? 'medium');
+  const [localContext, setLocalContext] = useState('');
   const [regenerating, setRegenerating] = useState<{ id: string; error: string | null } | null>(null);
   const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
   const [storageAvailable, setStorageAvailable] = useState(true);
@@ -75,7 +76,7 @@ export function useWorkbookStudio(confirm: Confirm) {
     const controller = new AbortController(); generation.current = controller;
     dispatch({ type: 'generate' }); setExportStatus(null);
     try {
-      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation() }, controller.signal);
+      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) }, controller.signal);
       if (controller.signal.aborted) return false;
       dispatch({ type: 'generated', workbook: result.workbook });
       return true;
@@ -126,6 +127,7 @@ export function useWorkbookStudio(confirm: Confirm) {
   return {
     modelProvider, session, review, objectiveId, sections, difficulty, issues, errors, warnings, retryInSeconds,
     storageAvailable, regenerating, exportStatus, dispatch,
+    localContext, setLocalContext,
     chooseObjective: setObjectiveId, setSections, setDifficulty, generate, regenerate, download,
     dismissRegenerationError: () => setRegenerating(null),
     cancel: () => { generation.current?.abort(); dispatch({ type: 'cancel' }); },

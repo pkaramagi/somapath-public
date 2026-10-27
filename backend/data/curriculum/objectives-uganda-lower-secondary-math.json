@@ -651,6 +651,27 @@
     "topicId": "UG-LS-MATH-2019-S1-TOPIC-TIME"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T1-MAP-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Mappings and relations",
+    "objectiveText": "Use arrow diagrams/mappings to represent relations and functions. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 29 (PDF p. 31), S2 Term 1, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands and uses arrow diagrams/mappings to represent relations and functions. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-MAP"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T1-MAP-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -693,6 +714,90 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-MAP"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T1-VEC-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Vectors and translation",
+    "objectiveText": "define translation with a vector. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands the nature of vector, manipulate and represent them in order to define translation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-VEC"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-VEC-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Vectors and translation",
+    "objectiveText": "identify scalars and vectors. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands the nature of vector, manipulate and represent them in order to define translation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-VEC"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-VEC-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Vectors and translation",
+    "objectiveText": "use vector notation. (k s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands the nature of vector, manipulate and represent them in order to define translation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-VEC"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-VEC-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Vectors and translation",
+    "objectiveText": "represent vectors both single and combined geometrically. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands the nature of vector, manipulate and represent them in order to define translation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-VEC"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T1-GRAPH-A",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -714,6 +819,90 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-GRAPH"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T1-GRAPH-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Graphs",
+    "objectiveText": "plot and draw lines through given points. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 31 (PDF p. 33), S2 Term 1, bullet 2"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Data and Probability. Competency: The learner should plots, interprets and uses graphs to solve problems. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter B is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-GRAPH"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-GRAPH-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Graphs",
+    "objectiveText": "choose and uses appropriate scales. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 31 (PDF p. 33), S2 Term 1, bullet 3"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Data and Probability. Competency: The learner should plots, interprets and uses graphs to solve problems. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter C is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-GRAPH"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-GRAPH-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Graphs",
+    "objectiveText": "draw, read and interpret the graph (e.g. Distance-Time and Speed-Time Graphs to estimate distance, speed and time). (u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 31 (PDF p. 33), S2 Term 1, bullet 4"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Data and Probability. Competency: The learner should plots, interprets and uses graphs to solve problems. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter D is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-GRAPH"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-IND-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Numerical concept 1 (indices)",
+    "objectiveText": "give approximate answers to calculations. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T1-IND-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -726,6 +915,27 @@
       "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
       "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
       "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-IND-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Numerical concept 1 (indices)",
+    "objectiveText": "differentiate between significant figures and decimal places. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, outcome c"
     },
     "verification": {
       "status": "verified",
@@ -756,6 +966,27 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T1-IND-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Numerical concept 1 (indices)",
+    "objectiveText": "Identify base number and index (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T1-IND-F",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -775,6 +1006,69 @@
     },
     "notes": "Term 1; Theme: Numbers. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T1-IND-G",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Numerical concept 1 (indices)",
+    "objectiveText": "use a calculator to find powers and roots. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, outcome g"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 1; Theme: Numbers. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-IND"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-INEQ-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Inequalities and regions",
+    "objectiveText": "identify and use inequality symbols. (k s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner represents and solves problems involving inequalities. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-INEQ"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-INEQ-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Inequalities and regions",
+    "objectiveText": "illustrate inequalities on the number lines. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner represents and solves problems involving inequalities. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-INEQ"
   },
   {
     "id": "UG-LS-MATH-2019-S2-T2-INEQ-C",
@@ -798,6 +1092,69 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-INEQ"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T2-INEQ-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Inequalities and regions",
+    "objectiveText": "represent linear inequalities graphically. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner represents and solves problems involving inequalities. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-INEQ"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-INEQ-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Inequalities and regions",
+    "objectiveText": "form simple linear inequalities for regions on a graph. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner represents and solves problems involving inequalities. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-INEQ"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ALG2-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Algebra 2",
+    "objectiveText": "recognise equivalent quadratic expressions. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ALG2"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T2-ALG2-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -810,6 +1167,27 @@
       "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
       "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
       "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Patterns and Algebra. Competency: The learner understands and uses indices and standard form. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ALG2"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ALG2-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Algebra 2",
+    "objectiveText": "identify perfect squares. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, outcome c"
     },
     "verification": {
       "status": "verified",
@@ -861,6 +1239,27 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-ALG2"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T2-SIM-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Similarities and enlargement",
+    "objectiveText": "identify similar figures. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies relationships between lengths, areas and volumes of similar shapes and objects. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SIM"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T2-SIM-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -873,6 +1272,48 @@
       "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
       "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
       "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies relationships between lengths, areas and volumes of similar shapes and objects. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SIM"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-SIM-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Similarities and enlargement",
+    "objectiveText": "define enlargement. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies relationships between lengths, areas and volumes of similar shapes and objects. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SIM"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-SIM-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Similarities and enlargement",
+    "objectiveText": "state the properties of enlargement to construct objects and images. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, outcome d"
     },
     "verification": {
       "status": "verified",
@@ -903,6 +1344,27 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-SIM"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T2-CIRC-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Circle",
+    "objectiveText": "identify various parts of the circle. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 36 (PDF p. 38), S2 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies the formulae for the area and circumference of a circle. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-CIRC"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T2-CIRC-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -922,6 +1384,90 @@
     },
     "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies the formulae for the area and circumference of a circle. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-CIRC"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ROT-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Rotation",
+    "objectiveText": "identify the order of rotational symmetry of plane figures. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies rotation as a transformation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ROT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ROT-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Rotation",
+    "objectiveText": "distinguish between clockwise and anti-clock wise rotation. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies rotation as a transformation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ROT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ROT-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Rotation",
+    "objectiveText": "state properties of rotation as a transformation including congruence. (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies rotation as a transformation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ROT"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T2-ROT-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Rotation",
+    "objectiveText": "determine the centre and angle of rotation. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies rotation as a transformation. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-ROT"
   },
   {
     "id": "UG-LS-MATH-2019-S2-T2-ROT-E",
@@ -945,6 +1491,48 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-ROT"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T3-LA-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Length and area properties of two-dimensional geometrical figures",
+    "objectiveText": "describe the length of two dimensional geometrical figures. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, bullet 1"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies area and perimeter formulae for diferent figures. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter A is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-LA"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-LA-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Length and area properties of two-dimensional geometrical figures",
+    "objectiveText": "develop, understand and state Pythagoras’ theorem (k u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, bullet 2"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies area and perimeter formulae for diferent figures. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter B is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-LA"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T3-LA-C",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -952,7 +1540,7 @@
     "gradeOrAgeBand": "Senior 2",
     "subject": "Mathematics",
     "topic": "Length and area properties of two-dimensional geometrical figures",
-    "objectiveText": "apply Pythagoras' theorem to right angled and isosceles triangles. (u s)",
+    "objectiveText": "apply Pythagoras’ theorem to right angled and isosceles triangles. (u s)",
     "source": {
       "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
       "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
@@ -964,6 +1552,90 @@
     },
     "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies area and perimeter formulae for diferent figures. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter C is assigned by position.",
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-LA"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-LA-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Length and area properties of two-dimensional geometrical figures",
+    "objectiveText": "understands the meaning of area in two dimensional geometrical figures (triangles, rectangles). (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, bullet 4"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner understands, justifies and applies area and perimeter formulae for diferent figures. Shared column lead-in: \"The learner should be able to:\". The source bullets are unlettered; the ID letter D is assigned by position.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-LA"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-NETS-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Nets, areas and volumes of solids",
+    "objectiveText": "form nets of common solids. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 39 (PDF p. 41), S2 Term 3, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner makes and draws 2D and 3D shapes, and explore their properties. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-NETS"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-NETS-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Nets, areas and volumes of solids",
+    "objectiveText": "identify common solids and their properties including faces, edges and vertices. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 39 (PDF p. 41), S2 Term 3, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner makes and draws 2D and 3D shapes, and explore their properties. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-NETS"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-NETS-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Nets, areas and volumes of solids",
+    "objectiveText": "state units of measures. (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 39 (PDF p. 41), S2 Term 3, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Geometry and Measures. Competency: The learner makes and draws 2D and 3D shapes, and explore their properties. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-NETS"
   },
   {
     "id": "UG-LS-MATH-2019-S2-T3-NETS-D",
@@ -1029,6 +1701,27 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-NETS"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T3-SURD-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Numerical concept 2 (surds)",
+    "objectiveText": "use surds to represent roots that cannot be represented exactly as decimals. (k, u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 40 (PDF p. 42), S2 Term 3, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Numbers. Competency: The learner manipulates surds. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SURD"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T3-SURD-B",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -1050,6 +1743,48 @@
     "topicId": "UG-LS-MATH-2019-S2-TOPIC-SURD"
   },
   {
+    "id": "UG-LS-MATH-2019-S2-T3-SET-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Set theory",
+    "objectiveText": "describe a set and identifies elements of a set. (k, u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Data and Probability. Competency: The learner uses sets to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SET"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-SET-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Set theory",
+    "objectiveText": "identify different types of sets and their symbols (empty set, universal set, equal set, complement set, disjoint set, intersection set, union set, subset). (k)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Data and Probability. Competency: The learner uses sets to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SET"
+  },
+  {
     "id": "UG-LS-MATH-2019-S2-T3-SET-C",
     "curriculumId": "ug-lower-secondary-mathematics-2019",
     "countryCode": "UG",
@@ -1062,6 +1797,27 @@
       "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
       "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
       "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    },
+    "notes": "Term 3; Theme: Data and Probability. Competency: The learner uses sets to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S2-TOPIC-SET"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-T3-SET-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "topic": "Set theory",
+    "objectiveText": "represent and show different operations on sets by shading the different regions in a Venn diagram. (k, u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, outcome d"
     },
     "verification": {
       "status": "verified",

@@ -1,0 +1,83 @@
+# SomaPath for the Meta Global AI Developer Hackathon 2026
+
+Track: Indie Developer. Theme: Build for Your World.
+
+## The problem
+
+Ugandan lower-secondary teachers follow a new competency-based curriculum from the National Curriculum Development Centre (NCDC). Classes are large, printed practice is scarce, and most textbooks and question banks still follow the old syllabus. Teachers need practice that:
+
+- matches each exact syllabus outcome;
+- is set in places and work their learners recognise;
+- is written in simple English for learners who are still learning the language;
+- prints as a student workbook and a separate answer key, with full working.
+
+## What SomaPath does
+
+A teacher chooses a class (Senior 1 or Senior 2), a topic and an outcome, or starts from a past paper. SomaPath prepares a workbook with:
+
+- guided practice;
+- short-response items;
+- extended items with linked parts;
+- a Situation of Integration, in the shape of the NCDC sample papers.
+
+The teacher reviews and edits it, then prints two A4 PDFs: the student workbook and the answer key with worked solutions and proposed marks.
+
+Coverage:
+
+| Class | Outcomes with practice | Topics covered |
+|---|---|---|
+| Senior 1 | 31 of 69 | 14 of 14 |
+| Senior 2 | all 57 | 13 of 13 |
+
+Every outcome is copied word for word from the NCDC syllabus and checked against the PDF.
+
+## How SomaPath uses Muse (the Meta Model API)
+
+The core design choice is that Muse does the work of language and vision, while code guarantees the mathematics. Every number, answer and outcome is prepared or checked by code, so a model mistake can never put a wrong answer in front of a class.
+
+1. **Start from a past paper (Muse Spark, vision and structured output).**
+   - The teacher photographs or uploads an exam page they are allowed to use.
+   - Muse reads it and lists each question with a short summary.
+   - It maps each question to a syllabus outcome. The schema makes the outcome ID an enum of the verified catalogue, so Muse cannot invent an outcome.
+   - The teacher picks a match, and SomaPath builds fresh, checked practice for that outcome.
+   - The page is not stored, and Muse is told not to transcribe names.
+   - Live test: the NCDC S1/S2 sample page was mapped correctly (abacus → S1 number bases; arrow diagram and domain/range → S2 mappings) in about 8 seconds.
+2. **Stories set where the learners live (Muse Spark, rewording).**
+   - The teacher can add one line such as "near Lake Bunyonyi; most families grow Irish potatoes and catch crayfish".
+   - Muse rewrites the teaching stories and situations in that world, in simple English.
+   - Code then checks every passage. Numbers, units and names must be unchanged. No method hints may be added in assessment items. The question must be kept. Profit or loss must not be given away. Two stories must not be flattened into one template.
+   - A passage that fails keeps its prepared wording and is labelled. Answers are never touched.
+3. **Check the wording (Muse Spark as a reviewer).**
+   - Muse reviews the draft for unclear sentences, hard words, ambiguous questions and unrealistic or culturally unsuitable settings.
+   - The server keeps a suggestion only if its quote really appears in the passage and the suggestion keeps the quote's numbers.
+   - The teacher applies or dismisses each suggestion; applied edits are rechecked.
+   - In a live test, Muse caught a real bug in our own content: a male character described as "the matron". We then made all job titles gender-neutral and added a test.
+
+**Why not Muse Image for diagrams?** Maths diagrams must match the numbers exactly: graphs, number lines, Venn diagrams, grids and triangles. Muse Image has no fixed seed and no guarantee that it renders the right labels, so diagrams are drawn by code from the checked data, on screen and in the PDF.
+
+## Safety and privacy
+
+- **Teacher-only:** the Meta API terms require users aged 18 or over, and no learner ever talks to the model.
+- **Human review:** a person reviews every workbook before export.
+- **API keys:** they stay on the server and are never logged.
+- **Logging:** only counts and durations, never prompts, uploads or model text.
+- **Demo mode:** works with no key and is always labelled.
+- **Standard mode only:** contributor (training) model variants are blocked by default.
+- **Untrusted model output:** it is parsed with Zod and checked deterministically. A reply that breaks its contract is rejected, never repaired.
+
+## Architecture
+
+| Part | Built with |
+|---|---|
+| Frontend | React 19 and TypeScript (Vite), maths shown with KaTeX |
+| Backend | Fastify and TypeScript, PDFs from `@react-pdf/renderer`, maths drawn with MathJax as SVG |
+| Shared | Zod schemas, calculators and checks used by both |
+| Muse | Chat Completions with `response_format: json_schema`, `reasoning_effort` minimal or low, image and PDF content parts |
+
+## Demo script (3 minutes)
+
+1. Open SomaPath and choose Senior 2.
+2. In "Start from a past paper", upload the NCDC sample page. Muse lists the questions and their outcomes. Click "Practise this outcome" on the domain-and-range question.
+3. Type the local context ("near Lake Bunyonyi …") and generate. Show the stories set by Lake Bunyonyi, the checked answers, the Venn and number-line diagrams, and the "Prepared wording" labels if any.
+4. Click "Check wording with Muse". Apply one suggestion.
+5. Export the student workbook and the answer key, and show the worked solutions and proposed marks.
