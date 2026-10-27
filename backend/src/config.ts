@@ -58,7 +58,7 @@ const EnvSchema = z
   });
 
 /** Bumped whenever prompt templates change, so outputs can be compared and caches keyed. */
-export const PROMPT_VERSION = 'workbook_sections_v9';
+export const PROMPT_VERSION = 'workbook_sections_v10';
 
 export function loadConfig(env: NodeJS.ProcessEnv) {
   const parsed = EnvSchema.safeParse(env);

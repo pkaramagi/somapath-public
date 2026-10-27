@@ -72,3 +72,6 @@ Running total: about 6 live calls.
 | 2026-10-28 | Past paper → outcomes, our own demo exam page (`docs/demo/sample-test-page.jpg`, 7 questions across S1–S3) | 1 | HTTP 200 in 11.0 s. All mapped correctly: base conversion → S1 NB-002, sets → S2 SET-B, inequality → S2 INEQ-C, determinant → S3 MAT-C, compound interest (a, b) → S3 BUS3-B, Pythagoras journey → S2 LA-C; the histogram question was correctly left unmatched (no practice yet). |
 
 Running total: about 7 live calls.
+| 2026-10-28 | Transcribing 4 scanned reference PDFs the user supplied (`backend/scripts/transcribe-scans.ts`, PDF file parts) | 4 | All HTTP 200, 12–16 s each, 15 pages in total. Spot check of the S3 sample questions matched the scan word for word (bearings N45°W, 425 m, 725 m, a tax-band table). |
+
+Running total: about 11 live calls.
