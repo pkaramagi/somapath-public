@@ -1,5 +1,5 @@
 import {
-  groupedClassLabel, groupedClasses, lpConditionText, lpConstraintsText, lpLinearText, lpOptimum, roundTo, solveTriangle, vennEventWords, vennFacts, vennLetters,
+  groupedClassLabel, groupedClasses, lpConditionText, lpConstraintsText, lpCorners, lpLinearText, lpOptimum, roundTo, solveTriangle, vennEventWords, vennFacts, vennLetters,
   type S3CTask,
 } from '@somapath/shared';
 import type { Character } from '../characters.ts';
@@ -428,10 +428,10 @@ function vennGuided(build: Build): GuidedItem {
 }
 /** The survey counts in a story: every count except the one the learner works out. */
 function surveyText(value: Venn, f = vennFacts(value)): string {
-  const verb = value.verb[0];
-  const sets = value.labels.map((label, i) => `${f.sets[i]} ${verb} ${label}`);
-  const pairs = f.pairs.map((pair) => `${pair.count} ${verb} both ${value.labels[pair.i]} and ${value.labels[pair.j]}`);
-  const last = value.hide === 'outside' ? `${f.centre} ${verb} ${value.labels.length === 3 ? 'all three' : 'both'}` : `${f.outside} ${verb} ${value.labels.length === 3 ? 'none of them' : 'neither'}`;
+  const verb = (count: number) => value.verb[count === 1 ? 1 : 0];
+  const sets = value.labels.map((label, i) => `${f.sets[i]} ${verb(f.sets[i] ?? 0)} ${label}`);
+  const pairs = f.pairs.map((pair) => `${pair.count} ${verb(pair.count)} both ${value.labels[pair.i]} and ${value.labels[pair.j]}`);
+  const last = value.hide === 'outside' ? `${f.centre} ${verb(f.centre)} ${value.labels.length === 3 ? 'all three' : 'both'}` : `${f.outside} ${verb(f.outside)} ${value.labels.length === 3 ? 'none of them' : 'neither'}`;
   return `Of the ${f.total} ${value.people[0]} asked, ${join([...sets, ...pairs, last])}.`;
 }
 function regionGuide(value: Venn): string {
@@ -586,18 +586,26 @@ function inequalityExtendedAlt(build: Build): ExtendedItem {
 
 /** Two boundary lines through a whole-number corner, with the objective between their slopes, so that corner is the unique optimum. */
 function optimumTask(build: Build, goal: Optimum['goal'], ask: Optimum['ask'], scale: number, ranges: { first: Range; second: Range; corner: Range; profit?: Range } = { first: [1, 6], second: [1, 6], corner: [2, 10] }): Optimum {
-  return retry(() => {
-    const x0 = between(build, ranges.corner); const y0 = between(build, ranges.corner);
-    const a1 = between(build, ranges.first); const b1 = between(build, ranges.first); const a2 = between(build, ranges.second); const b2 = between(build, ranges.second);
-    if (a1 * b2 <= a2 * b1) return null;
-    const p = between(build, ranges.profit ?? [1, 9]); const q = between(build, ranges.profit ?? [1, 9]);
-    if (!(a2 * q < p * b2 && p * b1 < a1 * q)) return null;
-    const relation = goal === 'max' ? '<=' as const : '>=' as const;
-    const value: Optimum = { skill: 'lp-optimum', constraints: [{ a: a1, b: b1, c: a1 * x0 + b1 * y0, relation }, { a: a2, b: b2, c: a2 * x0 + b2 * y0, relation }],
-      p: p * scale, q: q * scale, goal, ask, money: scale > 1 };
-    const best = lpOptimum(value);
-    return best && best.x === x0 && best.y === y0 ? value : null;
-  }, 'a linear programming task');
+  // Goods are made in whole numbers, so prefer regions whose corners are all whole-number points:
+  // then no profit is ever worked out for part of a chair. The working still handles a fractional corner.
+  for (let attempt = 0; attempt < 400; attempt++) {
+    const value = optimumCandidate(build, goal, ask, scale, ranges, true);
+    if (value) return value;
+  }
+  return retry(() => optimumCandidate(build, goal, ask, scale, ranges, false), 'a linear programming task');
+}
+function optimumCandidate(build: Build, goal: Optimum['goal'], ask: Optimum['ask'], scale: number, ranges: { first: Range; second: Range; corner: Range; profit?: Range }, wholeCorners: boolean): Optimum | null {
+  const x0 = between(build, ranges.corner); const y0 = between(build, ranges.corner);
+  const a1 = between(build, ranges.first); const b1 = between(build, ranges.first); const a2 = between(build, ranges.second); const b2 = between(build, ranges.second);
+  if (a1 * b2 <= a2 * b1) return null;
+  const p = between(build, ranges.profit ?? [1, 9]); const q = between(build, ranges.profit ?? [1, 9]);
+  if (!(a2 * q < p * b2 && p * b1 < a1 * q)) return null;
+  const relation = goal === 'max' ? '<=' as const : '>=' as const;
+  const value: Optimum = { skill: 'lp-optimum', constraints: [{ a: a1, b: b1, c: a1 * x0 + b1 * y0, relation }, { a: a2, b: b2, c: a2 * x0 + b2 * y0, relation }],
+    p: p * scale, q: q * scale, goal, ask, money: scale > 1 };
+  if (wholeCorners && !lpCorners(value).every((corner) => Number.isInteger(corner.x) && Number.isInteger(corner.y))) return null;
+  const best = lpOptimum(value);
+  return best && best.x === x0 && best.y === y0 ? value : null;
 }
 interface OptimumFrame { goal: Optimum['goal']; items: readonly [string, string]; setup: (p: Character, place: string) => string; quantity: string; scale: number }
 const OPTIMUM_FRAMES: readonly OptimumFrame[] = [
@@ -785,7 +793,7 @@ export const S3C_EXPLANATIONS: Record<S3CTask['skill'], string> = {
 /* ---------- Situations of Integration ---------- */
 
 const COMMON = {
-  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario and support.'],
+  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario.'],
   coherence: ['Steps follow a logical order with clear working.', 'Gives a complete answer with a conclusion or advice.'],
   excellence: ['Work is neat and organised, with units, labels and a clear final answer.'],
 };
@@ -802,8 +810,8 @@ export const s3cDataIntegration: Record<'statistics' | 'trigonometry-2' | 'linea
     const tank = Math.round((weekly + build.rng.pick([-1, 1]) * build.rng.int(15, 30) * 100) / 500) * 500;
     if (Math.abs(tank - weekly) < 1000) return null;
     return { title: `Planning a water tank in ${place}`,
-      scenario: `The water committee of a village near ${place} plans to share one water tank among ${households} households. A water truck will fill the tank once a week. ${secretary.name}, the committee secretary, recorded how many litres each household used in one day, and the committee must decide whether the tank they have been offered is big enough.`,
-      support: `Litres used by each household in one day: ${raw.join(', ')}. The tank offered holds ${fmt(tank)} litres.`,
+      scenario: `The water committee of a village near ${place} plans to share one water tank among ${households} households. A water truck will fill the tank once a week. ${secretary.name}, the committee secretary, recorded how many litres each household used in one day, and the committee must decide whether the tank they have been offered is big enough. Litres used by each household in one day: ${raw.join(', ')}. The tank offered holds ${fmt(tank)} litres.`,
+      support: 'Use the class mid-points to estimate the mean.',
       resources: 'Knowledge of grouped frequency tables, class mid-points and the estimated mean.',
       task: `Organise the data in a frequency table with classes 20–29, 30–39, …. Estimate the mean amount of water a household uses in a day. Estimate the water the ${households} households need in a week, and advise the committee whether the tank is big enough.`,
       guide: `Frequencies: ${groupedClasses(20, 10, frequencies).map((c) => `${groupedClassLabel(c.low, c.high)}: ${c.f}`).join('; ')}.\nEstimated mean ≈ ${dp1(estimate)} litres per household per day.\nWeekly need ≈ ${dp1(estimate)} × ${households} × 7 ≈ ${fmt(weekly)} litres.\n${tank >= weekly ? `The ${fmt(tank)}-litre tank is big enough, with about ${fmt(tank - weekly)} litres to spare.` : `The ${fmt(tank)}-litre tank is about ${fmt(weekly - tank)} litres too small; the committee needs a bigger tank or two fillings a week.`}`,
@@ -819,21 +827,22 @@ export const s3cDataIntegration: Record<'statistics' | 'trigonometry-2' | 'linea
     if (Math.abs(budget - cost) < 100_000) return null;
     const longer = b > a ? 'B' : 'A';
     return { title: `Joining two water pipes near ${place}`,
-      scenario: `A spring S near ${place} supplies water to a primary school A and a health centre B through two straight pipes. ${officer.name}, the parish water officer, wants to join the school and the health centre with a third straight pipe, so that each can still get water when one pipe breaks. The parish has set aside money for the work.`,
-      support: `Pipe SA is ${a} m long and pipe SB is ${b} m long. The angle between the two pipes at the spring is ${angle}°. New pipe costs ${fmt(price)} shillings per metre, including fitting. The parish has ${fmt(budget)} shillings.`,
+      scenario: `A spring S near ${place} supplies water to a primary school A and a health centre B through two straight pipes. ${officer.name}, the parish water officer, wants to join the school and the health centre with a third straight pipe, so that each can still get water when one pipe breaks. The parish has set aside money for the work. Pipe SA is ${a} m long and pipe SB is ${b} m long. The angle between the two pipes at the spring is ${angle}°. New pipe costs ${fmt(price)} shillings per metre, including fitting. The parish has ${fmt(budget)} shillings.`,
+      support: 'Sketch the triangle and mark the two known sides and the angle between them.',
       resources: 'Knowledge of the sine rule, the cosine rule and multiplication of money.',
       task: `Sketch the triangle SAB. Find the length of the new pipe AB and the size of angle SAB. Work out the cost of the new pipe and advise ${officer.name} whether the money is enough.`,
       guide: `AB² = ${a}² + ${b}² − 2 × ${a} × ${b} × cos ${angle}°, so AB ≈ ${dp1(ab)} m.\nAngle SAB ≈ ${answerOf(tri('cosine-angle', ['S', 'A', 'B'], [ab, b, a], [0, 0, 0], 1, 'm'))}° (cosine rule, or the sine rule${longer === 'A' ? ' with care, as the angle may be obtuse' : ''}).\nCost ≈ ${Math.round(ab)} × ${fmt(price)} = ${fmt(cost)} shillings.\n${budget >= cost ? `${fmt(budget)} shillings is enough.` : `${fmt(budget)} shillings is not enough; about ${fmt(cost - budget)} shillings more is needed.`}`,
       indicators: indicators(['Uses the cosine rule for the new pipe and a sine or cosine rule for the angle.', 'Converts the length into a cost and compares it with the money available.']) };
   }, 'a pipe situation'),
   'linear-programming': (build) => {
+    const units = (count: number) => `${count} ${count === 1 ? 'unit' : 'units'}`;
     const place = build.cast.place(); const leader = build.cast.person();
     const value = optimumTask(build, 'max', 'point', 500, { first: [1, 4], second: [1, 4], corner: [10, 30], profit: [2, 9] });
     const best = lpOptimum(value) ?? { x: 0, y: 0, value: 0 };
     const [money, hours] = value.constraints as [Optimum['constraints'][number], Optimum['constraints'][number]];
     return { title: `A youth group business in ${place}`,
-      scenario: `A youth group in ${place}, led by ${leader.name}, makes bars of soap and candles to sell at the weekly market. The group wants to know how many of each to make each week so that it earns the most profit.`,
-      support: `Materials: a bar of soap uses ${money.a} units of materials and a candle uses ${money.b} units; the group can afford ${money.c} units a week. Time: a bar of soap takes ${hours.a} units of time and a candle takes ${hours.b} units; the members can give ${hours.c} units a week. Profit: ${fmt(value.p)} shillings on a bar of soap and ${fmt(value.q)} shillings on a candle.`,
+      scenario: `A youth group in ${place}, led by ${leader.name}, makes bars of soap and candles to sell at the weekly market. The group wants to know how many of each to make each week so that it earns the most profit. Materials: a bar of soap uses ${units(money.a)} of materials and a candle uses ${units(money.b)}; the group can afford ${money.c} units a week. Time: a bar of soap takes ${units(hours.a)} of time and a candle takes ${units(hours.b)}; the members can give ${hours.c} units a week. Profit: ${fmt(value.p)} shillings on a bar of soap and ${fmt(value.q)} shillings on a candle.`,
+      support: 'Let x stand for the number of bars of soap and y for the number of candles.',
       resources: 'Knowledge of forming inequalities, drawing their graphs and finding the optimum point.',
       task: `Write the conditions as inequalities, draw their graphs and show the feasible region. Find how many bars of soap and candles the group should make each week, and the profit they would earn. Advise ${leader.name}.`,
       guide: `Let x be bars of soap and y candles: x ≥ 0, y ≥ 0, ${lpConstraintsText(value).split(', ').slice(2).join(', ')}.\nProfit P = ${lpLinearText(value.p, value.q)} shillings.\nThe best corner is (${best.x}, ${best.y}): ${best.x} bars of soap and ${best.y} candles give the greatest profit, ${fmt(best.value)} shillings a week.\nAccept another method only if it tests the corners with correct profits and chooses the greatest.`,
@@ -852,8 +861,8 @@ export const s3cOutcomeIntegration: Record<string, (build: Build) => Integration
     const f = vennFacts(two); const p = probabilityOf(two); const threshold = build.rng.pick([0.3, 0.35, 0.4]);
     if (Math.abs(p - threshold) < 0.05) return null;
     return { title: `Parents’ support for school projects in ${place}`,
-      scenario: `The parents’ association of a secondary school in ${place} asked parents which of three projects they would support: the school farm, the library and the school bus. ${chair.name}, the chairperson, wants to hold one joint fundraising day for two or more projects, but only if enough parents support more than one project.`,
-      support: `${surveyText(two, f)} The association will hold a joint fundraising day if the probability that a parent chosen at random supports at least two projects is more than ${threshold}.`,
+      scenario: `The parents’ association of a secondary school in ${place} asked parents which of three projects they would support: the school farm, the library and the school bus. ${chair.name}, the chairperson, wants to hold one joint fundraising day for two or more projects, but only if enough parents support more than one project. ${surveyText(two, f)} The association will hold a joint fundraising day if the probability that a parent chosen at random supports at least two projects is more than ${threshold}.`,
+      support: 'Start the Venn diagram from the centre region.',
       resources: 'Knowledge of three-set Venn diagrams, forming an equation for the centre region and probability.',
       task: `Represent the information on a Venn diagram and find the number of parents who support all three projects. Find the probability that a parent chosen at random supports at least two projects, and advise ${chair.name} whether to hold the joint fundraising day.`,
       guide: `With x in all three: ${f.sets.join(' + ')} − ${f.pairs.map((pair) => pair.count).join(' − ')} + x + ${f.outside} = ${f.total}, so x = ${f.centre}.\n${regionGuide(two)}\nP(at least two) = ${answerOf(two)} ≈ ${roundTo(p, 3)}.\n${p > threshold ? `This is more than ${threshold}, so the joint fundraising day should go ahead.` : `This is not more than ${threshold}, so separate fundraising is better.`}`,

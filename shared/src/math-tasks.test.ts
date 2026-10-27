@@ -8,15 +8,28 @@ function working(task: MathTask) { const result = calculateMathTask(task); if (!
 describe('Senior 1 mathematics families', () => {
   it('shows equivalent fractions, numerator arithmetic and simplification before the answer', () => {
     const explanation = working({ skill: 'rational-calculation', left: { numerator: 1, denominator: 2 }, right: { numerator: 1, denominator: 4 }, operation: 'addition', format: 'fraction', unit: 'litres' });
-    expect(explanation).toContain('4/8');
-    expect(explanation).toContain('2/8');
-    expect(explanation).toContain('6/8');
-    expect(explanation).toContain('Divide the top and bottom by 2');
+    expect(explanation).toContain('lowest common denominator of 2 and 4 is 4');
+    expect(explanation).toContain('1/2 = (1 × 2)/(2 × 2) = 2/4');
+    expect(explanation).toContain('2/4 + 1/4 = (2 + 1)/4 = 3/4');
     expect(explanation).toContain('3/4 litres');
-    const decimal = working({ skill: 'rational-calculation', left: { numerator: 3, denominator: 4 }, right: { numerator: 1, denominator: 4 }, operation: 'division', format: 'decimal', unit: 'bottles' });
-    expect(decimal).toContain('0.75 = 3/4');
-    expect(decimal).toContain('3/4 × 4/1');
-    expect(decimal).toContain('3 bottles');
+    const same = working({ skill: 'rational-calculation', left: { numerator: 1, denominator: 5 }, right: { numerator: 3, denominator: 5 }, operation: 'addition', format: 'fraction', unit: 'number' });
+    expect(same).toContain('The denominators are the same');
+    expect(same).not.toContain('× 5');
+    const halves = working({ skill: 'rational-calculation', left: { numerator: 1, denominator: 2 }, right: { numerator: 1, denominator: 6 }, operation: 'addition', format: 'fraction', unit: 'number' });
+    expect(halves).toContain('Divide the top and bottom by 2');
+  });
+  it('works with decimals as decimals: aligned points, counted places and a whole-number divisor', () => {
+    const subtraction = working({ skill: 'rational-calculation', left: { numerator: 41, denominator: 4 }, right: { numerator: 2, denominator: 1 }, operation: 'subtraction', format: 'decimal', unit: 'litres' });
+    expect(subtraction).toContain('write 2 as 2.00');
+    expect(subtraction).toContain('10.25 − 2.00 = 8.25');
+    expect(subtraction).not.toMatch(/\d\/\d/);
+    const product = working({ skill: 'rational-calculation', left: { numerator: 7, denominator: 4 }, right: { numerator: 6, denominator: 1 }, operation: 'multiplication', format: 'decimal', unit: 'kilograms' });
+    expect(product).toContain('175 × 6 = 1050');
+    expect(product).toContain('1.75 × 6 = 10.50 = 10.5');
+    const division = working({ skill: 'rational-calculation', left: { numerator: 3, denominator: 4 }, right: { numerator: 1, denominator: 4 }, operation: 'division', format: 'decimal', unit: 'bottles' });
+    expect(division).toContain('0.75 ÷ 0.25 = 75 ÷ 25');
+    expect(division).toContain('3 bottles');
+    expect(division).not.toMatch(/\d\/\d/);
   });
   it('shows both sides of equations and verifies the value found', () => {
     const explanation = working({ skill: 'algebra', coefficient: 3, constant: -2, value: 4, operation: 'solve', unit: 'books' });

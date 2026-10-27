@@ -131,7 +131,7 @@ function guided(build: Build, index: number): GuidedItem {
     }
     case 'base-abacus': {
       const body = abacusBody(build, base);
-      return { body, story: `${pickFrame(build, 'abacus', ABACUS_USERS)(person, place)} An abacus is a frame with rods and beads used for counting. Each rod stands for one place value. This abacus is set for base ${base}, so a rod can hold at most ${base - 1} beads. What number does the abacus below show in base ${base}?` };
+      return { body, story: `${pickFrame(build, 'abacus', ABACUS_USERS)(person, place)} An abacus is a frame with rods and beads used for counting. Each rod stands for one place value. This abacus is set for base ${base}, so a rod can hold at most ${base - 1} ${base === 2 ? 'bead' : 'beads'}. What number does the abacus below show in base ${base}?` };
     }
     case 'base-arithmetic': {
       const operation = (['addition', 'subtraction', 'multiplication', 'division'] as const)[index % 4] ?? 'addition';
@@ -165,7 +165,7 @@ function extended(build: Build): ExtendedItem {
       const digits = (body: QuestionBody) => body.kind === 'base-abacus' ? body.columns.join('') : '';
       const target = clearTarget(a + b, build.rng.chance(0.5), 5);
       return { title: `Tree planting day in ${place}`, facts: [base, target],
-        situation: `Two S1 groups at a school in ${place} plant trees on a tree planting day. Each group records the number of seedlings it planted on an abacus. Both abacuses are set for base ${base}, so a rod can hold at most ${base - 1} beads. The abacus for Group A is shown in part (a). The abacus for Group B is shown in part (b). The school set a target of ${target} seedlings, in base ten, for the two groups together. ${person.name}, the club leader, wants to know whether the groups reached the target.`,
+        situation: `Two S1 groups at a school in ${place} plant trees on a tree planting day. Each group records the number of seedlings it planted on an abacus. Both abacuses are set for base ${base}, so a rod can hold at most ${base - 1} ${base === 2 ? 'bead' : 'beads'}. The abacus for Group A is shown in part (a). The abacus for Group B is shown in part (b). The school set a target of ${target} seedlings, in base ten, for the two groups together. ${person.name}, the club leader, wants to know whether the groups reached the target.`,
         parts: [
           { body: first, prompt: `Write down the number of seedlings planted by Group A, in base ${base}.` },
           { body: second, prompt: `Write down the number of seedlings planted by Group B, in base ${base}.` },
@@ -238,7 +238,7 @@ function extendedAlt(build: Build): ExtendedItem {
       const [a, b] = [readBaseNumber(digits(first), base) ?? 0, readBaseNumber(digits(second), base) ?? 0];
       const busy = clearTarget(a + b, build.rng.chance(0.5), 5);
       return { title: `Boats at a landing site near ${place}`, facts: [base, busy],
-        situation: `${person.name} is the chairperson of a fishing group at a landing site near ${place}. ${he} counts the fishing boats that come back to shore, once in the morning and once in the evening. For a mathematics club project, ${person.he} records each count on an abacus set for base ${base}, so a rod can hold at most ${base - 1} beads. The morning abacus is shown in part (a). The evening abacus is shown in part (b). The group hires an extra guard for the night when there are more than ${busy} boat landings in one day, counted in base ten. ${person.name} must decide whether to hire the guard tonight.`,
+        situation: `${person.name} is the chairperson of a fishing group at a landing site near ${place}. ${he} counts the fishing boats that come back to shore, once in the morning and once in the evening. For a mathematics club project, ${person.he} records each count on an abacus set for base ${base}, so a rod can hold at most ${base - 1} ${base === 2 ? 'bead' : 'beads'}. The morning abacus is shown in part (a). The evening abacus is shown in part (b). The group hires an extra guard for the night when there are more than ${busy} boat landings in one day, counted in base ten. ${person.name} must decide whether to hire the guard tonight.`,
         parts: [
           { body: first, prompt: `Write down the number of boats counted in the morning, in base ${base}.` },
           { body: second, prompt: `Write down the number of boats counted in the evening, in base ${base}.` },

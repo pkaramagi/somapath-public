@@ -9,6 +9,7 @@ import { z } from 'zod';
 const Int = (low: number, high: number) => z.int().min(low).max(high);
 const Pair = z.tuple([Int(-20, 20), Int(-20, 20)]);
 const minus = (value: number) => (value < 0 ? `−${Math.abs(value)}` : String(value));
+const bracket = (value: number) => (value < 0 ? `(${minus(value)})` : String(value));
 const signed = (value: number) => `${value < 0 ? '−' : '+'} ${Math.abs(value)}`;
 const pointText = ([x, y]: readonly number[]) => `(${minus(x ?? 0)}, ${minus(y ?? 0)})`;
 const vectorText = ([x, y]: readonly number[]) => `(${minus(x ?? 0)} over ${minus(y ?? 0)})`;
@@ -227,7 +228,7 @@ export function calculateS2BTask(task: S2BTask): Calculation {
       }
       const d = [b[0] - a[0], b[1] - a[1]];
       if (d[0] === 0 && d[1] === 0) return invalid('The two points must differ.');
-      return done(vectorAnswer(d), [`Subtract the first point from the second: across ${minus(b[0])} − ${minus(a[0])} = ${minus(d[0] ?? 0)}, up ${minus(b[1])} − ${minus(a[1])} = ${minus(d[1] ?? 0)}.`, `${task.operation === 'between-points' ? 'AB' : 'Translation vector'} = ${vectorText(d)}.`]);
+      return done(vectorAnswer(d), [`Subtract the first point from the second: across ${minus(b[0])} − ${bracket(a[0])} = ${minus(d[0] ?? 0)}, up ${minus(b[1])} − ${bracket(a[1])} = ${minus(d[1] ?? 0)}.`, `${task.operation === 'between-points' ? 'AB' : 'Translation vector'} = ${vectorText(d)}.`]);
     }
     case 'quantity-type': {
       const kind = QUANTITIES[task.quantity];
@@ -311,8 +312,8 @@ export function calculateS2BTask(task: S2BTask): Calculation {
       if (task.k === 0 || task.k === 1) return invalid('Use a scale factor other than 0 or 1.');
       if (task.point[0] === task.centre[0] && task.point[1] === task.centre[1]) return invalid('The object point must differ from the centre.');
       const image = enlarged(task); const [cx, cy] = task.centre; const [px, py] = task.point;
-      const lines = [`Find the distance from the centre to P: across ${minus(px)} − ${minus(cx)} = ${minus(px - cx)}, up ${minus(py)} − ${minus(cy)} = ${minus(py - cy)}.`];
-      if (task.operation === 'image') return done(`(${image.join(', ')})`, [...lines, `Multiply by the scale factor ${minus(task.k)}: across ${minus(task.k * (px - cx))}, up ${minus(task.k * (py - cy))}.`, `Add to the centre: P′ = (${minus(cx)} + ${minus(task.k * (px - cx))}, ${minus(cy)} + ${minus(task.k * (py - cy))}) = ${pointText(image)}.`, ...(task.k < 0 ? ['A negative scale factor puts the image on the other side of the centre.'] : [])]);
+      const lines = [`Find the distance from the centre to P: across ${minus(px)} − ${bracket(cx)} = ${minus(px - cx)}, up ${minus(py)} − ${bracket(cy)} = ${minus(py - cy)}.`];
+      if (task.operation === 'image') return done(`(${image.join(', ')})`, [...lines, `Multiply by the scale factor ${minus(task.k)}: across ${minus(task.k * (px - cx))}, up ${minus(task.k * (py - cy))}.`, `Add to the centre: P′ = (${minus(cx)} + ${bracket(task.k * (px - cx))}, ${minus(cy)} + ${bracket(task.k * (py - cy))}) = ${pointText(image)}.`, ...(task.k < 0 ? ['A negative scale factor puts the image on the other side of the centre.'] : [])]);
       return done(task.k, [...lines, `From the centre to P′: across ${minus(image[0] - cx)}, up ${minus(image[1] - cy)}.`, `Scale factor = image distance ÷ object distance = ${minus(px !== cx ? image[0] - cx : image[1] - cy)} ÷ ${minus(px !== cx ? px - cx : py - cy)} = ${minus(task.k)}.`]);
     }
     case 'circle-part': return done(task.part, [`${task.part.charAt(0).toUpperCase()}${task.part.slice(1)}: ${CIRCLE_PARTS[task.part]}.`]);
@@ -381,7 +382,7 @@ export function s2bAnswerText(task: S2BTask, answer: string): string {
     case 'perimeter': return `${answer} ${task.unit}`;
     case 'area': return `${answer} ${task.unit}²`;
     case 'rotation-property': return task.operation === 'distance' ? `${answer} units` : answer;
-    case 'venn-region': return `Regions ${answer}`;
+    case 'venn-region': return `${/[^\d\s]/.test(answer.trim()) ? 'Regions' : 'Region'} ${answer}`;
     default: return answer;
   }
 }

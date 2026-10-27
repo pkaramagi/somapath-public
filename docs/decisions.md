@@ -228,3 +228,11 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Tables.** Tax bands and frequency data are printed as tables derived from the checked task data, as UNEB papers present them.
 - **Units on answers.** A bare-number answer is shown with the unit its question names and with thousands separators (display only).
 - **Helper agents.** Briefs in `docs/agent-briefs/`; reviews in `docs/reviews/`; each agent works on its own branch and worktree.
+
+### Fixes from the teacher review of the drafts
+
+- **Situations of Integration carry their own data.** Every number, condition and threshold a task needs is in the scenario or task text; Support gives hints only (a test checks that no number appears only in Support). Prompted by the review in `docs/reviews/MATHS-DRAFT-REVIEW.md` (PROB-G, INT-F).
+- **Decimals are worked as decimals.** Addition and subtraction line up the decimal points (10.25 − 2.00 = 8.25), multiplication counts decimal places and division makes the divisor a whole number. Fraction addition uses the lowest common denominator and does not rescale fractions that already share it. Base addition and subtraction are worked in columns in the given base, with base ten only as a check.
+- **Stories fit their numbers.** "Part of one whole" stories (a garden, a book) are used only when every part and the total are at most one; decimal practice uses kilograms and litres. Real-world quadratic stories have exactly one positive root and say why the negative one is rejected. Multi-storey buildings with lifts are set in large towns.
+- **Linear programming uses whole-number corners** where possible; a fractional corner is never used to work out a profit. The working tests the whole-number points next to it instead.
+- **Assessment items do not give the equations to form.** Extended quadratic items ask the learner to form the equation; guided simultaneous-equation stories ask the learner to write the two equations. Naming the method stays only where the outcome is the method (SIMEQ-A, SIMEQ-B, ALG2-E).

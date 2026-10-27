@@ -67,7 +67,7 @@ function signedStory(build: Build, situation: Situation, size: number): string {
     const building = pickFrame(build, 'building', BUILDINGS);
     const below = situation === 'floors-below-ground';
     const room = below ? building.below : building.above;
-    return `${building.intro(person, place)} The building has floors above and below the ground. Ground level is floor 0. Floors above the ground are positive. Floors below the ground are negative. ${he} ${building.job} ${room}, ${floorsText(size)} ${below ? 'below' : 'above'} ground level. Write the floor of ${room} as a signed number.`;
+    return `${building.intro(person, build.cast.city())} The building has floors above and below the ground. Ground level is floor 0. Floors above the ground are positive. Floors below the ground are negative. ${he} ${building.job} ${room}, ${floorsText(size)} ${below ? 'below' : 'above'} ground level. Write the floor of ${room} as a signed number.`;
   }
   if (situation.startsWith('temperature')) {
     const cold = pickFrame(build, 'cold', COLD_PLACES);
@@ -201,9 +201,10 @@ function extended(build: Build): ExtendedItem {
   }
   const below = build.rng.int(1, 3 + build.level); const above = build.rng.int(2, 6 + build.level * 2);
   const climb = above + below;
+  const city = build.cast.city();
   const stairs = climb > 4 && build.rng.chance(0.5) ? climb - 2 : climb + 2;
-  return { title: `The lift in a hotel in ${place}`, facts: [below, above, stairs],
-    situation: `A hotel in ${place} has floors above and below the ground. Ground level is floor 0. The kitchen is ${floorsText(below)} below ground level. The conference hall is ${floorsText(above)} above ground level. ${person.name} must carry food from the kitchen to the conference hall. Staff may carry food up the stairs for a climb of at most ${floorsText(stairs)}. For a bigger climb, they must book the service lift. ${person.name} must decide whether to book the lift.`,
+  return { title: `The lift in a hotel in ${city}`, facts: [below, above, stairs],
+    situation: `A large hotel in ${city} has floors above and below the ground. Ground level is floor 0. The kitchen is ${floorsText(below)} below ground level. The conference hall is ${floorsText(above)} above ground level. ${person.name} must carry food from the kitchen to the conference hall. Staff may carry food up the stairs for a climb of at most ${floorsText(stairs)}. For a bigger climb, they must book the service lift. ${person.name} must decide whether to book the lift.`,
     parts: [
       { body: { kind: 'signed-integer', magnitude: below, situation: 'floors-below-ground' }, prompt: 'Write the floor of the kitchen as a signed number.' },
       { body: { kind: 'signed-integer', magnitude: above, situation: 'floors-above-ground' }, prompt: 'Write the floor of the conference hall as a signed number.' },

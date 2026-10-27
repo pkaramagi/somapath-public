@@ -124,4 +124,14 @@ describe('Senior 3 and Senior 4 data, triangles, Venn diagrams and linear progra
     expect(mathTaskDiagram(max)).toBeNull();
     expect(mathTaskDiagram(max, true)?.labels.some((label) => label.text === 'x + y = 10')).toBe(true);
   });
+
+  it('never works out the objective at a fractional corner: whole things are tested at whole-number points', () => {
+    // Corners (0, 0), (7, 0), (4, 6) and (0, 22/3): the last is not a whole-number point.
+    const task: MathTask = { skill: 'lp-optimum', constraints: [{ a: 1, b: 3, c: 22, relation: '<=' }, { a: 2, b: 1, c: 14, relation: '<=' }], p: 2, q: 3, goal: 'max', ask: 'point', money: false };
+    expect(answer(task)).toBe('x = 4, y = 6');
+    const steps = working(task);
+    expect(steps).toContain('Corner (0, 7.33) is not a whole-number point');
+    expect(steps).toContain('(0, 7): P = 2 × 0 + 3 × 7 = 21');
+    expect(steps).not.toMatch(/× 7\.33/);
+  });
 });

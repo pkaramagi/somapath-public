@@ -43,7 +43,7 @@ const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey | S34TopicKey>, TopicNo
       'A base tells the size of each group; every digit must be smaller than the base.',
       'To change to base ten, multiply each digit by its place value and add.',
       'To change from base ten, divide by the base again and again, then read the remainders from the bottom up.',
-      'To calculate in another base, you can change to base ten, work it out, then change back.',
+      'To add or subtract in another base, work in columns from the right. Carry or borrow one group of the base, not ten. Changing to base ten is a good check.',
     ],
     teacher: { opening: 'Ask groups to list real-life situations that use grouping, such as days of the week (base seven), and say why that base fits. Then let learners make and read simple abaci.', source: `${GUIDE}, Topic 1, Activities 1.1–1.3` },
   },

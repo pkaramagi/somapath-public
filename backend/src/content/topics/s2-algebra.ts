@@ -135,14 +135,16 @@ const QUADRATIC_STORIES = {
     (p: Parameters<Setting>[0], place: string, q: string) => `${p.name} sorts quadratic expressions at a revision session in ${place}. One card shows ${q}. Factorise it completely.`,
   ],
   solve: [
-    (p: Parameters<Setting>[0], place: string, q: string) => `${p.name} is solving a puzzle at a mathematics club in ${place}. The puzzle leads to the equation ${q} = 0. Factorise, then use the fact that if two factors multiply to 0, one of them is 0. Solve the equation.`,
-    (p: Parameters<Setting>[0], place: string, q: string) => `The design for a rectangular garden in ${place} leads ${p.name} to the equation ${q} = 0. Solve the equation by factorising.`,
-    (p: Parameters<Setting>[0], place: string, q: string) => `A ball thrown in a game in ${place} follows a path that gives ${p.name} the equation ${q} = 0. Solve it by factorising.`,
+    (p: Parameters<Setting>[0], place: string, q: string) => `${p.name} is solving a puzzle at a mathematics club in ${place}. The puzzle leads to the equation ${q} = 0. Solve the equation by factorising.`,
+    (p: Parameters<Setting>[0], place: string, q: string) => `${p.name} is designing a rectangular garden in ${place}. The width of the garden is x metres, and the design leads to the equation ${q} = 0. Solve the equation by factorising. A width cannot be negative, so only the positive solution gives the width of the garden.`,
+    (p: Parameters<Setting>[0], place: string, q: string) => `${p.name} kicks a ball up into the air during a game in ${place}. The ball lands x seconds after the kick, where ${q} = 0. Solve the equation by factorising. A time after the kick cannot be negative, so only the positive solution gives the time.`,
     (p: Parameters<Setting>[0], place: string, q: string) => `${p.name}, a teacher in ${place}, writes ${q} = 0 on the board and asks for both solutions. Solve the equation by factorising.`,
     (p: Parameters<Setting>[0], place: string, q: string) => `Two numbers in a riddle at a school in ${place} are the solutions of ${q} = 0. ${p.name} wants to find them. Solve the equation.`,
-    (p: Parameters<Setting>[0], place: string, q: string) => `The dimensions of a solar panel frame lead ${p.name}, a technician in ${place}, to ${q} = 0. Solve the equation by factorising.`,
+    (p: Parameters<Setting>[0], place: string, q: string) => `${p.name}, a technician in ${place}, makes a frame for a solar panel. The width of the frame is x centimetres, and its measurements lead to ${q} = 0. Solve the equation by factorising. A width cannot be negative, so only the positive solution gives the width of the frame.`,
   ],
 } as const;
+/** Real-world "solve" stories measure a length or a time, so exactly one root may be positive. */
+const PHYSICAL_SOLVE: ReadonlySet<unknown> = new Set([QUADRATIC_STORIES.solve[1], QUADRATIC_STORIES.solve[2], QUADRATIC_STORIES.solve[5]]);
 function quadraticText(roots: readonly [number, number]): string { return answerOf({ skill: 'quadratic', operation: 'expand', roots: [roots[0], roots[1]] }).replace(/-/g, '−'); }
 function factorsText(roots: readonly [number, number]): string { return answerOf({ skill: 'quadratic', operation: 'factorise', roots: [roots[0], roots[1]] }).replace(/-/g, '−'); }
 
@@ -162,8 +164,13 @@ function guided(build: Build, index: number): GuidedItem {
     case 'linear-inequality': return pickFrame(build, 'inequality', INEQUALITY_STORIES)(build);
     case 'quadratic': {
       const operation = quadraticOperation(build);
-      const roots = quadraticRoots(build, index, operation);
+      let roots = quadraticRoots(build, index, operation);
       const story = pickFrame(build, `quadratic-${operation}`, QUADRATIC_STORIES[operation]);
+      if (PHYSICAL_SOLVE.has(story)) {
+        const size = [6, 9, 12][build.level] ?? 9;
+        const positive = build.rng.int(2, size); const negative = build.rng.int(1, size);
+        roots = [positive, negative === positive ? -(positive + 1) : -negative];
+      }
       return { body: task({ skill: 'quadratic', operation, roots }), story: story(person, place, operation === 'expand' ? factorsText(roots) : quadraticText(roots)) };
     }
     default: throw new Error(`No Senior 2 algebra builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -274,8 +281,8 @@ function extended(build: Build): ExtendedItem {
       return { title: `A rectangular plot in ${place}`, facts: [extra, area, wire],
         situation: `A farmer in ${place}, ${person.name}, has a rectangular plot. Its length is ${extra} metres more than its width, and its area is ${area} square metres. ${capitalise(person.he)} has ${wire} metres of fencing wire and wants to know whether it is enough to go once round the plot.`,
         parts: [
-          { body: open(`Width x m, length (x + ${extra}) m. x(x + ${extra}) = ${area}, so x^2 + ${extra}x − ${area} = 0.\nAward scores for the expressions and the equation set equal to zero.`), prompt: 'Let the width be x metres. Show that x^2 + ' + extra + 'x − ' + area + ' = 0.' },
-          { body: main, prompt: operation === 'factorise' ? `Factorise x^2 + ${extra}x − ${area}.` : `Solve the equation x^2 + ${extra}x − ${area} = 0.` },
+          { body: open(`Width x m, length (x + ${extra}) m. x(x + ${extra}) = ${area}, so x^2 + ${extra}x − ${area} = 0.\nAward scores for the expressions and the equation set equal to zero.`), prompt: 'Let the width be x metres. Form an equation in x for the area of the plot, and write it with zero on one side.' },
+          { body: main, prompt: operation === 'factorise' ? 'Factorise the quadratic expression in your equation from part (a).' : 'Solve your equation from part (a).' },
           { body: open(`The solutions are x = ${width} and x = −${width + extra}. A width cannot be negative, so the width is ${width} m and the length is ${width + extra} m.\nCheck: ${width} × ${width + extra} = ${area}.\nAward scores for rejecting the negative value with a reason.`), prompt: 'Find the width and the length of the plot. Explain why one solution is rejected.' },
           { body: open(`Distance round the plot = 2 × (${width} + ${width + extra}) = ${perimeter} m.\n${wire >= perimeter
             ? `${wire} ≥ ${perimeter}, so the wire is enough. ${wire - perimeter} m will be left.`
@@ -378,8 +385,8 @@ function extendedAlt(build: Build): ExtendedItem {
       return { title: `Chairs in a hall in ${place}`, facts: [extra, chairs, room],
         situation: `${person.name} plans to arrange chairs in a school hall in ${place} for a prize-giving day. Each row will have ${extra} more chairs than there are rows, and there will be ${chairs} chairs in total. The hall is wide enough for at most ${room} chairs in one row. ${person.name} wants to know whether this plan will fit in the hall.`,
         parts: [
-          { body: open(`x rows of (x + ${extra}) chairs: x(x + ${extra}) = ${chairs}, so x^2 + ${extra}x − ${chairs} = 0.\nAward scores for the product and the equation set equal to zero.`), prompt: `Let the number of rows be x. Show that x^2 + ${extra}x − ${chairs} = 0.` },
-          { body: main, prompt: operation === 'factorise' ? `Factorise x^2 + ${extra}x − ${chairs}.` : `Solve the equation x^2 + ${extra}x − ${chairs} = 0.` },
+          { body: open(`x rows of (x + ${extra}) chairs: x(x + ${extra}) = ${chairs}, so x^2 + ${extra}x − ${chairs} = 0.\nAward scores for the product and the equation set equal to zero.`), prompt: 'Let the number of rows be x. Form an equation in x for the number of chairs, and write it with zero on one side.' },
+          { body: main, prompt: operation === 'factorise' ? 'Factorise the quadratic expression in your equation from part (a).' : 'Solve your equation from part (a).' },
           { body: open(`x = ${rows} or x = −${rows + extra}. The number of rows cannot be negative, so there are ${rows} rows of ${rows + extra} chairs. Check: ${rows} × ${rows + extra} = ${chairs}.\nAward scores for rejecting the negative value with a reason and the check.`), prompt: 'How many rows are there, and how many chairs are in each row? Explain why one value of x is rejected.' },
           { body: open(`From part (c), each row has ${perRow} chairs.\n${perRow <= room
             ? `${perRow} ≤ ${room}, so each row fits across the hall, with space for ${room - perRow} more chairs in each row.`

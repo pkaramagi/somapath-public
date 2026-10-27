@@ -34,7 +34,14 @@ const woman = (name: string): Character => ({ name, he: 'she', his: 'her', him: 
 const man = (name: string): Character => ({ name, he: 'he', his: 'his', him: 'him' });
 
 /** Hands out different names and places within one draft, so stories do not repeat the same people. */
-export interface Cast { person(): Character; place(except?: string): string }
+/** Towns large enough for tall buildings with lifts, basements and conference halls. */
+export const LARGE_TOWNS = ['Kampala', 'Jinja', 'Entebbe', 'Mbarara', 'Gulu', 'Mbale'] as const;
+export interface Cast {
+  person(): Character;
+  place(except?: string): string;
+  /** A large town, for settings such as multi-storey buildings that a small town would not have. */
+  city(): string;
+}
 export function createCast(rng: Rng): Cast {
   const usedNames = new Set<string>();
   const usedPlaces = new Set<string>();
@@ -48,6 +55,12 @@ export function createCast(rng: Rng): Cast {
   return {
     person: () => rng.chance(0.5) ? woman(fresh(WOMEN, usedNames)) : man(fresh(MEN, usedNames)),
     place: (except) => { let place = fresh(UGANDA_PLACES, usedPlaces); while (place === except) place = fresh(UGANDA_PLACES, usedPlaces); return place; },
+    city: () => {
+      const free = LARGE_TOWNS.filter((town) => !usedPlaces.has(town));
+      const town = rng.pick(free.length ? free : LARGE_TOWNS);
+      usedPlaces.add(town);
+      return town;
+    },
   };
 }
 

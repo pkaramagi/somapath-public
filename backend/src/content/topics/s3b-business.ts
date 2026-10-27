@@ -575,7 +575,7 @@ export const s3bBusinessKeyWords = [
 /* ---------- Situations of Integration ---------- */
 
 const COMMON = {
-  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario and support.'],
+  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario.'],
   coherence: ['Steps follow a logical order with clear working.', 'Gives a complete answer with a conclusion or advice.'],
   excellence: ['Work is neat and organised, with units, labels and a clear final answer.'],
 };
@@ -593,8 +593,8 @@ export const s3bSkillIntegration: Record<'percent-change' | 'depreciation' | 'hi
     const limit = Math.round(num(plate.june) * (1 + build.rng.pick([-1, 1]) * 0.08) / 100) * 100;
     if (Math.abs(limit - num(plate.june)) < 100) return null;
     return { title: `A new price list for a school canteen in ${place}`,
-      scenario: `${manager.name} manages the canteen at a secondary school in ${place}. The suppliers have raised their prices, so the canteen must raise its prices too. Later in the year, the school board will ask for a discount for learners. ${manager.name} wants a clear price list for each period.`,
-      support: `Current prices: ${after.map((item) => `${item.name} ${money(item.price)}`).join('; ')}. In January, every price rises by ${rise}%. In June, the board asks for a discount of ${cut}% on the January prices. Parents have asked that a plate of rice and beans should cost no more than ${money(limit)} after June.`,
+      scenario: `${manager.name} manages the canteen at a secondary school in ${place}. The suppliers have raised their prices, so the canteen must raise its prices too. Later in the year, the school board will ask for a discount for learners. ${manager.name} wants a clear price list for each period. Current prices: ${after.map((item) => `${item.name} ${money(item.price)}`).join('; ')}. In January, every price rises by ${rise}%. In June, the board asks for a discount of ${cut}% on the January prices. Parents have asked that a plate of rice and beans should cost no more than ${money(limit)} after June.`,
+      support: 'Write each percentage change as a multiplier.',
       resources: 'Knowledge of percentage increase and decrease, multipliers and combining multipliers.',
       task: `Prepare the January and June price lists for ${manager.name} using multipliers. Find the overall percentage change from the current prices to the June prices, and advise whether the parents' request is met.`,
       guide: `January multiplier ${mult([up(rise)])}; June multiplier ${mult([down(cut)])}; overall ${mult([up(rise), down(cut)])} (${answerOf(pc(0, 'shillings', [up(rise), down(cut)], 'overall'))}).\n${after.map((item) => `${item.name}: ${fmt(item.price)} → ${fmt(item.january)} → ${fmt(num(item.june))} shillings.`).join('\n')}\n${num(plate.june) <= limit ? `The plate costs ${fmt(num(plate.june))} shillings, within the limit of ${fmt(limit)}.` : `The plate costs ${fmt(num(plate.june))} shillings, more than the limit of ${fmt(limit)}, so a bigger discount is needed.`}`,
@@ -609,8 +609,8 @@ export const s3bSkillIntegration: Record<'percent-change' | 'depreciation' | 'hi
     const now = savings >= gapNow; const later = savings + 2 * yearly >= gapLater;
     if (now === later || Math.abs(savings - gapNow) < 3_000_000 || Math.abs(savings + 2 * yearly - gapLater) < 3_000_000) return null;
     return { title: `Replacing a minibus in ${place}`,
-      scenario: `A transport cooperative in ${place} runs an old minibus. ${chair.name}, the chairperson, must decide whether to sell it and buy a new minibus now, or wait for two years. The members want advice based on clear calculations.`,
-      support: `The old minibus is worth ${money(old.value)} now, and its value depreciates at ${old.rate}% per annum. A new minibus costs ${money(fresh.value)} now, and its price rises (appreciates) at ${fresh.rate}% per annum. The cooperative has savings of ${money(savings)} and can add ${money(yearly)} each year. The old minibus would be sold to help pay for the new one.`,
+      scenario: `A transport cooperative in ${place} runs an old minibus. ${chair.name}, the chairperson, must decide whether to sell it and buy a new minibus now, or wait for two years. The members want advice based on clear calculations. The old minibus is worth ${money(old.value)} now, and its value depreciates at ${old.rate}% per annum. A new minibus costs ${money(fresh.value)} now, and its price rises (appreciates) at ${fresh.rate}% per annum. The cooperative has savings of ${money(savings)} and can add ${money(yearly)} each year. The old minibus would be sold to help pay for the new one.`,
+      support: 'Work out each value one year at a time.',
       resources: 'Knowledge of depreciation, appreciation and multipliers.',
       task: `Find the value of the old minibus and the price of a new one in two years. Work out how much money is needed now and in two years, and advise ${chair.name} when the cooperative should replace the minibus.`,
       guide: `Now: needed ${fmt(fresh.value)} − ${fmt(old.value)} = ${fmt(gapNow)} shillings; savings ${fmt(savings)} (${now ? 'enough' : 'not enough'}).\nIn two years: old minibus ${fmt(num(old))}; new minibus ${fmt(num(fresh))}; needed ${fmt(gapLater)}; savings ${fmt(savings + 2 * yearly)} (${later ? 'enough' : 'not enough'}).\n${now ? 'The cooperative can replace the minibus now.' : later ? 'The cooperative should wait two years.' : 'The cooperative cannot afford a new minibus in either case and should save more.'} Accept other advice supported by these figures.`,
@@ -625,8 +625,8 @@ export const s3bSkillIntegration: Record<'percent-change' | 'depreciation' | 'hi
     if (Math.abs(paraffin - plan.instalment) < 5000) return null;
     const total = num(plan);
     return { title: `A solar system for a family in ${place}`,
-      scenario: `${parent.name}'s family lives in a village near ${place} with no electricity. Each month they buy paraffin for lamps and pay to charge their phones at a shop. A solar company offers a solar home system on hire purchase, and ${parent.name} wants advice before signing.`,
-      support: `Cash price: ${money(cash)}. Hire purchase: a deposit of ${depositPercent}% of the cash price and ${count} monthly instalments of ${money(plan.instalment)}. The family now spends ${money(paraffin)} a month on paraffin and phone charging, which the solar system would replace.`,
+      scenario: `${parent.name}'s family lives in a village near ${place} with no electricity. Each month they buy paraffin for lamps and pay to charge their phones at a shop. A solar company offers a solar home system on hire purchase, and ${parent.name} wants advice before signing. Cash price: ${money(cash)}. Hire purchase: a deposit of ${depositPercent}% of the cash price and ${count} monthly instalments of ${money(plan.instalment)}. The family now spends ${money(paraffin)} a month on paraffin and phone charging, which the solar system would replace.`,
+      support: 'The hire purchase price is the deposit plus all the instalments.',
       resources: 'Knowledge of hire purchase, deposits and instalments.',
       task: `Find the hire purchase price and how much more it is than the cash price. Compare each instalment with what the family spends now, and advise ${parent.name} whether to buy the system on hire purchase.`,
       guide: `Deposit = ${fmt((cash * depositPercent) / 100)}; instalments = ${count} × ${fmt(plan.instalment)} = ${fmt(count * plan.instalment)}; hire purchase price = ${fmt(total)} shillings, which is ${fmt(total - cash)} shillings more than cash.\nMonthly: instalment ${fmt(plan.instalment)} against ${fmt(paraffin)} spent now: ${paraffin >= plan.instalment ? `the instalment is ${fmt(paraffin - plan.instalment)} less, so the family can pay it from what it already spends` : `the family must find ${fmt(plan.instalment - paraffin)} more each month`}.\nAccept reasoned advice supported by these figures.`,
@@ -641,8 +641,8 @@ export const s3bSkillIntegration: Record<'percent-change' | 'depreciation' | 'hi
     const net = salary - num(pay); const spending = build.rng.int(40, 70) * 10_000; const loan = build.rng.int(10, 30) * 10_000;
     if (Math.abs(net - spending - loan) < 30_000) return null;
     return { title: `A monthly budget in ${place}`,
-      scenario: `${worker.name}, a clinical officer in ${place}, wants to take a loan to build a house. The loan would be repaid in equal monthly amounts. ${worker.name} needs to know how much of the salary is left after income tax and the family's usual spending.`,
-      support: `Gross salary: ${money(salary)} a month, including a tax-free allowance of ${money(allowance)}. ${taxBandsText(bands.limits, bands.rates)} Usual spending: ${money(spending)} a month. Loan repayment: ${money(loan)} a month.`,
+      scenario: `${worker.name}, a clinical officer in ${place}, wants to take a loan to build a house. The loan would be repaid in equal monthly amounts. ${worker.name} needs to know how much of the salary is left after income tax and the family's usual spending. Gross salary: ${money(salary)} a month, including a tax-free allowance of ${money(allowance)}. ${taxBandsText(bands.limits, bands.rates)} Usual spending: ${money(spending)} a month. Loan repayment: ${money(loan)} a month.`,
+      support: 'Subtract the tax-free allowance before you apply the tax bands.',
       resources: 'Knowledge of taxable income, income tax bands and budgeting.',
       task: `Find ${worker.name}'s taxable income, income tax and income after tax. Advise whether the family can afford the loan repayment each month.`,
       guide: `Taxable income = ${fmt(salary)} − ${fmt(allowance)} = ${fmt(salary - allowance)}. Income tax = ${fmt(num(pay))} shillings.\nAfter tax = ${fmt(net)}; after spending = ${fmt(net - spending)} shillings.\n${net - spending >= loan ? `This covers the repayment of ${fmt(loan)}, leaving ${fmt(net - spending - loan)} shillings.` : `This is ${fmt(loan - (net - spending))} shillings short of the repayment of ${fmt(loan)}, so the loan is not affordable without cutting spending.`}`,
@@ -663,8 +663,8 @@ export const s3bTopicIntegration: Record<'ratio', (build: Build) => IntegrationI
     const budget = Math.round(cost * (1 + build.rng.pick([-1, 1]) * build.rng.int(8, 15) / 100) / 10_000) * 10_000;
     if (Math.abs(budget - cost) < 0.05 * cost) return null;
     return { title: `Food for a community day in ${place}`,
-      scenario: `${host.name} is organising a community clean-up day in ${place}, with a meal for everyone who comes. ${host.name} must plan how much food to buy, check the budget and decide how many cooks to invite so that the food is ready on time.`,
-      support: `For every ${group} people, the cooks use ${rice} kg of rice and ${beans} kg of beans. ${guests} people are expected. Rice costs ${money(ricePrice)} per kilogram and beans cost ${money(beansPrice)} per kilogram. The food budget is ${money(budget)}. ${cooks} cooks take ${hours} hours to cook the food; it must be ready in ${deadline} hours.`,
+      scenario: `${host.name} is organising a community clean-up day in ${place}, with a meal for everyone who comes. ${host.name} must plan how much food to buy, check the budget and decide how many cooks to invite so that the food is ready on time. For every ${group} people, the cooks use ${rice} kg of rice and ${beans} kg of beans. ${guests} people are expected. Rice costs ${money(ricePrice)} per kilogram and beans cost ${money(beansPrice)} per kilogram. The food budget is ${money(budget)}. ${cooks} cooks take ${hours} hours to cook the food; it must be ready in ${deadline} hours.`,
+      support: 'Work out how many groups of people are expected. More cooks finish the same work in less time.',
       resources: 'Knowledge of direct and inverse proportion and money calculations.',
       task: `Work out how much rice and beans to buy and what they cost. Find how many cooks are needed to finish in ${deadline} hours, and advise ${host.name} whether the budget is enough.`,
       guide: `Rice = ${rice} × ${guests} ÷ ${group} = ${answerOf(needRice)} kg; beans = ${answerOf(needBeans)} kg.\nCost = ${answerOf(needRice)} × ${fmt(ricePrice)} + ${answerOf(needBeans)} × ${fmt(beansPrice)} = ${fmt(cost)} shillings; budget ${fmt(budget)} (${budget >= cost ? `enough, ${fmt(budget - cost)} left` : `${fmt(cost - budget)} short`}).\nCooks: ${cooks} × ${hours} = ${cooks * hours} cook-hours; ${cooks * hours} ÷ ${deadline} = ${answerOf(needCooks)} cooks.`,
