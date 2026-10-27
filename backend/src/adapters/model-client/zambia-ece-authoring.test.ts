@@ -64,6 +64,16 @@ describe('Zambia ECE Muse response contract and checks', () => {
     expect(checkZambiaEcePack(result.pack, ZAMBIA_ECE_STARTER_RECORD)).toEqual([]);
   });
 
+  it('colours the scene object Muse chose on the parent page', () => {
+    const result = acceptZambiaEceMuseResponse(input, response());
+    expect(result.pack.parentTakeHome.colouring).toEqual({ iconKey: 'mango-outline', count: 3 });
+  });
+
+  it('offers Muse only pictures approved for counting', () => {
+    const raw = scene({ objectIconKey: 'goat-outline' });
+    expect(buildZambiaEceMuseResponseSchema(input).safeParse(raw).success).toBe(false);
+  });
+
   it.each([
     ['an out-of-range count', scene({ countGroups: [{ shownCount: 6, choices: [3, 4, 5] }, { shownCount: 3, choices: [2, 3, 4] }, { shownCount: 5, choices: [4, 5, 1] }] }), 'outside the catalogue limits'],
     ['a missing correct numeral', scene({ countGroups: [{ shownCount: 4, choices: [1, 2, 3] }, { shownCount: 3, choices: [2, 3, 4] }, { shownCount: 5, choices: [4, 5, 1] }] }), 'did not appear exactly once'],

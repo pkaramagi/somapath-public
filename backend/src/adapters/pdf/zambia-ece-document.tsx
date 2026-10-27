@@ -1,8 +1,8 @@
 import {
   Circle,
   Document,
+  Ellipse,
   G,
-  Line,
   Page,
   Path,
   Rect,
@@ -15,6 +15,8 @@ import {
 import * as React from 'react';
 import {
   ZAMBIA_ECE_NUMERAL_TRACES,
+  ZAMBIA_ECE_OBJECT_ICONS,
+  type ZambiaEceIconShape,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
   type ZambiaEcePart,
@@ -99,32 +101,42 @@ function BulletList({ items, numbered = false }: { items: readonly string[]; num
   </View>)}</View>;
 }
 
-function ObjectIcon({ iconKey, size = LEARNER_OBJECT_ICON_SIZE }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
-  const common = { fill: 'none', stroke: INK, strokeWidth: 3 } as const;
-  return <Svg width={size} height={size} viewBox="0 0 64 64" aria-label={iconKey}>
-    {iconKey === 'orange-outline' && <G>
-      <Circle cx={32} cy={36} r={22} {...common} />
-      <Path d="M 31 16 C 31 9 35 6 40 4" {...common} />
-      <Path d="M 39 8 C 48 5 53 10 50 16 C 44 17 40 14 39 8 Z" {...common} />
-    </G>}
-    {iconKey === 'mango-outline' && <G>
-      <Path d="M 38 9 C 55 18 52 45 32 56 C 13 61 6 42 14 26 C 20 14 29 9 38 9 Z" {...common} />
-      <Path d="M 37 10 C 39 5 44 4 48 5" {...common} />
-    </G>}
-    {iconKey === 'bottle-top-outline' && <G>
-      <Circle cx={32} cy={32} r={23} {...common} />
-      <Circle cx={32} cy={32} r={16} {...common} />
-      {Array.from({ length: 8 }, (_, index) => {
-        const angle = index * Math.PI / 4; const x1 = 32 + Math.cos(angle) * 23; const y1 = 32 + Math.sin(angle) * 23;
-        const x2 = 32 + Math.cos(angle) * 27; const y2 = 32 + Math.sin(angle) * 27;
-        return <Line key={index} x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={3} />;
-      })}
-    </G>}
-    {iconKey === 'cup-outline' && <G>
-      <Path d="M 15 16 L 18 53 L 44 53 L 47 16 Z" {...common} />
-      <Path d="M 47 23 C 61 21 61 43 46 42" {...common} />
-      <Line x1={12} y1={57} x2={51} y2={57} stroke={INK} strokeWidth={3} />
-    </G>}
+function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEceObjectIconKey; strokeWidth?: number; transform?: string }) {
+  const line = (fill?: 'ink') => ({ fill: fill === 'ink' ? INK : 'none', stroke: INK, strokeWidth, strokeLinecap: 'round', strokeLinejoin: 'round' } as const);
+  return <G {...(transform ? { transform } : {})}>{(ZAMBIA_ECE_OBJECT_ICONS[iconKey].shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
+    if (shape.kind === 'path') return <Path key={index} d={shape.d} {...line(shape.fill)} />;
+    if (shape.kind === 'circle') return <Circle key={index} cx={shape.cx} cy={shape.cy} r={shape.r} {...line(shape.fill)} />;
+    return <Ellipse key={index} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} {...line(shape.fill)} />;
+  })}</G>;
+}
+
+export function ObjectIcon({ iconKey, size = LEARNER_OBJECT_ICON_SIZE }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
+  return <Svg width={size} height={size} viewBox="0 0 64 64" aria-label={iconKey}><IconShapes iconKey={iconKey} /></Svg>;
+}
+
+const SCENE_ROOF_SCALLOPS = Array.from({ length: 10 }, (_, index) => `Q ${131 + index * 26} 114 ${144 + index * 26} 100`).join(' ');
+
+/**
+ * A market stall with a basket and `count` of the counting object on its table, a tree and the sun.
+ * Drawn in outline for colouring. People are not drawn. The object count comes from checked data.
+ */
+export function MarketScene({ iconKey, count, width }: { iconKey: ZambiaEceObjectIconKey; count: number; width: number }) {
+  const ink = { fill: 'none', stroke: INK, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
+  const placed = (x: number, y: number, size: number) => `translate(${x} ${y}) scale(${size / 64})`;
+  const objectSize = 36;
+  const spacing = 33;
+  return <Svg width={width} height={width * 0.65} viewBox="0 0 400 260" aria-label={`market stall with ${count} ${ZAMBIA_ECE_OBJECT_ICONS[iconKey].plural}`}>
+    <Path d="M 6 236 L 394 236" {...ink} />
+    <IconShapes iconKey="sun-outline" transform={placed(322, 6, 64)} strokeWidth={2.4 * 64 / 64} />
+    <IconShapes iconKey="tree-outline" transform={placed(6, 92, 146)} strokeWidth={2.4 * 64 / 146} />
+    <Path d={`M 140 70 L 370 70 L 386 100 L 124 100 Z`} {...ink} />
+    <Path d={`M 131 100 ${SCENE_ROOF_SCALLOPS}`} {...ink} />
+    <Path d="M 145 100 L 145 236 M 365 100 L 365 236" {...ink} />
+    <Path d="M 134 176 L 376 176 L 376 188 L 134 188 Z" {...ink} />
+    <Path d="M 152 188 L 152 236 M 358 188 L 358 236" {...ink} />
+    <IconShapes iconKey="basket-outline" transform={placed(150, 122, 54)} strokeWidth={2.4 * 64 / 54} />
+    {Array.from({ length: count }, (_, index) => <IconShapes key={index} iconKey={iconKey}
+      transform={placed(208 + index * spacing, 176 - objectSize, objectSize)} strokeWidth={2.4 * 64 / objectSize} />)}
   </Svg>;
 }
 
@@ -190,11 +202,16 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
       <Text style={styles.smallHeading}>Read aloud</Text><Text>{printable(pack.teacherCard.readAloud.text)}</Text>
       <Text style={styles.provenance}>{printable(pack.teacherCard.readAloud.statusLabel)}</Text>
     </View>
-    <Text style={styles.heading}>What to say</Text>
-    <BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
-    {promptLabels.length === 1
-      ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
-      : <View>{promptGroups.map((group) => <Text key={group.label} style={styles.provenance}>Spoken {group.numbers.length === 1 ? 'prompt' : 'prompts'} {group.numbers.join(', ')}: {printable(group.label)}</Text>)}</View>}
+    <View style={{ flexDirection: 'row', gap: 12 }}>
+      <View style={{ flex: 1 }}>
+        <Text style={styles.heading}>What to say</Text>
+        <BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
+        {promptLabels.length === 1
+          ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
+          : <View>{promptGroups.map((group) => <Text key={group.label} style={styles.provenance}>Spoken {group.numbers.length === 1 ? 'prompt' : 'prompts'} {group.numbers.join(', ')}: {printable(group.label)}</Text>)}</View>}
+      </View>
+      {pack.parentTakeHome.colouring && <View style={{ marginTop: 8 }}><MarketScene iconKey={pack.parentTakeHome.colouring.iconKey} count={pack.parentTakeHome.colouring.count} width={140} /></View>}
+    </View>
     <View style={styles.box} wrap={false}><Text style={styles.smallHeading}>How this links to the competence</Text><Text>{printable(pack.teacherCard.competenceLink)}</Text></View>
   </Page>;
 }
@@ -268,7 +285,12 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     <View style={[styles.box, { marginTop: 8 }]}><Text style={styles.heading}>You need</Text><BulletList items={parent.materials} /></View>
     <Text style={styles.heading}>Try this</Text><BulletList items={parent.steps} numbered />
     <View style={[styles.box, { backgroundColor: PALE }]}><Text style={styles.smallHeading}>Stay safe</Text><Text>{printable(parent.safetyNote)}</Text></View>
-    <View style={{ alignItems: 'center', marginVertical: 24 }}>
+    {parent.colouring && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>
+      <Text style={styles.heading}>Colour and count</Text>
+      <Text style={{ marginBottom: 4 }}>Colour the picture together. Ask your child to touch and count the {ZAMBIA_ECE_OBJECT_ICONS[parent.colouring.iconKey].plural} on the table.</Text>
+      <MarketScene iconKey={parent.colouring.iconKey} count={parent.colouring.count} width={330} />
+    </View>}
+    <View style={{ alignItems: 'center', marginVertical: parent.colouring ? 6 : 24 }}>
       <Text style={styles.smallHeading}>Numeral strip</Text>
       <View style={{ flexDirection: 'row', gap: 10 }}>{[1, 2, 3, 4, 5].map((numeral) => <View key={numeral} style={styles.choice}><Text style={styles.tokenText}>{numeral}</Text></View>)}</View>
     </View>

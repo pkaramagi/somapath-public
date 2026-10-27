@@ -144,6 +144,7 @@ export function buildPreparedZambiaEcePack(): ZambiaEcePack {
       safetyNote: 'Stay with the child. Do not use small objects if the child may put them in their mouth.',
       feedbackPrompt: 'I noticed that my child…',
       paperFields: ['Parent/caregiver initial', 'Date'],
+      colouring: { iconKey: 'orange-outline', count: 3 },
     },
   });
 
