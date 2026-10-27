@@ -2119,5 +2119,236 @@
     },
     "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies lines and planes in 3D to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
     "topicId": "UG-LS-MATH-2019-S4-TOPIC-PLANE"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-BUS3-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Business mathematics",
+    "objectiveText": "use a multiplier when calculating percentage change. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 47 (PDF p. 49), S3 Term 2, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies business mathematics when solving problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-BUS3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-BUS3-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Business mathematics",
+    "objectiveText": "understand and calculate depreciation and appreciation. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 47 (PDF p. 49), S3 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies business mathematics when solving problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-BUS3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-BUS3-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Business mathematics",
+    "objectiveText": "understand and calculate hire purchase. (u)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 47 (PDF p. 49), S3 Term 2, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies business mathematics when solving problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-BUS3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-BUS3-G",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Business mathematics",
+    "objectiveText": "calculate income tax given income tax bands. (u, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 47 (PDF p. 49), S3 Term 2, outcome g"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies business mathematics when solving problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-BUS3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-RATIO-B",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Ratios and proportions",
+    "objectiveText": "understand and apply direct and inverse proportional reasoning. (u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 46 (PDF p. 48), S3 Term 2, outcome b"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Data and Probability. Competency: The learner understands ratio and proportion, and use them in a range of contexts. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-RATIO"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T1-DATA3-D",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Data collection /display",
+    "objectiveText": "draw and use frequency tables for grouped data. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 44 (PDF p. 46), S3 Term 1, outcome d"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 1; Theme: Data and Probability. Competency: The learner collects and represents different sorts of data. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-DATA3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T1-DATA3-E",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Data collection /display",
+    "objectiveText": "estimate measures of location and dispersion for grouped data, (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 44 (PDF p. 46), S3 Term 1, outcome e"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 1; Theme: Data and Probability. Competency: The learner collects and represents different sorts of data. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-DATA3"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T2-TRIG2-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Trigonometry 2",
+    "objectiveText": "apply sine and cosine rules to solve real life problems. (k u s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 48 (PDF p. 50), S3 Term 2, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 2; Theme: Geometry and Measures. Competency: The learner understands and applies the three basic trigonometric functions. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-TRIG2"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S3-T3-PROB-G",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 3",
+    "topic": "Probability",
+    "objectiveText": "use Venn diagrams to determine probabilities. (u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 52 (PDF p. 54), S3 Term 3, outcome g"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 3; Theme: Data and Probability. Competency: The learner applies their understanding of probability to solve a wide range of problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S3-TOPIC-PROB"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S4-T1-LP-A",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 4",
+    "topic": "Linear programming",
+    "objectiveText": "form linear inequalities based on real life situations. (u, s)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 58 (PDF p. 60), S4 Term 1, outcome a"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands and uses linear programming to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S4-TOPIC-LP"
+  },
+  {
+    "id": "UG-LS-MATH-2019-S4-T1-LP-C",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "Mathematics",
+    "gradeOrAgeBand": "Senior 4",
+    "topic": "Linear programming",
+    "objectiveText": "find and interpret the optimum solution of a set of linear inequalities in two unknowns. (u, s, v/a)",
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 58 (PDF p. 60), S4 Term 1, outcome c"
+    },
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-29"
+    },
+    "notes": "Term 1; Theme: Patterns and Algebra. Competency: The learner understands and uses linear programming to solve problems. Shared column lead-in: \"The learner should be able to:\". Source outcome markers are retained; letter labels and line wrapping are omitted.",
+    "topicId": "UG-LS-MATH-2019-S4-TOPIC-LP"
   }
 ]

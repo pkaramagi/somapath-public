@@ -73,11 +73,11 @@ describe('Senior 1 and Senior 2 curriculum catalogue', () => {
 
     expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 1')).toHaveLength(31);
     expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 2')).toHaveLength(57);
-    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 3')).toHaveLength(10);
-    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 4')).toHaveLength(3);
+    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 3')).toHaveLength(19);
+    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 4')).toHaveLength(5);
     expect(objectives.every((objective) => objective.verification.status === 'verified')).toBe(true);
     expect(objectives.every((objective) => objective.source.pageOrSection?.includes('PDF p.'))).toBe(true);
-    expect(new Set(objectives.map((objective) => objective.topicId)).size).toBe(14 + 13 + 5 + 2);
+    expect(new Set(objectives.map((objective) => objective.topicId)).size).toBe(14 + 13 + 8 + 3);
   });
 
   it('keeps the Uganda secondary catalogue out of Zambia and primary selections', async () => {

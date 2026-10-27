@@ -23,7 +23,7 @@ describe('Senior 1 and Senior 2 workbook API', () => {
   it('serves verified country-specific objectives and the configured CORS origin', async () => {
     const app = await createApp();
     const response = await app.inject({ url: '/api/objectives?country=UG&stage=lower-secondary', headers: { origin: 'http://localhost:5173' } });
-    expect(response.json().objectives).toHaveLength(31 + 57 + 13);
+    expect(response.json().objectives).toHaveLength(31 + 57 + 24);
     expect(response.json().topics).toHaveLength(14 + 13 + 18);
     expect(response.json().themes).toHaveLength(4);
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
