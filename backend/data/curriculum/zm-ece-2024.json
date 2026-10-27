@@ -35,8 +35,14 @@
     "source": {
       "title": "Early Childhood Education Syllabi",
       "year": 2024,
-      "physicalPages": [38, 39],
-      "printedPages": [31, 32],
+      "physicalPages": [
+        38,
+        39
+      ],
+      "printedPages": [
+        31,
+        32
+      ],
       "verification": "checked-against-rendered-page"
     },
     "teacherTextCorrections": [],
@@ -46,14 +52,95 @@
       "trace-number"
     ],
     "limits": {
-      "oral": { "min": 1, "max": 10 },
-      "picture": { "min": 1, "max": 5 },
-      "written": { "min": 1, "max": 5 },
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
       "maxTaskBands": 2,
       "maxResponses": 6
     },
     "coverageNotes": [
       "This starter pack samples oral counting 1–10 and picture and written numeral work 1–5; one observation does not demonstrate every part of the expected standard."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.1.2.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.2.1.2",
+      "exactName": "Numbering Things"
+    },
+    "canonicalCode": "0.2.1.2.1",
+    "printedCode": "0.2.1.2.1",
+    "exactCompetence": "Recognise numbers.",
+    "exactLearningActivities": [
+      "Counting orally numbers 1 – 20",
+      "Counting living and nonliving things 1 – 20",
+      "Identifying written numbers 1 – 10 using things",
+      "Recognising the number value 1 - 20",
+      "Sequencing objects up to 10",
+      "Sequencing number cards up to 10",
+      "Sequencing things up to 20.",
+      "Recognising written numbers and names up to 10.",
+      "Writing numbers up to 10 using different criteria",
+      "Matching things to numbers up to 10."
+    ],
+    "exactExpectedStandard": "Numbers 1-20 recognised correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        81,
+        82
+      ],
+      "printedPages": [
+        74,
+        75
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "count-and-circle",
+      "match-left-to-right",
+      "trace-number"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 3,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack samples oral counting 1–20 and picture and written numeral work 1–10. The source also counts and sequences things to 20; the printed sheet stops at 10 so each group stays countable on paper."
     ]
   }
 ]

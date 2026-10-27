@@ -166,7 +166,7 @@ const PrintableTextSchema = z.string().min(1).max(600);
 export const ZambiaEcePackSchema = z.strictObject({
   id: z.string().regex(/^zm-ece-pack-[a-z0-9-]+$/),
   competenceId: z.string().regex(/^zm-ece-2024-(eng|pms)-(a|b)-0\.[12]\.\d+\.\d+\.\d+$/),
-  catalogueVersion: z.literal('zm-ece-2024-stage3a-v1'),
+  catalogueVersion: z.string().regex(/^zm-ece-2024-[a-z0-9-]+$/),
   countryCode: z.literal('ZM'),
   language: z.literal('en'),
   provider: z.enum(['mock', 'meta']),
@@ -237,7 +237,7 @@ export const ZambiaEcePartSchema = z.enum(['teacher-card', 'learner-sheet', 'obs
 export type ZambiaEcePart = z.infer<typeof ZambiaEcePartSchema>;
 
 export const GenerateZambiaEcePackRequestSchema = z.strictObject({
-  competenceId: z.literal(ZAMBIA_ECE_STARTER_COMPETENCE_ID),
+  competenceId: z.string().regex(/^zm-ece-2024-(eng|pms)-(a|b)-0\.[12]\.\d+\.\d+\.\d+$/),
   /** The mode the teacher chose: demo (prepared content) or AI (Muse). Absent means the server default. */
   provider: ModelProviderSchema.optional(),
 });

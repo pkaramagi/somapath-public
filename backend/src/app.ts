@@ -20,7 +20,8 @@ import { renderWorkbook } from './services/render-workbook.ts';
 import { analysePaper, reviewWording } from './services/muse-features.ts';
 import { checkZambiaEcePackForUi, renderZambiaEcePack } from './services/render-zambia-ece-pack.ts';
 import { generateZambiaEcePack } from './services/generate-zambia-ece-pack.ts';
-import { ZAMBIA_ECE_STARTER_RECORD } from './content/zambia-ece/bank.ts';
+import { ZAMBIA_ECE_CATALOGUE } from './content/zambia-ece/bank.ts';
+import { ZAMBIA_ECE_IMPLEMENTED_IDS } from './content/zambia-ece/builder.ts';
 
 /** `modelClient` is the default mode; `otherModelClient`, when set, is the other mode the teacher may choose. */
 interface Dependencies {
@@ -104,7 +105,7 @@ export function buildApp(deps: Dependencies) {
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
     });
-    routes.get('/api/zambia-ece/catalogue', async () => ({ competences: [ZAMBIA_ECE_STARTER_RECORD] }));
+    routes.get('/api/zambia-ece/catalogue', async () => ({ competences: ZAMBIA_ECE_CATALOGUE.filter((record) => ZAMBIA_ECE_IMPLEMENTED_IDS.includes(record.id)) }));
     routes.post('/api/zambia-ece/packs/check', async (request) => {
       const { pack } = parseInput(CheckZambiaEcePackRequestSchema, request.body);
       const issues = checkZambiaEcePackForUi(pack);

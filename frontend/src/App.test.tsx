@@ -85,6 +85,21 @@ describe('Zambia ECE studio', () => {
     expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[0]).toEqual({ competenceId: zambiaCatalogueFixture().id, provider: 'meta' });
   });
 
+  it('offers the Reception pack under Reception and creates it', async () => {
+    const reception = { ...zambiaCatalogueFixture(), id: 'zm-ece-2024-pms-b-0.2.1.2.1', section: 'B' as const, level: 'Reception' as const, ageBand: '4–5 years' as const,
+      canonicalCode: '0.2.1.2.1', printedCode: '0.2.1.2.1', exactExpectedStandard: 'Numbers 1-20 recognised correctly' };
+    vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture(), reception] });
+    vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack: zambiaPackFixture() });
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await screen.findByRole('heading', { name: 'Choose an activity pack' });
+    fireEvent.click(screen.getByRole('button', { name: /Reception/ }));
+    expect(screen.getByText('Numbers 1-20 recognised correctly')).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
+    await screen.findByRole('heading', { name: 'Review and edit' });
+    expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[0]).toMatchObject({ competenceId: 'zm-ece-2024-pms-b-0.2.1.2.1' });
+  });
+
   it('keeps an existing Zambia pack labelled with its original provider when the next-draft mode changes', async () => {
     vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
     await openZambiaPack();
