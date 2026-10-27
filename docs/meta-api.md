@@ -75,3 +75,6 @@ Running total: about 7 live calls.
 | 2026-10-28 | Transcribing 4 scanned reference PDFs the user supplied (`backend/scripts/transcribe-scans.ts`, PDF file parts) | 4 | All HTTP 200, 12–16 s each, 15 pages in total. Spot check of the S3 sample questions matched the scan word for word (bearings N45°W, 425 m, 725 m, a tax-band table). |
 
 Running total: about 11 live calls.
+| 2026-10-29 | Transcribing 6 more scanned reference papers (new-curriculum UCE 2024–2025: UNEB UCE Mathematics 1 2025, UCE Paper 1 2024, WAKISHA 2024 paper and scoring guide, UTEC 2024 marking guide, KAMSSA mock 2024) | 6 | All HTTP 200, 15–43 s each (43 s for the 15-page UTEC guide, which returned 14 pages). Spot check of UNEB 2025 page 3 (Item 3, drinks matrix and two-coin probability) matched the scan word for word. 37 older or duplicate scans were not sent. |
+
+Running total: about 17 live calls.

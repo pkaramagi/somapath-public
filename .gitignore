@@ -20,3 +20,8 @@ Thumbs.db
 .vscode/*
 !.vscode/extensions.json
 .idea/
+
+# Third-party reference papers added after the first batch stay local (size and copyright); their Markdown copies are committed
+docs/uganda/**/*.pdf
+docs/uganda/**/*.zip
+docs/uganda/**/*.doc
