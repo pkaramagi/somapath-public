@@ -170,52 +170,81 @@ function guided(build: Build, index: number): GuidedItem {
   }
 }
 
+/** A whole-number allowance that differs from `needed` by at least `least` and by `low`–`high` per cent, either way. */
+function nearby(build: Build, needed: number, least: number, low: number, high: number): number {
+  const offset = Math.max(least, Math.round((needed * build.rng.int(low, high)) / 100));
+  return needed + (needed - offset < 1 ? 1 : build.rng.pick([-1, 1])) * offset;
+}
+
 function extended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   switch (build.definition.skill) {
     case 'mapping': {
       if (build.objectiveId.endsWith('MAP-C')) {
-        const pairs = relationPairs(build, [1, 6], [2, 9], false);
+        const functional = build.rng.chance(0.5);
+        const pairs = relationPairs(build, [1, 6], [2, 9], functional);
         const repeated = pairs.find(([x], index) => pairs.findIndex(([other]) => other === x) !== index)?.[0] ?? 0;
         return { title: `Club choices in ${place}`, facts: pairs.flat(),
-          situation: `At a secondary school in ${place}, ${person.name} records the clubs that some S2 learners joined. Each pair shows (learner number, club number): ${pairsText(pairs)}.`,
+          situation: `At a secondary school in ${place}, ${person.name} records the clubs that some S2 learners joined. Each pair shows (learner number, club number): ${pairsText(pairs)}. The school says that each learner may join only one club. ${person.name} must decide whether the record follows this school rule.`,
           parts: [
-            { body: open(`Arrow diagram: learner numbers in the first oval, club numbers in the second, with one arrow for each pair. Learner ${repeated} has two arrows.\nAward scores for every pair shown and labelled ovals.`), prompt: 'Draw an arrow diagram to represent the relation.' },
+            { body: open(`Arrow diagram: learner numbers in the first oval, club numbers in the second, with one arrow for each pair. ${functional ? 'Each learner has exactly one arrow.' : `Learner ${repeated} has two arrows.`}\nAward scores for every pair shown and labelled ovals.`), prompt: 'Draw an arrow diagram to represent the relation.' },
             { body: task({ skill: 'mapping', pairs, ask: 'function' }), prompt: 'Is the relation a function? Give a reason for your answer.' },
-            { body: open(`Remove one of learner ${repeated}'s pairs, so each learner is paired with exactly one club. Any answer that leaves every input with one output is correct.\nAward scores for a valid change and a clear reason.`), prompt: 'Which pair would you remove so that the relation becomes a function? Explain.' },
+            { body: open(functional
+              ? `From part (b), the relation is a function: each learner number is paired with exactly one club number.\nSo every learner is in only one club. The record follows the rule, and no pair needs to be removed.\nAward scores for linking the function idea to the rule and a clear conclusion.`
+              : `From part (b), the relation is not a function: learner ${repeated} is paired with two club numbers.\nSo learner ${repeated} is in two clubs, and the record does not follow the rule. Remove one of learner ${repeated}'s pairs; then each learner is paired with exactly one club.\nAward scores for naming learner ${repeated}, a valid pair to remove and a clear conclusion.`),
+              prompt: `Advise ${person.name} whether the record follows the school rule. If it does not, say which pair should be removed. Justify your answer.` },
           ] };
       }
       const pairs = relationPairs(build, [1, 7], [10, 30], true);
-      return { title: `Bags of maize in ${place}`, facts: pairs.flat(),
-        situation: `${person.name} is the store keeper of a farmers' cooperative in ${place}. ${capitalise(person.he)} pairs each farmer's number with the number of bags of maize the farmer delivered: ${pairsText(pairs)}.`,
+      const smallest = Math.min(...pairs.map(([, bags]) => bags));
+      const minimum = smallest + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
+      const range: Extract<MathTask, { skill: 'mapping' }> = { skill: 'mapping', pairs, ask: 'range' };
+      return { title: `Bags of maize in ${place}`, facts: [...pairs.flat(), minimum],
+        situation: `${person.name} is the store keeper of a farmers' cooperative in ${place}. ${capitalise(person.he)} pairs each farmer's number with the number of bags of maize the farmer delivered: ${pairsText(pairs)}. A buyer will take the maize only if every farmer delivered at least ${minimum} bags. ${person.name} wants to know whether the buyer will take the maize.`,
         parts: [
           { body: open(`Arrow diagram from farmer numbers to bags, one arrow per pair.\nAward scores for every pair and labelled ovals.`), prompt: 'Draw an arrow diagram for the relation.' },
           { body: task({ skill: 'mapping', pairs, ask: 'domain' }), prompt: 'Write down the domain of the relation.' },
-          { body: task({ skill: 'mapping', pairs, ask: 'range' }), prompt: 'Write down the range of the relation.' },
+          { body: task(range), prompt: 'Write down the range of the relation.' },
+          { body: open(`Range = ${answerOf(range)}. The smallest member of the range is ${smallest}.\n${smallest >= minimum
+            ? `${smallest} ≥ ${minimum}, so every farmer delivered at least ${minimum} bags. The buyer will take the maize.`
+            : `${smallest} < ${minimum}, so at least one farmer delivered fewer than ${minimum} bags. The buyer will not take the maize.`}\nAward scores for the smallest member of the range, the comparison with ${minimum} and clear advice.`),
+            prompt: `Advise ${person.name} whether the buyer will take the maize. Support your advice using your answer to part (c).` },
         ] };
     }
     case 'table-of-values': {
       const fixed = build.rng.int(2, 5) * 1000; const perKm = build.rng.int(1, 3) * 500;
       const value: Extract<MathTask, { skill: 'table-of-values' }> = { skill: 'table-of-values', gradient: perKm / 500, intercept: fixed / 500, xs: [0, 2, 4, 6, 8] };
       const target = fixed + perKm * build.rng.int(5, 12);
-      return { title: `Boda boda fares in ${place}`, facts: [fixed, perKm],
-        situation: `${person.name} rides a boda boda in ${place}. ${capitalise(person.he)} charges ${fmt(fixed)} shillings to start a trip and ${fmt(perKm)} shillings for each kilometre. Written in units of 500 shillings, the fare y for x kilometres is y = ${value.gradient}x + ${value.intercept}.`,
+      const passenger = build.cast.person();
+      const km = build.rng.int(4, 10); const fare = fixed + perKm * km;
+      const cash = fare + build.rng.pick([-1, 1]) * Math.max(500, Math.ceil((fare * build.rng.int(10, 20)) / 100 / 500) * 500);
+      return { title: `Boda boda fares in ${place}`, facts: [fixed, perKm, km, cash],
+        situation: `${person.name} rides a boda boda in ${place}. ${capitalise(person.he)} charges ${fmt(fixed)} shillings to start a trip and ${fmt(perKm)} shillings for each kilometre. Written in units of 500 shillings, the fare y for x kilometres is y = ${value.gradient}x + ${value.intercept}. ${passenger.name} needs a ride of ${km} km to a clinic and has only ${fmt(cash)} shillings. ${capitalise(passenger.he)} wants to know whether this is enough for the fare.`,
         parts: [
           { body: task(value), prompt: 'Complete a table of values of y for x = 0, 2, 4, 6 and 8.' },
           { body: open(`Plot the points (x, y) from part (a) and join them with a straight line. A scale such as 1 cm to 1 km and 1 cm to 1 unit of 500 shillings works.\nAward scores for a suitable scale, labelled axes, correct points and a ruled line.`), prompt: 'Draw the graph of the fare against the distance.' },
           { body: open(`Fare = ${fmt(fixed)} + ${fmt(perKm)} × distance. ${fmt(target)} − ${fmt(fixed)} = ${fmt(target - fixed)}; ${fmt(target - fixed)} ÷ ${fmt(perKm)} = ${(target - fixed) / perKm} km.\nAccept a value read from a correct graph.`), prompt: `A passenger pays ${fmt(target)} shillings. Use your graph to find how far the passenger travelled.` },
+          { body: open(`Fare for ${km} km = ${fmt(fixed)} + ${fmt(perKm)} × ${km} = ${fmt(fixed)} + ${fmt(perKm * km)} = ${fmt(fare)} shillings.\n${cash >= fare
+            ? `${fmt(cash)} ≥ ${fmt(fare)}, so the money is enough. ${passenger.name} will have ${fmt(cash - fare)} shillings left.`
+            : `${fmt(cash)} < ${fmt(fare)}, so the money is not enough. ${passenger.name} needs ${fmt(fare - cash)} shillings more.`}\nAccept a fare read from a correct graph.\nAward scores for the fare, the comparison and clear advice.`),
+            prompt: `Advise ${passenger.name} whether ${fmt(cash)} shillings is enough for the ride. Support your advice with calculations.` },
         ] };
     }
     case 'linear-inequality': {
       const price = build.rng.int(3, 8) * 1000; const fee = build.rng.int(2, 6) * 1000; const budget = fee + price * build.rng.int(5, 12) + build.rng.int(1, 2) * 500;
       const most = Math.floor((budget - fee) / price);
+      const signed = most + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
+      const cost = price * signed + fee;
       const exact = ineq([price / 1000, fee / 1000], [0, fee / 1000 + (price / 1000) * most], '≤');
-      return { title: `Planning a class trip in ${place}`, facts: [price, fee, budget],
-        situation: `The S2 class at a school in ${place} is planning a trip. Each learner pays a ticket of ${fmt(price)} shillings, and the class must also pay a parking fee of ${fmt(fee)} shillings. ${person.name}, the class treasurer, has ${fmt(budget)} shillings.`,
+      return { title: `Planning a class trip in ${place}`, facts: [price, fee, budget, signed],
+        situation: `The S2 class at a school in ${place} is planning a trip. Each learner pays a ticket of ${fmt(price)} shillings, and the class must also pay a parking fee of ${fmt(fee)} shillings. ${person.name}, the class treasurer, has ${fmt(budget)} shillings. ${signed} learners have signed up for the trip. ${person.name} must decide whether the money is enough for all of them.`,
         parts: [
           { body: open(`${price / 1000}x + ${fee / 1000} ≤ ${budget / 1000} (in thousands of shillings), or ${fmt(price)}x + ${fmt(fee)} ≤ ${fmt(budget)}.\nAward scores for the cost expression and the correct inequality sign.`), prompt: 'Let x be the number of learners. Write an inequality for the total cost.' },
           { body: task(exact), prompt: `Solve the inequality ${exact.left[0]}x + ${exact.left[1]} ≤ ${exact.right[1]}, which uses thousands of shillings.` },
-          { body: open(`From part (b), x ≤ ${answerOf(exact).replace('x ≤ ', '')}. The greatest number of learners is ${most}. Money left = ${fmt(budget)} − (${fmt(price)} × ${most} + ${fmt(fee)}) = ${fmt(budget - price * most - fee)} shillings.\nAward scores for a whole number of learners and a reason.`), prompt: `What is the greatest number of learners that can go? Explain your answer to ${person.name}.` },
+          { body: open(`From part (b), x ≤ ${answerOf(exact).replace('x ≤ ', '')}, so at most ${most} learners can go.\nCost for ${signed} learners = ${fmt(price)} × ${signed} + ${fmt(fee)} = ${fmt(cost)} shillings.\n${signed <= most
+            ? `${signed} ≤ ${most}, so the money is enough for all of them. ${fmt(budget)} − ${fmt(cost)} = ${fmt(budget - cost)} shillings will be left.`
+            : `${signed} > ${most}, so the money is not enough. ${fmt(cost)} − ${fmt(budget)} = ${fmt(cost - budget)} shillings more is needed, or only ${most} learners can go.`}\nAward scores for a whole number of learners, the comparison with ${signed} and clear advice.`),
+            prompt: `Advise ${person.name} whether the money is enough for all ${signed} learners. Support your advice with calculations.` },
         ] };
     }
     case 'quadratic': {
@@ -225,21 +254,33 @@ function extended(build: Build): ExtendedItem {
       const roots: [number, number] = [width, -(width + extra)];
       const main = task({ skill: 'quadratic', operation, roots });
       if (operation === 'expand') {
-        const p = build.rng.int(2, 6); const q = build.rng.int(3, 9);
-        return { title: `A garden with a path in ${place}`, facts: [p, q],
-          situation: `${person.name} is planning a square vegetable garden of side x metres at a school in ${place}. The garden will be made longer by ${q} metres and wider by ${p} metres, to make room for a path.`,
+        const p = build.rng.int(2, 6); const q = build.rng.int(3, 9); const x = build.rng.int(5, 12);
+        const increase = (p + q) * x + p * q;
+        const cover = nearby(build, increase, 2, 8, 15);
+        return { title: `A garden with a path in ${place}`, facts: [p, q, x, cover],
+          situation: `${person.name} has a square vegetable garden of side x metres at a school in ${place}. ${capitalise(person.he)} plans to make it ${q} metres longer and ${p} metres wider, to make room for a path. The garden now measures ${x} m by ${x} m. ${capitalise(person.he)} has manure for ${cover} square metres of new ground and wants to know whether this will cover all the extra ground.`,
           parts: [
             { body: open(`Length = (x + ${q}) m and width = (x + ${p}) m.\nAward scores for both expressions with units.`), prompt: 'Write expressions for the new length and the new width.' },
             { body: task({ skill: 'quadratic', operation: 'expand', roots: [-p, -q] }), prompt: 'Find an expression for the new area by expanding the brackets.' },
             { body: open(`New area − old area = (x^2 + ${p + q}x + ${p * q}) − x^2 = ${p + q}x + ${p * q} square metres.\nAward scores for subtracting x^2 and simplifying.`), prompt: 'By how much has the area increased? Give your answer as an expression in x.' },
+            { body: open(`Extra area = ${p + q} × ${x} + ${p * q} = ${(p + q) * x} + ${p * q} = ${increase} m².\nCheck: (${x} + ${q})(${x} + ${p}) − ${x}^2 = ${(x + q) * (x + p)} − ${x * x} = ${increase} m².\n${cover >= increase
+              ? `${cover} ≥ ${increase}, so the manure is enough. It will cover ${cover - increase} m² more than needed.`
+              : `${cover} < ${increase}, so the manure is not enough. ${increase - cover} m² of new ground will have no manure.`}\nAward scores for substituting x = ${x}, the comparison with ${cover} and clear advice.`),
+              prompt: `Advise ${person.name} whether the manure will cover all the extra ground. Support your advice with calculations.` },
           ] };
       }
-      return { title: `A rectangular plot in ${place}`, facts: [extra, area],
-        situation: `A farmer in ${place}, ${person.name}, has a rectangular plot. Its length is ${extra} metres more than its width, and its area is ${area} square metres.`,
+      const perimeter = 2 * (2 * width + extra);
+      const wire = nearby(build, perimeter, 2, 6, 12);
+      return { title: `A rectangular plot in ${place}`, facts: [extra, area, wire],
+        situation: `A farmer in ${place}, ${person.name}, has a rectangular plot. Its length is ${extra} metres more than its width, and its area is ${area} square metres. ${capitalise(person.he)} has ${wire} metres of fencing wire and wants to know whether it is enough to go once round the plot.`,
         parts: [
           { body: open(`Width x m, length (x + ${extra}) m. x(x + ${extra}) = ${area}, so x^2 + ${extra}x − ${area} = 0.\nAward scores for the expressions and the equation set equal to zero.`), prompt: 'Let the width be x metres. Show that x^2 + ' + extra + 'x − ' + area + ' = 0.' },
           { body: main, prompt: operation === 'factorise' ? `Factorise x^2 + ${extra}x − ${area}.` : `Solve the equation x^2 + ${extra}x − ${area} = 0.` },
           { body: open(`The solutions are x = ${width} and x = −${width + extra}. A width cannot be negative, so the width is ${width} m and the length is ${width + extra} m.\nCheck: ${width} × ${width + extra} = ${area}.\nAward scores for rejecting the negative value with a reason.`), prompt: 'Find the width and the length of the plot. Explain why one solution is rejected.' },
+          { body: open(`Distance round the plot = 2 × (${width} + ${width + extra}) = ${perimeter} m.\n${wire >= perimeter
+            ? `${wire} ≥ ${perimeter}, so the wire is enough. ${wire - perimeter} m will be left.`
+            : `${wire} < ${perimeter}, so the wire is not enough. ${person.name} needs ${perimeter - wire} m more.`}\nAward scores for the distance round the plot, the comparison with ${wire} and clear advice.`),
+            prompt: `Advise ${person.name} whether the wire is enough to fence the plot. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No Senior 2 algebra builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -256,65 +297,94 @@ function extendedAlt(build: Build): ExtendedItem {
         const sports = relationPairs(build, [1, 6], [1, 5], false);
         const repeated = sports.find(([x], index) => sports.findIndex(([other]) => other === x) !== index)?.[0] ?? 0;
         return { title: `Learners' records in ${place}`, facts: [...new Set([...homes.flat(), ...sports.flat()])],
-          situation: `${person.name}, a teacher at a school in ${place}, keeps two records for a group of learners, numbered 1 to 6. Relation H pairs each learner with the number of the district where the learner lives: ${pairsText(homes)}. Relation S pairs each learner with the number of a sport the learner plays: ${pairsText(sports)}.`,
+          situation: `${person.name}, a teacher at a school in ${place}, keeps two records for a group of learners, numbered 1 to 6. Relation H pairs each learner with the number of the district where the learner lives: ${pairsText(homes)}. Relation S pairs each learner with the number of a sport the learner plays: ${pairsText(sports)}. The school will print one card for each learner, showing a single number taken from one of the two records. ${person.name} must decide which record to use.`,
           parts: [
             { body: task({ skill: 'mapping', pairs: homes, ask: 'function' }), prompt: 'Is relation H a function? Give a reason for your answer.' },
             { body: task({ skill: 'mapping', pairs: sports, ask: 'function' }), prompt: 'Is relation S a function? Give a reason for your answer.' },
-            { body: open(`H is a function: each learner lives in exactly one district. S is not a function: learner ${repeated} is paired with two sports, because a learner can play more than one sport.\nAward scores for a reason about each relation that uses the real situation.`), prompt: 'Explain, using the situation, why one relation is a function and the other is not.' },
+            { body: open(`H is a function: each learner lives in exactly one district, so each card would show one number. S is not a function: learner ${repeated} is paired with two sports, because a learner can play more than one sport, so that card would need two numbers.\n${person.name} should use record H.\nAward scores for a reason about each relation that uses the real situation and a clear choice.`),
+              prompt: `Which record should ${person.name} use for the cards? Justify your answer using the situation.` },
           ] };
       }
       const pairs = relationPairs(build, [1, 7], [3, 25], true);
       const busiest = pairs.reduce((best, pair) => (pair[1] > best[1] ? pair : best));
-      return { title: `Immunisation days in ${place}`, facts: pairs.flat(),
-        situation: `${person.name}, a nurse at a health centre in ${place}, records an immunisation week. Each pair shows (day number, number of babies immunised): ${pairsText(pairs)}.`,
+      const offset = build.rng.int(2, 4);
+      const limit = busiest[1] + (busiest[1] - offset < 2 ? 1 : build.rng.pick([-1, 1])) * offset;
+      const busyDays = pairs.filter(([, babies]) => babies > limit).map(([day]) => day);
+      return { title: `Immunisation days in ${place}`, facts: [...pairs.flat(), limit],
+        situation: `${person.name}, a nurse at a health centre in ${place}, records an immunisation week. Each pair shows (day number, number of babies immunised): ${pairsText(pairs)}. Next week is expected to be the same. The district sends an extra nurse for any day with more than ${limit} babies, but only when the health centre asks. ${person.name} must decide whether to ask for an extra nurse.`,
         parts: [
           { body: task({ skill: 'mapping', pairs, ask: 'range' }), prompt: 'Write down the range of the relation.' },
           { body: task({ skill: 'mapping', pairs, ask: 'domain' }), prompt: 'Write down the domain of the relation.' },
-          { body: open(`The largest member of the range is ${busiest[1]}, paired with day ${busiest[0]}, so day ${busiest[0]} was the busiest.\nAward scores for using the range and naming the matching day.`), prompt: 'On which day were the most babies immunised? Explain how the range helps you.' },
+          { body: open(`The largest member of the range is ${busiest[1]}, paired with day ${busiest[0]}.\n${busyDays.length
+            ? `${busiest[1]} > ${limit}, so ${person.name} should ask for an extra nurse. Day${busyDays.length === 1 ? '' : 's'} with more than ${limit} babies: ${busyDays.join(', ')}.`
+            : `${busiest[1]} < ${limit}, so no day has more than ${limit} babies. ${person.name} should not ask for an extra nurse.`}\nAward scores for using the range, the comparison with ${limit} and a clear decision.`),
+            prompt: `Should ${person.name} ask the district for an extra nurse next week? If so, for which day or days? Justify your answer.` },
         ] };
     }
     case 'table-of-values': {
       const perDay = build.rng.int(2, 3); const days = build.rng.int(3, Math.floor(10 / perDay)); const full = perDay * days;
       const value: Extract<MathTask, { skill: 'table-of-values' }> = { skill: 'table-of-values', gradient: -perDay, intercept: full, xs: Array.from({ length: days + 1 }, (_, x) => x) };
-      return { title: `A water tank in ${place}`, facts: [full, perDay],
-        situation: `A water tank at a boarding school in ${place} holds ${fmt(full * 100)} litres, which is ${full} hundred litres. ${person.name}, the school bursar, notes that ${fmt(perDay * 100)} litres (${perDay} hundred litres) are used each day and none is added. After x days, the water left in hundreds of litres is y = ${linearText(-perDay, full)}.`,
+      const delivery = build.rng.chance(0.5) ? days - 2 : days + build.rng.int(2, 3);
+      return { title: `A water tank in ${place}`, facts: [full, perDay, delivery],
+        situation: `A water tank at a boarding school in ${place} holds ${fmt(full * 100)} litres, which is ${full} hundred litres. ${person.name}, the school bursar, notes that ${fmt(perDay * 100)} litres (${perDay} hundred litres) are used each day and none is added. After x days, the water left in hundreds of litres is y = ${linearText(-perDay, full)}. The next water delivery will come in ${delivery} day${delivery === 1 ? '' : 's'}. ${person.name} must decide whether to order an earlier delivery.`,
         parts: [
           { body: task(value), prompt: `Complete a table of values of y for x = ${value.xs.join(', ')}.` },
           { body: open(`Plot the points (x, y) from part (a) and join them with a straight line that slopes down. A scale such as 2 cm to 1 day and 1 cm to 1 hundred litres works.\nAward scores for labelled axes, a suitable scale, correct points and a ruled line.`), prompt: 'Draw the graph of the water left against the number of days.' },
           { body: open(`y = 0 when ${perDay}x = ${full}, so x = ${days}. The tank is empty after ${days} days, where the line meets the x-axis.\nAccept a value read from a correct graph.`), prompt: 'After how many days will the tank be empty? Explain how your graph shows this.' },
+          { body: open(`From part (c), the tank is empty after ${days} days. The delivery comes after ${delivery} day${delivery === 1 ? '' : 's'}.\n${delivery < days
+            ? `${delivery} < ${days}, so the delivery comes before the tank is empty. Water left then: y = ${full} − ${perDay} × ${delivery} = ${full - perDay * delivery} hundred litres. ${person.name} does not need an earlier delivery.`
+            : `${delivery} > ${days}, so the tank is empty ${delivery - days} days before the delivery comes. ${person.name} should order an earlier delivery.`}\nAward scores for using the time from part (c), the comparison with ${delivery} and a clear decision.`),
+            prompt: `Should ${person.name} order an earlier delivery? Give a reason based on your calculations.` },
         ] };
     }
     case 'linear-inequality': {
       const weekly = build.rng.int(2, 6); const start = build.rng.int(5, 20); const weeks = build.rng.int(5, 12); const target = start + weekly * weeks;
+      const deadline = weeks + build.rng.pick([-1, 1]) * build.rng.int(2, 3);
+      const saved = (start + weekly * deadline) * 1000;
       const exact = ineq([weekly, start], [0, target], '≥');
-      return { title: `Saving for school fees in ${place}`, facts: [weekly * 1000, start * 1000, target * 1000],
-        situation: `${person.name} sells chapati in ${place} to raise money for school fees. ${capitalise(person.he)} has already saved ${fmt(start * 1000)} shillings and saves another ${fmt(weekly * 1000)} shillings every week. The fees are ${fmt(target * 1000)} shillings.`,
+      return { title: `Saving for school fees in ${place}`, facts: [weekly * 1000, start * 1000, target * 1000, deadline],
+        situation: `${person.name} sells chapati in ${place} to raise money for school fees. ${capitalise(person.he)} has already saved ${fmt(start * 1000)} shillings and saves another ${fmt(weekly * 1000)} shillings every week. The fees are ${fmt(target * 1000)} shillings and must be paid when school opens in ${deadline} weeks. ${person.name} wants to know whether ${person.he} will have the fees in time.`,
         parts: [
           { body: open(`${weekly}x + ${start} ≥ ${target} (in thousands of shillings), or ${fmt(weekly * 1000)}x + ${fmt(start * 1000)} ≥ ${fmt(target * 1000)}.\nAward scores for the savings expression and the sign "at least" (≥).`), prompt: 'Let x be the number of weeks. Write an inequality to show that the savings are enough for the fees.' },
           { body: task(exact), prompt: `Solve the inequality ${weekly}x + ${start} ≥ ${target}, which uses thousands of shillings.` },
-          { body: open(`From part (b), x ≥ ${weeks}. The smallest number of weeks is ${weeks}. Savings then = ${fmt(start * 1000)} + ${fmt(weekly * 1000)} × ${weeks} = ${fmt(target * 1000)} shillings, exactly the fees.\nAward scores for a whole number of weeks and a check.`), prompt: `What is the smallest number of weeks ${person.name} must save? Check your answer.` },
+          { body: open(`From part (b), x ≥ ${weeks}, so ${person.name} must save for at least ${weeks} weeks.\nSavings after ${deadline} weeks = ${fmt(start * 1000)} + ${fmt(weekly * 1000)} × ${deadline} = ${fmt(saved)} shillings.\n${deadline >= weeks
+            ? `${deadline} ≥ ${weeks}, and ${fmt(saved)} ≥ ${fmt(target * 1000)}, so ${person.he} will have the fees in time.`
+            : `${deadline} < ${weeks}, and ${fmt(saved)} < ${fmt(target * 1000)}, so ${person.he} will be ${fmt(target * 1000 - saved)} shillings short when school opens.`}\nAward scores for a whole number of weeks, the comparison with ${deadline} weeks and clear advice.`),
+            prompt: `Advise ${person.name} whether ${person.he} will have the fees when school opens. Support your advice with calculations.` },
         ] };
     }
     case 'quadratic': {
       const operation = quadraticOperation(build);
       if (operation === 'expand') {
-        const p = build.rng.int(3, 9); const q = build.rng.int(1, p - 1); const x = build.rng.int(q + 5, q + 20);
-        return { title: `A tablecloth in ${place}`, facts: [p, q],
-          situation: `${person.name}, a tailor in ${place}, makes a rectangular tablecloth for a table that is x cm wide. The cloth is ${p} cm longer than x and ${q} cm shorter than x, so its sides are (x + ${p}) cm and (x − ${q}) cm.`,
+        const p = build.rng.int(3, 9); const q = build.rng.int(1, p - 1); const x = build.rng.int(60, 120);
+        const perimeter = 2 * ((x + p) + (x - q));
+        const lace = nearby(build, perimeter, 4, 6, 12);
+        return { title: `A tablecloth in ${place}`, facts: [p, q, x, lace],
+          situation: `${person.name}, a tailor in ${place}, makes a rectangular tablecloth for a table that is x cm wide. The cloth is ${p} cm longer than x and ${q} cm shorter than x, so its sides are (x + ${p}) cm and (x − ${q}) cm. The customer's table is ${x} cm wide. ${person.name} has ${lace} cm of lace to sew round the edge of the cloth and is not sure whether it is enough.`,
           parts: [
             { body: task({ skill: 'quadratic', operation: 'expand', roots: [-p, q] }), prompt: `Expand (x + ${p})(x − ${q}) to find an expression for the area of the cloth.` },
             { body: open(`Area = ${x * x} + ${p - q} × ${x} − ${p * q} = ${(x + p) * (x - q)} cm². Check: (${x} + ${p})(${x} − ${q}) = ${x + p} × ${x - q} = ${(x + p) * (x - q)} cm².\nAward scores for correct substitution and the unit.`), prompt: `Find the area of the cloth when x = ${x}. Check your answer using the brackets.` },
             { body: open(`The cloth is (x + ${p}) − (x − ${q}) = ${p + q} cm longer than it is wide, whatever the value of x.\nAward scores for subtracting the expressions and a clear conclusion.`), prompt: 'How much longer than its width is the cloth? Explain why the answer does not depend on x.' },
+            { body: open(`Length = ${x} + ${p} = ${x + p} cm; width = ${x} − ${q} = ${x - q} cm.\nDistance round the edge = 2 × (${x + p} + ${x - q}) = ${perimeter} cm.\n${lace >= perimeter
+              ? `${lace} ≥ ${perimeter}, so the lace is enough. ${lace - perimeter} cm will be left.`
+              : `${lace} < ${perimeter}, so the lace is not enough. ${person.name} needs ${perimeter - lace} cm more.`}\nAward scores for the distance round the edge, the comparison with ${lace} and clear advice.`),
+              prompt: `Advise ${person.name} whether the lace is long enough to go round the edge of the cloth. Support your advice with calculations.` },
           ] };
       }
       const rows = build.rng.int(6, 20); const extra = build.rng.int(2, 8); const chairs = rows * (rows + extra);
+      const perRow = rows + extra;
+      const room = perRow + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
       const main = task({ skill: 'quadratic', operation, roots: [rows, -(rows + extra)] });
-      return { title: `Chairs in a hall in ${place}`, facts: [extra, chairs],
-        situation: `${person.name} arranges chairs in a school hall in ${place} for a prize-giving day. Each row has ${extra} more chairs than there are rows, and there are ${chairs} chairs in total.`,
+      return { title: `Chairs in a hall in ${place}`, facts: [extra, chairs, room],
+        situation: `${person.name} plans to arrange chairs in a school hall in ${place} for a prize-giving day. Each row will have ${extra} more chairs than there are rows, and there will be ${chairs} chairs in total. The hall is wide enough for at most ${room} chairs in one row. ${person.name} wants to know whether this plan will fit in the hall.`,
         parts: [
           { body: open(`x rows of (x + ${extra}) chairs: x(x + ${extra}) = ${chairs}, so x^2 + ${extra}x − ${chairs} = 0.\nAward scores for the product and the equation set equal to zero.`), prompt: `Let the number of rows be x. Show that x^2 + ${extra}x − ${chairs} = 0.` },
           { body: main, prompt: operation === 'factorise' ? `Factorise x^2 + ${extra}x − ${chairs}.` : `Solve the equation x^2 + ${extra}x − ${chairs} = 0.` },
           { body: open(`x = ${rows} or x = −${rows + extra}. The number of rows cannot be negative, so there are ${rows} rows of ${rows + extra} chairs. Check: ${rows} × ${rows + extra} = ${chairs}.\nAward scores for rejecting the negative value with a reason and the check.`), prompt: 'How many rows are there, and how many chairs are in each row? Explain why one value of x is rejected.' },
+          { body: open(`From part (c), each row has ${perRow} chairs.\n${perRow <= room
+            ? `${perRow} ≤ ${room}, so each row fits across the hall, with space for ${room - perRow} more chairs in each row.`
+            : `${perRow} > ${room}, so each row is ${perRow - room} chairs too wide for the hall. ${person.name} should change the plan, for example to more rows with fewer chairs in each.`}\nAward scores for the chairs in one row, the comparison with ${room} and clear advice.`),
+            prompt: `Advise ${person.name} whether the rows will fit across the hall. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No Senior 2 algebra builder for ${build.definition.skill ?? 'this skill'}.`);

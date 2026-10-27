@@ -20,6 +20,7 @@ const SOLID_NAMES = Object.keys(SOLIDS) as Solid[];
 const QUANTITY_NAMES = Object.keys(UNIT_CHOICES) as Quantity[];
 const EXPRESSIONS = Object.keys(VENN_EXPRESSIONS) as Expression[];
 const outcome = (build: Build) => /-T\d-(.+)$/.exec(build.objectiveId)?.[1] ?? '';
+const his = (person: Character) => person.his.charAt(0).toUpperCase() + person.his.slice(1);
 const signed = (value: number) => (value < 0 ? `−${-value}` : String(value));
 const article = (word: string) => (/^[aeiou]/.test(word) ? `an ${word}` : `a ${word}`);
 const numbersIn = (text: string) => [...new Set((text.match(/\d+/g) ?? []).map(Number))];
@@ -63,27 +64,27 @@ const nameFromNet = (solid: Solid): SolidProperty => ({ skill: 'solid-property',
 function netExtended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const [p, q, r] = threeSolids(build);
-  const situation = `${person.name} runs a packaging workshop in ${place}. Three customers order containers, and ${person.he} cuts a net from cardboard for each one. Net P is made of ${SOLIDS[p].net}. Net Q is made of ${SOLIDS[q].net}. Net R is made of ${SOLIDS[r].net}.`;
+  const situation = `${person.name} runs a packaging workshop in ${place}. Three customers order containers, and ${person.he} cuts a net from cardboard for each one. Net P is made of ${SOLIDS[p].net}. Net Q is made of ${SOLIDS[q].net}. Net R is made of ${SOLIDS[r].net}. A fourth customer wants a container that can roll along a table. ${person.name} must decide which of the three nets, if any, to use for this customer.`;
   const rolls = [p, q, r].filter((solid) => solid === 'cylinder' || solid === 'cone');
   return { title: `Containers from nets in ${place}`, situation, facts: numbersIn(situation),
     parts: [
       { body: task(nameFromNet(p)), prompt: 'Name the solid made from net P.' },
       { body: task(nameFromNet(q)), prompt: 'Name the solid made from net Q.' },
       { body: task(nameFromNet(r)), prompt: 'Name the solid made from net R.' },
-      { body: open(`P is a ${p} (${SOLIDS[p].faces} faces), Q is a ${q} (${SOLIDS[q].faces} faces) and R is a ${r} (${SOLIDS[r].faces} faces).\n${rolls.length ? `The ${rolls.join(' and the ')} can roll because ${rolls.length === 1 ? 'it has' : 'they have'} a curved surface.` : 'None of the three can roll: every face is flat.'}\nAward scores for the correct choice and a reason that refers to the faces of the solid.`),
-        prompt: 'A customer wants a container that can roll along a table. Which net, if any, should be used? Give a reason.' },
+      { body: open(`P is a ${p} (${SOLIDS[p].faces} faces), Q is a ${q} (${SOLIDS[q].faces} faces) and R is a ${r} (${SOLIDS[r].faces} faces).\n${rolls.length ? `The ${rolls.join(' and the ')} can roll because ${rolls.length === 1 ? 'it has' : 'they have'} a curved surface, so ${person.name} should use ${rolls.length === 1 ? 'that net' : 'either of those nets'}.` : `None of the three can roll: every face is flat. ${person.name} should not use any of these nets and should make a new net, such as one for a cylinder.`}\nAward scores for the correct choice and a reason that refers to the faces of the solid.`),
+        prompt: `Which net, if any, should ${person.name} use for the fourth customer? Justify your answer.` },
     ] };
 }
 function netExtendedAlt(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const [x, y] = threeSolids(build);
-  const situation = `At a mathematics exhibition in ${place}, learners display flat nets. ${person.name} shows net X, made of ${SOLIDS[x].net}, and net Y, made of ${SOLIDS[y].net}. A visitor claims that 6 equal squares joined in one straight row also fold into a cube.`;
+  const situation = `At a mathematics exhibition in ${place}, learners display flat nets. ${person.name} shows net X, made of ${SOLIDS[x].net}, and net Y, made of ${SOLIDS[y].net}. A visitor claims that 6 equal squares joined in one straight row also fold into a cube. ${person.name} must decide whether to add the visitor's net to the table of cube nets.`;
   return { title: `A nets exhibition in ${place}`, situation, facts: numbersIn(situation),
     parts: [
       { body: task(nameFromNet(x)), prompt: 'Name the solid that net X makes.' },
       { body: task(nameFromNet(y)), prompt: 'Name the solid that net Y makes.' },
-      { body: open(`The visitor is wrong. When 6 squares in one row are folded, the first and fifth squares cover the same side and two sides stay open.\nA correct cube net has a row of 4 squares with one square above and one below the row (or another arrangement of 6 squares where no two squares overlap when folded).\nAward scores for saying "no", a clear reason and a correct sketch of a cube net.`),
-        prompt: 'Is the visitor right? Explain your answer and sketch a correct net of a cube.' },
+      { body: open(`The visitor is wrong. When 6 squares in one row are folded, the first and fifth squares cover the same side and two sides stay open.\nSo ${person.name} should not add the visitor's net to the table of cube nets.\nA correct cube net has a row of 4 squares with one square above and one below the row (or another arrangement of 6 squares where no two squares overlap when folded).\nAward scores for saying "no", a clear reason and a correct sketch of a cube net.`),
+        prompt: `Should ${person.name} add the visitor's net to the table of cube nets? Justify your answer and sketch a correct net of a cube.` },
     ] };
 }
 
@@ -119,29 +120,33 @@ function propertyExtended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const solid = build.rng.pick(POLYHEDRA); const models = build.rng.int(3, [5, 8, 12][build.level] ?? 8);
   const info = SOLIDS[solid];
-  return { title: `Stick models in ${place}`, facts: [models],
-    situation: `${person.name} prepares a mathematics lesson at a school in ${place}. ${he(person)} plans to build ${models} skeleton models of ${article(solid)}. Each edge is one stick and each vertex is one small ball of clay. Afterwards, every face is covered with paper.`,
+  const needed = models * info.edges;
+  const sticks = needed + build.rng.pick([-1, 1]) * build.rng.int(3, 8);
+  return { title: `Stick models in ${place}`, facts: [models, sticks],
+    situation: `${person.name} prepares a mathematics lesson at a school in ${place}. ${he(person)} plans to build ${models} skeleton models of ${article(solid)}. Each edge is one stick and each vertex is one small ball of clay. Afterwards, every face is covered with paper. ${person.name} has a bundle of ${sticks} sticks and plenty of clay. ${he(person)} is not sure whether the sticks are enough for all the models.`,
     parts: [
       { body: task({ skill: 'solid-property', solid, ask: 'edges' }), prompt: `How many sticks does one model need?` },
       { body: task({ skill: 'solid-property', solid, ask: 'vertices' }), prompt: 'How many balls of clay does one model need?' },
       { body: task({ skill: 'solid-property', solid, ask: 'faces' }), prompt: 'How many pieces of paper cover one model?' },
-      { body: open(`One model needs ${info.edges} sticks, so ${models} models need ${models} × ${info.edges} = ${models * info.edges} sticks.\nOne model needs ${info.vertices} balls of clay, so ${models} models need ${models} × ${info.vertices} = ${models * info.vertices} balls.\nCheck: faces + vertices − edges = ${info.faces} + ${info.vertices} − ${info.edges} = 2.\nAward scores for both totals with working.`),
-        prompt: `How many sticks and how many balls of clay are needed for all ${models} models?` },
+      { body: open(`One model needs ${info.edges} sticks, so ${models} models need ${models} × ${info.edges} = ${needed} sticks.\nSticks in the bundle = ${sticks}.\n${sticks >= needed ? `${sticks} ≥ ${needed}, so the sticks are enough; ${sticks - needed} will be left over.` : `${sticks} < ${needed}, so the sticks are not enough; ${person.name} should get ${needed - sticks} more sticks (or build only ${Math.floor(sticks / info.edges)} models).`}\nAward scores for the number of sticks needed, the comparison with ${sticks} and clear advice.`),
+        prompt: `Advise ${person.name} whether ${sticks} sticks are enough for all ${models} models. Support your advice with calculations.` },
     ] };
 }
 function propertyExtendedAlt(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const first = build.rng.pick(POLYHEDRA); const second = build.rng.pick(POLYHEDRA.filter((solid) => SOLIDS[solid].edges !== SOLIDS[first].edges));
   const [a, b] = [SOLIDS[first], SOLIDS[second]];
-  const more = a.edges > b.edges ? first : second;
-  return { title: `Two packages in ${place}`, facts: [],
-    situation: `A factory in ${place} makes two kinds of packages. One is ${article(first)} and the other is ${article(second)}. ${person.name}, the supervisor, wants to put tape along every edge of each package and a sticker on every vertex.`,
+  const each = build.rng.int(10, [20, 30, 40][build.level] ?? 30);
+  const needed = each * (a.edges + b.edges);
+  const strips = needed + build.rng.pick([-1, 1]) * build.rng.int(6, 15);
+  return { title: `Two packages in ${place}`, facts: [each, strips],
+    situation: `A factory in ${place} makes two kinds of packages. One is ${article(first)} and the other is ${article(second)}. ${person.name}, the supervisor, puts one strip of tape along every edge of each package and a sticker on every vertex. Today the factory must pack ${each} packages of each kind. There are ${strips} strips of tape in the store. ${person.name} must decide whether to buy more tape before the work starts.`,
     parts: [
       { body: task({ skill: 'solid-property', solid: first, ask: 'edges' }), prompt: `How many edges does the ${first} have?` },
       { body: task({ skill: 'solid-property', solid: second, ask: 'edges' }), prompt: `How many edges does the ${second} have?` },
-      { body: task({ skill: 'solid-property', solid: second, ask: 'vertices' }), prompt: `How many stickers does the ${second} need?` },
-      { body: open(`${first}: ${a.edges} edges; ${second}: ${b.edges} edges.\nThe ${more} needs more tape: ${Math.max(a.edges, b.edges)} − ${Math.min(a.edges, b.edges)} = ${Math.abs(a.edges - b.edges)} more ${Math.abs(a.edges - b.edges) === 1 ? 'edge' : 'edges'} (if the edges are the same length).\nAward scores for the correct package and the difference.`),
-        prompt: 'Which package needs tape along more edges, and how many more?' },
+      { body: task({ skill: 'solid-property', solid: second, ask: 'vertices' }), prompt: `How many stickers does one ${second} need?` },
+      { body: open(`Strips for one ${first} and one ${second} = ${a.edges} + ${b.edges} = ${a.edges + b.edges}.\nStrips for ${each} of each = ${each} × ${a.edges + b.edges} = ${needed}.\nStrips in the store = ${strips}.\n${strips >= needed ? `${strips} ≥ ${needed}, so ${person.name} need not buy more tape; ${strips - needed} strips will be left.` : `${strips} < ${needed}, so ${person.name} should buy at least ${needed - strips} more strips of tape.`}\nAward scores for the total number of strips, the comparison with ${strips} and clear advice.`),
+        prompt: `Should ${person.name} buy more tape? Give a reason based on your calculations.` },
     ] };
 }
 
@@ -179,28 +184,30 @@ const unitTask = (quantity: Quantity): UnitChoice => ({ skill: 'unit-choice', qu
 function unitExtended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const sack = build.rng.pick([50, 90, 100, 120]); const lorry = build.rng.int(5, [10, 20, 30][build.level] ?? 20); const water = build.rng.pick([10, 20]); const syrup = build.rng.pick([5, 10, 15]);
-  const situation = `${person.name} keeps the stock book for a shop and pharmacy in ${place}. Some units have been rubbed out. The book says: a lorry delivered ${lorry} ___ of sugar; one sack of maize has a mass of ${sack} ___; a jerrycan holds ${water} ___ of water; and one dose of cough syrup is ${syrup} ___.`;
+  const situation = `${person.name} keeps the stock book for a shop and pharmacy in ${place}. Some units have been rubbed out. The book says: a lorry delivered ${lorry} ___ of sugar; one sack of maize has a mass of ${sack} ___; a jerrycan holds ${water} ___ of water; and one dose of cough syrup is ${syrup} ___. A customer reads the jerrycan line as ${water} ml. ${person.name} must decide whether to write ml on that line.`;
   return { title: `A stock book in ${place}`, situation, facts: [lorry, sack, water, syrup],
     parts: [
       { body: task(unitTask('the mass of a lorry of sugar')), prompt: 'Write the missing unit for the lorry of sugar.' },
       { body: task(unitTask('the mass of a sack of maize')), prompt: 'Write the missing unit for the sack of maize.' },
       { body: task(unitTask('a dose of cough syrup')), prompt: 'Write the missing unit for the dose of cough syrup.' },
-      { body: open(`${water} ml is about two spoonfuls, far too little to fill a jerrycan, so the unit must be litres: ${water} litres.\nAward scores for "no" and a reason that compares the size of the amount with the unit.`),
-        prompt: `A customer reads the jerrycan line as ${water} ml. Is that sensible? Give a reason.` },
+      { body: open(`${water} ml is about ${water / 5} teaspoons, a small amount like a dose of cough syrup (${syrup} ml). That is far too little to fill a jerrycan.\nSo ${person.name} should not write ml. The unit must be litres: ${water} litres.\nAward scores for "no" and a reason that compares the size of the amount with the unit.`),
+        prompt: `Should ${person.name} write ml on the jerrycan line? Justify your answer.` },
     ] };
 }
 function unitExtendedAlt(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const distance = build.rng.int(4, 30); const length = build.rng.int(8, 12); const width = build.rng.int(6, length - 1); const farm = build.rng.int(2, [6, 10, 20][build.level] ?? 10);
   const floor = length * width;
-  const situation = `A new secondary school is being built near ${place}. ${person.name}, the planning officer, writes a list without units: the school is ${distance} ___ from the town centre; each classroom is ${length} ___ long and ${width} ___ wide, so its floor has an area of ${floor} ___; and the school farm covers ${farm} ___.`;
-  return { title: `Planning a school near ${place}`, situation, facts: [distance, length, width, floor, farm],
+  const tile = 2; const boxes = Math.ceil(floor / tile);
+  const ordered = boxes + build.rng.pick([-1, 1]) * build.rng.int(3, 6);
+  const situation = `A new secondary school is being built near ${place}. ${person.name}, the planning officer, writes a list without units: the school is ${distance} ___ from the town centre; each classroom is ${length} ___ long and ${width} ___ wide, so its floor has an area of ${floor} ___; and the school farm covers ${farm} ___. One box of floor tiles covers ${tile} square metres. ${person.name} has ordered ${ordered} boxes for one classroom and must decide whether to order more.`;
+  return { title: `Planning a school near ${place}`, situation, facts: [distance, length, width, floor, farm, tile, ordered],
     parts: [
       { body: task(unitTask('the distance between two towns')), prompt: 'Write the unit for the distance from the town centre.' },
       { body: task(unitTask('the length of a classroom')), prompt: 'Write the unit for the length of a classroom.' },
       { body: task(unitTask('the area of a farm')), prompt: 'Write the unit for the area of the school farm.' },
-      { body: open(`The floor area is ${length} m × ${width} m = ${floor} m². It is an area, so it needs a square unit; "${floor} m" would be a length.\nAward scores for m² and a reason that says area is measured in square units.`),
-        prompt: `A builder writes the floor area as ${floor} m. Explain the mistake and give the correct unit.` },
+      { body: open(`The floor area is ${length} m × ${width} m = ${floor} m². It is an area, so it needs a square unit.\nBoxes needed = ${floor} ÷ ${tile} = ${floor / tile}${floor % tile ? `, so ${boxes} boxes` : ''}.\nBoxes ordered = ${ordered}.\n${ordered >= boxes ? `${ordered} ≥ ${boxes}, so ${person.name} need not order more; ${ordered - boxes} ${ordered - boxes === 1 ? 'box' : 'boxes'} will be spare.` : `${ordered} < ${boxes}, so ${person.name} should order ${boxes - ordered} more boxes.`}\nAward scores for the floor area in m², the number of boxes needed and clear advice.`),
+        prompt: `Advise ${person.name} whether ${ordered} boxes of tiles are enough for one classroom floor. Support your advice with calculations.` },
     ] };
 }
 
@@ -239,12 +246,12 @@ function listExtended(build: Build): ExtendedItem {
   const evens: SetList = { skill: 'set-list', lower, upper, lowerClosed: true, upperClosed: true, property: 'even' };
   const primes: SetList = { ...evens, property: 'prime' };
   return { title: `Membership cards in ${place}`, facts: [lower, upper],
-    situation: `A youth club in ${place} gives each member a card. ${person.name} hands out cards numbered from ${lower} to ${upper}, including both. Members with even card numbers join the drama group (set D). Members with prime card numbers join the music group (set M).`,
+    situation: `A youth club in ${place} gives each member a card. ${person.name} hands out cards numbered from ${lower} to ${upper}, including both. Members with even card numbers join the drama group (set D). Members with prime card numbers join the music group (set M). The two groups meet at the same time. ${person.name} must decide whether any member will have to choose between the groups.`,
     parts: [
       { body: task(evens), prompt: 'List the members of D.' },
       { body: task(primes), prompt: 'List the members of M.' },
-      { body: open(`D = {x: ${lower} ≤ x ≤ ${upper}, x is an even number} and M = {x: ${lower} ≤ x ≤ ${upper}, x is a prime number}.\n${lower <= 2 ? `Only 2 is both even and prime, so the member with card 2 is in both groups: D ∩ M = {2}.` : 'The only even prime number is 2, which is not on any card, so no member is in both groups.'}\nAward scores for correct set-builder notation and the correct conclusion.`),
-        prompt: 'Describe D and M in set-builder notation. Is any member in both groups? Explain.' },
+      { body: open(`D = {x: ${lower} ≤ x ≤ ${upper}, x is an even number} and M = {x: ${lower} ≤ x ≤ ${upper}, x is a prime number}.\n${lower <= 2 ? `Only 2 is both even and prime, so D ∩ M = {2}. The member with card 2 is in both groups and must choose one of them.` : 'The only even prime number is 2, which is not on any card, so D ∩ M = { }. No member has to choose between the groups.'}\nAward scores for correct set-builder notation and the correct conclusion.`),
+        prompt: 'Describe D and M in set-builder notation. Does any member have to choose between the groups? Justify your answer.' },
     ] };
 }
 function listExtendedAlt(build: Build): ExtendedItem {
@@ -252,12 +259,16 @@ function listExtendedAlt(build: Build): ExtendedItem {
   const lower = -build.rng.int(3, 8); const upper = build.rng.int(4, 6 + 3 * build.level);
   const all: SetList = { skill: 'set-list', lower, upper, lowerClosed: false, upperClosed: true, property: 'integer' };
   const odd: SetList = { ...all, property: 'odd' };
-  return { title: `Night temperatures in ${place}`, facts: [Math.abs(lower), upper],
-    situation: `${person.name} records the night temperature in ${place} every day for a geography project. All the readings are whole numbers of degrees Celsius. They are greater than ${signed(lower)} °C and at most ${upper} °C. Let T be the set of possible readings.`,
+  const count = upper - lower;
+  const columns = count + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
+  return { title: `Night temperatures in ${place}`, facts: [Math.abs(lower), upper, columns],
+    situation: `${person.name} records the night temperature in ${place} every day for a geography project. All the readings are whole numbers of degrees Celsius. They are greater than ${signed(lower)} °C and at most ${upper} °C. Let T be the set of possible readings. ${person.name} plans a bar chart with one column for each possible reading. ${his(person)} sheet of graph paper has room for ${columns} columns. ${he(person)} is not sure whether the sheet is big enough.`,
     parts: [
       { body: open(`T = {x: ${signed(lower)} < x ≤ ${upper}, x is an integer}.\nAward scores for the correct signs: < at ${signed(lower)} (not included) and ≤ at ${upper} (included).`), prompt: 'Describe T in set-builder notation.' },
       { body: task(all), prompt: 'List the members of T.' },
       { body: task(odd), prompt: 'The odd readings are set O. List the members of O.' },
+      { body: open(`n(T) = ${count}: the integers from ${signed(lower + 1)} to ${upper}, including 0.\nColumns that fit = ${columns}.\n${columns >= count ? `${columns} ≥ ${count}, so the sheet is big enough; ${columns - count} ${columns - count === 1 ? 'space' : 'spaces'} will be left.` : `${columns} < ${count}, so the sheet is not big enough; ${person.name} should use a bigger sheet with room for at least ${count} columns.`}\nAward scores for n(T), the comparison with ${columns} and clear advice.`),
+        prompt: `Advise ${person.name} whether the sheet has room for a column for every possible reading. Support your advice with calculations.` },
     ] };
 }
 
@@ -315,14 +326,16 @@ function operationExtended(build: Build): ExtendedItem {
   const intersection: SetOperation = { ...union, operation: 'intersection' }; const complement: SetOperation = { ...union, operation: 'complement' };
   const onlyA = union.a.filter((x) => !union.b.includes(x)); const onlyB = union.b.filter((x) => !union.a.includes(x));
   const both = union.a.filter((x) => union.b.includes(x)); const outside = Array.from({ length: union.universal }, (_, i) => i + 1).filter((x) => !union.a.includes(x) && !union.b.includes(x));
-  return { title: `Clubs at a school in ${place}`, facts: operationFacts(union),
-    situation: `${person.name} is the patron of two clubs at a school in ${place}. U = {1, 2, 3, …, ${union.universal}} is the set of learners in one class, by register number. Set A = ${setText(union.a)} are the learners in the Science Club. Set B = ${setText(union.b)} are the learners in the Debate Club.`,
+  const offset = build.rng.int(2, 3);
+  const places = outside.length - offset >= 1 && build.rng.chance(0.5) ? outside.length - offset : outside.length + offset;
+  return { title: `Clubs at a school in ${place}`, facts: [...new Set([...operationFacts(union), places])],
+    situation: `${person.name} is the patron of two clubs at a school in ${place}. U = {1, 2, 3, …, ${union.universal}} is the set of learners in one class, by register number. Set A = ${setText(union.a)} are the learners in the Science Club. Set B = ${setText(union.b)} are the learners in the Debate Club. Every learner who is in neither club must join the Sports Club, which has ${places} places left. ${person.name} must decide whether to ask for more places in the Sports Club.`,
     parts: [
       { body: task(union), prompt: 'List A ∪ B, the learners in at least one club.' },
       { body: task(intersection), prompt: 'List A ∩ B, the learners in both clubs.' },
       { body: task(complement), prompt: 'List A′, the learners who are not in the Science Club.' },
-      { body: open(`A only: ${setText(onlyA)}; A ∩ B: ${setText(both)}; B only: ${setText(onlyB)}; outside both: ${outside.length ? setText(outside) : '{ }'}.\nAward scores for a Venn diagram with every register number in the correct region.`),
-        prompt: 'Draw a Venn diagram and write each register number in its correct region.' },
+      { body: open(`A only: ${setText(onlyA)}; A ∩ B: ${setText(both)}; B only: ${setText(onlyB)}.\nLearners in neither club: (A ∪ B)′ = ${outside.length ? setText(outside) : '{ }'}, so n(A ∪ B)′ = ${union.universal} − ${union.universal - outside.length} = ${outside.length}.\nPlaces left = ${places}.\n${places >= outside.length ? `${places} ≥ ${outside.length}, so the places are enough and ${person.name} need not ask for more; ${places - outside.length} will be free.` : `${places} < ${outside.length}, so ${person.name} should ask for at least ${outside.length - places} more places.`}\nAward scores for (A ∪ B)′, the comparison with ${places} and clear advice.`),
+        prompt: `Should ${person.name} ask for more places in the Sports Club? Give a reason based on your calculations.` },
     ] };
 }
 function operationExtendedAlt(build: Build): ExtendedItem {
@@ -330,14 +343,16 @@ function operationExtendedAlt(build: Build): ExtendedItem {
   const difference = operationTask(build, 'difference');
   const union: SetOperation = { ...difference, operation: 'union' }; const complement: SetOperation = { ...difference, operation: 'complement' };
   const neither = difference.universal - new Set([...difference.a, ...difference.b]).size;
-  return { title: `Fish deliveries to ${place}`, facts: operationFacts(difference),
-    situation: `${person.name} buys fish for a restaurant in ${place}. The trader can deliver on days 1 to ${difference.universal} of the month, so U = {1, 2, 3, …, ${difference.universal}}. Tilapia is available on the days in T = ${setText(difference.a)}. Nile perch is available on the days in N = ${setText(difference.b)}.`,
+  const offset = build.rng.int(2, 3);
+  const allowed = neither - offset >= 1 && build.rng.chance(0.5) ? neither - offset : neither + offset;
+  return { title: `Fish deliveries to ${place}`, facts: [...new Set([...operationFacts(difference), allowed])],
+    situation: `${person.name} buys fish for a restaurant in ${place}. The trader can deliver on days 1 to ${difference.universal} of the month, so U = {1, 2, 3, …, ${difference.universal}}. Tilapia is available on the days in T = ${setText(difference.a)}. Nile perch is available on the days in N = ${setText(difference.b)}. The restaurant closes on any day with no fish, and the owner accepts at most ${allowed} closed days. ${person.name} must decide whether to look for a second fish trader.`,
     parts: [
       { body: task(difference), prompt: 'List T ∩ N′, the days with tilapia but no Nile perch.' },
       { body: task(union), prompt: 'List T ∪ N, the days when at least one kind of fish is available.' },
       { body: task(complement), prompt: 'List T′, the days with no tilapia.' },
-      { body: open(`n(T ∪ N) = ${difference.universal - neither}, so n(T ∪ N)′ = ${difference.universal} − ${difference.universal - neither} = ${neither}.\nOn ${neither} ${neither === 1 ? 'day' : 'days'} the restaurant gets no fish.\nAward scores for the correct number with working.`),
-        prompt: 'On how many days can the restaurant get no fish at all? Show how you know.' },
+      { body: open(`n(T ∪ N) = ${difference.universal - neither}, so n(T ∪ N)′ = ${difference.universal} − ${difference.universal - neither} = ${neither}.\nOn ${neither} ${neither === 1 ? 'day' : 'days'} the restaurant gets no fish. Closed days allowed = ${allowed}.\n${neither <= allowed ? `${neither} ≤ ${allowed}, so the restaurant stays within the limit and ${person.name} need not look for a second trader.` : `${neither} > ${allowed}, so the restaurant would close too often; ${person.name} should look for a second trader.`}\nAward scores for n(T ∪ N)′ with working, the comparison with ${allowed} and clear advice.`),
+        prompt: `Should ${person.name} look for a second fish trader? Give a reason based on your calculations.` },
     ] };
 }
 
@@ -389,29 +404,40 @@ function vennExtended(build: Build): ExtendedItem {
   const [x, y, z] = threeExpressions(build);
   const net = 'have a mosquito net'; const latrine = 'have a pit latrine';
   return { title: `A health survey in ${place}`, facts: [],
-    situation: `${person.name}, a village health worker near ${place}, visits every family in the village. N is the set of families that ${net}, and L is the set of families that ${latrine}. ${person.name} draws a Venn diagram with region 1 for N only, region 2 for N ∩ L, region 3 for L only and region 4 outside both circles.`,
+    situation: `${person.name}, a village health worker near ${place}, visits every family in the village. N is the set of families that ${net}, and L is the set of families that ${latrine}. ${person.name} draws a Venn diagram with region 1 for N only, region 2 for N ∩ L, region 3 for L only and region 4 outside both circles. ${person.name} must decide which group of families to visit first.`,
     parts: [
       { body: task(venn(x)), prompt: `Which regions make up ${x.replaceAll('A', 'N').replaceAll('B', 'L')}, ${EXPRESSION_WORDS[x]('families', 'have a mosquito net', 'have a pit latrine')}?` },
       { body: task(venn(y)), prompt: `Which regions make up ${y.replaceAll('A', 'N').replaceAll('B', 'L')}?` },
       { body: task(venn(z)), prompt: `Which regions make up ${z.replaceAll('A', 'N').replaceAll('B', 'L')}?` },
       { body: open('Region 4 is the families with no mosquito net and no pit latrine, written (N ∪ L)′.\nThese families are at most risk of malaria and of diseases spread by poor sanitation, so the health worker should visit them first.\nAward scores for a correct description in words and a sensible reason.'),
-        prompt: 'Describe the families in region 4 in words. Why might the health worker visit them first?' },
+        prompt: `Describe the families in region 4 in words. Should ${person.name} visit these families first? Justify your answer.` },
     ] };
 }
 function vennExtendedAlt(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const scale = [1, 2, 3][build.level] ?? 2;
-  const [r1, r2, r3, r4] = [build.rng.int(4, 12) * scale, build.rng.int(3, 9) * scale, build.rng.int(4, 12) * scale, build.rng.int(2, 7) * scale];
-  const [x, y] = threeExpressions(build);
-  const counts = (expression: Expression) => VENN_EXPRESSIONS[expression].map((region) => [r1, r2, r3, r4][region - 1] ?? 0);
+  const draw = () => {
+    const regions = [build.rng.int(4, 12) * scale, build.rng.int(3, 9) * scale, build.rng.int(4, 12) * scale, build.rng.int(2, 7) * scale] as const;
+    const [x, y] = threeExpressions(build);
+    const sum = (expression: Expression) => VENN_EXPRESSIONS[expression].reduce((total, region) => total + (regions[region - 1] ?? 0), 0);
+    return { regions, x, y, gap: Math.abs(sum(x) - sum(y)) };
+  };
+  let pick = draw();
+  for (let attempt = 0; attempt < 100 && pick.gap < 2; attempt++) pick = draw();
+  const { regions, x, y } = pick;
+  const [r1, r2, r3, r4] = regions;
+  const counts = (expression: Expression) => VENN_EXPRESSIONS[expression].map((region) => regions[region - 1] ?? 0);
   const sum = (expression: Expression) => counts(expression).reduce((total, value) => total + value, 0);
+  const [xR, yR] = [x, y].map((e) => e.replaceAll('A', 'R').replaceAll('B', 'J')) as [string, string];
+  const claimTrue = sum(y) > sum(x);
   return { title: `Sports day in ${place}`, facts: [r1, r2, r3, r4],
-    situation: `${person.name} records which learners in a class in ${place} took part in races (set R) and in the long jump (set J) on sports day. The Venn diagram has ${r1} learners in region 1 (R only), ${r2} in region 2 (R ∩ J), ${r3} in region 3 (J only) and ${r4} in region 4 (outside both).`,
+    situation: `${person.name} records which learners in a class in ${place} took part in races (set R) and in the long jump (set J) on sports day. The Venn diagram has ${r1} learners in region 1 (R only), ${r2} in region 2 (R ∩ J), ${r3} in region 3 (J only) and ${r4} in region 4 (outside both). A classmate claims that more learners are in ${yR} than in ${xR}. ${person.name} must decide whether the claim is correct.`,
     parts: [
-      { body: task(venn(x)), prompt: `Which regions make up ${x.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
-      { body: open(`${x.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[x].join(', ')}: ${counts(x).join(' + ')} = ${sum(x)} learners.\nAward scores for the correct regions and the correct total.`), prompt: `How many learners are in ${x.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
-      { body: task(venn(y)), prompt: `Which regions make up ${y.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
-      { body: open(`${y.replaceAll('A', 'R').replaceAll('B', 'J')} is regions ${VENN_EXPRESSIONS[y].join(', ')}: ${counts(y).join(' + ')} = ${sum(y)} learners.\nAward scores for the correct regions and the correct total.`), prompt: `How many learners are in ${y.replaceAll('A', 'R').replaceAll('B', 'J')}?` },
+      { body: task(venn(x)), prompt: `Which regions make up ${xR}?` },
+      { body: open(`${xR} is regions ${VENN_EXPRESSIONS[x].join(', ')}: ${counts(x).join(' + ')} = ${sum(x)} learners.\nAward scores for the correct regions and the correct total.`), prompt: `How many learners are in ${xR}?` },
+      { body: task(venn(y)), prompt: `Which regions make up ${yR}?` },
+      { body: open(`${yR} is regions ${VENN_EXPRESSIONS[y].join(', ')}: ${counts(y).join(' + ')} = ${sum(y)} learners.\n${xR} has ${sum(x)} learners.\n${claimTrue ? `${sum(y)} > ${sum(x)}, so the claim is correct: ${yR} has ${sum(y) - sum(x)} more learners.` : `${sum(y)} < ${sum(x)}, so the claim is not correct: ${yR} has ${sum(x) - sum(y)} fewer learners than ${xR}.`}\nAward scores for the total for ${yR}, the comparison with ${sum(x)} and a clear conclusion.`),
+        prompt: `How many learners are in ${yR}? Is the classmate's claim correct? Justify your answer.` },
     ] };
 }
 

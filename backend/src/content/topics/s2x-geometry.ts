@@ -323,6 +323,12 @@ function guided(build: Build, _index: number): GuidedItem {
 
 type Part = { body: QuestionBody; prompt: string };
 const letters = ['A', 'B', 'C', 'D'];
+/** A limit above or below `needed` by 8–25% (at least `least`), rounded to `step`, so the decision is never close. */
+function near(build: Build, needed: number, step: number, least = step): { limit: number; enough: boolean } {
+  const gap = Math.max(least, Math.round(needed * build.rng.int(8, 25) / 100 / step) * step);
+  const enough = needed - gap <= 0 || build.rng.chance(0.5);
+  return { limit: enough ? needed + gap : needed - gap, enough };
+}
 
 function similarExtended(build: Build, alt: boolean): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
@@ -333,24 +339,32 @@ function similarExtended(build: Build, alt: boolean): ExtendedItem {
     const like = partner({ ...build, level: 1 }, first, true, k); const unlike = checked((): SimilarCheck => ({ skill: 'similar-check', first, second: partner({ ...build, level: 1 }, first, false, k) })).second;
     const [b, c] = similarFirst ? [like, unlike] : [unlike, like];
     const name = similarFirst ? 'B' : 'C';
-    return { title: `Roof trusses for a classroom in ${place}`, facts: factsOf(...first, ...b, ...c),
-      situation: `${person.name} is a carpenter building a new classroom block at a school in ${place}. Before cutting the timber, ${person.he} makes three small model trusses from sticks. Model truss A has sides ${sideList(first, 'cm')}. Truss B has sides ${sideList(b, 'cm')}. Truss C has sides ${sideList(c, 'cm')}. All the trusses on one roof must have the same shape as truss A.`,
+    const real = 25; const longest = first[2] * real;
+    const { limit: timber, enough } = near(build, longest, 10, 20);
+    return { title: `Roof trusses for a classroom in ${place}`, facts: factsOf(...first, ...b, ...c, real, timber),
+      situation: `${person.name} is a carpenter building a new classroom block at a school in ${place}. Before cutting the timber, ${person.he} makes three small model trusses from sticks. Model truss A has sides ${sideList(first, 'cm')}. Truss B has sides ${sideList(b, 'cm')}. Truss C has sides ${sideList(c, 'cm')}. All the trusses on one roof must have the same shape as truss A. Each real truss will be ${real} times as big as model truss A, and each side must be cut from one piece of timber. The timber yard sells pieces ${timber} cm long. ${person.name} must decide whether these pieces are long enough.`,
       parts: [
         { body: task({ skill: 'similar-check', first, second: b }), prompt: 'Is truss B similar to truss A? Give a reason.' },
         { body: task({ skill: 'similar-check', first, second: c }), prompt: 'Is truss C similar to truss A? Give a reason.' },
         { body: open(`Truss ${name} is similar to truss A. Each side of truss ${name} is ${k} times the matching side of truss A (${first.map((side) => `${side * k} ÷ ${side} = ${k}`).join(', ')}), so the scale factor is ${k}.\nAward scores for matching the sides in order of size, the equal ratios and the scale factor ${k}.`), prompt: 'For the truss that is similar to truss A, find the scale factor and explain what it tells the carpenter.' },
+        { body: open(`Longest side of a real truss = ${first[2]} × ${real} = ${longest} cm. Timber pieces are ${timber} cm long.\n${enough ? `${timber} ≥ ${longest}, so every side can be cut from one piece; ${person.name} should buy these pieces.` : `${timber} < ${longest}, so the longest side cannot be cut from one piece; ${person.name} should look for pieces at least ${longest} cm long.`}\nAward scores for the longest real side, the comparison with ${timber} cm and clear advice.`),
+          prompt: `Advise ${person.name} whether the ${timber} cm pieces are long enough for every side of a real truss. Support your advice with calculations.` },
       ] };
   }
   const k2 = k === 2 ? 3 : 2;
   const gate = partner({ ...build, level: 1 }, first, true, k);
   const hall = checked((): SimilarCheck => ({ skill: 'similar-check', first, second: partner({ ...build, level: 1 }, first, build.rng.chance(0.5), k2) })).second;
   const shortest = first[0] * 5;
-  return { title: `Flags for a sports day in ${place}`, facts: factsOf(...first, ...gate, ...hall, shortest),
-    situation: `${person.name}, a tailor in ${place}, is sewing triangular flags for a school sports day. The pattern flag has sides ${sideList(first, 'cm')}. ${he(person)} has cut a flag for the gate with sides ${sideList(gate, 'cm')} and a flag for the hall with sides ${sideList(hall, 'cm')}. The head teacher wants every flag to be the same shape as the pattern flag. A giant flag for the stage must have its shortest side ${shortest} cm long.`,
+  const edge = 5 * (first[0] + first[1] + first[2]);
+  const { limit: braid, enough } = near(build, edge, 5, 10);
+  return { title: `Flags for a sports day in ${place}`, facts: factsOf(...first, ...gate, ...hall, shortest, braid),
+    situation: `${person.name}, a tailor in ${place}, is sewing triangular flags for a school sports day. The pattern flag has sides ${sideList(first, 'cm')}. ${he(person)} has cut a flag for the gate with sides ${sideList(gate, 'cm')} and a flag for the hall with sides ${sideList(hall, 'cm')}. The head teacher wants every flag to be the same shape as the pattern flag. A giant flag for the stage must have its shortest side ${shortest} cm long. ${person.name} has ${braid} cm of gold braid to sew once round the edge of the giant flag, but is not sure whether it is enough.`,
     parts: [
       { body: task({ skill: 'similar-check', first, second: gate }), prompt: 'Is the gate flag similar to the pattern flag? Give a reason.' },
       { body: task({ skill: 'similar-check', first, second: hall }), prompt: 'Is the hall flag similar to the pattern flag? Give a reason.' },
       { body: open(`Scale factor = ${shortest} ÷ ${first[0]} = 5. Other sides: ${first[1]} × 5 = ${first[1] * 5} cm and ${first[2]} × 5 = ${first[2] * 5} cm.\nAward scores for the scale factor 5 and both sides with units.`), prompt: 'Find the lengths of the other two sides of the giant flag.' },
+      { body: open(`Distance round the giant flag = ${shortest} + ${first[1] * 5} + ${first[2] * 5} = ${edge} cm. Braid = ${braid} cm.\n${enough ? `${braid} ≥ ${edge}, so the braid is enough; ${braid - edge} cm will be left over.` : `${braid} < ${edge}, so the braid is not enough; ${person.name} should buy at least ${edge - braid} cm more.`}\nAward scores for the distance round the flag, the comparison with ${braid} cm and clear advice.`),
+        prompt: `Advise ${person.name} whether ${person.he} has enough braid for the giant flag. Support your advice with calculations.` },
     ] };
 }
 
@@ -366,36 +380,50 @@ function enlargementExtended(build: Build, alt: boolean): ExtendedItem {
   if (imageOutcome && !alt) {
     const third = enlargementWith(build, operation, centre, k, [a, b]);
     const c = third.point;
-    return { title: `A badge for the school gate in ${place}`, facts: factsOf(...centre, ...a, ...b, ...c, k),
-      situation: `${person.name} is painting a large copy of the school badge on the gate of a school in ${place}. On a grid, the badge is a triangle with corners A ${pt(a)}, B ${pt(b)} and C ${pt(c)}. The copy is an enlargement with centre O ${pt(centre)} and scale factor ${k}.`,
-      parts: [first, second, third].map((value, i): Part => ({ body: task(value), prompt: `Find the coordinates of ${letters[i]}′, the image of ${letters[i]}.` })) };
+    const tall = build.rng.int(15, 35); const copy = tall * k;
+    const { limit: panel, enough } = near(build, copy, 5, 10);
+    return { title: `A badge for the school gate in ${place}`, facts: factsOf(...centre, ...a, ...b, ...c, k, tall, panel),
+      situation: `${person.name} is painting a large copy of the school badge on the gate of a school in ${place}. On a grid, the badge is a triangle with corners A ${pt(a)}, B ${pt(b)} and C ${pt(c)}. The copy is an enlargement with centre O ${pt(centre)} and scale factor ${k}. The badge on paper is ${tall} cm tall. The flat panel on the gate is ${panel} cm tall. ${person.name} wants to know whether the copy will fit on the panel.`,
+      parts: [
+        ...[first, second, third].map((value, i): Part => ({ body: task(value), prompt: `Find the coordinates of ${letters[i]}′, the image of ${letters[i]}.` })),
+        { body: open(`Every length is multiplied by ${k}, so the copy is ${tall} × ${k} = ${copy} cm tall. The panel is ${panel} cm tall.\n${enough ? `${panel} ≥ ${copy}, so the copy fits on the panel with ${panel - copy} cm to spare.` : `${panel} < ${copy}, so the copy will not fit; ${person.name} should use a smaller scale factor or a taller panel.`}\nAward scores for the height of the copy, the comparison with ${panel} cm and clear advice.`),
+          prompt: `Advise ${person.name} whether the copy of the badge will fit on the panel. Support your advice with calculations.` },
+      ] };
   }
   if (imageOutcome) {
-    const width = build.rng.int(4, 9);
-    return { title: `Shadow puppets in ${place}`, facts: factsOf(...centre, ...a, ...b, k, width),
-      situation: `For a drama club show at a school in ${place}, ${person.name} shines a lamp on a cardboard puppet so that its shadow falls on a screen. On a grid, the lamp is at L ${pt(centre)}. The puppet’s hand is at H ${pt(a)} and its foot is at F ${pt(b)}. The shadow is an enlargement of the puppet with centre L and scale factor ${k}. The puppet is ${width} cm wide.`,
+    const width = build.rng.int(15, 30); const shadow = width * k;
+    const { limit: screen, enough } = near(build, shadow, 5, 10);
+    return { title: `Shadow puppets in ${place}`, facts: factsOf(...centre, ...a, ...b, k, width, screen),
+      situation: `For a drama club show at a school in ${place}, ${person.name} shines a lamp on a cardboard puppet so that its shadow falls on a screen. On a grid, the lamp is at L ${pt(centre)}. The puppet’s hand is at H ${pt(a)} and its foot is at F ${pt(b)}. The shadow is an enlargement of the puppet with centre L and scale factor ${k}. The puppet is ${width} cm wide and the screen is ${screen} cm wide. ${person.name} is not sure whether the whole shadow will fit on the screen.`,
       parts: [
         { body: task(first), prompt: 'Find the coordinates of H′, the shadow of the hand.' },
         { body: task(second), prompt: 'Find the coordinates of F′, the shadow of the foot.' },
-        { body: open(`Every length is multiplied by the scale factor, so the shadow is ${width} × ${k} = ${width * k} cm wide.\nAward scores for multiplying by ${k} and giving the unit.`), prompt: 'How wide is the shadow of the puppet? Explain.' },
+        { body: open(`Every length is multiplied by the scale factor, so the shadow is ${width} × ${k} = ${shadow} cm wide. The screen is ${screen} cm wide.\n${enough ? `${screen} ≥ ${shadow}, so the whole shadow fits on the screen with ${screen - shadow} cm to spare.` : `${screen} < ${shadow}, so the shadow is too wide; ${person.name} should use a wider screen or move the puppet to make the shadow smaller.`}\nAward scores for the width of the shadow with its unit, the comparison with ${screen} cm and clear advice.`),
+          prompt: `Advise ${person.name} whether the whole width of the shadow will fit on the screen. Support your advice with calculations.` },
       ] };
   }
   if (!alt) {
-    const width = build.rng.int(5, 12);
-    return { title: `A bigger logo for a signboard in ${place}`, facts: factsOf(...centre, ...a, ...a2, ...b, ...b2, width),
-      situation: `${person.name} runs a printing shop in ${place}. A customer’s logo is ${width} cm wide on paper. ${he(person)} enlarges it for a signboard using a grid. The centre of enlargement is C ${pt(centre)}. Corner A ${pt(a)} of the logo moves to A′ ${pt(a2)}, and corner B ${pt(b)} moves to B′ ${pt(b2)}.`,
+    const width = build.rng.int(15, 40); const big = width * k;
+    const { limit: space, enough } = near(build, big, 5, 10);
+    return { title: `A bigger logo for a signboard in ${place}`, facts: factsOf(...centre, ...a, ...a2, ...b, ...b2, width, space),
+      situation: `${person.name} runs a printing shop in ${place}. A customer’s logo is ${width} cm wide on paper. ${he(person)} enlarges it for a signboard using a grid. The centre of enlargement is C ${pt(centre)}. Corner A ${pt(a)} of the logo moves to A′ ${pt(a2)}, and corner B ${pt(b)} moves to B′ ${pt(b2)}. The space for the logo on the signboard is ${space} cm wide. The customer wants to know whether the enlarged logo will fit in this space.`,
       parts: [
         { body: task(first), prompt: 'Find the scale factor of the enlargement, using A and A′.' },
         { body: task(second), prompt: 'Check the scale factor using B and B′.' },
-        { body: open(`The scale factor is ${k}, so every length is ${k} times as long. Width on the signboard = ${width} × ${k} = ${width * k} cm.\nAward scores for using the scale factor and giving the width with its unit.`), prompt: 'How wide is the logo on the signboard? Explain.' },
+        { body: open(`The scale factor is ${k}, so every length is ${k} times as long. Width on the signboard = ${width} × ${k} = ${big} cm. The space is ${space} cm wide.\n${enough ? `${space} ≥ ${big}, so the logo fits with ${space - big} cm to spare.` : `${space} < ${big}, so the logo will not fit; ${person.name} should advise a smaller enlargement or a bigger space.`}\nAward scores for the width of the enlarged logo, the comparison with ${space} cm and clear advice.`),
+          prompt: `Advise the customer whether the enlarged logo will fit in the space on the signboard. Support your advice with calculations.` },
       ] };
   }
-  return { title: `A pinhole camera in ${place}`, facts: factsOf(...centre, ...a, ...a2, ...b, ...b2),
-    situation: `In the physics club at a school in ${place}, ${person.name} makes a pinhole camera from a tin. Light from a candle passes through the pinhole and forms an image on a paper screen. On a grid, the pinhole is at C ${pt(centre)}. The tip of the flame is at T ${pt(a)} and its image is at T′ ${pt(a2)}. The base of the candle is at B ${pt(b)} and its image is at B′ ${pt(b2)}.`,
+  const candle = build.rng.int(6, 12); const image = candle * Math.abs(k);
+  const { limit: paper, enough } = near(build, image, 1, 2);
+  return { title: `A pinhole camera in ${place}`, facts: factsOf(...centre, ...a, ...a2, ...b, ...b2, candle, paper),
+    situation: `In the physics club at a school in ${place}, ${person.name} makes a pinhole camera from a tin. Light from a candle passes through the pinhole and forms an image on a paper screen. On a grid, the pinhole is at C ${pt(centre)}. The tip of the flame is at T ${pt(a)} and its image is at T′ ${pt(a2)}. The base of the candle is at B ${pt(b)} and its image is at B′ ${pt(b2)}. The candle with its flame is ${candle} cm tall. The paper screen is ${paper} cm tall. ${person.name} wants to know whether the whole image will fit on the screen.`,
     parts: [
       { body: task(first), prompt: 'Find the scale factor of the enlargement that maps T to T′.' },
       { body: task(second), prompt: 'Find the scale factor using B and B′.' },
       { body: open(`The scale factor is ${k}. The negative sign means the image is on the other side of the centre (the pinhole) and upside down. Its size is ${Math.abs(k) === 1 ? 'the same as the candle' : `${Math.abs(k)} times the size of the candle`}.\nAward scores for the meaning of the sign and the size.`), prompt: 'What does the scale factor tell you about the image of the candle?' },
+      { body: open(`Height of the image = ${candle} × ${Math.abs(k)} = ${image} cm (the sign shows only that it is upside down). The screen is ${paper} cm tall.\n${enough ? `${paper} ≥ ${image}, so the whole image fits on the screen.` : `${paper} < ${image}, so part of the image is lost; ${person.name} should use a taller paper screen.`}\nAward scores for the height of the image, the comparison with ${paper} cm and clear advice.`),
+        prompt: `Advise ${person.name} whether the whole image of the candle will fit on the paper screen. Support your advice with calculations.` },
     ] };
 }
 
@@ -423,34 +451,48 @@ function circlePartExtended(build: Build, alt: boolean): ExtendedItem {
   while (chosen.length < 3) { const feature = build.rng.pick(pool); if (!chosen.includes(feature)) chosen.push(feature); }
   const parts: Part[] = chosen.map((feature) => ({ body: task({ skill: 'circle-part', part: feature.part }), prompt: feature.ask }));
   if (!alt) {
-    const across = build.rng.int(6, 20) * 2;
-    return { title: `A round garden in ${place}`, facts: [across],
-      situation: `The sub-county offices in ${place} have a round garden with a fountain at its centre O. ${person.name}, the gardener, describes it. ${pool.map((feature) => feature.text).join(' ')} The path BC is ${across} m long.`,
-      parts: [...parts, { body: open(`OA goes from the centre to the edge, so it is half of BC, which passes through the centre: ${across} ÷ 2 = ${across / 2} m.\nAward scores for linking the radius to the diameter and giving ${across / 2} m.`), prompt: 'How long is the path OA? Explain.' }] };
+    const across = build.rng.int(6, 20) * 2; const reach = across / 2;
+    const hose = reach + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
+    return { title: `A round garden in ${place}`, facts: [across, hose],
+      situation: `The sub-county offices in ${place} have a round garden with a fountain at its centre O. ${person.name}, the gardener, describes it. ${pool.map((feature) => feature.text).join(' ')} The path BC is ${across} m long. A water tap stands beside the fountain at O, and ${person.name} has a hosepipe ${hose} m long. ${he(person)} must decide whether to buy a longer hosepipe to water the flowers along the fence.`,
+      parts: [...parts, { body: open(`OA goes from the centre to the edge, so it is half of BC, which passes through the centre: ${across} ÷ 2 = ${reach} m. Every point on the fence is ${reach} m from O. The hosepipe is ${hose} m long.\n${hose >= reach ? `${hose} ≥ ${reach}, so the hosepipe reaches every point on the fence; ${person.name} need not buy a longer one.` : `${hose} < ${reach}, so the hosepipe cannot reach the fence; ${person.name} should buy one at least ${reach} m long.`}\nAward scores for the distance from O to the fence, the comparison with ${hose} m and clear advice.`),
+        prompt: `Should ${person.name} buy a longer hosepipe to reach the fence from the tap at O? Give a reason based on your calculations.` }] };
   }
-  const diameter = build.rng.pick([14, 21, 28, 35]);
-  return { title: `A wedding cake in ${place}`, facts: [diameter],
-    situation: `${person.name} bakes a round wedding cake for a reception in ${place}. The cake has a diameter of ${diameter} cm. ${pool.map((feature) => feature.text).join(' ')}`,
-    parts: [...parts, { body: open(`The ribbon goes once round the edge, the circumference: C = πd = 22/7 × ${diameter} = ${22 * diameter / 7} cm.\nAward scores for naming the circumference and the length ${22 * diameter / 7} cm.`), prompt: 'A ribbon goes once round the side of the cake. Taking π = 22/7, how long is the ribbon? Explain.' }] };
+  const diameter = build.rng.pick([14, 21, 28, 35]); const round = 22 * diameter / 7;
+  const ribbon = round + build.rng.pick([-1, 1]) * build.rng.int(6, 12);
+  return { title: `A wedding cake in ${place}`, facts: [diameter, ribbon],
+    situation: `${person.name} bakes a round wedding cake for a reception in ${place}. The cake has a diameter of ${diameter} cm. ${pool.map((feature) => feature.text).join(' ')} ${person.name} has a piece of ribbon ${ribbon} cm long to go once round the side of the cake. ${he(person)} is not sure whether it is long enough.`,
+    parts: [...parts, { body: open(`The ribbon goes once round the edge, the circumference: C = πd = 22/7 × ${diameter} = ${round} cm. Ribbon = ${ribbon} cm.\n${ribbon >= round ? `${ribbon} ≥ ${round}, so the ribbon is long enough; ${ribbon - round} cm is left for the join.` : `${ribbon} < ${round}, so the ribbon is too short; ${person.name} should buy at least ${round - ribbon} cm more.`}\nAward scores for naming the circumference, the length ${round} cm, the comparison and clear advice.`),
+      prompt: `Advise ${person.name} whether the ribbon is long enough to go once round the side of the cake. Take π = 22/7 and support your advice with calculations.` }] };
 }
 
 function symmetryExtended(build: Build, alt: boolean): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
   const pool = alt ? LETTERS : PLAIN_SHAPES;
+  const orderOf = (shape: SymmetryShape) => Number(answerOf({ skill: 'rotational-symmetry', shape }));
   const shapes: SymmetryShape[] = [];
-  while (shapes.length < 3) { const shape = build.rng.pick(pool); if (!shapes.includes(shape)) shapes.push(shape); }
-  const orders = shapes.map((shape) => Number(answerOf({ skill: 'rotational-symmetry', shape })));
+  for (;;) {
+    shapes.length = 0;
+    while (shapes.length < 3) { const shape = build.rng.pick(pool); if (!shapes.includes(shape)) shapes.push(shape); }
+    const highest = Math.max(...shapes.map(orderOf));
+    // The tile choice needs one clear winner; the letter sign is decided by whichever letters have order 1.
+    if (alt || shapes.filter((shape) => orderOf(shape) === highest).length === 1) break;
+  }
+  const orders = shapes.map(orderOf);
   const parts: Part[] = shapes.map((shape, i) => ({ body: task({ skill: 'rotational-symmetry', shape }), prompt: alt ? `What is the order of rotational symmetry of the ${shape}?` : `What is the order of rotational symmetry of tile ${letters[i]}?` }));
   if (!alt) {
     const best = Math.max(...orders); const tile = letters[orders.indexOf(best)];
     return { title: `Floor tiles for a clinic in ${place}`, facts: [],
-      situation: `${person.name} is choosing floor tiles for a new clinic in ${place}. Tile A is ${article(shapes[0] ?? '')}, tile B is ${article(shapes[1] ?? '')} and tile C is ${article(shapes[2] ?? '')}. The tiler wants a tile that can be laid in as many ways as possible, so that it still fits its space after being turned about its centre.`,
-      parts: [...parts, { body: open(`Tile ${tile} has the highest order, ${best}, so it fits in the most ways. It looks the same after every turn of 360° ÷ ${best} = ${360 / best}°.\nAward scores for choosing tile ${tile}, the reason and the angle ${360 / best}°.`), prompt: 'Which tile fits in the most ways? Through what angle must it turn each time to look the same?' }] };
+      situation: `${person.name} is choosing floor tiles for a new clinic in ${place}. Tile A is ${article(shapes[0] ?? '')}, tile B is ${article(shapes[1] ?? '')} and tile C is ${article(shapes[2] ?? '')}. The tiler wants a tile that can be laid in as many ways as possible, so that it still fits its space after being turned about its centre. ${person.name} must decide which tile to buy.`,
+      parts: [...parts, { body: open(`Tile ${tile} has the highest order, ${best}, so it fits in the most ways. It looks the same after every turn of 360° ÷ ${best} = ${360 / best}°.\nAward scores for choosing tile ${tile}, the reason and the angle ${360 / best}°.`), prompt: `Which tile should ${person.name} buy? Justify your answer, and give the angle through which it must turn each time to look the same.` }] };
   }
   const halfTurn = shapes.filter((_, i) => (orders[i] ?? 1) % 2 === 0);
+  const mark = shapes.filter((shape) => !halfTurn.includes(shape));
+  const listed = (group: readonly string[]) => group.map((shape) => shape.replace('letter ', '')).join(' and ');
   return { title: `Letters for a shop sign in ${place}`, facts: [],
-    situation: `${person.name} is a signwriter in ${place}. ${he(person)} cuts large wooden letters for a shop sign: the letters ${shapes.slice(0, 2).map((shape) => shape.replace('letter ', '')).join(', ')} and ${(shapes[2] ?? '').replace('letter ', '')}. Some letters may be fixed upside down by mistake, so ${person.name} wants to know how each letter looks when it is turned about its centre.`,
-    parts: [...parts, { body: open(`A letter looks the same after a half turn (180°) when its order is even. ${halfTurn.length ? `${halfTurn.map((shape, i) => `${i ? 'the' : 'The'} ${shape}`).join(' and ')} ${halfTurn.length === 1 ? 'does' : 'do'}` : 'None of these letters does'}; the others have order 1 and look different upside down.\nAward scores for each letter correctly sorted and the reason.`), prompt: 'Which of these letters still look correct if fixed upside down (turned through 180°)? Explain.' }] };
+    situation: `${person.name} is a signwriter in ${place}. ${he(person)} cuts large wooden letters for a shop sign: the letters ${shapes.slice(0, 2).map((shape) => shape.replace('letter ', '')).join(', ')} and ${(shapes[2] ?? '').replace('letter ', '')}. The worker who fixes the sign may put some letters upside down by mistake. ${person.name} wants to mark “TOP” only on the letters that would look wrong upside down, and must decide which letters need the mark.`,
+    parts: [...parts, { body: open(`A letter looks the same after a half turn (180°) when its order is even. ${halfTurn.length ? `${listed(halfTurn)} ${halfTurn.length === 1 ? 'has' : 'have'} an even order, so ${halfTurn.length === 1 ? 'it looks' : 'they look'} correct upside down and need no mark` : 'None of these letters has an even order'}. ${mark.length ? `${listed(mark)} ${mark.length === 1 ? 'has' : 'have'} order 1 and ${mark.length === 1 ? 'looks' : 'look'} wrong upside down, so ${person.name} should mark ${mark.length === 1 ? 'it' : 'them'}.` : `No letter needs a mark.`}\nAward scores for each letter correctly sorted and the reason.`),
+      prompt: `Which letters should ${person.name} mark “TOP”? Justify your answer.` }] };
 }
 
 function turnExtended(build: Build, alt: boolean): ExtendedItem {
@@ -465,20 +507,33 @@ function turnExtended(build: Build, alt: boolean): ExtendedItem {
     if (!alt) {
       const steps = ((COMPASS.indexOf(end) - COMPASS.indexOf(first.start)) % 8 + 8) % 8;
       const clockwise = steps * 45;
-      return { title: `A scouts’ game in ${place}`, facts: [Number(first.degrees), Number(second.degrees)],
-        situation: `At a scouts’ camp near ${place}, ${person.name} plays a direction game. ${he(person)} starts facing ${COMPASS_WORDS[first.start]}. The leader calls: “Turn ${first.degrees}° ${first.direction}!” Then the leader calls: “Turn ${second.degrees}° ${second.direction}!”`,
+      const friend = build.cast.person();
+      const right = build.rng.chance(0.5);
+      const claim = right
+        ? (build.rng.chance(0.5) ? { degrees: clockwise, direction: 'clockwise' } : { degrees: 360 - clockwise, direction: 'anticlockwise' })
+        : clockwise === 180 ? { degrees: 90, direction: 'clockwise' } : { degrees: clockwise, direction: 'anticlockwise' };
+      const claimSteps = claim.direction === 'clockwise' ? claim.degrees / 45 : 8 - claim.degrees / 45;
+      const claimEnd = COMPASS[(COMPASS.indexOf(first.start) + claimSteps) % 8] ?? 'N';
+      return { title: `A scouts’ game in ${place}`, facts: [Number(first.degrees), Number(second.degrees), claim.degrees],
+        situation: `At a scouts’ camp near ${place}, ${person.name} plays a direction game. ${he(person)} starts facing ${COMPASS_WORDS[first.start]}. The leader calls: “Turn ${first.degrees}° ${first.direction}!” Then the leader calls: “Turn ${second.degrees}° ${second.direction}!” Another scout, ${friend.name}, says that one turn of ${claim.degrees}° ${claim.direction} from the start would end in the same direction. ${person.name} is not sure whether ${friend.name} is right.`,
         parts: [
           { body: task(first), prompt: `Which direction does ${person.name} face after the first call?` },
           { body: task(second), prompt: `Which direction does ${person.name} face after the second call?` },
-          { body: open(`From ${COMPASS_WORDS[first.start]} to ${COMPASS_WORDS[end]} is ${steps} step${steps === 1 ? '' : 's'} of 45° clockwise: ${clockwise}° clockwise, which is the same as ${360 - clockwise}° anticlockwise.\nAward scores for either single turn with its direction.`), prompt: `What single turn would take ${person.name} straight from the starting direction to the final direction?` },
+          { body: open(`From ${COMPASS_WORDS[first.start]} to ${COMPASS_WORDS[end]} is ${steps} step${steps === 1 ? '' : 's'} of 45° clockwise: ${clockwise}° clockwise, which is the same as ${360 - clockwise}° anticlockwise.\nA turn of ${claim.degrees}° ${claim.direction} from ${COMPASS_WORDS[first.start]} ends facing ${COMPASS_WORDS[claimEnd]}.\n${right ? `This is the same as the final direction, so ${friend.name} is right.` : `The final direction is ${COMPASS_WORDS[end]}, not ${COMPASS_WORDS[claimEnd]}, so ${friend.name} is wrong; the single turn is ${clockwise}° clockwise or ${360 - clockwise}° anticlockwise.`}\nAward scores for the single turn from the start, the direction it gives and a clear decision.`),
+            prompt: `Is ${friend.name}’s claim correct? Justify your answer.` },
         ] };
     }
+    // Not the same or the opposite direction, so one way round is always shorter by at least 90°.
+    const target = build.rng.pick(COMPASS.filter((code) => (COMPASS.indexOf(code) - COMPASS.indexOf(end) + 8) % 4 !== 0));
+    const cw = (COMPASS.indexOf(target) - COMPASS.indexOf(end) + 8) % 8 * 45; const acw = 360 - cw;
+    const way = cw < acw ? 'clockwise' : 'anticlockwise';
     return { title: `A fishing boat on the lake near ${place}`, facts: [Number(first.degrees), Number(second.degrees)],
-      situation: `${person.name} steers a fishing boat on the lake near ${place}. Early in the morning, the boat is heading ${COMPASS_WORDS[first.start]} and ${person.name} turns it ${first.degrees}° ${first.direction}. Later, while heading ${COMPASS_WORDS[second.start]}, ${person.he} turns it ${second.degrees}° ${second.direction} to avoid a storm.`,
+      situation: `${person.name} steers a fishing boat on the lake near ${place}. Early in the morning, the boat is heading ${COMPASS_WORDS[first.start]} and ${person.name} turns it ${first.degrees}° ${first.direction}. Later, while heading ${COMPASS_WORDS[second.start]}, ${person.he} turns it ${second.degrees}° ${second.direction} to avoid a storm. After the storm, the landing site lies to the ${COMPASS_WORDS[target]} of the boat. ${person.name} wants to turn the boat through the smallest angle, and must decide whether to turn clockwise or anticlockwise.`,
       parts: [
         { body: task(first), prompt: 'In which direction is the boat heading after the morning turn?' },
         { body: task(second), prompt: 'In which direction is the boat heading after turning away from the storm?' },
-        { body: open(`To face the opposite way, the boat turns through 180° (either way). Opposite of ${COMPASS_WORDS[end]} is ${COMPASS_WORDS[COMPASS[(COMPASS.indexOf(end) + 4) % 8] ?? 'N']}.\nAward scores for 180° and the new direction.`), prompt: 'After the storm, the boat must head in the opposite direction to its answer in (b). Through what angle must it turn, and in which direction will it then be heading?' },
+        { body: open(`The boat is heading ${COMPASS_WORDS[end]} and must head ${COMPASS_WORDS[target]}.\nClockwise: ${cw / 45} step${cw === 45 ? '' : 's'} × 45° = ${cw}°. Anticlockwise: ${acw / 45} step${acw === 45 ? '' : 's'} × 45° = ${acw}°.\n${Math.min(cw, acw)}° < ${Math.max(cw, acw)}°, so ${person.name} should turn ${Math.min(cw, acw)}° ${way}.\nAward scores for both angles, the comparison and the chosen turn with its direction.`),
+          prompt: `Which way should ${person.name} turn the boat to head for the landing site, and through what angle? Justify your answer.` },
       ] };
   }
 }
@@ -490,20 +545,27 @@ function distanceExtended(build: Build, alt: boolean): ExtendedItem {
   const second: RotationProperty = { ...distanceTask(build, first.point), turn };
   const [p, q] = [first.point, second.point]; const image = rotate(p, turn);
   if (!alt) {
-    return { title: `A merry-go-round in ${place}`, facts: factsOf(...p, ...q),
-      situation: `At a fun day in ${place}, a merry-go-round is drawn on a grid with its centre at the origin O. ${person.name} sits in a seat at A ${pt(p)} and a friend sits at B ${pt(q)}. The merry-go-round turns ${TURN_WORDS[turn]} about O.`,
+    const [near1, far] = [Math.min(Math.hypot(...p), Math.hypot(...q)), Math.max(Math.hypot(...p), Math.hypot(...q))];
+    const covered = build.rng.chance(0.5);
+    let shade = covered ? far + build.rng.int(2, 4) : far - build.rng.int(2, 3);
+    if (shade === near1) shade -= 1;
+    return { title: `A merry-go-round in ${place}`, facts: factsOf(...p, ...q, shade),
+      situation: `At a fun day in ${place}, a merry-go-round is drawn on a grid with its centre at the origin O. ${person.name} sits in a seat at A ${pt(p)} and a friend sits at B ${pt(q)}. The merry-go-round turns ${TURN_WORDS[turn]} about O. A round shade over the merry-go-round covers every point up to ${shade} units from O. The operator must decide whether both seats will still be in the shade after the turn.`,
       parts: [
         { body: task(first), prompt: `How far is ${person.name}’s seat from the centre O after the turn?` },
         { body: task(second), prompt: 'How far is the friend’s seat from O after the turn?' },
         { body: open(`A′ = ${pt(image)}. OA′ = √(${minus(image[0])}^2 + ${minus(image[1])}^2) = √${image[0] ** 2 + image[1] ** 2} = ${Math.hypot(...image)}, the same as part (a), because a rotation does not change distances from the centre.\nAward scores for A′, the distance and the reason.`), prompt: 'Write the coordinates of A′, the new position of the seat, and check your answer to part (a).' },
+        { body: open(`After the turn the seats are ${Math.hypot(...p)} and ${Math.hypot(...q)} units from O, the same as before. The shade reaches ${shade} units.\n${covered ? `${far} ≤ ${shade}, so both seats stay in the shade.` : `${far} > ${shade}, so the seat ${far} units from O is outside the shade; the operator should not tell the riders that both seats are shaded.`}\nAward scores for using both distances, the comparison with ${shade} units and a clear decision.`),
+          prompt: 'Advise the operator whether both seats are in the shade after the turn. Support your advice with calculations.' },
       ] };
   }
   return { title: `A ceiling fan in ${place}`, facts: factsOf(...p, ...q),
-    situation: `A ceiling fan hangs in a staff room in ${place}. On ${person.name}’s grid drawing, the centre of the fan is at the origin O. The tip of one blade is at P ${pt(p)} and a dot of paint on another blade is at Q ${pt(q)}. The fan is switched on and turns ${TURN_WORDS[turn]}.`,
+    situation: `A ceiling fan hangs in a staff room in ${place}. On ${person.name}’s grid drawing, the centre of the fan is at the origin O. The tip of one blade is at P ${pt(p)} and a dot of paint on another blade is at Q ${pt(q)}. The fan is switched on and turns ${TURN_WORDS[turn]}. A learner says the tip gets further from the centre the longer the fan turns. ${person.name} must decide whether the learner is right.`,
     parts: [
       { body: task(first), prompt: 'How far is the blade tip from O after the turn?' },
       { body: task(second), prompt: 'How far is the dot of paint from O after the turn?' },
-      { body: open(`No. A rotation keeps every point the same distance from the centre, so the tip stays ${Math.hypot(...p)} units from O however far the fan turns; only the direction changes.\nAward scores for “no” and the reason.`), prompt: 'A learner says the tip gets further from the centre the longer the fan turns. Is the learner right? Explain.' },
+      { body: open(`OP = √(${minus(p[0])}^2 + ${minus(p[1])}^2) = ${Math.hypot(...p)} before the turn, and OP′ = ${Math.hypot(...p)} after it.\nThe distances are equal, so the learner is wrong. A rotation keeps every point the same distance from the centre, however far the fan turns; only the direction changes.\nAward scores for comparing the two distances, “no” and the reason.`),
+        prompt: 'Is the learner right? Justify your answer.' },
     ] };
 }
 
@@ -516,20 +578,26 @@ function angleExtended(build: Build, alt: boolean): ExtendedItem {
   const [p, q] = [first.point, second.point]; const [p2, q2] = [rotate(p, firstTurn), rotate(q, secondTurn)];
   const facts = factsOf(...p, ...p2, ...q, ...q2);
   if (!alt) {
+    // Repeating the same turn brings the star back only for a half turn.
+    const again = rotate(p2, firstTurn); const back = firstTurn === '180';
     return { title: `A logo for a youth group in ${place}`, facts,
-      situation: `${person.name} designs a logo for a youth group in ${place} on a grid. A star at S ${pt(p)} is rotated about the origin to S′ ${pt(p2)}. A drum at D ${pt(q)} is rotated about the origin to D′ ${pt(q2)}.`,
+      situation: `${person.name} designs a logo for a youth group in ${place} on a grid. A star at S ${pt(p)} is rotated about the origin to S′ ${pt(p2)}. A drum at D ${pt(q)} is rotated about the origin to D′ ${pt(q2)}. ${person.name} now wants to move the star back from S′ to S. ${he(person)} plans to repeat the same rotation that moved S to S′, but is not sure whether this will work.`,
       parts: [
         { body: task(first), prompt: 'Describe the rotation that maps S to S′.' },
         { body: task(second), prompt: 'Describe the rotation that maps D to D′.' },
-        { body: open(`The reverse turn has the same angle in the opposite direction: ${TURN_NAMES[INVERSE[firstTurn]]} about the origin. Check: it maps S′ ${pt(p2)} back to ${pt(rotate(p2, INVERSE[firstTurn]))}.\nAward scores for the angle, the direction and a check.`), prompt: 'What rotation would move the star from S′ back to S?' },
+        { body: open(`Repeating ${TURN_NAMES[firstTurn]} about the origin maps S′ ${pt(p2)} to ${pt(again)}.\n${back ? `${pt(again)} is S, so the plan works: a half turn done twice is a full turn.` : `${pt(again)} is not S ${pt(p)}, so the plan does not work. ${person.name} should turn S′ ${TURN_NAMES[INVERSE[firstTurn]]} about the origin instead, which maps it to ${pt(rotate(p2, INVERSE[firstTurn]))}.`}\nAward scores for the image of S′, the comparison with S and a correct reverse rotation.`),
+          prompt: `Should ${person.name} repeat the same rotation to move the star back to S? Justify your answer.` },
       ] };
   }
+  const offered = build.rng.chance(0.5) ? INVERSE[secondTurn] : build.rng.pick(TURNS.filter((turn) => turn !== INVERSE[secondTurn]));
+  const lands = rotate(q2, offered); const works = offered === INVERSE[secondTurn];
   return { title: `A Ferris wheel at a show in ${place}`, facts,
-    situation: `At an agricultural show in ${place}, a Ferris wheel is drawn on a grid with its hub at the origin. On the first ride, ${person.name}’s seat moves from A ${pt(p)} to A′ ${pt(p2)}. On the second ride, the seat starts at B ${pt(q)} and stops at B′ ${pt(q2)}.`,
+    situation: `At an agricultural show in ${place}, a Ferris wheel is drawn on a grid with its hub at the origin. On the first ride, ${person.name}’s seat moves from A ${pt(p)} to A′ ${pt(p2)}. On the second ride, the seat starts at B ${pt(q)} and stops at B′ ${pt(q2)}. To let the next rider in, the seat must go back from B′ to B. The operator plans to turn the wheel ${TURN_NAMES[offered]} and must decide whether this is correct.`,
     parts: [
       { body: task(first), prompt: 'Describe the rotation of the wheel on the first ride.' },
       { body: task(second), prompt: 'Describe the rotation of the wheel on the second ride.' },
-      { body: open(`A turn of 90° clockwise ends in the same place as 270° anticlockwise, because 90° + 270° = 360°, one full turn. For example, (1, 0) goes to (0, −1) either way.\nAward scores for “yes”, the reason using 360° and an example.`), prompt: 'A friend says that a turn of 90° clockwise has the same result as a turn of 270° anticlockwise. Is this true? Explain.' },
+      { body: open(`A turn of ${TURN_NAMES[offered]} about the origin maps B′ ${pt(q2)} to ${pt(lands)}.\n${works ? `${pt(lands)} is B, so the operator’s plan is correct; it undoes the second ride.` : `${pt(lands)} is not B ${pt(q)}, so the plan is wrong. The operator should turn the wheel ${TURN_NAMES[INVERSE[secondTurn]]}.`}\nAward scores for the image of B′, the comparison with B and a clear decision.`),
+        prompt: 'Is the operator’s plan correct? Justify your answer.' },
     ] };
 }
 
@@ -539,26 +607,30 @@ function perimeterExtended(build: Build, alt: boolean): ExtendedItem {
     const garden = checked((): Perimeter => ({ skill: 'perimeter', shape: 'rectangle', sides: [build.rng.int(15, 30), build.rng.int(8, 14), 0], unit: 'm' }));
     const pen = checked((): Perimeter => ({ skill: 'perimeter', shape: 'triangle', sides: triangleSides(build, 5, 12), unit: 'm' }));
     const price = build.rng.int(3, 8) * 500;
-    const total = Number(answerOf(garden)) + Number(answerOf(pen));
-    return { title: `Fencing a farm in ${place}`, facts: factsOf(...garden.sides, ...pen.sides, price),
-      situation: `${person.name} has a farm near ${place}. The vegetable garden is a rectangle ${garden.sides[0]} m long and ${garden.sides[1]} m wide. The goat pen is a triangle with sides ${sideList(pen.sides, 'm')}. ${he(person)} wants to fence both of them. Fencing wire costs ${fmt(price)} shillings per metre.`,
+    const total = Number(answerOf(garden)) + Number(answerOf(pen)); const cost = total * price;
+    const { limit: savings, enough } = near(build, cost, 5_000, 10_000);
+    return { title: `Fencing a farm in ${place}`, facts: factsOf(...garden.sides, ...pen.sides, price, savings),
+      situation: `${person.name} has a farm near ${place}. The vegetable garden is a rectangle ${garden.sides[0]} m long and ${garden.sides[1]} m wide. The goat pen is a triangle with sides ${sideList(pen.sides, 'm')}. ${he(person)} wants to fence both of them. Fencing wire costs ${fmt(price)} shillings per metre. ${person.name} has saved ${fmt(savings)} shillings for the wire and must decide whether to fence both this season.`,
       parts: [
         { body: task(garden), prompt: 'Find the perimeter of the vegetable garden.' },
         { body: task(pen), prompt: 'Find the perimeter of the goat pen.' },
-        { body: open(`Total fence = ${answerOf(garden)} + ${answerOf(pen)} = ${total} m. Cost = ${total} × ${fmt(price)} = ${fmt(total * price)} shillings.\nAward scores for the total length, the multiplication and the cost in shillings.`), prompt: 'How much will the fencing wire for both cost?' },
+        { body: open(`Total fence = ${answerOf(garden)} + ${answerOf(pen)} = ${total} m. Cost = ${total} × ${fmt(price)} = ${fmt(cost)} shillings. Savings = ${fmt(savings)} shillings.\n${enough ? `${fmt(savings)} ≥ ${fmt(cost)}, so ${person.name} can fence both this season and will have ${fmt(savings - cost)} shillings left.` : `${fmt(savings)} < ${fmt(cost)}, so the savings are not enough; ${person.name} needs ${fmt(cost - savings)} shillings more, or should fence only one of them now.`}\nAward scores for the total length, the cost in shillings, the comparison with the savings and clear advice.`),
+          prompt: `Advise ${person.name} whether ${person.his} savings are enough to fence both the garden and the pen. Support your advice with calculations.` },
       ] };
   }
   const side = build.rng.int(40, 90);
   const mirror = checked((): Perimeter => ({ skill: 'perimeter', shape: 'square', sides: [side, side, 0], unit: 'cm' }));
   const desk = checked((): Perimeter => { const a = build.rng.int(120, 180); const w = build.rng.int(100, 150); return { skill: 'perimeter', shape: 'l-shape', sides: [a, w, build.rng.int(30, 70)], unit: 'cm' }; });
   const strip = build.rng.pick([200, 250, 300]);
-  const total = Number(answerOf(mirror)) + Number(answerOf(desk));
-  return { title: `Edging strips at a workshop in ${place}`, facts: factsOf(side, ...desk.sides, strip),
-    situation: `${person.name} is a carpenter in ${place}. ${he(person)} is putting an edging strip round a square mirror with sides of ${side} cm, and round an L-shaped desk top. The desk top is a rectangle ${desk.sides[0]} cm by ${desk.sides[1]} cm with a square ${desk.sides[2]} cm by ${desk.sides[2]} cm cut from one corner. Edging strip is sold in pieces ${strip} cm long.`,
+  const total = Number(answerOf(mirror)) + Number(answerOf(desk)); const pieces = Math.ceil(total / strip);
+  const stock = pieces >= 4 && build.rng.chance(0.5) ? pieces - build.rng.int(2, 3) : pieces + build.rng.int(2, 3);
+  return { title: `Edging strips at a workshop in ${place}`, facts: factsOf(side, ...desk.sides, strip, stock),
+    situation: `${person.name} is a carpenter in ${place}. ${he(person)} is putting an edging strip round a square mirror with sides of ${side} cm, and round an L-shaped desk top. The desk top is a rectangle ${desk.sides[0]} cm by ${desk.sides[1]} cm with a square ${desk.sides[2]} cm by ${desk.sides[2]} cm cut from one corner. Edging strip is sold in pieces ${strip} cm long. The workshop has ${stock} pieces in store. ${person.name} must decide whether to buy more pieces before starting.`,
     parts: [
       { body: task(mirror), prompt: 'Find the length of edging needed for the mirror.' },
       { body: task(desk), prompt: 'Find the length of edging needed for the desk top.' },
-      { body: open(`Total = ${answerOf(mirror)} + ${answerOf(desk)} = ${total} cm. ${total} ÷ ${strip} = ${(total / strip).toFixed(2).replace(/\.?0+$/, '')}, so ${Math.ceil(total / strip)} pieces are needed (round up).\nAward scores for the total, the division and rounding up.`), prompt: 'How many pieces of edging strip must the carpenter buy for both jobs?' },
+      { body: open(`Total = ${answerOf(mirror)} + ${answerOf(desk)} = ${total} cm. ${total} ÷ ${strip} = ${(total / strip).toFixed(2).replace(/\.?0+$/, '')}, so ${pieces} pieces are needed (round up). Pieces in store = ${stock}.\n${stock >= pieces ? `${stock} ≥ ${pieces}, so ${person.name} need not buy more; ${stock - pieces} pieces will be left.` : `${stock} < ${pieces}, so ${person.name} should buy ${pieces - stock} more pieces.`}\nAward scores for the total, rounding up, the comparison with ${stock} and clear advice.`),
+        prompt: `Advise ${person.name} whether to buy more edging strip and, if so, how many pieces. Support your advice with calculations.` },
     ] };
 }
 
@@ -571,7 +643,7 @@ function rightAngleExtended(build: Build, alt: boolean): ExtendedItem {
     while (base.join() === good.sides.join()) base = rightSides(level, 15, true);
     const bad: RightAngle = checked(() => ({ skill: 'right-angle-check', sides: [base[0], base[1], base[2] + build.rng.pick([-1, 1])], unit: 'm' }));
     return { title: `Setting out a house in ${place}`, facts: factsOf(...good.sides, ...bad.sides),
-      situation: `${person.name} is a builder setting out the foundation of a house in ${place}. Every corner must be a right angle. At corner P, the strings form a triangle with sides ${sideList(good.sides, 'm')}. At corner Q, they form a triangle with sides ${sideList(bad.sides, 'm')}.`,
+      situation: `${person.name} is a builder setting out the foundation of a house in ${place}. Every corner must be a right angle. At corner P, the strings form a triangle with sides ${sideList(good.sides, 'm')}. At corner Q, they form a triangle with sides ${sideList(bad.sides, 'm')}. ${person.name} must decide whether to move the strings at either corner before digging.`,
       parts: [
         { body: task(good), prompt: 'Is corner P a right angle? Give a reason.' },
         { body: task(bad), prompt: 'Is corner Q a right angle? Give a reason.' },
@@ -581,12 +653,16 @@ function rightAngleExtended(build: Build, alt: boolean): ExtendedItem {
   const first = checked((): RightAngle => ({ skill: 'right-angle-check', sides: rightSides(level, 100, build.rng.chance(0.5), 30), unit: 'cm' }));
   let second = checked((): RightAngle => ({ skill: 'right-angle-check', sides: rightSides(level, 100, build.rng.chance(0.5), 30), unit: 'cm' }));
   while (second.sides.join() === first.sides.join()) second = checked((): RightAngle => ({ skill: 'right-angle-check', sides: rightSides(level, 100, build.rng.chance(0.5), 30), unit: 'cm' }));
+  const square = (sides: Sides) => sides[0] ** 2 + sides[1] ** 2 === sides[2] ** 2;
+  const verdict = (label: string, sides: Sides) => `${label}: ${sides[0]}^2 + ${sides[1]}^2 = ${fmt(sides[0] ** 2 + sides[1] ** 2)} and ${sides[2]}^2 = ${fmt(sides[2] ** 2)}, ${square(sides) ? 'equal, so the corner is a right angle and the frame is ready for glass' : 'not equal, so the corner is not a right angle and the frame must be fixed first'}.`;
+  const ready = [first, second].filter((frame) => square(frame.sides)).length;
   return { title: `Window frames at a workshop in ${place}`, facts: factsOf(...first.sides, ...second.sides),
-    situation: `${person.name} makes wooden window frames at a workshop in ${place}. The first frame is ${first.sides[0]} cm wide and ${first.sides[1]} cm high, and its diagonal measures ${first.sides[2]} cm. The second frame is ${second.sides[0]} cm wide and ${second.sides[1]} cm high, and its diagonal measures ${second.sides[2]} cm. A frame whose corners are not right angles will not hold the glass.`,
+    situation: `${person.name} makes wooden window frames at a workshop in ${place}. The first frame is ${first.sides[0]} cm wide and ${first.sides[1]} cm high, and its diagonal measures ${first.sides[2]} cm. The second frame is ${second.sides[0]} cm wide and ${second.sides[1]} cm high, and its diagonal measures ${second.sides[2]} cm. A frame whose corners are not right angles will not hold the glass. The glass cutter comes tomorrow, and ${person.name} must decide which frames to send for glass.`,
     parts: [
       { body: task(first), prompt: 'Does the first frame have a right-angled corner? Give a reason.' },
       { body: task(second), prompt: 'Does the second frame have a right-angled corner? Give a reason.' },
-      { body: open('The width, height and diagonal form a triangle. The corner is a right angle only when the square on the diagonal equals the sum of the squares on the width and height, so one diagonal measurement checks the corner without a protractor or set square.\nAward scores for linking the diagonal to the right angle and a clear reason.'), prompt: 'Explain why measuring the diagonal is a good way for a carpenter to check a corner.' },
+      { body: open(`${verdict('First frame', first.sides)}\n${verdict('Second frame', second.sides)}\n${ready === 2 ? `Both frames are ready, so ${person.name} should send both for glass.` : ready === 0 ? `Neither frame is ready, so ${person.name} should fix both before the glass cutter comes.` : `${person.name} should send only the ${square(first.sides) ? 'first' : 'second'} frame for glass and fix the other one.`}\nAward scores for each comparison of squares and clear advice for each frame.`),
+        prompt: `Advise ${person.name} which frames to send for glass. Support your advice with calculations.` },
     ] };
 }
 
@@ -596,25 +672,32 @@ function areaExtended(build: Build, alt: boolean): ExtendedItem {
     const wall = checked((): Area => ({ skill: 'area', shape: 'composite', sides: [build.rng.int(6, 10), build.rng.int(3, 4), build.rng.int(2, 3)], unit: 'm' }));
     const door = checked((): Area => ({ skill: 'area', shape: 'rectangle', sides: [build.rng.int(1, 2), build.rng.pick([2, 3]), 0], unit: 'm' }));
     const cover = build.rng.pick([8, 10, 12]);
-    const paint = Number(answerOf(wall)) - Number(answerOf(door));
-    return { title: `Painting a house in ${place}`, facts: factsOf(...wall.sides, door.sides[0], door.sides[1], cover),
-      situation: `${person.name} is painting the end wall of a house in ${place}. The wall is a rectangle ${wall.sides[0]} m wide and ${wall.sides[1]} m high, with a triangle on top of the same width and ${wall.sides[2]} m high. In the wall is a door ${door.sides[0]} m wide and ${door.sides[1]} m high, which is not painted. One tin of paint covers ${cover} m².`,
+    const paint = Number(answerOf(wall)) - Number(answerOf(door)); const tins = Math.ceil(paint / cover);
+    const have = tins >= 4 && build.rng.chance(0.5) ? tins - 2 : tins + 2;
+    return { title: `Painting a house in ${place}`, facts: factsOf(...wall.sides, door.sides[0], door.sides[1], cover, have),
+      situation: `${person.name} is painting the end wall of a house in ${place}. The wall is a rectangle ${wall.sides[0]} m wide and ${wall.sides[1]} m high, with a triangle on top of the same width and ${wall.sides[2]} m high. In the wall is a door ${door.sides[0]} m wide and ${door.sides[1]} m high, which is not painted. One tin of paint covers ${cover} m². ${person.name} has ${have} tins left from an earlier job and must decide whether to buy more paint.`,
       parts: [
         { body: task(wall), prompt: 'Find the total area of the end wall, including the door.' },
         { body: task(door), prompt: 'Find the area of the door.' },
-        { body: open(`Area to paint = ${answerOf(wall)} − ${answerOf(door)} = ${paint} m². Tins = ${paint} ÷ ${cover} = ${(paint / cover).toFixed(2).replace(/\.?0+$/, '')}, so buy ${Math.ceil(paint / cover)} tins (round up).\nAward scores for subtracting the door, dividing by ${cover} and rounding up.`), prompt: 'How many tins of paint must be bought?' },
+        { body: open(`Area to paint = ${answerOf(wall)} − ${answerOf(door)} = ${paint} m². Tins = ${paint} ÷ ${cover} = ${(paint / cover).toFixed(2).replace(/\.?0+$/, '')}, so ${tins} tins are needed (round up). Tins in hand = ${have}.\n${have >= tins ? `${have} ≥ ${tins}, so ${person.name} need not buy more paint; ${have - tins} tins will be left.` : `${have} < ${tins}, so ${person.name} should buy ${tins - have} more tins.`}\nAward scores for subtracting the door, dividing by ${cover}, rounding up and clear advice.`),
+          prompt: `Advise ${person.name} whether ${person.he} needs to buy more paint and, if so, how many tins. Support your advice with calculations.` },
       ] };
   }
-  const plot = checked((): Area => ({ skill: 'area', shape: 'triangle', sides: [build.rng.int(15, 40), build.rng.int(10, 30), 0], unit: 'm' }));
-  const garden = checked((): Area => ({ skill: 'area', shape: 'rectangle', sides: [build.rng.int(12, 30), build.rng.int(8, 20), 0], unit: 'm' }));
-  const [t, r] = [Number(answerOf(plot)), Number(answerOf(garden))];
-  return { title: `Two plots of land in ${place}`, facts: factsOf(plot.sides[0], plot.sides[1], garden.sides[0], garden.sides[1]),
-    situation: `${person.name}, a farmer near ${place}, is offered two plots for the same price. Plot A is a triangle with a base of ${plot.sides[0]} m and a height of ${plot.sides[1]} m. Plot B is a rectangle ${garden.sides[0]} m long and ${garden.sides[1]} m wide. ${he(person)} wants the plot with more land for growing beans.`,
-    parts: [
-      { body: task(plot), prompt: 'Find the area of plot A.' },
-      { body: task(garden), prompt: 'Find the area of plot B.' },
-      { body: open(`${t === r ? `Both plots have ${t} m², so either gives the same land.` : `Plot ${t > r ? 'A' : 'B'} is bigger by ${Math.abs(t - r)} m² (${Math.max(t, r)} − ${Math.min(t, r)}).`}\nAward scores for comparing the two areas and stating the difference.`), prompt: 'Which plot should the farmer choose? By how many square metres is it bigger?' },
-    ] };
+  for (;;) {
+    const plot = checked((): Area => ({ skill: 'area', shape: 'triangle', sides: [build.rng.int(15, 40), build.rng.int(10, 30), 0], unit: 'm' }));
+    const garden = checked((): Area => ({ skill: 'area', shape: 'rectangle', sides: [build.rng.int(12, 30), build.rng.int(8, 20), 0], unit: 'm' }));
+    const [t, r] = [Number(answerOf(plot)), Number(answerOf(garden))];
+    // A clear winner: the areas differ by at least a tenth of the larger one.
+    if (Math.abs(t - r) < Math.max(t, r) / 10) continue;
+    return { title: `Two plots of land in ${place}`, facts: factsOf(plot.sides[0], plot.sides[1], garden.sides[0], garden.sides[1]),
+      situation: `${person.name}, a farmer near ${place}, is offered two plots for the same price. Plot A is a triangle with a base of ${plot.sides[0]} m and a height of ${plot.sides[1]} m. Plot B is a rectangle ${garden.sides[0]} m long and ${garden.sides[1]} m wide. ${he(person)} wants the plot with more land for growing beans, but must decide which plot that is.`,
+      parts: [
+        { body: task(plot), prompt: 'Find the area of plot A.' },
+        { body: task(garden), prompt: 'Find the area of plot B.' },
+        { body: open(`Plot A = ${t} m² and plot B = ${r} m². ${Math.max(t, r)} > ${Math.min(t, r)}, so ${person.name} should choose plot ${t > r ? 'A' : 'B'}; it is bigger by ${Math.max(t, r)} − ${Math.min(t, r)} = ${Math.abs(t - r)} m².\nAward scores for comparing the two areas, the choice and the difference.`),
+          prompt: `Which plot should ${person.name} choose? Justify your answer and state by how many square metres it is bigger.` },
+      ] };
+  }
 }
 
 function extendedFor(build: Build, alt: boolean): ExtendedItem {

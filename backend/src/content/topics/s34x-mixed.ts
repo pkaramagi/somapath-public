@@ -81,14 +81,14 @@ function diceExtendedAlt(build: Build): ExtendedItem {
   const atLeast = build.rng.pick([8, 9, 10]); const bonus = build.rng.pick([3, 4, 5, 6].filter((value) => value !== atLeast)); const throws = build.rng.pick([36, 72]);
   const even = answerOf(dice('product-even')); const high = answerOf(dice('sum-at-least', atLeast));
   const expected = (answer: string) => (throws * fraction(answer).n) / fraction(answer).d;
-  const situation = `During a school fun day in ${place}, ${first.name} and ${second.name} play a game with two fair dice. They throw both dice ${throws} times. ${first.name} scores a point when the product of the two numbers is even. ${second.name} scores a point when the total is ${atLeast} or more. A total of exactly ${bonus} gives both players a bonus point.`;
+  const situation = `During a school fun day in ${place}, ${first.name} and ${second.name} play a game with two fair dice. They throw both dice ${throws} times. ${first.name} scores a point when the product of the two numbers is even. ${second.name} scores a point when the total is ${atLeast} or more. A total of exactly ${bonus} gives both players a bonus point. The two players want to know whether the game is fair.`;
   return { title: `A dice game at a fun day in ${place}`, situation, facts: [throws, atLeast, bonus],
     parts: [
       { body: task(dice('product-even')), prompt: `Find the probability that ${first.name} scores a point on one throw.` },
       { body: task(dice('sum-at-least', atLeast)), prompt: `Find the probability that ${second.name} scores a point on one throw.` },
       { body: task(dice('sum-equals', bonus)), prompt: 'Find the probability of a bonus point on one throw.' },
-      { body: open(`Expected points from the main rules: ${first.name}: ${throws} × ${fractionText(even)} = ${expected(even)}; ${second.name}: ${throws} × ${fractionText(high)} = ${expected(high)}.\nThe bonus point is the same for both, so it does not change who is favoured.\nThe game is not fair: ${first.name} is far more likely to win.\nAward scores for both expected numbers and a conclusion with a reason.`),
-        prompt: `Is the game fair? Estimate how many points each player should expect from the main rules in ${throws} throws, and explain.` },
+      { body: open(`Expected points from the main rules: ${first.name}: ${throws} × ${fractionText(even)} = ${expected(even)}; ${second.name}: ${throws} × ${fractionText(high)} = ${expected(high)}.\nThe bonus point is the same for both, so it does not change who is favoured.\n${expected(even)} > ${expected(high)}, so the game is not fair: ${first.name} is far more likely to win, and the rules should be changed.\nAward scores for both expected numbers and a decision with a reason.`),
+        prompt: `Estimate how many points each player can expect from the main rules in ${throws} throws. Is the game fair? Justify your answer.` },
     ] };
 }
 
@@ -171,13 +171,16 @@ function countsExtended(build: Build): ExtendedItem {
   const make = (event: string[]): Probability => ({ skill: 'probability', mode: 'counts', items, event, dice: NO_DICE });
   const walk = answerOf(make(['on foot']));
   const estimate = Math.round((school * fraction(walk).n) / fraction(walk).d);
-  return { title: `Travelling to school in ${place}`, facts: [foot, bicycle, boda, taxi],
-    situation: `${person.name}, a senior three learner at a day school in ${place}, asks every learner in ${person.his} year how they travel to school. ${foot} learners come on foot, ${bicycle} come by bicycle, ${boda} come by boda boda and ${taxi} come by taxi.`,
+  const capes = estimate + build.rng.pick([-1, 1]) * 10 * Math.max(1, Math.round(estimate * build.rng.int(15, 30) / 1000));
+  const enough = capes >= estimate;
+  const head = build.cast.person();
+  return { title: `Travelling to school in ${place}`, facts: [foot, bicycle, boda, taxi, school, capes],
+    situation: `${person.name}, a senior three learner at a day school in ${place}, asks every learner in ${person.his} year how they travel to school. ${foot} learners come on foot, ${bicycle} come by bicycle, ${boda} come by boda boda and ${taxi} come by taxi. The whole school has ${fmt(school)} learners. The head teacher, ${head.name}, has ${fmt(capes)} rain capes in the school store for learners who walk to school in the rainy season. ${he(head)} is not sure whether there are enough capes.`,
     parts: [
       { body: task(make(['on foot'])), prompt: 'One learner from the survey is chosen at random. Find the probability that the learner comes on foot.' },
       { body: task(make(['by boda boda', 'by taxi'])), prompt: 'Find the probability that a learner chosen at random pays for transport by boda boda or by taxi.' },
-      { body: open(`P(on foot) = ${fractionText(walk)}.\nEstimate = ${fmt(school)} × ${fractionText(walk)} ≈ ${fmt(estimate)} learners.\nThis is only an estimate: the survey is one year group, so the whole school may travel differently.\nAward scores for the probability, the multiplication and a sensible whole-number estimate with a comment.`),
-        prompt: `The whole school has ${fmt(school)} learners. Estimate how many of them come to school on foot. Is your estimate reliable? Explain.` },
+      { body: open(`P(on foot) = ${fractionText(walk)}.\nEstimate = ${fmt(school)} × ${fractionText(walk)} ≈ ${fmt(estimate)} learners walk to school.\n${enough ? `${fmt(capes)} ≥ ${fmt(estimate)}, so the capes in the store are likely to be enough, with about ${fmt(capes - estimate)} to spare.` : `${fmt(capes)} < ${fmt(estimate)}, so the capes are not likely to be enough; about ${fmt(estimate - capes)} more are needed.`} The survey covers one year group only, so this is an estimate, not an exact count.\nAward scores for the probability, the estimate, the comparison and clear advice.`),
+        prompt: `Advise ${head.name} whether the rain capes in the store are likely to be enough. Support your advice with calculations.` },
     ] };
 }
 function countsExtendedAlt(build: Build): ExtendedItem {
@@ -271,14 +274,16 @@ function notationExtended(build: Build): ExtendedItem {
   let back = trip; while (back === trip) back = build.rng.int(2, Math.floor((50 - b) / a));
   const paid = a * back + b; const budget = a * build.rng.int(4, 12) + b + build.rng.int(1, a - 1 || 1);
   const most = Math.floor((budget - b) / a);
+  const home = Math.max(1, most + build.rng.pick([-1, 1]) * build.rng.int(2, 3)); const homeFare = a * home + b;
+  const learner = build.cast.person();
   const value = (input: number, ask: 'f' | 'f-inverse'): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [1, 0], input, ask });
-  return { title: `Boda boda fares in ${place}`, facts: factsOf([a, b, trip, paid, budget]),
-    situation: `The riders at a boda boda stage in ${place} agree on a fare rule. For a trip of x kilometres, the fare is f(x) = ${functionText(a, b, false)} thousand shillings. ${person.name} carries a trader ${trip} km to the market. Later, a passenger pays ${paid} thousand shillings. A learner has only ${budget} thousand shillings for a ride.`,
+  return { title: `Boda boda fares in ${place}`, facts: factsOf([a, b, trip, paid, budget, home]),
+    situation: `The riders at a boda boda stage in ${place} agree on a fare rule. For a trip of x kilometres, the fare is f(x) = ${functionText(a, b, false)} thousand shillings. ${person.name} carries a trader ${trip} km to the market. Later, a passenger pays ${paid} thousand shillings. A learner, ${learner.name}, has only ${budget} thousand shillings and lives ${home} km from the stage. ${he(learner)} is not sure whether the money is enough for a ride home.`,
     parts: [
       { body: task(value(trip, 'f')), prompt: `Find f(${trip}), the fare in thousands of shillings for the trader.` },
       { body: task(value(paid, 'f-inverse')), prompt: `Find f^-1(${paid}). What does this number tell you about the passenger’s trip?` },
-      { body: open(`The learner needs ${functionText(a, b, false)} ≤ ${budget}, so ${a}x ≤ ${budget - b} and x ≤ ${Number(((budget - b) / a).toFixed(2))}.\nThe longest whole-kilometre trip is ${most} km, costing f(${most}) = ${a * most + b} thousand shillings.\nAward scores for a correct inequality or trial of values, the answer ${most} km and a check of its fare.`),
-        prompt: 'What is the longest trip, in whole kilometres, that the learner can afford? Show how you know.' },
+      { body: open(`f(${home}) = ${a} × ${home} + ${b} = ${homeFare} thousand shillings.\n${homeFare <= budget ? `${homeFare} ≤ ${budget}, so the money is enough for the ride home, with ${budget - homeFare} thousand shillings left.` : `${homeFare} > ${budget}, so the money is not enough. ${learner.name} can afford at most ${most} km, because f(${most}) = ${a * most + b} ≤ ${budget} but f(${most + 1}) = ${a * (most + 1) + b} > ${budget}.`}\nAward scores for the fare home, the comparison with ${budget} thousand shillings and clear advice.`),
+        prompt: `Advise ${learner.name} whether ${learner.his} money is enough for the ride home. Support your advice with calculations.` },
     ] };
 }
 function notationExtendedAlt(build: Build): ExtendedItem {
@@ -287,14 +292,17 @@ function notationExtendedAlt(build: Build): ExtendedItem {
   const minutes = build.rng.int(2, 8);
   let back = minutes; while (back === minutes) back = build.rng.int(1, Math.floor((50 - b) / a));
   const reading = a * back + b;
+  const boil = (100 - b) / a; const wait = Math.round(boil) + build.rng.pick([-1, 1]) * build.rng.int(2, 4);
   const value = (input: number, ask: 'f' | 'f-inverse'): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [1, 0], input, ask });
-  return { title: `Heating water in ${place}`, facts: factsOf([a, b, minutes, reading]),
-    situation: `${person.name}, a cook at a school in ${place}, heats a large saucepan of water for porridge. The temperature of the water after x minutes is f(x) = ${functionText(a, b, false)} degrees Celsius (°C). ${he(person)} checks the water after ${minutes} minutes. Earlier, a thermometer read ${reading} °C. Water boils at 100 °C.`,
+  return { title: `Heating water in ${place}`, facts: factsOf([a, b, minutes, reading, wait]),
+    situation: `${person.name}, a cook at a school in ${place}, heats a large saucepan of water for porridge. The temperature of the water after x minutes is f(x) = ${functionText(a, b, false)} degrees Celsius (°C). ${he(person)} checks the water after ${minutes} minutes. Earlier, a thermometer read ${reading} °C. Water boils at 100 °C. Break time starts ${wait} minutes after the heating begins, and the water must boil before then. ${person.name} must decide whether to light a second stove to heat the water faster.`,
     parts: [
       { body: task(value(minutes, 'f')), prompt: `Find f(${minutes}), the temperature when ${person.name} checks the water.` },
       { body: task(value(reading, 'f-inverse')), prompt: `Find f^-1(${reading}) and explain what it means.` },
       { body: open(`f(x) = 100 gives ${a}x + ${b} = 100, so x = ${100 - b} ÷ ${a} = ${Number(((100 - b) / a).toFixed(1))} minutes.\nAfter the water boils, its temperature stays at 100 °C, so the rule no longer fits.\nAward scores for the equation, the time and a reason why the rule stops working.`),
         prompt: 'After how many minutes does the water start to boil? Explain why the rule cannot describe the temperature after that.' },
+      { body: open(`The water boils after ${Number(boil.toFixed(1))} minutes.\n${boil <= wait ? `${Number(boil.toFixed(1))} < ${wait}, so the water boils before break time. ${person.name} does not need a second stove.` : `${Number(boil.toFixed(1))} > ${wait}, so the water will not boil before break time. ${person.name} should light a second stove (or start heating earlier).`}\nAward scores for comparing the boiling time with ${wait} minutes and clear advice.`),
+        prompt: `Should ${person.name} light a second stove? Justify your answer.` },
     ] };
 }
 
@@ -347,15 +355,18 @@ function compositeExtended(build: Build): ExtendedItem {
   const a = build.rng.int(2, 3); const b = build.rng.int(5, 10); const off = build.rng.int(2, 5);
   const first = build.rng.int(4, [10, 15, 20][build.level] ?? 15);
   let second = first; while (second === first) second = build.rng.int(4, [10, 15, 20][build.level] ?? 15);
-  const value = (input: number, ask: 'fg' | 'gf'): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [1, -off], input, ask });
-  const wrong = answerOf(value(first, 'fg')); const right = answerOf(value(first, 'gf'));
-  return { title: `Holiday taxi fares in ${place}`, facts: factsOf([a, b, off, first, second]),
-    situation: `A special hire taxi company in ${place} charges f(x) = ${functionText(a, b, false)} thousand shillings for a trip of x km. On public holidays, the price is reduced: a fare of x thousand shillings becomes g(x) = x − ${off} thousand shillings. On Independence Day, ${person.name} takes one passenger ${first} km and another passenger ${second} km.`,
+  let free = 1; for (let attempt = 0; attempt < 20 && Math.abs(a * free - off) < 2; attempt++) free = build.rng.int(1, 4);
+  if (Math.abs(a * free - off) < 2) free = 4;
+  const planA = (input: number): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [1, -off], input, ask: 'gf' });
+  const planB = (input: number): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [1, -free], input, ask: 'fg' });
+  const better = a * free > off ? 'B' : 'A';
+  return { title: `Holiday taxi fares in ${place}`, facts: factsOf([a, b, off, free, first, second]),
+    situation: `A special hire taxi company in ${place} charges f(x) = ${functionText(a, b, false)} thousand shillings for a trip of x km. For public holidays, the manager, ${person.name}, has two plans. Plan A: work out the normal fare, and reduce it with g(x) = x − ${off} thousand shillings, so a passenger pays gf(x). Plan B: reduce the distance charged with h(x) = x − ${free} km, and charge the fare for that distance, so a passenger pays fh(x). On Independence Day, one passenger travels ${first} km and another travels ${second} km. ${person.name} wants the plan that gives passengers the lower fare, but is not sure which one it is.`,
     parts: [
-      { body: task(value(first, 'gf')), prompt: `Find gf(${first}), the holiday fare for the ${first} km trip.` },
-      { body: task(value(second, 'gf')), prompt: `How much, in thousands of shillings, does the passenger who travels ${second} km pay?` },
-      { body: open(`gf(x) = g(${functionText(a, b, false)}) = ${functionText(a, b - off, false)}.\nfg(${first}) = f(${first} − ${off}) = ${wrong}, but gf(${first}) = ${right}.\nfg takes ${off} km off the distance, not ${off} thousand shillings off the fare, so it does not give the holiday fare.\nAward scores for the expression for gf(x), the value of fg(${first}) and a reason about the order of the functions.`),
-        prompt: `Write gf(x) in terms of x. ${person.name} works out fg(${first}) instead. Find this value and explain why it is not the holiday fare.` },
+      { body: task(planA(first)), prompt: `Under plan A, find gf(${first}), the holiday fare for a ${first} km trip.` },
+      { body: task(planB(second)), prompt: `Under plan B, how much, in thousands of shillings, does a passenger who travels ${second} km pay?` },
+      { body: open(`gf(x) = ${functionText(a, b, false)} − ${off} = ${functionText(a, b - off, false)}.\nfh(x) = ${a}(x − ${free}) + ${b} = ${functionText(a, b - a * free, false)}.\nPlan A takes ${off} thousand shillings off every fare; plan B takes ${a} × ${free} = ${a * free} thousand shillings off every fare.\n${better === 'B' ? `${a * free} > ${off}, so plan B gives the lower fare for every trip. ${person.name} should choose plan B.` : `${off} > ${a * free}, so plan A gives the lower fare for every trip. ${person.name} should choose plan A.`}\nAward scores for both expressions, the comparison of the discounts and a clear choice.`),
+        prompt: `Write gf(x) and fh(x) in terms of x. Which plan should ${person.name} choose? Justify your answer.` },
     ] };
 }
 function compositeExtendedAlt(build: Build): ExtendedItem {
@@ -366,14 +377,19 @@ function compositeExtendedAlt(build: Build): ExtendedItem {
     const root = nonZero(build, -6, 6);
     const value = (input: number, ask: 'fg' | 'gf'): FunctionValue => ({ skill: 'function-value', f: [a, b], fSquare: false, g: [c, e], input, ask });
     const target = Number(answerOf(value(root, 'fg')));
+    const start = nonZero(build, -5, 6); const viaG = Number(answerOf(value(start, 'fg'))); const viaF = Number(answerOf(value(start, 'gf')));
+    if (Math.abs(viaG - viaF) < 2) throw new Error('The two orders give nearly the same number.');
+    const visitor = build.cast.person();
     const f = `f(x) = ${functionText(a, b, false)}`; const g = `g(x) = ${functionText(c, e, false)}`;
-    return { title: `Number machines at a science fair in ${place}`, facts: factsOf([a, b, c, e, one, two]),
-      situation: `At a science fair in ${place}, ${person.name} shows two number machines. Machine f follows ${f}. Machine g follows ${g}. Visitors may feed a number into one machine and then feed the result into the other. One visitor starts with ${signed(one)} and another starts with ${signed(two)}.`,
+    return { title: `Number machines at a science fair in ${place}`, facts: factsOf([a, b, c, e, one, two, start]),
+      situation: `At a science fair in ${place}, ${person.name} shows two number machines. Machine f follows ${f}. Machine g follows ${g}. Visitors may feed a number into one machine and then feed the result into the other. One visitor starts with ${signed(one)} and another starts with ${signed(two)}. A prize goes to the visitor whose final number is the largest. ${visitor.name} will start with ${signed(start)}, but is not sure which machine to use first.`,
       parts: [
         { body: task(value(one, 'fg')), prompt: `The first visitor puts ${signed(one)} into machine g and the result into machine f. Find fg(${signed(one)}).` },
         { body: task(value(two, 'gf')), prompt: `The second visitor puts ${signed(two)} into machine f and the result into machine g. Find gf(${signed(two)}).` },
         { body: open(`fg(x) = f(${functionText(c, e, false)}) = ${functionText(a * c, a * e + b, false)}.\n${functionText(a * c, a * e + b, false)} = ${signed(target)} gives ${functionText(a * c, 0, false)} = ${signed(target - a * e - b)}, so x = ${signed(root)}.\nCheck: g(${signed(root)}) = ${signed(c * root + e)} and f(${signed(c * root + e)}) = ${signed(target)}.\nAward scores for the expression for fg(x), the equation and the value of x with a check.`),
           prompt: `A third visitor goes through machine g and then machine f, and gets ${signed(target)}. What number did the visitor start with?` },
+        { body: open(`Machine g first: fg(${signed(start)}) = f(${signed(c * start + e)}) = ${signed(viaG)}.\nMachine f first: gf(${signed(start)}) = g(${signed(a * start + b)}) = ${signed(viaF)}.\n${viaG > viaF ? `${signed(viaG)} > ${signed(viaF)}, so ${visitor.name} should use machine g first.` : `${signed(viaF)} > ${signed(viaG)}, so ${visitor.name} should use machine f first.`}\nAward scores for both values, the comparison and a clear choice.`),
+          prompt: `Which machine should ${visitor.name} use first? Justify your answer.` },
       ] };
   });
 }
@@ -463,13 +479,16 @@ function spaceExtended(build: Build): ExtendedItem {
     const speed = build.rng.int(2, 5);
     const first = distance(pilot, hover, 'm'); const second = distance(hover, end, 'm');
     const total = Number(answerOf(first)) + Number(answerOf(second));
-    return { title: `Filming a match in ${place}`, facts: factsOf([...pilot, ...hover, ...end]),
-      situation: `${person.name} flies a drone to film a football match at a stadium in ${place}. Distances are in metres, and z is the height above the ground. ${he(person)} stands at P${pointText(pilot)}. The drone rises from P in a straight line to hover at A${pointText(hover)}. Later it flies straight from A to B${pointText(end)}, above the centre circle.`,
+    const time = total / speed; const kickOff = Math.round(time) + build.rng.pick([-1, 1]) * Math.max(2, Math.round(time * build.rng.int(15, 30) / 100));
+    if (kickOff < 2 || Math.abs(kickOff - time) < 0.1 * time) continue;
+    const inTime = time <= kickOff;
+    return { title: `Filming a match in ${place}`, facts: factsOf([...pilot, ...hover, ...end, speed, kickOff]),
+      situation: `${person.name} flies a drone to film a football match at a stadium in ${place}. Distances are in metres, and z is the height above the ground. ${he(person)} stands at P${pointText(pilot)}. The drone will rise from P in a straight line to A${pointText(hover)}, and from A it will fly straight to B${pointText(end)}, above the centre circle. The drone flies at ${speed} metres per second. Kick-off is in ${kickOff} seconds, and the drone must be at B before then. ${person.name} is not sure whether there is enough time.`,
       parts: [
         { body: task(first), prompt: 'Find the distance PA.' },
         { body: task(second), prompt: 'Find the distance AB.' },
-        { body: open(`Total distance = PA + AB = ${answerOf(first)} + ${answerOf(second)} = ${total} m.\nTime = ${total} ÷ ${speed} = ${Number((total / speed).toFixed(1))} seconds.\nAward scores for adding the two distances, dividing by the speed and giving the unit.`),
-          prompt: `The drone flies at ${speed} metres per second. How long does it take to fly from P to A and on to B?` },
+        { body: open(`Total distance = PA + AB = ${answerOf(first)} + ${answerOf(second)} = ${total} m.\nTime = ${total} ÷ ${speed} = ${Number(time.toFixed(1))} seconds.\n${inTime ? `${Number(time.toFixed(1))} < ${kickOff}, so the drone reaches B before kick-off, with ${Number((kickOff - time).toFixed(1))} seconds to spare. ${person.name} can start now.` : `${Number(time.toFixed(1))} > ${kickOff}, so the drone will not reach B before kick-off. ${person.name} should film the kick-off from A instead.`}\nAward scores for adding the two distances, dividing by the speed, the comparison with ${kickOff} seconds and clear advice.`),
+          prompt: `Advise ${person.name} whether the drone will reach B before kick-off. Support your advice with calculations.` },
       ] };
   }
   throw new Error('Could not place the drone.');
@@ -484,14 +503,15 @@ function spaceExtendedAlt(build: Build): ExtendedItem {
     const plug = add(speaker, [diff[0] * (build.rng.chance(0.5) ? 1 : -1), diff[1] * (build.rng.chance(0.5) ? 1 : -1), -Math.abs(diff[2])]);
     if (plug.some((value, i) => value < 0 || value > (hall[i] ?? 0)) || plug[2] > 2) continue;
     const corner = distance([0, 0, 0], hall, 'm'); const cable = distance(speaker, plug, 'm');
-    const diagonal = Number(answerOf(corner)); const roll = build.rng.pick([10, 15, 20, 25]);
-    return { title: `Setting up a hall in ${place}`, facts: factsOf([...hall, ...speaker, ...plug]),
-      situation: `A school hall in ${place} is a cuboid ${hall[0]} m long, ${hall[1]} m wide and ${hall[2]} m high. ${person.name}, an electrician, takes one floor corner as O(0, 0, 0), so the opposite ceiling corner is G${pointText(hall)}. A loudspeaker hangs from the ceiling at S${pointText(speaker)}, and its amplifier stands at T${pointText(plug)}. Decorations for a prize-giving day come in rolls of ${roll} m.`,
+    const diagonal = Number(answerOf(corner));
+    const roll = build.rng.pick([10, 15, 20, 25].filter((length) => Math.abs(length - diagonal) >= Math.max(2, 0.1 * diagonal)));
+    return { title: `Setting up a hall in ${place}`, facts: factsOf([...hall, ...speaker, ...plug, roll]),
+      situation: `A school hall in ${place} is a cuboid ${hall[0]} m long, ${hall[1]} m wide and ${hall[2]} m high. ${person.name}, an electrician, takes one floor corner as O(0, 0, 0), so the opposite ceiling corner is G${pointText(hall)}. A loudspeaker hangs from the ceiling at S${pointText(speaker)}, and its amplifier stands at T${pointText(plug)}. For a prize-giving day, a straight line of decorations will hang from O to G. Decorations come in rolls of ${roll} m. ${person.name} is not sure whether one roll is enough.`,
       parts: [
         { body: task(corner), prompt: 'Find the length OG.' },
         { body: task(cable), prompt: 'A cable runs in a straight line from S to T. Find its length.' },
-        { body: open(`OG = ${diagonal} m. ${diagonal <= roll ? `One roll of ${roll} m is long enough, with ${roll - diagonal} m to spare.` : `One roll of ${roll} m is ${diagonal - roll} m too short, so ${Math.ceil(diagonal / roll)} rolls are needed.`}\nAward scores for using OG and a correct comparison with the roll length.`),
-          prompt: `A straight line of decorations will hang from O to G. Is one roll long enough? Explain.` },
+        { body: open(`OG = ${diagonal} m. ${diagonal <= roll ? `${diagonal} < ${roll}, so one roll of ${roll} m is enough, with ${roll - diagonal} m to spare.` : `${diagonal} > ${roll}, so one roll of ${roll} m is ${diagonal - roll} m too short. ${person.name} should buy ${Math.ceil(diagonal / roll)} rolls.`}\nAward scores for using OG, a correct comparison with the roll length and clear advice.`),
+          prompt: `Advise ${person.name} whether one roll of decorations is enough for the line from O to G. Support your advice with calculations.` },
       ] };
   }
   throw new Error('Could not place the loudspeaker.');

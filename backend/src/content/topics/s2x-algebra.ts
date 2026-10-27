@@ -392,40 +392,50 @@ function extended(build: Build): ExtendedItem {
       const counts = value.codomain.map((y) => ({ y, ways: pairs.filter(([, other]) => other === y).length }));
       const most = Math.max(...counts.map((item) => item.ways));
       const unused = value.domain.filter((x) => !pairs.some(([other]) => other === x));
+      const fits = value.domain.map((x) => ({ x, classes: pairs.filter(([other]) => other === x).map(([, y]) => y) }));
+      const top = Math.max(...fits.map((item) => item.classes.length));
+      const best = fits.filter((item) => item.classes.length === top).map((item) => item.x);
+      const fitText = fits.map((item) => `size ${item.x} fits ${item.classes.length ? `${item.classes.length} (${item.classes.join(', ')})` : 'no class'}`).join('; ');
       return { title: `Sports teams in ${place}`, facts: [...value.domain, ...value.codomain],
-        situation: `${person.name} is the games teacher at a secondary school in ${place}. ${he(person)} splits each class into equal teams for a sports competition, with nobody left out. The possible team sizes are A = ${setText(value.domain)} learners. The class sizes are B = ${setText(value.codomain)} learners. A team size in A is related to a class size in B when it "is a factor of" the class size.`,
+        situation: `${person.name} is the games teacher at a secondary school in ${place}. ${he(person)} splits each class into equal teams for a sports competition, with nobody left out. The possible team sizes are A = ${setText(value.domain)} learners. The class sizes are B = ${setText(value.codomain)} learners. A team size in A is related to a class size in B when it "is a factor of" the class size. The competition rule says every team must have the same number of learners. ${person.name} must decide which team size lets the most classes take part.`,
         parts: [
           { body: open(`Two labelled ovals: A ${setText(value.domain)} and B ${setText(value.codomain)}. Arrows: ${arrows(pairs)}.\nAward scores for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Draw an arrow diagram to represent the relation.' },
           { body: task(value), prompt: 'Write the relation as a set of ordered pairs.' },
           { body: open(`${counts.filter((item) => item.ways === most).map((item) => `A class of ${item.y}`).join(' and ')} can be split in ${most} ways (the most arrows). ${unused.length ? `Team size ${unused.join(' and ')} fits none of the classes, because no class size is a multiple of it.` : 'Every team size fits at least one class.'}\nAward scores for reading the arrows correctly and a reason.`), prompt: 'Which class can be split into equal teams in the most ways? Is there a team size that fits none of the classes?' },
+          { body: open(`Count the arrows from each team size: ${fitText}.\n${best.length === 1 ? `Team size ${best[0]} fits ${top} classes, more than any other size, so ${person.name} should choose teams of ${best[0]}.` : `Team sizes ${best.join(' and ')} each fit ${top} classes, so ${person.name} may choose any of them.`}${top === value.codomain.length ? ' Every class can take part.' : ` The other ${value.codomain.length - top} ${value.codomain.length - top === 1 ? 'class' : 'classes'} cannot take part with this size.`}\nAward scores for counting the arrows from each team size and a clear choice.`),
+            prompt: `Which team size should ${person.name} choose so that the most classes can take part? Justify your answer.` },
         ] };
     }
     case 'VEC-A': {
       const centre = randomPoint(build, 4);
       const move: Point = [nonZero(build, -5, 5), nonZero(build, -5, 5)];
       let school = randomPoint(build, 6); while (sameVector(school, centre) || sameVector(school, add(centre, move))) school = randomPoint(build, 6);
-      const back: Vector = { skill: 'vector', operation: 'find-translation', a: school, b: centre, scalars: [1, 1] };
       const out: Vector = { skill: 'vector', operation: 'find-translation', a: centre, b: school, scalars: [1, 1] };
-      const there = answerOf(out).replace(/-/g, '−'); const home = answerOf(back).replace(/-/g, '−');
+      const hs = add(school, centre, -1); const sh: Point = [-hs[0], -hs[1]];
+      const helper = build.cast.person();
+      const setRight = build.rng.chance(0.5); const entered = setRight ? sh : hs;
       return { title: `Medicine by drone in ${place}`, facts: [...centre, ...move, ...school].map(Math.abs),
-        situation: `${person.name} is a nurse at a health centre in ${place}. The centre sends medicine by drone. On the map grid, 1 unit stands for 1 km. The health centre is at H ${pointText(centre)}. To reach a clinic C, the drone is translated by the vector ${vectorText(move)}. A school is at S ${pointText(school)}.`,
+        situation: `${person.name} is a nurse at a health centre in ${place}. The centre sends medicine by drone. On the map grid, 1 unit stands for 1 km. The health centre is at H ${pointText(centre)}. To reach a clinic C, the drone is translated by the vector ${vectorText(move)}. A school is at S ${pointText(school)}. After a delivery to the school, ${helper.name} enters the vector ${vectorText(entered)} for the flight back from S to H. ${person.name} must decide whether this setting will bring the drone home.`,
         parts: [
           { body: task({ skill: 'vector', operation: 'translate', a: centre, b: move, scalars: [1, 1] }), prompt: 'Find the coordinates of the clinic C.' },
           { body: task(out), prompt: 'Write the translation vector that takes the drone from the health centre H to the school S.' },
-          { body: task(back), prompt: 'The drone flies straight back from S to H. Write the translation vector for the return flight.' },
-          { body: open(`HS = ${there} and SH = ${home}. The numbers are the same size with opposite signs, because the return flight goes the same distance in the opposite direction.\nAward scores for comparing both numbers and a reason.`), prompt: 'Compare your answers to parts (b) and (c). Explain what you notice.' },
+          { body: open(`SH = H − S = (${minus(centre[0])} − ${school[0] < 0 ? `(${minus(school[0])})` : school[0]} over ${minus(centre[1])} − ${school[1] < 0 ? `(${minus(school[1])})` : school[1]}) = ${vectorText(sh)}.\nEntered vector = ${vectorText(entered)}.\n${setRight ? `The vectors are the same, so the setting is correct and ${person.name} can send the drone.` : `The entered vector is HS, the flight out. Its numbers have the wrong signs, so the drone would fly further away to ${pointText(add(school, hs))}. ${person.name} should change the setting to ${vectorText(sh)}.`}\nAward scores for the vector SH, the comparison and a clear decision.`),
+            prompt: `Should ${person.name} accept the vector that ${helper.name} entered for the flight back? Justify your answer.` },
         ] };
     }
     case 'VEC-B': {
       const hours = build.rng.int(2, 4); const speed = build.rng.pick([40, 45, 50, 55, 60]); const distance = hours * speed;
       const straight = Math.round(distance * build.rng.int(55, 80) / 500) * 5;
-      return { title: `A bus journey from ${place}`, facts: [distance, straight],
-        situation: `${person.name} drives a bus from ${place}. The road bends around hills and swamps. The bus travels ${distance} km along the road in ${hours} hours, at an average speed of ${speed} km/h. At the end of the trip, the bus is ${straight} km due north of ${place}.`,
+      const rate = [3, 4].find((km) => distance % km === 0) ?? 5;
+      const needed = distance / rate; const diesel = needed + build.rng.pick([-1, 1]) * (build.rng.int(3, 6) + Math.round(needed / 10));
+      return { title: `A bus journey from ${place}`, facts: [distance, hours, speed, straight, rate, diesel],
+        situation: `${person.name} will drive a bus from ${place}. The road bends around hills and swamps. The trip is ${distance} km along the road and takes ${hours} hours, at an average speed of ${speed} km/h. At the end of the trip, the bus will be ${straight} km due north of ${place}. The bus uses 1 litre of diesel for every ${rate} km it travels along the road. The tank has ${diesel} litres of diesel. ${person.name} is not sure whether this is enough for the trip.`,
         parts: [
           { body: task({ skill: 'quantity-type', quantity: 'distance' }), prompt: `The bus travels a distance of ${distance} km. Is distance a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'displacement' }), prompt: `The bus ends ${straight} km due north of ${place}. This is its displacement. Is displacement a scalar or a vector quantity? Give a reason.` },
-          { body: task({ skill: 'quantity-type', quantity: 'time' }), prompt: `The trip takes ${hours} hours. Is time a scalar or a vector quantity?` },
           { body: open(`Distance (${distance} km) is the length of the winding road actually travelled; it has no direction. Displacement (${straight} km due north) is the straight-line change in position, with a direction. The road bends, so the distance is longer than the displacement.\nAward scores for using both numbers and the idea of direction.`), prompt: `Explain why the distance (${distance} km) is greater than the displacement (${straight} km).` },
+          { body: open(`The bus burns diesel for every kilometre of road, so the distance is used, not the displacement.\nDiesel needed = ${distance} ÷ ${rate} = ${needed} litres.\nDiesel in the tank = ${diesel} litres.\n${diesel >= needed ? `${diesel} ≥ ${needed}, so the diesel is enough; ${diesel - needed} litres will be left.` : `${diesel} < ${needed}, so the diesel is not enough; ${person.name} should add at least ${needed - diesel} litres before leaving.`}\nAward scores for using the distance, the diesel needed, the comparison and clear advice.`),
+            prompt: `Advise ${person.name} whether the diesel in the tank is enough for the trip. Support your advice with calculations.` },
         ] };
     }
     case 'VEC-C': {
@@ -433,13 +443,17 @@ function extended(build: Build): ExtendedItem {
       const vector = (a: Point, b: Point): Vector => ({ skill: 'vector', operation: 'between-points', a, b, scalars: [1, 1] });
       const pq = add(q, p, -1); const qr = add(r, q, -1);
       if (sameVector(p, q) || sameVector(q, r) || sameVector(p, r) || sameVector(pq, qr)) return extended(build);
+      const pr = add(pq, qr); const friend = build.cast.person();
+      const claimRight = build.rng.chance(0.5);
+      const claim: Point = claimRight ? pr : build.rng.pick([add(pq, qr, -1), [-pr[0], -pr[1]] as Point]);
       return { title: `A delivery route in ${place}`, facts: [...p, ...q, ...r].map(Math.abs),
-        situation: `${person.name} is a boda boda rider in ${place}. ${he(person)} uses a grid map of the town where 1 unit stands for 100 m. ${person.his === 'his' ? 'His' : 'Her'} stage is at P ${pointText(p)}, a shop that orders goods is at Q ${pointText(q)}, and the market is at R ${pointText(r)}.`,
+        situation: `${person.name} is a boda boda rider in ${place}. ${he(person)} uses a grid map of the town where 1 unit stands for 100 m. ${person.his === 'his' ? 'His' : 'Her'} stage is at P ${pointText(p)}, a shop that orders goods is at Q ${pointText(q)}, and the market is at R ${pointText(r)}. ${person.name} rides from P to the shop and then on to the market. ${friend.name} says the single vector for the whole trip from P to R is ${vectorText(claim)}. ${person.name} is not sure whether ${friend.name} is right.`,
         parts: [
           { body: task(vector(p, q)), prompt: 'Write the column vector PQ.' },
           { body: task(vector(q, r)), prompt: 'Write the column vector QR.' },
           { body: task(vector(p, r)), prompt: 'Write the column vector PR.' },
-          { body: open(`PQ + QR = ${vectorText(pq)} + ${vectorText(qr)} = ${vectorText(add(pq, qr))}, which equals PR. Going from P to Q and then from Q to R ends at the same place as going straight from P to R.\nAward scores for adding top and bottom numbers and a clear conclusion.`), prompt: 'Show that PQ + QR = PR. Explain what this means for the rider.' },
+          { body: open(`PQ + QR = ${vectorText(pq)} + ${vectorText(qr)} = ${vectorText(pr)}, which equals PR. Going from P to Q and then from Q to R ends at the same place as going straight from P to R.\n${friend.name}'s vector = ${vectorText(claim)}.\n${claimRight ? `This equals PQ + QR = PR, so ${friend.name} is correct.` : `This is not equal to ${vectorText(pr)}, so ${friend.name} is wrong; the vector for the whole trip is ${vectorText(pr)}.`}\nAward scores for adding top and bottom numbers, the comparison and a clear decision.`),
+            prompt: `Is ${friend.name}'s vector for the whole trip correct? Justify your answer.` },
         ] };
     }
     case 'VEC-D': {
@@ -448,13 +462,15 @@ function extended(build: Build): ExtendedItem {
       if (sameVector(pairs[1] ?? [], pairs[2] ?? [])) pairs[2] = [3, 2];
       const tasks = pairs.map((scalars) => combineTask(build, scalars, base.a, base.b));
       const ends = tasks.map((value): Point => [value.scalars[0] * value.a[0] + value.scalars[1] * value.b[0], value.scalars[0] * value.a[1] + value.scalars[1] * value.b[1]]);
-      const furthest = Math.max(...ends.map(([x]) => x));
       const routes = pairs.map(combineText);
+      const unique = ends.flatMap((end, i) => (ends.filter((other) => sameVector(other, end)).length === 1 && !sameVector(end, [0, 0]) ? [i] : []));
+      if (!unique.length) return extended(build);
+      const winner = build.rng.pick(unique); const star = ends[winner] ?? [0, 0];
       return { title: `A robot race in ${place}`, facts: [...base.a, ...base.b].map(Math.abs),
-        situation: `At a science fair in ${place}, ${person.name} programs a toy robot on a grid. The robot knows two moves: a = ${vectorText(base.a)} and b = ${vectorText(base.b)}. A number in front of a move repeats it, and a minus sign makes the robot do the move backwards.`,
+        situation: `At a science fair in ${place}, ${person.name} programs a toy robot on a grid. The robot knows two moves: a = ${vectorText(base.a)} and b = ${vectorText(base.b)}. A number in front of a move repeats it, and a minus sign makes the robot do the move backwards. A star is drawn ${moveWords(star)} from the start. The robot wins a prize if it stops exactly on the star. ${person.name} can load one of three routes: ${routes.map((route, i) => `route ${i + 1} is ${route}`).join(', ')}. ${he(person)} must decide which route to load.`,
         parts: [
-          ...tasks.map((value, i) => ({ body: task(value), prompt: `Route ${i + 1} is ${routes[i]}. Write it as a single column vector.` })),
-          { body: open(`Routes as single vectors: ${ends.map((end, i) => `route ${i + 1} = ${vectorText(end)}`).join('; ')}. The top number shows how far right the robot ends. The largest top number is ${minus(furthest)}, so route ${ends.findIndex(([x]) => x === furthest) + 1} ends furthest to the right${ends.filter(([x]) => x === furthest).length > 1 ? ' (tied)' : ''}.\nAward scores for comparing the top numbers with a reason.`), prompt: 'Which route ends furthest to the right of the start? Explain.' },
+          ...tasks.map((value, i) => ({ body: task(value), prompt: `Write route ${i + 1} as a single column vector.` })),
+          { body: open(`Routes as single vectors: ${ends.map((end, i) => `route ${i + 1} = ${vectorText(end)}`).join('; ')}.\nThe star is ${vectorText(star)} from the start.\nOnly route ${winner + 1} gives ${vectorText(star)}, so ${person.name} should load route ${winner + 1}.\nAward scores for comparing each route with the star and a clear choice.`), prompt: `Which route should ${person.name} load so that the robot stops on the star? Justify your answer.` },
         ] };
     }
     case 'GRAPH-B': {
@@ -475,12 +491,17 @@ function extended(build: Build): ExtendedItem {
       const across = build.rng.pick([12, 15, 16]); const up = build.rng.pick([18, 20, 24]);
       const time = scaleTask(build, 'minutes', minutes, across); const distance = scaleTask(build, 'km', km, up);
       const t = Number(answerOf(time)); const s = Number(answerOf(distance));
-      return { title: `A taxi journey graph in ${place}`, facts: [minutes, km, across, up],
-        situation: `${person.name}, a taxi driver in ${place}, wants to draw a distance–time graph of a trip. The trip takes ${minutes} minutes and covers ${km} km. On ${person.his} graph paper, the time axis can be ${across} cm long and the distance axis can be ${up} cm long.`,
+      const steps = [5, 10, 20, 25, 50].filter((step) => step !== s && km / step >= 3 && Math.abs(km / step - up) >= 2);
+      const friendStep = steps.length ? build.rng.pick(steps) : 2 * s;
+      const friendCm = Number((km / friendStep).toFixed(2)); const fitsPaper = friendCm <= up;
+      return { title: `A taxi journey graph in ${place}`, facts: [minutes, km, across, up, friendStep],
+        situation: `${person.name}, a taxi driver in ${place}, wants to draw a distance–time graph of a trip. The trip takes ${minutes} minutes and covers ${km} km. On ${person.his} graph paper, the time axis can be ${across} cm long and the distance axis can be ${up} cm long. A friend says that a scale of 1 cm to ${friendStep} km on the distance axis is easy to read. ${person.name} must decide whether to use the friend's scale.`,
         parts: [
           { body: task(time), prompt: 'Choose a suitable scale for the time axis: 1 cm represents how many minutes?' },
           { body: task(distance), prompt: 'Choose a suitable scale for the distance axis: 1 cm represents how many kilometres?' },
           { body: open(`Time: ${minutes} ÷ ${t} = ${String(Number((minutes / t).toFixed(2)))} cm of the ${across} cm axis. Distance: ${km} ÷ ${s} = ${String(Number((km / s).toFixed(2)))} cm of the ${up} cm axis. Both fit, and each scale uses an easy step.\nAward scores for using the scales from parts (a) and (b) and checking that the graph fits.`), prompt: 'Using your scales, how many centimetres long will each axis need to be for the whole trip? Explain why the scales are suitable.' },
+          { body: open(`With 1 cm to ${friendStep} km, the distance axis needs ${km} ÷ ${friendStep} = ${friendCm} cm.\nThe paper allows ${up} cm.\n${fitsPaper ? `${friendCm} ≤ ${up}, so the graph fits. ${person.name} may use the friend's scale, but it uses only ${friendCm} cm of the ${up} cm, so the graph is smaller and harder to read than with 1 cm to ${s} km.` : `${friendCm} > ${up}, so the graph would run off the paper. ${person.name} should not use the friend's scale; 1 cm to ${s} km fits.`}\nAward scores for the length needed, the comparison with ${up} cm and a clear decision.`),
+            prompt: `Should ${person.name} use the friend's scale for the distance axis? Justify your answer.` },
         ] };
     }
     case 'GRAPH-D': {
@@ -488,14 +509,19 @@ function extended(build: Build): ExtendedItem {
       const stages = tripStages(build, trip, ['move', 'rest', 'move'], [{ ask: 'stage-speed', stage: 0 }, { ask: 'stage-speed', stage: 2 }, { ask: 'average-speed', stage: 0 }]);
       const travel = (ask: Travel['ask'], stage = 0): Travel => ({ skill: 'travel-graph', stages, ask, stage });
       const [first, rest, last] = stages as [Stage, Stage, Stage];
-      const v1 = Number(answerOf(travel('stage-speed', 0))); const v3 = Number(answerOf(travel('stage-speed', 2)));
-      return { title: `A bus journey from ${place}`, facts: stages.flatMap((s) => [s.minutes, s.km]).filter((value) => value > 0),
-        situation: `${person.name} drives a bus from ${place} to ${to}. The bus travels ${first.km} km in ${first.minutes} minutes. It then stops at a trading centre for ${rest.minutes} minutes. Finally, it travels another ${last.km} km in ${last.minutes} minutes to reach ${to}.`,
+      const average = Number(answerOf(travel('average-speed')));
+      const totalKm = first.km + last.km; const totalMinutes = first.minutes + rest.minutes + last.minutes;
+      const options = [-15, -10, -5, 5, 10, 15].map((shift) => 5 * Math.round((average + shift) / 5)).filter((value) => value > 0 && Math.abs(value - average) >= Math.max(4, average * 0.1));
+      const target = options.length ? build.rng.pick(options) : 5 * Math.round(average / 5) + 10;
+      const meets = average >= target;
+      return { title: `A bus journey from ${place}`, facts: [...stages.flatMap((s) => [s.minutes, s.km]).filter((value) => value > 0), target],
+        situation: `${person.name} drives a bus from ${place} to ${to}. The bus travels ${first.km} km in ${first.minutes} minutes. It then stops at a trading centre for ${rest.minutes} minutes. Finally, it travels another ${last.km} km in ${last.minutes} minutes to reach ${to}. The bus company wants each trip to have an average speed of at least ${target} km/h, including stops. The manager wants to know whether this trip meets the target.`,
         parts: [
-          { body: open(`Time across (minutes), distance up (km). Points: (0, 0), (${first.minutes}, ${first.km}), (${first.minutes + rest.minutes}, ${first.km}), (${first.minutes + rest.minutes + last.minutes}, ${first.km + last.km}). The stop is a flat line.\nAward scores for labelled axes with a suitable scale, correct points and straight lines.`), prompt: 'Draw a distance–time graph of the journey.' },
+          { body: open(`Time across (minutes), distance up (km). Points: (0, 0), (${first.minutes}, ${first.km}), (${first.minutes + rest.minutes}, ${first.km}), (${totalMinutes}, ${totalKm}). The stop is a flat line.\nAward scores for labelled axes with a suitable scale, correct points and straight lines.`), prompt: 'Draw a distance–time graph of the journey.' },
           { body: task(travel('stage-speed', 0)), prompt: 'Find the speed of the bus before the stop, in km/h.' },
           { body: task(travel('average-speed')), prompt: 'Find the average speed for the whole journey, including the stop, in km/h.' },
-          { body: open(`Before the stop: ${v1} km/h. After the stop: ${v3} km/h. ${v1 === v3 ? 'The speeds are equal, so both sloping lines are equally steep.' : `The bus was faster ${v1 > v3 ? 'before' : 'after'} the stop, so that part of the graph is steeper.`}\nAward scores for both speeds and linking speed to steepness.`), prompt: 'Was the bus faster before or after the stop? How does the graph show this?' },
+          { body: open(`Average speed = ${totalKm} km ÷ (${totalMinutes} ÷ 60) h = ${average} km/h.\nTarget = ${target} km/h.\n${meets ? `${average} ≥ ${target}, so the trip meets the target; the company need not change the timetable.` : `${average} < ${target}, so the trip does not meet the target. The manager should shorten the stop at the trading centre or change the target for this route.`}\nAward scores for the average speed including the stop, the comparison with ${target} km/h and clear advice.`),
+            prompt: 'Advise the manager whether this trip meets the company\'s target. Support your advice with calculations.' },
         ] };
     }
     case 'ALG2-A': {
@@ -506,24 +532,29 @@ function extended(build: Build): ExtendedItem {
       const [other, friend] = [build.cast.person(), build.cast.person()];
       const x = b + build.rng.int(2, 5); const area = (x + a) * (x - b);
       const values = claims.map(([cb, cc]) => x * x + cb * x + cc);
-      return { title: `The area of a garden in ${place}`, facts: [a, b, ...claims.flat()].map(Math.abs).filter((value) => value > 1),
-        situation: `The S2 class at a school in ${place} is planning a rectangular garden. Its length is (x + ${a}) metres and its width is (x − ${b}) metres, so its area is (x + ${a})(x − ${b}) square metres. ${other.name} writes the area as ${quadText(...(claims[0] ?? [0, 0]))}. ${friend.name} writes it as ${quadText(...(claims[1] ?? [0, 0]))}.`,
+      const rightName = firstRight ? other.name : friend.name; const wrongValue = values[firstRight ? 1 : 0] ?? 0;
+      return { title: `The area of a garden in ${place}`, facts: [...[a, b, ...claims.flat()].map(Math.abs).filter((value) => value > 1), x],
+        situation: `The S2 class at a school in ${place} is planning a rectangular garden. Its length is (x + ${a}) metres and its width is (x − ${b}) metres, so its area is (x + ${a})(x − ${b}) square metres. ${other.name} writes the area as ${quadText(...(claims[0] ?? [0, 0]))}. ${friend.name} writes it as ${quadText(...(claims[1] ?? [0, 0]))}. The class will plant one seedling on each square metre. When x = ${x}, ${person.name}, the class teacher, must decide how many seedlings to buy and whose expression to use.`,
         parts: [
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[0] }), prompt: `Is ${other.name}'s expression equivalent to (x + ${a})(x − ${b})? Show your working.` },
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[1] }), prompt: `Is ${friend.name}'s expression equivalent to (x + ${a})(x − ${b})? Show your working.` },
-          { body: open(`When x = ${x}: (${x} + ${a})(${x} − ${b}) = ${x + a} × ${x - b} = ${area} m². ${other.name}'s expression gives ${values[0]} and ${friend.name}'s gives ${values[1]}. Only an equivalent expression matches for every x; the one that gives ${area} here agrees with part (a) or (b).\nAward scores for correct substitution and a conclusion that matches parts (a) and (b).`), prompt: `Check your answers by finding the area of the garden when x = ${x}, using all three expressions.` },
+          { body: open(`When x = ${x}: (${x} + ${a})(${x} − ${b}) = ${x + a} × ${x - b} = ${area} m². ${other.name}'s expression gives ${values[0]} and ${friend.name}'s gives ${values[1]}.\nOnly ${rightName}'s expression is equivalent, and it gives ${area}. The other expression gives ${wrongValue}, which would mean ${Math.abs(wrongValue - area)} seedlings too ${wrongValue > area ? 'many' : 'few'}.\nThe class should use ${rightName}'s expression and buy ${area} seedlings.\nAward scores for correct substitution, the number of seedlings and a choice that matches parts (a) and (b).`),
+            prompt: `When x = ${x}, how many seedlings should the class buy, and whose expression should the class use? Justify your answer.` },
         ] };
     }
     case 'ALG2-C': {
       const k = build.rng.int(2, 9); const near: [number, number] = [-k, -(k + 2)];
       const square = coefficients([-k, -k]); const rect = coefficients(near);
       const x = build.rng.int(5, 15);
-      return { title: `Two gardens in ${place}`, facts: [...square, ...rect],
-        situation: `${person.name} is planning two gardens at a school in ${place}. Garden A has an area of ${quadText(...square)} square metres. Garden B has an area of ${quadText(...rect)} square metres. ${he(person)} wants to know which garden can be a square.`,
+      const needed = 4 * (x + k); const fence = needed + build.rng.pick([-1, 1]) * build.rng.int(3, 8);
+      return { title: `Two gardens in ${place}`, facts: [...square, ...rect, x, fence],
+        situation: `${person.name} is planning two gardens at a school in ${place}. Garden A has an area of ${quadText(...square)} square metres. Garden B has an area of ${quadText(...rect)} square metres. ${he(person)} wants to know which garden can be a square. The school has ${fence} metres of fencing wire for the square garden. When x = ${x}, ${person.name} is not sure whether this wire will go all the way round.`,
         parts: [
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: [-k, -k] }), prompt: `Is ${quadText(...square)} a perfect square? If it is, write it in the form (x + a)^2.` },
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: near }), prompt: `Is ${quadText(...rect)} a perfect square? Give a reason.` },
           { body: open(`Garden A = (x + ${k})^2, so it is a square with side (x + ${k}) m. When x = ${x}, each side is ${x + k} m and the area is ${x + k} × ${x + k} = ${(x + k) ** 2} m². Garden B factorises to (x + ${k})(x + ${k + 2}), a rectangle that is not square.\nAward scores for the side, the area and a reason about garden B.`), prompt: `When x = ${x}, find the side and the area of the garden that is a square. Explain why the other garden is not a square.` },
+          { body: open(`Side of garden A = ${x} + ${k} = ${x + k} m.\nDistance round = 4 × ${x + k} = ${needed} m.\nWire = ${fence} m.\n${fence >= needed ? `${fence} ≥ ${needed}, so the wire is enough; ${fence - needed} m will be left.` : `${fence} < ${needed}, so the wire is not enough; ${person.name} should buy at least ${needed - fence} m more.`}\nAward scores for the distance round the garden, the comparison with ${fence} m and clear advice.`),
+            prompt: `Advise ${person.name} whether the fencing wire is enough to go round the square garden. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No Senior 2 builder for ${build.objectiveId}.`);
@@ -544,51 +575,62 @@ function extendedAlt(build: Build): ExtendedItem {
       const pairs = relationPairsOf(value);
       const unused = value.codomain.filter((y) => !pairs.some(([, other]) => other === y));
       return { title: `Square floors in ${place}`, facts: [...value.domain, ...value.codomain],
-        situation: `${person.name}, a tiler in ${place}, lays square floors. A square floor with x tiles along each side uses x × x tiles. ${he(person)} can lay floors with sides of A = ${setText(value.domain)} tiles. Customers have ordered B = ${setText(value.codomain)} tiles. A side x in A is related to an order y in B when x "is the square root of" y.`,
+        situation: `${person.name}, a tiler in ${place}, lays square floors. A square floor with x tiles along each side uses x × x tiles. ${he(person)} can lay floors with sides of A = ${setText(value.domain)} tiles. Customers have ordered B = ${setText(value.codomain)} tiles. A side x in A is related to an order y in B when x "is the square root of" y. Each order must make one complete square floor with no tiles left over. ${person.name} must decide which orders to accept.`,
         parts: [
           { body: task(value), prompt: 'List the ordered pairs of the relation.' },
           { body: open(`Ovals A ${setText(value.domain)} and B ${setText(value.codomain)} with arrows ${arrows(pairs)}.\nAward scores for labelled sets, every correct arrow and no extra arrows.`), prompt: 'Represent the relation on an arrow diagram.' },
-          { body: open(`${unused.length ? `The orders of ${unused.join(' and ')} tiles have no arrow: none of them is a square of a side in A, so they cannot make a complete square floor.` : 'Every order has an arrow, so each can make a square floor.'}\nAward scores for using the diagram and a reason.`), prompt: 'Which orders cannot be laid as one complete square floor with these sides? Explain.' },
+          { body: open(`Orders with an arrow: ${pairs.map(([x, y]) => `${y} = ${x} × ${x}`).join(', ')}. ${person.name} should accept these orders.\n${unused.length ? `The orders of ${unused.join(' and ')} tiles have no arrow: none of them is the square of a side in A, so ${person.name} should not accept them as one complete square floor.` : 'Every order has an arrow, so all the orders can be accepted.'}\nAward scores for using the diagram, a clear decision for each order and a reason.`),
+            prompt: `Which orders should ${person.name} accept? Justify your answer.` },
         ] };
     }
     case 'VEC-A': {
       const lake = build.rng.pick(LAKE_TOWNS);
       const site = randomPoint(build, 4);
       const go: Point = [nonZero(build, -6, 6), nonZero(build, -6, 6)];
-      let market = randomPoint(build, 7); while (sameVector(market, site) || sameVector(market, add(site, go))) market = randomPoint(build, 7);
       const ground = add(site, go);
+      let market = randomPoint(build, 7);
+      while (sameVector(market, site) || Math.abs(market[0] - ground[0]) < 2) market = randomPoint(build, 7);
       const toMarket: Vector = { skill: 'vector', operation: 'find-translation', a: site, b: market, scalars: [1, 1] };
+      const gap = Math.abs(market[0] - ground[0]); const east = market[0] > ground[0];
+      const friend = build.cast.person(); const claimRight = build.rng.chance(0.5);
+      const claimEast = claimRight ? east : !east;
       return { title: `Fishing on the lake near ${lake}`, facts: [...site, ...go, ...market].map(Math.abs),
-        situation: `${person.name} fishes from a landing site near ${lake}. On a lake chart, 1 unit stands for 1 km. The landing site is at L ${pointText(site)}. Each morning the boat is translated by the vector ${vectorText(go)} to reach the fishing ground F. An island market is at M ${pointText(market)}.`,
+        situation: `${person.name} fishes from a landing site near ${lake}. On a lake chart, 1 unit stands for 1 km. The landing site is at L ${pointText(site)}. Each morning the boat is translated by the vector ${vectorText(go)} to reach the fishing ground F. An island market is at M ${pointText(market)}. ${friend.name} says the market is further ${claimEast ? 'east' : 'west'} than the fishing ground. ${person.name} must decide whether to believe ${friend.him}.`,
         parts: [
           { body: task({ skill: 'vector', operation: 'translate', a: site, b: go, scalars: [1, 1] }), prompt: 'Find the coordinates of the fishing ground F.' },
           { body: task(toMarket), prompt: 'Write the translation vector that takes the boat from the landing site L to the market M.' },
-          { body: open(`F is ${pointText(ground)} and M is ${pointText(market)}. ${ground[0] === market[0] ? 'They have the same x-coordinate, so neither is further east.' : `The market is ${Math.abs(market[0] - ground[0])} km further ${market[0] > ground[0] ? 'east' : 'west'} than the fishing ground (compare the x-coordinates ${minus(market[0])} and ${minus(ground[0])}).`}\nAward scores for comparing x-coordinates with a reason.`), prompt: 'Is the market further east or further west than the fishing ground, and by how many kilometres? Explain.' },
+          { body: open(`F is ${pointText(ground)} and M is ${pointText(market)}. The x-coordinates are ${minus(market[0])} and ${minus(ground[0])}, so the market is ${gap} km further ${east ? 'east' : 'west'} than the fishing ground.\n${claimRight ? `${friend.name} is correct.` : `${friend.name} is wrong: the market is further ${east ? 'east' : 'west'}, not ${east ? 'west' : 'east'}.`}\nAward scores for comparing x-coordinates, the distance of ${gap} km and a clear decision.`),
+            prompt: `Is ${friend.name} right? Justify your answer and state by how many kilometres the market is further east or west.` },
         ] };
     }
     case 'VEC-B': {
       const lap = 400; const seconds = build.rng.int(70, 95); const push = build.rng.int(12, 20) * 10;
-      return { title: `Sports day in ${place}`, facts: [lap, seconds],
-        situation: `At a sports day at a school in ${place}, ${person.name} runs one lap of ${lap} m around the track in ${seconds} seconds. ${he(person)} finishes at the same point where ${person.he} started. Later, ${person.he} throws the shot put, pushing it upwards and forwards with a force of ${push} newtons.`,
+      const laps = build.rng.int(4, 7); const run = laps * lap; const target = run + build.rng.pick([-1, 1]) * build.rng.int(1, 2) * 400;
+      const coach = build.cast.person(); const friend = build.cast.person();
+      return { title: `Sports day in ${place}`, facts: [lap, seconds, push, laps, target],
+        situation: `At a sports day at a school in ${place}, ${person.name} runs one lap of ${lap} m around the track in ${seconds} seconds. ${he(person)} finishes at the same point where ${person.he} started. Later, ${person.he} throws the shot put, pushing it upwards and forwards with a force of ${push} newtons. To join the school team, a runner must cover at least ${fmt(target)} m in one training session. In training, ${person.name} runs ${laps} laps of the track and stops where ${person.he} started. ${friend.name} says ${person.name}'s displacement is 0 m, so ${person.he} has run nothing. ${coach.name}, the coach, must decide whether ${person.name} can join the team.`,
         parts: [
-          { body: task({ skill: 'quantity-type', quantity: 'time' }), prompt: `The lap takes ${seconds} seconds. Is time a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'force' }), prompt: `${person.name} pushes the shot put with a force of ${push} newtons upwards and forwards. Is force a scalar or a vector quantity? Give a reason.` },
           { body: task({ skill: 'quantity-type', quantity: 'speed' }), prompt: 'Is speed a scalar or a vector quantity? Give a reason.' },
           { body: open(`The distance run is ${lap} m, the length of the path. The displacement is 0 m, because ${person.name} ends where ${person.he} started: there is no change in position. Distance is a scalar; displacement is a vector.\nAward scores for both values and a reason.`), prompt: `What is ${person.name}'s distance and what is ${person.his} displacement after one lap? Explain the difference.` },
+          { body: open(`The rule is about how far the runner covers, so it uses distance, not displacement. ${friend.name} is wrong to use the displacement of 0 m.\nDistance in training = ${laps} × ${lap} = ${fmt(run)} m.\nTarget = ${fmt(target)} m.\n${run >= target ? `${fmt(run)} ≥ ${fmt(target)}, so ${person.name} can join the team.` : `${fmt(run)} < ${fmt(target)}, so ${person.name} cannot join yet; ${person.he} needs ${fmt(target - run)} m more, which is ${(target - run) / lap} more ${(target - run) / lap === 1 ? 'lap' : 'laps'}.`}\nAward scores for choosing distance, the total distance, the comparison and a clear decision.`),
+            prompt: `Should ${coach.name} let ${person.name} join the team? Give a reason based on your calculations.` },
         ] };
     }
     case 'VEC-C': {
       const [a, b, c] = [randomPoint(build), randomPoint(build), randomPoint(build)];
       if (sameVector(a, b) || sameVector(a, c) || sameVector(b, c)) return extendedAlt(build);
       const vector = (from: Point, to: Point): Vector => ({ skill: 'vector', operation: 'between-points', a: from, b: to, scalars: [1, 1] });
-      const ab = add(b, a, -1);
+      const ab = add(b, a, -1); const ba: Point = [-ab[0], -ab[1]];
+      const assistant = build.cast.person(); const claimRight = build.rng.chance(0.5);
+      const claim = claimRight ? ba : ab;
       return { title: `Three villages near ${place}`, facts: [...a, ...b, ...c].map(Math.abs),
-        situation: `A water engineer, ${person.name}, plans pipes between three villages near ${place}. On a grid map where 1 unit stands for 1 km, village A is at ${pointText(a)}, village B is at ${pointText(b)} and village C, where the borehole is, is at ${pointText(c)}.`,
+        situation: `A water engineer, ${person.name}, plans pipes between three villages near ${place}. On a grid map where 1 unit stands for 1 km, village A is at ${pointText(a)}, village B is at ${pointText(b)} and village C, where the borehole is, is at ${pointText(c)}. A second pipe will carry water back from village B to village A. ${person.name}'s assistant, ${assistant.name}, writes the vector for this pipe as BA = ${vectorText(claim)}. ${person.name} must decide whether to accept this vector on the plan.`,
         parts: [
           { body: task(vector(a, b)), prompt: 'Write the column vector AB.' },
-          { body: task(vector(b, a)), prompt: 'Write the column vector BA.' },
           { body: task(vector(c, a)), prompt: 'Water flows from the borehole at C to village A. Write the column vector CA.' },
-          { body: open(`AB = ${vectorText(ab)} and BA = ${vectorText([-ab[0], -ab[1]])}. BA = −AB: the same length in the opposite direction.\nAward scores for the relationship and a reason.`), prompt: 'How are the vectors AB and BA related? Explain.' },
+          { body: open(`BA = A − B = ${vectorText(ba)}. This is −AB: the same length as AB = ${vectorText(ab)} in the opposite direction.\n${assistant.name} wrote ${vectorText(claim)}.\n${claimRight ? `This equals BA, so ${person.name} should accept it.` : `This is AB, not BA; the signs are wrong. ${person.name} should not accept it and should write BA = ${vectorText(ba)}.`}\nAward scores for BA, the link with AB and a clear decision.`),
+            prompt: `Should ${person.name} accept the vector that ${assistant.name} wrote for BA? Justify your answer.` },
         ] };
     }
     case 'VEC-D': {
@@ -596,13 +638,20 @@ function extendedAlt(build: Build): ExtendedItem {
       const pairs: [number, number][] = [[2, 3], [1, build.level === 0 ? 2 : -2]];
       const tasks = pairs.map((scalars) => combineTask(build, scalars, base.a, base.b));
       const first = tasks[0] as Vector;
-      const end = [2 * base.a[0] + 3 * base.b[0], 2 * base.a[1] + 3 * base.b[1]];
+      const end: Point = [2 * base.a[0] + 3 * base.b[0], 2 * base.a[1] + 3 * base.b[1]];
+      const home: Point = [-end[0], -end[1]];
+      const vectorOf = ([m, n]: readonly number[]): Point => [(m ?? 0) * base.a[0] + (n ?? 0) * base.b[0], (m ?? 0) * base.a[1] + (n ?? 0) * base.b[1]];
+      const wrongs = ([[-2, 3], [-3, -2], [2, -3]] as [number, number][]).filter((s) => !sameVector(vectorOf(s), home));
+      const advice: [number, number] = build.rng.chance(0.5) || !wrongs.length ? [-2, -3] : build.rng.pick(wrongs);
+      const adviceRight = sameVector(vectorOf(advice), home);
+      const guide = build.cast.person();
       return { title: `A ranger's patrol near ${place}`, facts: [...base.a, ...base.b].map(Math.abs),
-        situation: `${person.name} is a ranger in a national park near ${place}. On ${person.his} grid map, 1 unit stands for 1 km. ${he(person)} plans patrols using two paths: path a = ${vectorText(base.a)} and path b = ${vectorText(base.b)}.`,
+        situation: `${person.name} is a ranger in a national park near ${place}. On ${person.his} grid map, 1 unit stands for 1 km. ${he(person)} plans patrols using two paths: path a = ${vectorText(base.a)} and path b = ${vectorText(base.b)}. After the morning patrol, ${person.name} must walk straight back to the camp. ${guide.name}, a guide, tells ${person.him} to walk ${combineText(advice)} to get back. ${person.name} must decide whether to follow this route.`,
         parts: [
           { body: task(first), prompt: `The morning patrol is ${combineText(first.scalars)}. Write it as a single column vector.` },
           { body: task(tasks[1] as Vector), prompt: `The afternoon patrol is ${combineText(pairs[1] ?? [1, 1])}. Write it as a single column vector.` },
-          { body: open(`The morning patrol ends at ${vectorText(end)} from the camp. To return the same way, the ranger walks −(2a + 3b) = ${vectorText([-(end[0] ?? 0), -(end[1] ?? 0)])}.\nAward scores for reversing both numbers with a reason.`), prompt: 'After the morning patrol, the ranger walks straight back to the start. Write this return journey as a column vector. Explain.' },
+          { body: open(`The morning patrol ends at ${vectorText(end)} from the camp, so the way back is −(2a + 3b) = ${vectorText(home)}.\nThe guide's route ${combineText(advice)} = ${vectorText(vectorOf(advice))}.\n${adviceRight ? `The two vectors are equal, so ${person.name} should follow the guide's route.` : `The vectors are not equal, so the route would not reach the camp; ${person.name} should walk ${vectorText(home)} instead.`}\nAward scores for the return vector, the guide's vector and a clear decision.`),
+            prompt: `Should ${person.name} follow the guide's route back to the camp? Justify your answer.` },
         ] };
     }
     case 'GRAPH-B': {
@@ -623,12 +672,18 @@ function extendedAlt(build: Build): ExtendedItem {
       const peopleAxis = build.rng.pick([15, 16, 18]); const waterAxis = build.rng.pick([10, 12, 20]);
       const visits = scaleTask(build, 'people', people, peopleAxis); const litres = scaleTask(build, 'litres', water, waterAxis);
       const v = Number(answerOf(visits)); const w = Number(answerOf(litres));
-      return { title: `A health camp in ${place}`, facts: [people, water, peopleAxis, waterAxis],
-        situation: `${person.name}, a village health team member in ${place}, records a five-day health camp. The busiest day had ${people} patients. The camp used at most ${water} litres of drinking water in one day. ${he(person)} will draw two bar graphs: the patients axis is ${peopleAxis} cm long and the water axis is ${waterAxis} cm long.`,
+      const tallest = Number((water / w).toFixed(2));
+      const sizes = [-3, -2, 2, 3].map((shift) => Math.ceil(tallest) + shift).filter((cm) => cm >= 3 && cm < waterAxis && Math.abs(cm - tallest) >= 1);
+      const sheet = sizes.length ? build.rng.pick(sizes) : Math.max(3, Math.ceil(tallest) - 2);
+      const fitsSheet = tallest <= sheet;
+      return { title: `A health camp in ${place}`, facts: [people, water, peopleAxis, waterAxis, sheet],
+        situation: `${person.name}, a village health team member in ${place}, records a five-day health camp. The busiest day had ${people} patients. The camp used at most ${water} litres of drinking water in one day. ${he(person)} will draw two bar graphs: the patients axis is ${peopleAxis} cm long and the water axis is ${waterAxis} cm long. ${person.name} also has a smaller sheet on which the water axis can be only ${sheet} cm long. ${he(person)} wants to know whether the water graph can go on the smaller sheet with the same scale.`,
         parts: [
           { body: task(visits), prompt: 'Choose a suitable scale for the patients axis: 1 cm represents how many people?' },
           { body: task(litres), prompt: 'Choose a suitable scale for the water axis: 1 cm represents how many litres?' },
-          { body: open(`With 1 cm to ${v} people, the tallest patients bar is ${people} ÷ ${v} = ${String(Number((people / v).toFixed(2)))} cm. With 1 cm to ${w} litres, the tallest water bar is ${water} ÷ ${w} = ${String(Number((water / w).toFixed(2)))} cm. Both fit on their axes.\nAward scores for using both scales correctly and checking that the bars fit.`), prompt: 'How tall will the tallest bar be on each graph? Do both bars fit?' },
+          { body: open(`With 1 cm to ${v} people, the tallest patients bar is ${people} ÷ ${v} = ${String(Number((people / v).toFixed(2)))} cm. With 1 cm to ${w} litres, the tallest water bar is ${water} ÷ ${w} = ${String(tallest)} cm. Both fit on their axes.\nAward scores for using both scales correctly and checking that the bars fit.`), prompt: 'How tall will the tallest bar be on each graph? Do both bars fit?' },
+          { body: open(`Tallest water bar = ${water} ÷ ${w} = ${String(tallest)} cm.\nSmaller sheet = ${sheet} cm.\n${fitsSheet ? `${String(tallest)} ≤ ${sheet}, so the water graph fits; ${person.name} can use the smaller sheet.` : `${String(tallest)} > ${sheet}, so the tallest bar would not fit; ${person.name} should use the ${waterAxis} cm axis or choose a larger step.`}\nAward scores for the height of the tallest bar, the comparison with ${sheet} cm and a clear decision.`),
+            prompt: `Should ${person.name} draw the water graph on the smaller sheet with the same scale? Give a reason based on your calculations.` },
         ] };
     }
     case 'GRAPH-D': {
@@ -636,12 +691,18 @@ function extendedAlt(build: Build): ExtendedItem {
       const stages = tripStages(build, trip, ['rest', 'move', 'rest', 'move'], [{ ask: 'average-speed', stage: 0 }]);
       const travel = (ask: Travel['ask']): Travel => ({ skill: 'travel-graph', stages, ask, stage: 0 });
       const [wait, go, stop, last] = stages as [Stage, Stage, Stage, Stage];
-      return { title: `Delivering milk from ${place}`, facts: stages.flatMap((s) => [s.minutes, s.km]).filter((value) => value > 0),
-        situation: `${person.name} delivers milk by bicycle from a dairy in ${place}. ${he(person)} waits ${wait.minutes} minutes while the milk cans are filled. ${he(person)} cycles ${go.km} km in ${go.minutes} minutes to a shop and stays there for ${stop.minutes} minutes. Then ${person.he} cycles ${last.km} km in ${last.minutes} minutes to a school.`,
+      const total = wait.minutes + go.minutes + stop.minutes + last.minutes;
+      const shift = build.rng.int(2, 4) * 5; const rounded = 5 * Math.round(total / 5);
+      const limit = build.rng.chance(0.5) && rounded - shift >= 20 ? rounded - shift : rounded + shift;
+      const inTime = total <= limit;
+      return { title: `Delivering milk from ${place}`, facts: [...stages.flatMap((s) => [s.minutes, s.km]).filter((value) => value > 0), limit],
+        situation: `${person.name} delivers milk by bicycle from a dairy in ${place}. ${he(person)} waits ${wait.minutes} minutes while the milk cans are filled. ${he(person)} cycles ${go.km} km in ${go.minutes} minutes to a shop and stays there for ${stop.minutes} minutes. Then ${person.he} cycles ${last.km} km in ${last.minutes} minutes to a school. The school wants the milk to arrive within ${limit} minutes of the time ${person.name} reaches the dairy. ${person.name} wants to know whether ${person.he} can keep this promise without changing ${person.his} plan.`,
         parts: [
           { body: task(travel('total-distance')), prompt: 'How far does the cyclist travel altogether, in km?' },
           { body: task(travel('rest-time')), prompt: 'For how many minutes altogether is the cyclist not moving?' },
           { body: task(travel('average-speed')), prompt: 'Find the average speed for the whole trip, including the waiting time, in km/h.' },
+          { body: open(`Total time = ${wait.minutes} + ${go.minutes} + ${stop.minutes} + ${last.minutes} = ${total} minutes.\nTime allowed = ${limit} minutes.\n${inTime ? `${total} ≤ ${limit}, so the milk arrives in time, with ${limit - total} minutes to spare; ${person.name} can keep the plan.` : `${total} > ${limit}, so the milk arrives ${total - limit} minutes late. ${total - limit <= stop.minutes ? `${person.name} should cut the stop at the shop by at least ${total - limit} minutes.` : `Even with no stop at the shop, the milk would be ${total - limit - stop.minutes} minutes late, so ${person.name} should ask the school for more time.`}`}\nAward scores for the total time, the comparison with ${limit} minutes and clear advice.`),
+            prompt: `Advise ${person.name} whether the milk will reach the school in time. Support your advice with calculations.` },
         ] };
     }
     case 'ALG2-A': {
@@ -653,11 +714,12 @@ function extendedAlt(build: Build): ExtendedItem {
       const [first, second] = [build.cast.person(), build.cast.person()];
       const wrong = claims.findIndex(([x, y]) => x !== b || y !== c);
       return { title: `A mathematics club in ${place}`, facts: [p, q, ...claims.flat()].map(Math.abs).filter((value) => value > 1),
-        situation: `At a mathematics club in ${place}, ${person.name} asks members to expand (x − ${p})(x + ${q}). ${first.name} gets ${quadText(...(claims[0] ?? [0, 0]))} and ${second.name} gets ${quadText(...(claims[1] ?? [0, 0]))}.`,
+        situation: `At a mathematics club in ${place}, ${person.name} asks members to expand (x − ${p})(x + ${q}). ${first.name} gets ${quadText(...(claims[0] ?? [0, 0]))} and ${second.name} gets ${quadText(...(claims[1] ?? [0, 0]))}. ${person.name} will ask the member with the correct answer to explain it on the board, and must decide which member to choose.`,
         parts: [
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[0] }), prompt: `Is ${first.name}'s answer equivalent to (x − ${p})(x + ${q})? Show your working.` },
           { body: task({ skill: 'quadratic', operation: 'equivalent', roots, claim: claims[1] }), prompt: `Is ${second.name}'s answer equivalent to (x − ${p})(x + ${q})? Show your working.` },
-          { body: open(`(x − ${p})(x + ${q}) = x^2 + ${q}x − ${p}x − ${p * q} = ${quadText(b, c)}. ${[first, second][wrong]?.name ?? 'One member'} wrote ${quadText(...(claims[wrong] ?? [0, 0]))}. ${slip(claims[wrong] ?? [0, 0], b, c)}\nAward scores for the correct expansion and naming the mistake.`), prompt: 'Explain the mistake in the answer that is not equivalent.' },
+          { body: open(`(x − ${p})(x + ${q}) = x^2 + ${q}x − ${p}x − ${p * q} = ${quadText(b, c)}. ${[first, second][wrong]?.name ?? 'One member'} wrote ${quadText(...(claims[wrong] ?? [0, 0]))}. ${slip(claims[wrong] ?? [0, 0], b, c)}\n${person.name} should choose ${[first, second][1 - wrong]?.name ?? 'the other member'}, whose answer is equivalent.\nAward scores for the correct expansion, naming the mistake and a clear choice.`),
+            prompt: `Which member should ${person.name} choose to explain the answer on the board? Justify your answer and state the mistake in the other answer.` },
         ] };
     }
     case 'ALG2-C': {
@@ -666,7 +728,7 @@ function extendedAlt(build: Build): ExtendedItem {
       const square = coefficients(squareRoots); const near = coefficients(nearRoots);
       const x = build.rng.int(k + 10, k + 30);
       return { title: `Pieces of cloth in ${place}`, facts: [...square, ...near].map(Math.abs),
-        situation: `${person.name}, a tailor in ${place}, cuts two pieces of kitenge for table covers. Piece P has an area of ${quadText(...square)} square centimetres and piece Q has an area of ${quadText(...near)} square centimetres. A customer wants a square table cover.`,
+        situation: `${person.name}, a tailor in ${place}, cuts two pieces of kitenge for table covers. Piece P has an area of ${quadText(...square)} square centimetres and piece Q has an area of ${quadText(...near)} square centimetres. A customer wants a square table cover, and ${person.name} must decide which piece to give the customer.`,
         parts: [
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: squareRoots }), prompt: `Is ${quadText(...square)} a perfect square? If it is, write it in the form (x + a)^2.` },
           { body: task({ skill: 'quadratic', operation: 'perfect-square', roots: nearRoots }), prompt: `Is ${quadText(...near)} a perfect square? Give a reason.` },

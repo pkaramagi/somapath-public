@@ -168,6 +168,14 @@ function hypotenuseTask(build: Build): Surd {
   return checked((): Surd => ({ skill: 'surd', operation: 'hypotenuse', values: [build.rng.int(low, high), build.rng.int(low, high)].sort((x, y) => x - y) as [number, number] }));
 }
 
+/** A whole number of metres clearly longer or shorter than `length`, never within rounding of it. */
+function wholeNear(build: Build, length: number): number {
+  const clear = (value: number) => value >= 2 && Math.abs(value - length) >= Math.max(0.3, 0.04 * length);
+  const below = [Math.floor(length), Math.floor(length) - 1].find(clear);
+  const above = [Math.ceil(length), Math.ceil(length) + 1].find(clear) ?? Math.ceil(length) + 1;
+  return below === undefined ? above : build.rng.pick([below, above]);
+}
+
 /* ---------- INEQ-A inequality words ---------- */
 
 const WORDS: readonly { make: (b: Build) => Omit<Words, 'skill'>; story: Story<Words> }[] = [
@@ -307,41 +315,52 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const fees = checked((): Estimate => ({ skill: 'estimate', operation: 'multiply', values: [String(rough(build, 42, 68)), String(rough(build, 14_200, 28_700))] }));
         const time = checked((): Estimate => ({ skill: 'estimate', operation: 'divide', values: [String(rough(build, 212, 389)), decimal(build, 43, 58, 1)] }));
         const [learners, fee] = fees.values.map(Number) as [number, number]; const [km, speed] = time.values;
-        const hire = Math.round((learners * fee * rng.int(85, 115)) / 100 / 10_000) * 10_000;
-        return { title: `A school trip from ${place}`, facts: [learners, fee, Number(km), Number(speed)],
-          situation: `${person.name}, the bursar of a secondary school in ${place}, is planning a trip for the Senior 2 class. ${learners} learners will each pay ${fmt(fee)} shillings. The hired bus will travel ${km} km to a national park at an average speed of ${speed} km/h.`,
+        const exact = learners * fee;
+        const hire = Math.round((exact * (100 + rng.pick([-1, 1]) * rng.int(8, 18))) / 100 / 10_000) * 10_000;
+        const enough = exact >= hire; const estimate = Number(answerOf(fees));
+        return { title: `A school trip from ${place}`, facts: [learners, fee, Number(km), Number(speed), hire],
+          situation: `${person.name}, the bursar of a secondary school in ${place}, is planning a trip for the Senior 2 class. ${learners} learners will each pay ${fmt(fee)} shillings. The hired bus will travel ${km} km to a national park at an average speed of ${speed} km/h. The bus hire costs ${fmt(hire)} shillings. ${person.name} wants to know whether the fees will cover the bus hire.`,
           parts: [
             { body: task(fees), prompt: 'Estimate the total amount of money the learners will pay. Show your rounded numbers.' },
             { body: task(time), prompt: 'Estimate the time, in hours, that the bus takes to reach the park.' },
-            { body: open(`Estimate of the fees: ${fmt(Number(answerOf(fees)))} shillings. Exact total: ${learners} × ${fmt(fee)} = ${fmt(learners * fee)} shillings.\nThe bus hire is ${fmt(hire)} shillings, so the exact fees are ${learners * fee >= hire ? 'enough' : 'not enough'}. The estimate ${Number(answerOf(fees)) >= hire === learners * fee >= hire ? 'leads to the same decision' : 'leads to a different decision, because rounding changed the total a lot'}.\nAward scores for comparing the estimate with ${fmt(hire)}, checking with the exact total, and a clear decision.`), prompt: `The bus hire costs ${fmt(hire)} shillings. Will the fees cover it? Use your estimate, then check with the exact total.` },
+            { body: open(`Estimate of the fees: ${fmt(estimate)} shillings. Exact total: ${learners} × ${fmt(fee)} = ${fmt(exact)} shillings.\n${enough ? `${fmt(exact)} ≥ ${fmt(hire)}, so the fees cover the bus hire; ${fmt(exact - hire)} shillings will be left.` : `${fmt(exact)} < ${fmt(hire)}, so the fees do not cover the bus hire; ${person.name} needs ${fmt(hire - exact)} shillings more, or should raise the fee.`}\nThe estimate ${estimate >= hire === enough ? 'leads to the same decision' : 'leads to a different decision, so the exact total must be used'}.\nAward scores for comparing the estimate with ${fmt(hire)}, checking with the exact total, and clear advice.`), prompt: `Advise ${person.name} whether the fees will cover the bus hire. Use your estimate, then check with the exact total.` },
           ] };
       }
       const cost = checked((): Estimate => ({ skill: 'estimate', operation: 'multiply', values: [String(rough(build, 3_120, 8_870)), String(rough(build, 380, 460))] }));
       const trips = checked((): Estimate => ({ skill: 'estimate', operation: 'divide', values: [cost.values[0], String(rough(build, 1_840, 2_460))] }));
       const cement = checked((): Estimate => ({ skill: 'estimate', operation: 'multiply', values: [String(rough(build, 23, 68)), String(rough(build, 31_200, 38_900))] }));
       const [bricks, price] = cost.values.map(Number) as [number, number]; const load = Number(trips.values[1]); const [bags, bagPrice] = cement.values.map(Number) as [number, number];
-      return { title: `Building a classroom in ${place}`, facts: [bricks, price, load, bags, bagPrice],
-        situation: `A parents' committee in ${place} is building a new classroom. ${person.name}, the chairperson, needs ${fmt(bricks)} bricks at ${price} shillings each. A lorry can carry ${fmt(load)} bricks on one trip. The builder also asks for ${bags} bags of cement at ${fmt(bagPrice)} shillings a bag.`,
+      const exact = bricks * price + bags * bagPrice; const estimate = Number(answerOf(cost)) + Number(answerOf(cement));
+      const budget = Math.round((exact * (100 + rng.pick([-1, 1]) * rng.int(8, 18))) / 100 / 50_000) * 50_000;
+      const enough = budget >= exact;
+      return { title: `Building a classroom in ${place}`, facts: [bricks, price, load, bags, bagPrice, budget],
+        situation: `A parents' committee in ${place} is building a new classroom. ${person.name}, the chairperson, needs ${fmt(bricks)} bricks at ${price} shillings each. A lorry can carry ${fmt(load)} bricks on one trip. The builder also asks for ${bags} bags of cement at ${fmt(bagPrice)} shillings a bag. The committee has raised ${fmt(budget)} shillings for the bricks and the cement. ${person.name} must decide whether this money is enough.`,
         parts: [
           { body: task(cost), prompt: 'Estimate the cost of the bricks.' },
           { body: task(trips), prompt: 'Estimate the number of lorry trips needed to bring the bricks.' },
           { body: task(cement), prompt: 'Estimate the cost of the cement.' },
-          { body: open(`Exact number of trips: ${fmt(bricks)} ÷ ${fmt(load)} = ${(bricks / load).toFixed(2)}, so ${Math.ceil(bricks / load)} trips are needed, because a part load still needs a full trip. The estimate was ${answerOf(trips)}.\nAward scores for the exact division, rounding up to whole trips, and a comment on whether the estimate was good enough to plan with.`), prompt: 'How many trips are really needed? Explain why the answer must be a whole number.' },
+          { body: open(`Estimated cost: ${fmt(Number(answerOf(cost)))} + ${fmt(Number(answerOf(cement)))} = ${fmt(estimate)} shillings.\nExact cost: ${fmt(bricks)} × ${price} + ${bags} × ${fmt(bagPrice)} = ${fmt(bricks * price)} + ${fmt(bags * bagPrice)} = ${fmt(exact)} shillings.\n${enough ? `${fmt(budget)} ≥ ${fmt(exact)}, so the money is enough; ${fmt(budget - exact)} shillings will be left.` : `${fmt(budget)} < ${fmt(exact)}, so the money is not enough; the committee should raise ${fmt(exact - budget)} shillings more.`}\nThe estimate ${estimate <= budget === enough ? 'leads to the same decision' : 'leads to a different decision, so the exact cost must be used'}.\nAward scores for the total estimate, the exact total, the comparison with ${fmt(budget)} and clear advice.`), prompt: `Advise ${person.name} whether ${fmt(budget)} shillings is enough for the bricks and the cement. Support your advice with exact calculations.` },
         ] };
     }
     case 'IND-C': {
       if (!alt) {
-        const total = String(rough(build, 41_000, 98_000)); const average = decimal(build, 18, 46, 4);
+        const total = String(rough(build, 41_000, 94_400)); const average = decimal(build, 18, 46, 4);
         const a = checked((): Rounding => ({ skill: 'rounding', mode: 'significant-figures', value: total, places: 3 }));
         const b = checked((): Rounding => ({ skill: 'rounding', mode: 'decimal-places', value: average, places: 2 }));
         const c = checked((): Rounding => ({ skill: 'rounding', mode: 'significant-figures', value: average, places: 2 }));
-        return { title: `A coffee cooperative report, ${place}`, facts: [Number(total), Number(average)],
-          situation: `${person.name}, the secretary of a coffee cooperative in ${place}, prepares the report for the season. The members delivered ${fmt(Number(total))} kg of dried coffee. On average, each member delivered ${average} kg in a week.`,
+        const one = checked((): Rounding => ({ skill: 'rounding', mode: 'significant-figures', value: total, places: 1 }));
+        const rounded = Number(answerOf(one)); const mass = Number(total);
+        let target = 0;
+        do target = Math.round((mass * (100 + rng.pick([-1, 1]) * rng.int(5, 12))) / 100 / 1_000) * 1_000; while (target === rounded);
+        const claimKept = rounded >= target; const kept = mass >= target;
+        return { title: `A coffee cooperative report, ${place}`, facts: [mass, Number(average), target],
+          situation: `${person.name}, the secretary of a coffee cooperative in ${place}, prepares the report for the season. The members delivered ${fmt(mass)} kg of dried coffee. On average, each member delivered ${average} kg in a week. The cooperative promised a buyer at least ${fmt(target)} kg this season. ${person.name} wants to know whether the promise was kept.`,
           parts: [
             { body: task(a), prompt: 'Write the total mass of coffee correct to 3 significant figures.' },
             { body: task(b), prompt: 'Write the average mass correct to 2 decimal places.' },
             { body: task(c), prompt: 'Write the average mass correct to 2 significant figures.' },
-            { body: open(`(b) ${answerOf(b)} kg keeps 2 digits after the decimal point. (c) ${answerOf(c)} kg keeps 2 figures counted from the first non-zero digit, so the decimal part is lost.\nAward scores for naming the difference between decimal places and significant figures, using these answers.`), prompt: 'Explain why your answers to (b) and (c) are different.' },
+            { body: open(`Correct to 1 significant figure, ${fmt(mass)} kg is ${fmt(rounded)} kg, so the chairperson says the promise ${claimKept ? 'was kept' : 'was not kept'}.\nThe actual total is ${fmt(mass)} kg, and ${fmt(mass)} ${kept ? '≥' : '<'} ${fmt(target)}, so the promise ${kept ? 'was kept' : 'was not kept'}.\n${claimKept === kept ? 'The chairperson is correct, but only because the rounded figure falls on the same side of the target.' : `The chairperson is not correct: rounding to 1 significant figure moved the total to the other side of ${fmt(target)} kg.`} The actual total, not a rounded one, should be compared with the promise.\nAward scores for the 1 significant figure value, comparing the actual total with ${fmt(target)} and a clear decision.`),
+              prompt: `The chairperson rounds the total mass to 1 significant figure and says the promise ${claimKept ? 'was kept' : 'was not kept'}. Is that correct? Justify your answer.` },
           ] };
       }
       const rain = decimal(build, 1_120, 1_680, 1); const mean = decimal(build, 21, 27, 4); const wet = decimal(build, 41, 89, 2);
@@ -349,13 +368,16 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
       const b = checked((): Rounding => ({ skill: 'rounding', mode: 'decimal-places', value: mean, places: 1 }));
       const c = checked((): Rounding => ({ skill: 'rounding', mode: 'decimal-places', value: wet, places: 1 }));
       const two = checked((): Rounding => ({ skill: 'rounding', mode: 'significant-figures', value: rain, places: 2 }));
-      return { title: `A weather station near ${place}`, facts: [Number(rain), Number(mean), Number(wet)],
-        situation: `${person.name} looks after a weather station near ${place}. Last year the total rainfall was ${show(rain)} mm and the mean daily temperature was ${mean} °C. On the wettest day, ${wet} mm of rain fell.`,
+      const right = Number(answerOf(two)); const down = Math.floor(Number(rain) / 100) * 100;
+      const wrong = right === down ? down + 100 : down;
+      const correct = rng.chance(0.5); const reported = correct ? right : wrong;
+      return { title: `A weather station near ${place}`, facts: [Number(rain), Number(mean), Number(wet), reported],
+        situation: `${person.name} looks after a weather station near ${place}. Last year the total rainfall was ${show(rain)} mm and the mean daily temperature was ${mean} °C. On the wettest day, ${wet} mm of rain fell. A newspaper reports the total rainfall as ${fmt(reported)} mm, correct to 2 significant figures. ${person.name} must decide whether to ask the newspaper to correct the figure.`,
         parts: [
           { body: task(a), prompt: 'Write the total rainfall correct to 3 significant figures.' },
           { body: task(b), prompt: 'Write the mean daily temperature correct to 1 decimal place.' },
           { body: task(c), prompt: 'Write the rainfall on the wettest day correct to 1 decimal place.' },
-          { body: open(`Correct to 2 significant figures, ${show(rain)} mm is ${fmt(Number(answerOf(two)))} mm, so a newspaper figure of ${fmt(Number(answerOf(two)))} mm is correct to 2 significant figures. Correct to 3 significant figures it is ${fmt(Number(answerOf(a)))} mm.\nAward scores for the 2 significant figure value and a clear statement of how many figures the newspaper used.`), prompt: `A newspaper reports the total rainfall as about ${fmt(Number(answerOf(two)))} mm. How many significant figures did it use? Is the figure correct?` },
+          { body: open(`Correct to 2 significant figures, ${show(rain)} mm is ${fmt(right)} mm, because the third figure is ${String(Math.floor(Number(rain))).charAt(2)}.\n${correct ? `The newspaper figure ${fmt(reported)} mm is correct, so ${person.name} need not ask for a correction.` : `The newspaper figure ${fmt(reported)} mm is not correct; ${right > reported ? 'the total should have been rounded up' : 'the total should have been rounded down'}. ${person.name} should ask the newspaper to print ${fmt(right)} mm.`}\nAward scores for the 2 significant figure value, the comparison with ${fmt(reported)} and a clear decision.`), prompt: `Should ${person.name} ask the newspaper to correct its figure? Justify your answer.` },
         ] };
     }
     case 'IND-E': {
@@ -363,24 +385,30 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const power = rng.int(4, build.level === 0 ? 5 : 6);
         const write: IndexForm = { skill: 'index-form', operation: 'write', factors: Array<number>(power).fill(2), base: 2, power: 2 };
         const value: IndexForm = { skill: 'index-form', operation: 'evaluate', factors: [2, 2], base: 2, power };
-        return { title: `Growing bacteria in ${place}`, facts: [2, power],
-          situation: `In a biology lesson at a school in ${place}, ${person.name} studies how bacteria grow. A single bacterium splits into 2 every 20 minutes. After ${power} splits, the number of bacteria is ${product(write.factors)}.`,
+        const count = 2 ** power; const needed = count + rng.pick([-1, 1]) * rng.int(3, 2 ** (power - 2));
+        return { title: `Growing bacteria in ${place}`, facts: [2, power, needed],
+          situation: `In a biology lesson at a school in ${place}, ${person.name} studies how bacteria grow. A single bacterium splits into 2 every 20 minutes. After ${power} splits, the number of bacteria is ${product(write.factors)}. A test needs at least ${needed} bacteria. ${person.name} must decide whether to start the test after ${power} splits.`,
           parts: [
             { body: task(write), prompt: `Write the number of bacteria after ${power} splits in index form.` },
             { body: task(value), prompt: 'Find the number of bacteria after these splits. Name the base and the index.' },
-            { body: open(`After one more split: 2^${power + 1} = 2 × 2^${power} = 2 × ${2 ** power} = ${2 ** (power + 1)} bacteria. The index goes up by 1 and the number doubles.\nAward scores for the new index form, its value, and the link between adding 1 to the index and doubling.`), prompt: 'Write the number of bacteria after one more split in index form and find its value. What happens to the index?' },
+            { body: open(`After ${power} splits: 2^${power} = ${count} bacteria.\n${count >= needed ? `${count} ≥ ${needed}, so there are enough bacteria and ${person.name} can start the test after ${power} splits.` : `${count} < ${needed}, so there are not enough bacteria. After one more split: 2^${power + 1} = 2 × ${count} = ${2 * count} ≥ ${needed}, so ${person.name} should wait for ${power + 1} splits.`}\nAward scores for the value of 2^${power}, the comparison with ${needed} and clear advice${count >= needed ? '' : ' with the number of splits needed'}.`),
+              prompt: `Advise ${person.name} whether to start the test after ${power} splits. If not, state how many splits are needed. Support your advice with calculations.` },
           ] };
       }
       const side = rng.int(3, build.level === 0 ? 5 : 6);
       const cube: IndexForm = { skill: 'index-form', operation: 'write', factors: [side, side, side], base: 2, power: 2 };
       const count: IndexForm = { skill: 'index-form', operation: 'evaluate', factors: [2, 2], base: side, power: 3 };
       const order = checked((): IndexForm => ({ skill: 'index-form', operation: 'write', factors: primeFactors({ ...build, level: build.level === 0 ? 1 : build.level }), base: 2, power: 2 }));
-      return { title: `Packing soap in ${place}`, facts: [side, ...new Set(order.factors)],
-        situation: `A soap factory in ${place} packs bars in cube-shaped cartons. Each carton has ${side} bars along every edge, so it holds ${side} × ${side} × ${side} bars. ${person.name}, the manager, writes the number of cartons in a large order as ${product(order.factors)}.`,
+      const cartons = order.factors.reduce((total, factor) => total * factor, 1);
+      const space = cartons + rng.pick([-1, 1]) * Math.max(2, Math.ceil((cartons * rng.int(6, 15)) / 100));
+      return { title: `Packing soap in ${place}`, facts: [side, ...new Set(order.factors), space],
+        situation: `A soap factory in ${place} packs bars in cube-shaped cartons. Each carton has ${side} bars along every edge, so it holds ${side} × ${side} × ${side} bars. ${person.name}, the manager, writes the number of cartons in a large order as ${product(order.factors)}. The store has space for ${fmt(space)} cartons. ${person.name} must decide whether the large order will fit in the store.`,
         parts: [
           { body: task(cube), prompt: 'Write the number of bars in one carton in index form.' },
           { body: task(count), prompt: 'How many bars are in one carton? Name the base and the index.' },
           { body: task(order), prompt: 'Write the number of cartons in the large order in index form.' },
+          { body: open(`Number of cartons = ${answerOf(order)} = ${product(order.factors)} = ${fmt(cartons)}.\n${space >= cartons ? `${fmt(space)} ≥ ${fmt(cartons)}, so the order fits in the store, with space for ${fmt(space - cartons)} more cartons.` : `${fmt(space)} < ${fmt(cartons)}, so the order does not fit; ${person.name} needs space for ${fmt(cartons - space)} more cartons.`}\nAward scores for the value of the index form, the comparison with ${fmt(space)} and clear advice.`),
+            prompt: `Advise ${person.name} whether the large order will fit in the store. Support your advice with calculations.` },
         ] };
     }
     case 'IND-G': {
@@ -388,48 +416,60 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const side = rng.int(build.level === 0 ? 11 : 12, build.level === 2 ? 35 : 25); const edge = rng.int(2, 4); const price = rng.pick([3_500, 4_000, 4_500, 5_000]);
         const root: PowerRoot = { skill: 'power-root', operation: 'square-root', value: side };
         const cubeRoot: PowerRoot = { skill: 'power-root', operation: 'cube-root', value: edge };
-        return { title: `A farm near ${place}`, facts: [side * side, edge ** 3],
-          situation: `${person.name}, a farmer near ${place}, owns a square plot of land with an area of ${fmt(side * side)} m². ${he(person)} also has a cube-shaped water tank that holds ${edge ** 3} m³ of water.`,
+        const cost = 4 * side * price;
+        const budget = Math.round((cost * (100 + rng.pick([-1, 1]) * rng.int(8, 18))) / 100 / 10_000) * 10_000;
+        return { title: `A farm near ${place}`, facts: [side * side, edge ** 3, price, budget],
+          situation: `${person.name}, a farmer near ${place}, owns a square plot of land with an area of ${fmt(side * side)} m². ${he(person)} also has a cube-shaped water tank that holds ${edge ** 3} m³ of water. Fencing costs ${fmt(price)} shillings per metre. ${person.name} has saved ${fmt(budget)} shillings and wants to know whether this is enough to fence all four sides of the plot.`,
           parts: [
             { body: task(root), prompt: 'Find the length of one side of the plot.' },
             { body: task(cubeRoot), prompt: 'Find the length of one edge of the tank.' },
-            { body: open(`Side = ${side} m, so the perimeter is 4 × ${side} = ${4 * side} m. Cost = ${4 * side} × ${fmt(price)} = ${fmt(4 * side * price)} shillings.\nAward scores for the perimeter, the multiplication and the answer in shillings.`), prompt: `Fencing costs ${fmt(price)} shillings per metre. Find the cost of fencing all four sides of the plot.` },
+            { body: open(`Side = ${side} m, so the perimeter is 4 × ${side} = ${4 * side} m. Cost = ${4 * side} × ${fmt(price)} = ${fmt(cost)} shillings.\n${budget >= cost ? `${fmt(budget)} ≥ ${fmt(cost)}, so the savings are enough; ${fmt(budget - cost)} shillings will be left.` : `${fmt(budget)} < ${fmt(cost)}, so the savings are not enough; ${person.name} needs ${fmt(cost - budget)} shillings more.`}\nAward scores for the perimeter, the cost, the comparison with ${fmt(budget)} and clear advice.`),
+              prompt: `Advise ${person.name} whether ${person.his} savings are enough to fence all four sides of the plot. Support your advice with calculations.` },
           ] };
       }
       const rows = rng.int(build.level === 0 ? 8 : 12, build.level === 2 ? 30 : 20); const stack = rng.int(3, build.level === 0 ? 5 : 8); const garden = rng.int(6, build.level === 0 ? 12 : 20);
       const tiles: PowerRoot = { skill: 'power-root', operation: 'square', value: rows };
       const cartons: PowerRoot = { skill: 'power-root', operation: 'cube', value: stack };
       const bed: PowerRoot = { skill: 'power-root', operation: 'square-root', value: garden };
-      return { title: `Getting a new school block ready in ${place}`, facts: [rows, stack, garden * garden],
-        situation: `${person.name} is preparing a new school block in ${place}. The floor of the hall is covered with ${rows} rows of ${rows} square tiles. In the store, cartons of exercise books are stacked in a cube, ${stack} cartons along each edge. Outside, a square flower garden has an area of ${garden * garden} m².`,
+      const around = 4 * garden; const wire = around + rng.pick([-1, 1]) * rng.int(4, 8);
+      return { title: `Getting a new school block ready in ${place}`, facts: [rows, stack, garden * garden, wire],
+        situation: `${person.name} is preparing a new school block in ${place}. The floor of the hall is covered with ${rows} rows of ${rows} square tiles. In the store, cartons of exercise books are stacked in a cube, ${stack} cartons along each edge. Outside, a square flower garden has an area of ${garden * garden} m². ${person.name} has a roll of ${wire} m of wire to put once around the flower garden and is not sure whether it is long enough.`,
         parts: [
           { body: task(tiles), prompt: 'How many tiles cover the floor of the hall?' },
           { body: task(cartons), prompt: 'How many cartons are in the stack?' },
           { body: task(bed), prompt: 'Find the length of one side of the flower garden.' },
+          { body: open(`Side = √${garden * garden} = ${garden} m, so the distance around the garden is 4 × ${garden} = ${around} m.\n${wire >= around ? `${wire} ≥ ${around}, so the wire is long enough; ${wire - around} m will be left.` : `${wire} < ${around}, so the wire is not long enough; ${person.name} should buy at least ${around - wire} m more.`}\nAward scores for the distance around the garden, the comparison with ${wire} m and clear advice.`),
+            prompt: `Advise ${person.name} whether the roll of wire is long enough to go once around the flower garden. Support your advice with calculations.` },
         ] };
     }
     case 'SURD-A': {
       const pair = (): Surd => hypotenuseTask(build);
       if (!alt) {
-        const first = pair(); let second = pair(); while (second.values.join() === first.values.join()) second = pair();
+        let first = pair(); let second = pair(); while (second.values.join() === first.values.join()) second = pair();
+        const square = (value: Surd) => value.values[0] ** 2 + value.values[1] ** 2;
+        if (square(first) > square(second)) [first, second] = [second, first];
         const [a1, h1] = first.values; const [a2, h2] = second.values; const length = Math.sqrt(a2 * a2 + h2 * h2);
-        const shop = Math.ceil(length);
-        return { title: `Ladders for a painter in ${place}`, facts: [a1, h1, a2, h2],
-          situation: `${person.name}, a painter in ${place}, uses ladders that lean against walls standing upright on flat ground. For the first job, the foot of a short ladder is ${a1} m from the wall and its top reaches ${h1} m up the wall. For the second job, the foot of a long ladder is ${a2} m from the wall and its top reaches ${h2} m up the wall.`,
+        const owned = wholeNear(build, length);
+        return { title: `Ladders for a painter in ${place}`, facts: [a1, h1, a2, h2, owned],
+          situation: `${person.name}, a painter in ${place}, uses ladders that lean against walls standing upright on flat ground. For the first job, the foot of a short ladder is ${a1} m from the wall and its top reaches ${h1} m up the wall. For the second job, the foot of a long ladder is ${a2} m from the wall and its top reaches ${h2} m up the wall. ${person.name} owns a ladder that is ${owned} m long and must decide whether to buy a longer one for the second job.`,
           parts: [
             { body: task(first), prompt: 'Find the exact length of the short ladder in simplest surd form.' },
             { body: task(second), prompt: 'Find the exact length of the long ladder in simplest surd form.' },
-            { body: open(`Long ladder = ${answerOf(second)} m ≈ ${length.toFixed(2)} m. A ${shop} m ladder is longer than ${length.toFixed(2)} m, so it is long enough; a ${shop - 1} m ladder would be too short.\nAward scores for a decimal value of the surd, the comparison and a clear conclusion.`), prompt: `A shop in ${place} sells ladders in whole metres. What is the shortest ladder ${person.name} can buy for the second job? Explain.` },
+            { body: open(`Long ladder needed = ${answerOf(second)} m ≈ ${length.toFixed(2)} m.\n${owned >= length ? `${owned} > ${length.toFixed(2)}, so the ${owned} m ladder is long enough and ${person.name} need not buy a longer one.` : `${owned} < ${length.toFixed(2)}, so the ${owned} m ladder is too short; ${person.name} should buy a ladder of at least ${Math.ceil(length)} m.`}\nAward scores for a decimal value of the surd, the comparison with ${owned} m and a clear decision.`),
+              prompt: `Should ${person.name} buy a longer ladder for the second job? Justify your answer.` },
           ] };
       }
       const garden = pair(); let walk = pair(); while (walk.values.join() === garden.values.join()) walk = pair();
       const [w, l] = garden.values; const [east, north] = walk.values;
-      return { title: `Paths and short cuts in ${place}`, facts: [w, l, east, north],
-        situation: `${person.name} is a teacher at a school in ${place}. The school garden is a rectangle ${w} m wide and ${l} m long, and a straight path will run from one corner to the opposite corner. On Saturdays, ${person.name} walks ${east} km east from the school and then ${north} km north to visit a farm.`,
+      const path = Math.sqrt(w * w + l * l); const slabs = wholeNear(build, path);
+      return { title: `Paths and short cuts in ${place}`, facts: [w, l, east, north, slabs],
+        situation: `${person.name} is a teacher at a school in ${place}. The school garden is a rectangle ${w} m wide and ${l} m long, and a straight path will run from one corner to the opposite corner. The school has enough paving slabs for a path ${slabs} m long, and ${person.name} must decide whether to buy more slabs. On Saturdays, ${person.name} walks ${east} km east from the school and then ${north} km north to visit a farm.`,
         parts: [
           { body: task(garden), prompt: 'Find the exact length of the garden path in simplest surd form.' },
           { body: task(walk), prompt: 'Find the exact straight-line distance from the school to the farm in simplest surd form.' },
           { body: open(`Walking: ${east} + ${north} = ${east + north} km. Straight line: ${answerOf(walk)} ≈ ${Math.sqrt(east * east + north * north).toFixed(2)} km. Saving ≈ ${(east + north - Math.sqrt(east * east + north * north)).toFixed(2)} km.\nAward scores for the decimal value of the surd, the subtraction and the units.`), prompt: 'A new straight road is built from the school to the farm. About how many kilometres shorter is it than the walk east and then north? Give your answer to 2 decimal places.' },
+          { body: open(`Garden path = ${answerOf(garden)} m ≈ ${path.toFixed(2)} m.\n${slabs >= path ? `${slabs} > ${path.toFixed(2)}, so the slabs are enough and ${person.name} need not buy more.` : `${slabs} < ${path.toFixed(2)}, so the slabs are not enough; ${person.name} should buy slabs for at least ${(path - slabs).toFixed(2)} m more.`}\nAward scores for a decimal value of the surd, the comparison with ${slabs} m and a clear decision.`),
+            prompt: `Should ${person.name} buy more paving slabs for the garden path? Justify your answer.` },
         ] };
     }
     case 'INEQ-A': {
@@ -441,13 +481,14 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
           { skill: 'inequality-words', phrase: 'at-most', value: bag, quantity: 'the mass of free luggage in kg' },
         ];
         const child = age + rng.int(-2, 1); const luggage = bag + rng.int(-4, 4);
-        return { title: `Rules for a boat near ${place}`, facts: [seats, age, bag],
-          situation: `A boat carries people across a lake near ${place}. ${person.name}, the captain, has three rules. The boat carries at most ${seats} passengers. Children less than ${age} years old pay half fare. Each passenger may carry at most ${bag} kg of luggage free.`,
+        return { title: `Rules for a boat near ${place}`, facts: [seats, age, bag, child, luggage],
+          situation: `A boat carries people across a lake near ${place}. ${person.name}, the captain, has three rules. The boat carries at most ${seats} passengers. Children less than ${age} years old pay half fare. Each passenger may carry at most ${bag} kg of luggage free. One morning a child aged ${child} years arrives with ${luggage} kg of luggage. ${person.name} must decide what the child should pay.`,
           parts: [
             { body: task(parts[0]!), prompt: 'Let x be the number of passengers on one trip. Write an inequality for x.' },
             { body: task(parts[1]!), prompt: 'Let x be the age in years of a child who pays half fare. Write an inequality for x.' },
             { body: task(parts[2]!), prompt: 'Let x be the mass in kg of the luggage a passenger may carry free. Write an inequality for x.' },
-            { body: open(`Age ${child}: ${child} < ${age} is ${child < age ? 'true, so the child pays half fare' : 'false, so the child pays full fare'}. Luggage ${luggage} kg: ${luggage} ≤ ${bag} is ${luggage <= bag ? 'true, so it is carried free' : 'false, so the child pays for the luggage'}.\nAward scores for testing each value in the right inequality and a clear conclusion for both.`), prompt: `A child aged ${child} years carries ${luggage} kg of luggage. Does the child pay half fare? Is the luggage free? Explain using your inequalities.` },
+            { body: open(`Age ${child}: ${child} < ${age} is ${child < age ? 'true, so the child should pay half fare' : 'false, so the child should pay full fare'}.\nLuggage ${luggage} kg: ${luggage} ≤ ${bag} is ${luggage <= bag ? 'true, so the luggage should be carried free' : 'false, so the child should pay for the luggage'}.\nAward scores for testing each value in the right inequality and a clear decision for both.`),
+              prompt: 'Should the captain charge this child half fare, and should the luggage be carried free? Justify your answers using your inequalities.' },
           ] };
       }
       const young = rng.int(12, 14); const old = young + rng.int(3, 5); const squad = rng.pick([18, 20, 22, 25]);
@@ -456,37 +497,47 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         { skill: 'inequality-words', phrase: 'less-than', value: old, quantity: 'the age of a player' },
         { skill: 'inequality-words', phrase: 'at-most', value: squad, quantity: 'the number of players in a squad' },
       ];
-      return { title: `A youth football tournament in ${place}`, facts: [young, old, squad],
-        situation: `${person.name} organises a youth football tournament in ${place}. Every player must be at least ${young} years old and less than ${old} years old. Each team may bring at most ${squad} players.`,
+      const player = build.cast.person(); const test = rng.pick([young - 1, young, old - 1, old]);
+      const allowed = test >= young && test < old;
+      return { title: `A youth football tournament in ${place}`, facts: [young, old, squad, test],
+        situation: `${person.name} organises a youth football tournament in ${place}. Every player must be at least ${young} years old and less than ${old} years old. Each team may bring at most ${squad} players. ${player.name}, who is ${test} years old, wants to play for a team. ${person.name} must decide whether ${player.name} may take part.`,
         parts: [
           { body: task(parts[0]!), prompt: 'Let x be the age of a player in years. Write an inequality for the lowest age allowed.' },
           { body: task(parts[1]!), prompt: 'Let x be the age of a player in years. Write an inequality for the age limit at the top.' },
           { body: task(parts[2]!), prompt: 'Let x be the number of players a team brings. Write an inequality for x.' },
-          { body: open(`Both conditions together: ${young} ≤ x < ${old}. A player aged ${old} is not allowed, because ${old} < ${old} is false; a player aged ${young} is allowed.\nAward scores for the combined inequality with the correct signs at each end and the check of ages ${young} and ${old}.`), prompt: `Write one combined inequality for the age of a player. Can a player aged ${old} take part? Explain.` },
+          { body: open(`Both conditions together: ${young} ≤ x < ${old}.\nAge ${test}: ${young} ≤ ${test} is ${test >= young ? 'true' : 'false'} and ${test} < ${old} is ${test < old ? 'true' : 'false'}.\n${allowed ? `Both are true, so ${person.name} should let ${player.name} play.` : `One condition is false, so ${person.name} should not let ${player.name} play.`}\nAward scores for the combined inequality with the correct signs at each end, the check of age ${test} and a clear decision.`),
+            prompt: `Write one combined inequality for the age of a player. Should ${person.name} let ${player.name} take part? Justify your answer.` },
         ] };
     }
     case 'INEQ-B': {
       if (!alt) {
         const fridge = numberLineTask(build, () => ({ lower: end(rng.int(2, 3), true), upper: end(rng.int(7, 8), true) }));
         const freezer = numberLineTask(build, () => ({ lower: null, upper: end(rng.int(-6, -2), rng.chance(0.5)) }));
-        const reading = (fridge.upper?.value ?? 8) + rng.int(1, 2);
-        return { title: `Keeping vaccines safe in ${place}`, facts: [],
-          situation: `${person.name} is a nurse at a health centre in ${place}. Vaccines are kept in a fridge, and ice packs for outreach visits are kept in a freezer. The number lines below show the temperatures, in °C, allowed in each.`,
+        const low = fridge.lower?.value ?? 2; const high = fridge.upper?.value ?? 8;
+        const reading = rng.pick([rng.int(low, high), high + rng.int(1, 2), low - rng.int(1, 2)]);
+        const safe = reading >= low && reading <= high;
+        return { title: `Keeping vaccines safe in ${place}`, facts: [reading],
+          situation: `${person.name} is a nurse at a health centre in ${place}. Vaccines are kept in a fridge, and ice packs for outreach visits are kept in a freezer. The number lines below show the temperatures, in °C, allowed in each. One morning the fridge thermometer shows ${reading} °C. ${person.name} must decide whether the vaccines in the fridge are safe to use that day.`,
           parts: [
             { body: task(fridge), prompt: 'The first number line shows the safe temperatures for the fridge. Let x be the temperature in °C. Write the inequality shown.' },
             { body: task(freezer), prompt: 'The second number line shows the temperatures allowed in the freezer. Let x be the temperature in °C. Write the inequality shown.' },
-            { body: open(`The fridge range is ${answerOf(fridge).replace(/-/g, '−')}. ${reading} °C is above ${fridge.upper?.value ?? 8} °C, so it is outside the range and the vaccines are not safe. The nurse should report it and move the vaccines to a working fridge.\nAward scores for testing ${reading} in the inequality, the conclusion and a sensible action.`), prompt: `One morning the fridge thermometer shows ${reading} °C. Is this temperature safe? Explain what the nurse should do.` },
+            { body: open(`The fridge range is ${answerOf(fridge).replace(/-/g, '−')}.\n${safe ? `${low} ≤ ${reading} ≤ ${high} is true, so ${reading} °C is inside the range. The vaccines are safe and ${person.name} should use them.` : `${low} ≤ ${reading} ≤ ${high} is false, because ${reading} °C is ${reading > high ? `above ${high}` : `below ${low}`} °C. The vaccines may not be safe, so ${person.name} should not use them, should report the fault and move the vaccines to a working fridge.`}\nAward scores for testing ${reading} in the inequality, the conclusion and a sensible decision.`),
+              prompt: `Should ${person.name} use the vaccines in the fridge that day? Justify your answer.` },
           ] };
       }
       const revise = numberLineTask(build, () => ({ lower: end(rng.int(1, 2), false), upper: end(rng.int(3, 5), true) }));
       const sleep = numberLineTask(build, () => ({ lower: end(rng.int(7, 8), true), upper: end(rng.int(9, 10), true) }));
-      const planRevise = (revise.upper?.value ?? 4) + 1; const planSleep = (sleep.lower?.value ?? 7) - 1;
-      return { title: `A revision timetable in ${place}`, facts: [],
-        situation: `Before the end-of-year examinations, ${person.name}, a Senior 2 learner in ${place}, writes a daily timetable with ${person.his} class teacher. The number lines below show the hours ${person.he} should spend revising and sleeping each day.`,
+      const rLow = revise.lower?.value ?? 1; const rHigh = revise.upper?.value ?? 4; const sLow = sleep.lower?.value ?? 7; const sHigh = sleep.upper?.value ?? 9;
+      const planRevise = rng.chance(0.5) ? rng.int(rLow + 1, rHigh) : rng.pick([rLow, rHigh + 1]);
+      const planSleep = rng.chance(0.5) ? rng.int(sLow, sHigh) : rng.pick([sLow - 1, sHigh + 1]);
+      const reviseOk = planRevise > rLow && planRevise <= rHigh; const sleepOk = planSleep >= sLow && planSleep <= sHigh;
+      return { title: `A revision timetable in ${place}`, facts: [planRevise, planSleep],
+        situation: `Before the end-of-year examinations, ${person.name}, a Senior 2 learner in ${place}, writes a daily timetable with ${person.his} class teacher. The number lines below show the hours ${person.he} should spend revising and sleeping each day. ${person.name} plans to revise for ${planRevise} hours and sleep for ${planSleep} hours each day, but ${person.he} is not sure whether this plan keeps to the timetable.`,
         parts: [
           { body: task(revise), prompt: 'The first number line shows the hours of revision. Let x be the number of hours. Write the inequality shown.' },
           { body: task(sleep), prompt: 'The second number line shows the hours of sleep. Let x be the number of hours. Write the inequality shown.' },
-          { body: open(`Revision: ${planRevise} hours is more than the top value ${revise.upper?.value ?? 4}, so it is outside the range. Sleep: ${planSleep} hours is below ${sleep.lower?.value ?? 7}, so it is outside the range. The plan follows neither rule.\nAward scores for testing each value against the right inequality and a clear conclusion.`), prompt: `${person.name} plans to revise for ${planRevise} hours and sleep for ${planSleep} hours. Does this plan follow both number lines? Explain.` },
+          { body: open(`Revision: ${rLow} < ${planRevise} ≤ ${rHigh} is ${reviseOk ? 'true, so the revision time is inside the range' : 'false, so the revision time is outside the range'}.\nSleep: ${sLow} ≤ ${planSleep} ≤ ${sHigh} is ${sleepOk ? 'true, so the sleep time is inside the range' : 'false, so the sleep time is outside the range'}.\n${reviseOk && sleepOk ? `Both values fit, so ${person.name} should keep the plan.` : `${person.name} should change the plan: ${[reviseOk ? '' : `revise for more than ${rLow} and at most ${rHigh} hours`, sleepOk ? '' : `sleep for ${sLow} to ${sHigh} hours`].filter(Boolean).join(' and ')}.`}\nAward scores for testing each value against the right inequality and a clear decision.`),
+            prompt: `Should ${person.name} keep this plan? Justify your answer.` },
         ] };
     }
     case 'INEQ-D': {
@@ -498,21 +549,23 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const points = [graze.point, second.point, fence.point];
         const facts = [...new Set(points.flat().map(Math.abs))];
         const label = (value: Region) => (value === graze ? 'A' : value === second ? 'B' : 'C');
-        const both = (x: number, y: number) => {
-          const ok = (t: Region) => { const left = t.vertical ? x : y; const right = t.vertical ? t.c : t.m * x + t.c; return { '<': left < right, '>': left > right, '≤': left <= right, '≥': left >= right }[t.symbol]; };
-          return ok(graze) && !ok(fence);
-        };
-        const example = [...Array(13).keys()].flatMap((i) => [...Array(13).keys()].map((j) => [i - 6, j - 6] as const)).find(([x, y]) => both(x, y));
+        const ok = (t: Region, [x, y]: readonly number[]) => { const left = t.vertical ? (x ?? 0) : (y ?? 0); const right = t.vertical ? t.c : t.m * (x ?? 0) + t.c; return { '<': left < right, '>': left > right, '≤': left <= right, '≥': left >= right }[t.symbol]; };
+        /* Goats on the grazing land but not sprayed need moving; doors that are neither lit nor guarded need a padlock. */
+        const atRisk = (point: readonly number[]) => (alt ? !ok(graze, point) && !ok(fence, point) : ok(graze, point) && !ok(fence, point));
+        const named = (['A', 'B', 'C'] as const).map((name, i) => ({ name, point: points[i] ?? [0, 0] }));
+        const risky = named.filter(({ point }) => atRisk(point)).map(({ name }) => name);
+        if (!risky.length && rng.chance(0.7)) continue;
         const items = alt
-          ? { title: `Lights and guard dogs at a school in ${place}`, situation: `${person.name}, the night guard at a school in ${place}, studies a grid plan of the compound. The security light lights up the region ${inequality(graze)}; its edge is the line ${line(graze)}. The guard dog can reach the region ${inequality(fence)}. Three classrooms have doors at A${pointText(graze.point)}, B${pointText(second.point)} and C${pointText(fence.point)}.`, a: 'lit by the security light', c: 'within reach of the guard dog', d: 'is lit but cannot be reached by the dog' }
-          : { title: `Grazing goats near ${place}`, situation: `${person.name} keeps goats on a farm near ${place}. On a grid map of the farm, the grazing land is the region ${inequality(graze)}; its boundary is the line ${line(graze)}. The area sprayed against ticks is the region ${inequality(fence)}. Three goats are tied at A${pointText(graze.point)}, B${pointText(second.point)} and C${pointText(fence.point)}.`, a: 'on the grazing land', c: 'in the sprayed area', d: 'is on the grazing land but not in the sprayed area' };
+          ? { title: `Lights and guard dogs at a school in ${place}`, situation: `${person.name}, the night guard at a school in ${place}, studies a grid plan of the compound. The security light lights up the region ${inequality(graze)}; its edge is the line ${line(graze)}. The guard dog can reach the region ${inequality(fence)}. Three classrooms have doors at A${pointText(graze.point)}, B${pointText(second.point)} and C${pointText(fence.point)}. A door that is not lit and cannot be reached by the dog needs an extra padlock. ${person.name} must decide which doors need one.`, a: 'lit by the security light', c: 'within reach of the guard dog', status: (point: readonly number[]) => `${ok(graze, point) ? 'lit' : 'not lit'}, ${ok(fence, point) ? 'within reach of the dog' : 'out of reach of the dog'}`, ask: `Which doors should get an extra padlock? Justify your answer.`, none: 'No door needs an extra padlock.', action: 'should get an extra padlock' }
+          : { title: `Grazing goats near ${place}`, situation: `${person.name} keeps goats on a farm near ${place}. On a grid map of the farm, the grazing land is the region ${inequality(graze)}; its boundary is the line ${line(graze)}. The area sprayed against ticks is the region ${inequality(fence)}. Three goats are tied at A${pointText(graze.point)}, B${pointText(second.point)} and C${pointText(fence.point)}. A goat on the grazing land but outside the sprayed area can catch ticks and must be moved. ${person.name} must decide which goats to move.`, a: 'on the grazing land', c: 'in the sprayed area', status: (point: readonly number[]) => `${ok(graze, point) ? 'on the grazing land' : 'not on the grazing land'}, ${ok(fence, point) ? 'in the sprayed area' : 'not in the sprayed area'}`, ask: `Which goats should ${person.name} move? Justify your answer.`, none: 'No goat needs to be moved.', action: `should be moved` };
         const what = alt ? 'door' : 'goat';
+        const checks = named.map(({ name, point }) => `${name}${pointText(point)}: ${items.status(point)}.`).join('\n');
         return { title: items.title, facts, situation: items.situation,
           parts: [
             { body: task(graze), prompt: `Is ${what} ${label(graze)} ${items.a}? Give a reason.` },
             { body: task(second), prompt: `Is ${what} ${label(second)} ${items.a}? Give a reason.` },
             { body: task(fence), prompt: `Is ${what} ${label(fence)} ${items.c}? Give a reason.` },
-            { body: open(`${example ? `One answer: ${pointText(example)}. Check: it satisfies ${inequality(graze)} and does not satisfy ${inequality(fence)}.` : 'No grid point works; accept a correct explanation.'} Other correct points are possible.\nAward scores for a point, substituting it into both inequalities, and a correct conclusion.`), prompt: `Give a point with whole-number coordinates that ${items.d}. Show your check.` },
+            { body: open(`${checks}\n${risky.length ? `${what === 'door' ? 'Door' : 'Goat'}${risky.length > 1 ? 's' : ''} ${risky.join(', ').replace(/, (?=[^,]*$)/, ' and ')} ${items.action}.` : items.none}\nAward scores for substituting each point into both inequalities and a correct decision.`), prompt: items.ask },
           ] };
       }
     }
@@ -524,20 +577,22 @@ function extendedFor(build: Build, alt: boolean): ExtendedItem {
         const facts = [...new Set([...first.point, ...second.point].map(Math.abs))];
         const [x, y] = first.point;
         const inSecond = (() => { const left = second.vertical ? x : y; const right = second.c; return { '<': left < right, '>': left > right, '≤': left <= right, '≥': left >= right }[second.symbol]; })();
-        const guide = `(a) ${inequality(first)} (b) ${inequality(second)}.\nThe point ${pointText(first.point)} ${inSecond ? 'satisfies' : 'does not satisfy'} ${inequality(second)}, so it ${inSecond ? 'is' : 'is not'} in both regions.\nAward scores for substituting the point into the second inequality and a clear conclusion.`;
+        const guide = (yes: string, no: string) => `(a) ${inequality(first)} (b) ${inequality(second)}.\nThe point ${pointText(first.point)} ${inSecond ? 'satisfies' : 'does not satisfy'} ${inequality(second)}, so it ${inSecond ? 'is' : 'is not'} in both regions.\n${inSecond ? yes : no}\nAward scores for substituting the point into the second inequality and a clear decision.`;
         if (alt) return { title: `Fishing zones on a lake near ${place}`, facts,
-          situation: `${person.name} works for the fisheries office near ${place}. On a grid map of the lake, the zone for small boats is bounded by the line ${line(first)}, drawn as a ${style(first)} line, and boat P at ${pointText(first.point)} is inside it. The zone for nets is bounded by the line ${line(second)}, drawn as a ${style(second)} line, and boat Q at ${pointText(second.point)} is inside it.`,
+          situation: `${person.name} works for the fisheries office near ${place}. On a grid map of the lake, the zone for small boats is bounded by the line ${line(first)}, drawn as a ${style(first)} line, and boat P at ${pointText(first.point)} is inside it. The zone for nets is bounded by the line ${line(second)}, drawn as a ${style(second)} line, and boat Q at ${pointText(second.point)} is inside it. The crew of boat P want to set nets where the boat is now. ${person.name} must decide whether to allow this.`,
           parts: [
             { body: task(first), prompt: 'Write the inequality that describes the zone for small boats.' },
             { body: task(second), prompt: 'Write the inequality that describes the zone for nets.' },
-            { body: open(guide), prompt: `Is boat P also inside the zone for nets? Explain.` },
+            { body: open(guide(`Boat P is inside the zone for nets, so ${person.name} should allow the crew to set nets there.`, `Boat P is outside the zone for nets, so ${person.name} should not allow the crew to set nets there.`)),
+              prompt: `Should ${person.name} allow the crew of boat P to set nets where the boat is now? Justify your answer.` },
           ] };
         return { title: `Planning a market in ${place}`, facts,
-          situation: `The town council in ${place} plans a new market on a grid map. ${person.name}, the planner, marks the food section with the boundary line ${line(first)}, drawn as a ${style(first)} line; stall P at ${pointText(first.point)} is inside it. The clothes section has the boundary line ${line(second)}, drawn as a ${style(second)} line; stall Q at ${pointText(second.point)} is inside it.`,
+          situation: `The town council in ${place} plans a new market on a grid map. ${person.name}, the planner, marks the food section with the boundary line ${line(first)}, drawn as a ${style(first)} line; stall P at ${pointText(first.point)} is inside it. The clothes section has the boundary line ${line(second)}, drawn as a ${style(second)} line; stall Q at ${pointText(second.point)} is inside it. A trader who sells both food and clothes needs a stall that is in both sections. ${person.name} must decide whether stall P is right for this trader.`,
           parts: [
             { body: task(first), prompt: 'Write the inequality that describes the food section.' },
             { body: task(second), prompt: 'Write the inequality that describes the clothes section.' },
-            { body: open(guide), prompt: `Is stall P also in the clothes section? Explain.` },
+            { body: open(guide(`Stall P is in both sections, so ${person.name} should give stall P to the trader.`, `Stall P is not in the clothes section, so ${person.name} should not give stall P to the trader.`)),
+              prompt: `Should ${person.name} give stall P to the trader who sells both food and clothes? Justify your answer.` },
           ] };
       }
     }

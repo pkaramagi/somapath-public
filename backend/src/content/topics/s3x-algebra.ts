@@ -302,15 +302,17 @@ function extended(build: Build): ExtendedItem {
         const cq = nonZero(build, -30, 40); const cr = nonZero(build, -20, 30);
         if (cq === p.c * k || Math.abs(p.a) > 12) continue;
         const q: Gradient = { skill: 'line-gradient', a: p.a * k, b: p.b * k, c: cq };
-        const r: Gradient = { skill: 'line-gradient', a: p.b, b: -p.a, c: cr };
+        const square = build.rng.chance(0.5);
+        const r: Gradient = { skill: 'line-gradient', a: p.b, b: square ? -p.a : p.a, c: cr };
         const [mp, mq, mr] = [p, q, r].map((line) => fraction(-line.a, line.b));
+        const product = fraction(p.a * r.a, p.b * r.b);
         return { title: `Roads on a town plan of ${place}`, facts: [p, q, r].flatMap((line) => lineFacts(line.a, line.b, line.c)),
-          situation: `${person.name}, a town planner in ${place}, draws three straight roads on a grid plan of the town. Road P follows the line ${generalLineText(p.a, p.b, p.c)}. Road Q follows the line ${generalLineText(q.a, q.b, q.c)}. Road R follows the line ${generalLineText(r.a, r.b, r.c)}.`,
+          situation: `${person.name}, a town planner in ${place}, draws three straight roads on a grid plan of the town. Road P follows the line ${generalLineText(p.a, p.b, p.c)}. Road Q follows the line ${generalLineText(q.a, q.b, q.c)}. Road R follows the line ${generalLineText(r.a, r.b, r.c)}. The town council wants road Q to run alongside road P and never meet it, and road R to cross road P at right angles. ${person.name} must decide whether the plan meets these conditions.`,
           parts: [
             { body: task(p), prompt: 'State the gradient of road P.' },
             { body: task(q), prompt: 'State the gradient of road Q.' },
             { body: task(r), prompt: 'State the gradient of road R.' },
-            { body: open(`Gradients: P = ${mp}, Q = ${mq}, R = ${mr}. P and Q have the same gradient (and different equations), so they are parallel and never meet. ${mp} × ${mr} = −1, so road R crosses road P at right angles.\nAward scores for comparing the gradients and a reason for each conclusion.`), prompt: 'Which two roads are parallel? Which road crosses road P at right angles? Give reasons.' },
+            { body: open(`Gradients: P = ${mp}, Q = ${mq}, R = ${mr}.\nP and Q have the same gradient (and different equations), so they are parallel and never meet.\nP × R: ${mp} × ${mr} = ${product}. ${square ? 'The product is −1, so road R crosses road P at right angles. The plan meets both conditions, so the council should accept it.' : `The product is ${product}, not −1, so road R does not cross road P at right angles. The plan should not be accepted until road R is redrawn.`}\nAward scores for comparing the gradients of P and Q, the product of the gradients of P and R, and a clear decision.`), prompt: 'Should the council accept the plan for roads Q and R? Justify your answer.' },
           ] };
       }
       throw new Error('Could not prepare the road plan.');
@@ -320,79 +322,106 @@ function extended(build: Build): ExtendedItem {
       const school = parallelPoint(build, m, k); const clinic = perpendicularPoint(build, m);
       const road = checked((): Through => ({ skill: 'line-through', m, k, point: school, relation: 'parallel' }));
       const path = checked((): Through => ({ skill: 'line-through', m, k, point: clinic, relation: 'perpendicular' }));
-      return { title: `New roads in ${place}`, facts: [...slopeFacts(m, k), ...school.map(Math.abs), ...clinic.map(Math.abs)],
-        situation: `On a grid plan of ${place}, the main road follows the line ${lineText(m, k)}. ${person.name}, the district engineer, plans a new road through the school gate at S ${pointText(school)} that runs parallel to the main road. A footpath from the clinic at C ${pointText(clinic)} must meet the main road at right angles.`,
+      const t = clinic[0] / m; const pathC = clinic[1] + t;
+      const s = nonZero(build, -3, 3); const onPath = build.rng.chance(0.5);
+      const bore: Point = [clinic[0] + m * s, clinic[1] - s + (onPath ? 0 : build.rng.pick([-3, -2, 2, 3]))];
+      const pathY = clinic[1] - s;
+      return { title: `New roads in ${place}`, facts: [...slopeFacts(m, k), ...school.map(Math.abs), ...clinic.map(Math.abs), ...bore.map(Math.abs)],
+        situation: `On a grid plan of ${place}, the main road follows the line ${lineText(m, k)}. ${person.name}, the district engineer, plans a new road through the school gate at S ${pointText(school)} that runs parallel to the main road. A straight footpath from the clinic at C ${pointText(clinic)} must meet the main road at right angles. A borehole will be drilled at B ${pointText(bore)}. ${person.name} must decide whether people can reach the borehole from the footpath, or whether a separate path to the borehole is needed.`,
         parts: [
           { body: task(road), prompt: 'Find the equation of the new road through S.' },
           { body: task(path), prompt: 'Find the equation of the footpath through C.' },
-          { body: open(`The new road has gradient ${minus(m)} (the same as the main road). The footpath has gradient ${fraction(-1, m)}. ${minus(m)} × ${fraction(-1, m)} = −1, so the footpath also crosses the new road at right angles.\nAward scores for both gradients, the product −1 and a conclusion.`), prompt: 'Does the footpath also cross the new road at right angles? Give a reason.' },
+          { body: open(`Footpath: ${slope(path)}.\nAt x = ${minus(bore[0])}: y = ${fraction(-1, m)} × ${minus(bore[0])} ${pathC < 0 ? '−' : '+'} ${Math.abs(pathC)} = ${minus(pathY)}.\n${onPath ? `This equals the y-coordinate of B, ${minus(bore[1])}, so B lies on the footpath. No separate path is needed.` : `B has y = ${minus(bore[1])}, not ${minus(pathY)}, so B does not lie on the footpath. A separate path to the borehole is needed (or the borehole should be moved onto the footpath).`}\nAward scores for substituting x into the footpath equation, the comparison with B and clear advice.`),
+            prompt: `Advise ${person.name} whether a separate path to the borehole is needed. Support your advice with calculations.` },
         ] };
     }
     case 'BUS3-B': {
-      const value = compoundTask(build, { rates: [8, 13], principal: [10, 80] }, 'amount');
-      const interest: Compound = { ...value, ask: 'interest' };
-      const amount = Number(answerOf(value)); const simple = value.principal * value.rate * value.years / 100;
-      return { title: `Saving with a SACCO in ${place}`, facts: [value.principal, value.rate, value.years],
-        situation: `${person.name}, a mobile money agent in ${place}, saves ${fmt(value.principal)} shillings in a SACCO. The SACCO pays ${value.rate}% per annum compound interest. ${he(person)} plans to leave the money for ${years(value.years)} without taking any out.`,
-        parts: [
-          { body: task(value), prompt: `How much will be in the account after ${years(value.years)}? Give your answer to the nearest shilling.` },
-          { body: task(interest), prompt: 'How much compound interest will the savings earn? Give your answer to the nearest shilling.' },
-          { body: open(`Simple interest = ${fmt(value.principal)} × ${value.rate} × ${value.years} ÷ 100 = ${fmt(simple)} shillings. Compound interest = ${fmt(amount - value.principal)} shillings. The SACCO pays ${fmt(amount - value.principal - simple)} shillings more, because each year's interest also earns interest.\nAward scores for the simple interest, the difference and the reason.`), prompt: `A bank offers simple interest at ${value.rate}% per annum for the same time. How much more does the SACCO pay than the bank? Explain why.` },
-        ] };
+      for (let attempt = 0; attempt < 200; attempt++) {
+        const value = compoundTask(build, { rates: [8, 13], principal: [10, 80] }, 'amount');
+        const interest: Compound = { ...value, ask: 'interest' };
+        const bankRate = value.rate + build.rng.int(0, 3);
+        const amount = Number(answerOf(value)); const earned = amount - value.principal; const simple = value.principal * bankRate * value.years / 100;
+        if (!Number.isInteger(simple) || Math.abs(earned - simple) < 0.05 * Math.max(earned, simple)) continue;
+        const sacco = earned > simple;
+        return { title: `Saving with a SACCO in ${place}`, facts: [value.principal, value.rate, bankRate, value.years],
+          situation: `${person.name}, a mobile money agent in ${place}, has ${fmt(value.principal)} shillings to save for ${years(value.years)} without taking any out. A SACCO pays ${value.rate}% per annum compound interest. A bank pays ${bankRate}% per annum simple interest. ${he(person)} must decide where to save the money.`,
+          parts: [
+            { body: task(value), prompt: `How much will be in the SACCO account after ${years(value.years)}? Give your answer to the nearest shilling.` },
+            { body: task(interest), prompt: 'How much compound interest will the savings earn in the SACCO? Give your answer to the nearest shilling.' },
+            { body: open(`Bank: simple interest = ${fmt(value.principal)} × ${bankRate} × ${value.years} ÷ 100 = ${fmt(simple)} shillings.\nSACCO: compound interest = ${fmt(earned)} shillings.\n${sacco ? `${fmt(earned)} > ${fmt(simple)}, so ${person.name} should save with the SACCO. It pays ${fmt(earned - simple)} shillings more.` : `${fmt(simple)} > ${fmt(earned)}, so ${person.name} should save with the bank. It pays ${fmt(simple - earned)} shillings more, even though the SACCO's interest also earns interest.`}\nAward scores for the simple interest, the comparison and clear advice.`),
+              prompt: `Should ${person.name} save with the SACCO or with the bank? Justify your answer.` },
+          ] };
+      }
+      throw new Error('Could not prepare the savings choice.');
     }
     case 'BUS3-D': {
       const kes = currencyTask(build, 'Kenya shillings', 'to-ugx');
       const received = kes.amount * CURRENCIES['Kenya shillings'];
-      const dollars = Math.max(10, Math.floor(received * build.rng.int(40, 80) / 1000 / CURRENCIES['US dollars']) * 10);
-      const usd = currencyTask(build, 'US dollars', 'from-ugx'); usd.amount = dollars * CURRENCIES['US dollars'];
-      return { title: 'A cross-border trader in Busia', facts: [kes.amount, CURRENCIES['Kenya shillings'], usd.amount, CURRENCIES['US dollars']],
-        situation: `${person.name} trades in second-hand shoes at the market in Busia. This week ${person.he} sold shoes to customers from Kenya for ${fmt(kes.amount)} Kenya shillings. The money changer uses ${rateText('Kenya shillings')} and ${rateText('US dollars')}. ${he(person)} then spends ${fmt(usd.amount)} Uganda shillings on US dollars to order new stock from a supplier abroad.`,
+      let dollars = received / CURRENCIES['US dollars'];
+      for (let attempt = 0; attempt < 50 && Math.abs(dollars * CURRENCIES['US dollars'] - received) < 0.1 * received; attempt++) {
+        const factor = build.rng.pick([-1, 1]) * build.rng.int(15, 35);
+        dollars = Math.max(2, Math.round(received * (100 + factor) / 100 / CURRENCIES['US dollars']));
+      }
+      const usd = checked((): Currency => ({ skill: 'currency', amount: dollars, currency: 'US dollars', direction: 'to-ugx' }));
+      const cost = dollars * CURRENCIES['US dollars']; const enough = received >= cost;
+      return { title: 'A cross-border trader in Busia', facts: [kes.amount, CURRENCIES['Kenya shillings'], dollars, CURRENCIES['US dollars']],
+        situation: `${person.name} trades in second-hand shoes at the market in Busia. This week ${person.he} sold shoes to customers from Kenya for ${fmt(kes.amount)} Kenya shillings. The money changer uses ${rateText('Kenya shillings')} and ${rateText('US dollars')}. ${he(person)} wants to order new stock that costs ${fmt(dollars)} US dollars from a supplier abroad. ${he(person)} is not sure whether this week's sales will pay for the order.`,
         parts: [
           { body: task(kes), prompt: 'How many Uganda shillings did the shoes sell for?' },
-          { body: task(usd), prompt: 'How many US dollars does the trader buy?' },
-          { body: open(`${fmt(kes.amount)} × 28 = ${fmt(received)} Uganda shillings received. ${fmt(received)} − ${fmt(usd.amount)} = ${fmt(received - usd.amount)} Uganda shillings left.\nAward scores for using the answer to part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings are left after buying the dollars?' },
+          { body: task(usd), prompt: 'How many Uganda shillings does the new stock cost?' },
+          { body: open(`Sales: ${fmt(kes.amount)} × ${CURRENCIES['Kenya shillings']} = ${fmt(received)} Uganda shillings.\nStock: ${fmt(dollars)} × ${fmt(CURRENCIES['US dollars'])} = ${fmt(cost)} Uganda shillings.\n${enough ? `${fmt(received)} ≥ ${fmt(cost)}, so the sales are enough to pay for the order, with ${fmt(received - cost)} Uganda shillings left.` : `${fmt(received)} < ${fmt(cost)}, so the sales are not enough. ${person.name} needs ${fmt(cost - received)} Uganda shillings more, or should order less stock.`}\nAward scores for both amounts in Uganda shillings, the comparison and clear advice.`),
+            prompt: `Advise ${person.name} whether this week's sales are enough to pay for the order. Support your advice with calculations.` },
         ] };
     }
     case 'MAT-C': {
       const m = randomMatrix(build, (e) => det(e) !== 0 && Math.abs(det(e)) <= 12, [1, 6]);
       const n = singular(build);
-      const area = build.rng.int(3, 12) * 5; const d = det(m);
-      return { title: `Changing a logo in ${place}`, facts: [...m, ...n].map(Math.abs).concat(area),
-        situation: `${person.name}, a graphic designer in ${place}, draws a logo with an area of ${area} cm² on a computer. The drawing program can change the logo with matrix M = ${matrixText(m)} or with matrix N = ${matrixText(n)}. The area of a changed logo equals the old area multiplied by the size of the determinant.`,
+      const area = build.rng.int(3, 12) * 5; const d = det(m); const changed = area * Math.abs(d);
+      const room = changed + build.rng.pick([-1, 1]) * 5 * Math.max(1, Math.round(changed * build.rng.int(15, 30) / 500));
+      const fits = changed <= room;
+      return { title: `Changing a logo in ${place}`, facts: [...m, ...n].map(Math.abs).concat(area, room),
+        situation: `${person.name}, a graphic designer in ${place}, draws a logo with an area of ${area} cm² on a computer. The drawing program can change the logo with matrix M = ${matrixText(m)} or with matrix N = ${matrixText(n)}. The area of a changed logo equals the old area multiplied by the size of the determinant. A client wants the changed logo printed on a banner with room for a logo of at most ${room} cm². ${person.name} must decide whether to use matrix M for the banner.`,
         parts: [
           { body: task(matrixTask(m, 'determinant')), prompt: 'Find the determinant of M.' },
           { body: task(matrixTask(n, 'determinant')), prompt: 'Find the determinant of N.' },
-          { body: open(`With M: ${area} × ${Math.abs(d)} = ${area * Math.abs(d)} cm². With N: the determinant is 0, so the area becomes 0 cm²: the logo is squashed onto a straight line and cannot be seen as a shape.\nAward scores for the new area and a reason linked to the determinant 0.`), prompt: 'Find the area of the logo after it is changed by M. What happens to the logo if N is used? Explain.' },
+          { body: open(`With N: the determinant is 0, so the area becomes ${area} × 0 = 0 cm². The logo is squashed onto a straight line and cannot be seen as a shape.\nAward scores for the area 0 and a reason linked to the determinant 0.`), prompt: 'What happens to the logo if N is used? Explain.' },
+          { body: open(`With M: ${area} × ${Math.abs(d)} = ${changed} cm².\n${fits ? `${changed} ≤ ${room}, so the changed logo fits on the banner. ${person.name} should use M.` : `${changed} > ${room}, so the changed logo is too big for the banner by ${changed - room} cm². ${person.name} should not use M for the banner.`}\nAward scores for the new area, the comparison with ${room} cm² and a clear decision.`),
+            prompt: `Should ${person.name} use matrix M for the banner? Justify your answer.` },
         ] };
     }
     case 'MAT-D': {
       const unit = randomMatrix(build, (e) => Math.abs(det(e)) === 1, [1, 5]);
-      const bad = singular(build);
-      const pair = build.rng.pick(['GO', 'UP', 'WE', 'IN', 'ON', 'AT', 'NO', 'US', 'IT', 'MY', 'TO', 'DO']);
+      const usable = build.rng.chance(0.5);
+      const bad = usable ? invertible(build, [1, 5]) : singular(build);
+      const pair =build.rng.pick(['GO', 'UP', 'WE', 'IN', 'ON', 'AT', 'NO', 'US', 'IT', 'MY', 'TO', 'DO']);
       const letters = [pair.charCodeAt(0) - 64, pair.charCodeAt(1) - 64] as const;
       const coded = [unit[0] * letters[0] + unit[1] * letters[1], unit[2] * letters[0] + unit[3] * letters[1]] as const;
       const word = letters.map((n) => String.fromCharCode(64 + n)).join('');
       const friend = build.cast.person();
       return { title: `Secret messages in ${place}`, facts: [...unit, ...bad, ...coded].map(Math.abs),
-        situation: `${person.name} runs a coding club at a school in ${place}. Letters are numbered A = 1, B = 2 and so on up to Z = 26. Two letters are written as a column (first over second) and multiplied by the key K = ${matrixText(unit)}. ${friend.name} receives the coded column (${coded[0]} over ${coded[1]}). A member suggests a new key L = ${matrixText(bad)}.`,
+        situation: `${person.name} runs a coding club at a school in ${place}. Letters are numbered A = 1, B = 2 and so on up to Z = 26. Two letters are written as a column (first over second) and multiplied by the key K = ${matrixText(unit)}. ${friend.name} receives the coded column (${coded[0]} over ${coded[1]}). A member suggests a new key L = ${matrixText(bad)}. ${person.name} must decide whether the club should change to key L.`,
         parts: [
           { body: task(matrixTask(unit, 'inverse')), prompt: 'Find the inverse of K.' },
           { body: open(`K^-1 × (${coded[0]} over ${coded[1]}) = (${letters[0]} over ${letters[1]}). The letters are ${letters[0]} = ${word[0]} and ${letters[1]} = ${word[1]}, so the message is "${word}".\nAward scores for multiplying by the inverse correctly and reading the letters.`), prompt: `Decode the column (${coded[0]} over ${coded[1]}) to find the two-letter word.` },
-          { body: task(matrixTask(bad, 'inverse')), prompt: 'Find the inverse of L, or explain why L cannot be used as a key.' },
+          { body: task(matrixTask(bad, 'inverse')), prompt: 'Find the inverse of L, or show that it has none.' },
+          { body: open(`Determinant of L = ${minus(bad[0])} × ${minus(bad[3])} − ${minus(bad[1])} × ${minus(bad[2])} = ${minus(det(bad))}.\n${usable ? `The determinant is not 0, so L has an inverse and every coded message can be decoded. The club may change to key L.` : `The determinant is 0, so L has no inverse. Coded messages could not be decoded, so the club should not change to key L.`}\nAward scores for the determinant of L and a decision linked to it.`),
+            prompt: 'Should the club change to key L? Justify your answer.' },
         ] };
     }
     case 'SIMEQ-A': case 'SIMEQ-B': {
       const method = methodOf(build); const value = simTask(build, { x: [3, 7], y: [3, 8], max: 6 }, method);
       const [a1, b1, c1] = value.first; const [a2, b2, c2] = value.second;
       const x = (c1 * b2 - c2 * b1) / (a1 * b2 - a2 * b1); const y = (c1 - a1 * x) / b1;
-      const [p, q] = [build.rng.int(2, 5), build.rng.int(2, 5)]; const budget = (p * x + q * y) + build.rng.pick([-3, -2, 2, 4, 5]);
-      const other = build.cast.person();
-      return { title: `Shopping at the market in ${place}`, facts: [a1, b1, c1, a2, b2, c2],
-        situation: `${person.name} and ${other.name} buy beans and rice from the same seller at the market in ${place}. ${person.name} pays ${c1} thousand shillings for ${a1} kg of beans and ${b1} kg of rice. ${other.name} pays ${c2} thousand shillings for ${a2} kg of beans and ${b2} kg of rice.`,
+      const [p, q] = [build.rng.int(2, 5), build.rng.int(2, 5)]; const cost = p * x + q * y;
+      const budget = cost + build.rng.pick([-1, 1]) * Math.max(3, Math.round(cost * build.rng.int(10, 20) / 100));
+      const other = build.cast.person(); const third = build.cast.person();
+      return { title: `Shopping at the market in ${place}`, facts: [a1, b1, c1, a2, b2, c2, p, q, budget],
+        situation: `${person.name} and ${other.name} buy beans and rice from the same seller at the market in ${place}. ${person.name} pays ${c1} thousand shillings for ${a1} kg of beans and ${b1} kg of rice. ${other.name} pays ${c2} thousand shillings for ${a2} kg of beans and ${b2} kg of rice. ${third.name} has only ${budget} thousand shillings and needs ${p} kg of beans and ${q} kg of rice from the same seller for a family function. ${he(third)} is not sure whether the money is enough.`,
         parts: [
           { body: open(`Let x be the price of 1 kg of beans and y the price of 1 kg of rice, in thousands of shillings. ${generalLineText(a1, b1, c1)} and ${generalLineText(a2, b2, c2)}.\nAward scores for defining both letters and writing both equations.`), prompt: 'Using x for the price of 1 kg of beans and y for the price of 1 kg of rice, in thousands of shillings, write two equations for the information.' },
           { body: task(value), prompt: `Solve your equations by ${method} to find the price of 1 kg of beans and 1 kg of rice.` },
-          { body: open(`${p} kg of beans and ${q} kg of rice cost ${p} × ${x} + ${q} × ${y} = ${p * x + q * y} thousand shillings. ${budget >= p * x + q * y ? `${budget} thousand is enough, with ${budget - (p * x + q * y)} thousand left.` : `${budget} thousand is not enough: ${p * x + q * y - budget} thousand more is needed.`}\nAward scores for using both prices and a clear conclusion.`), prompt: `A third customer has ${budget} thousand shillings. Is this enough to buy ${p} kg of beans and ${q} kg of rice from the same seller? Explain.` },
+          { body: open(`${p} kg of beans and ${q} kg of rice cost ${p} × ${x} + ${q} × ${y} = ${cost} thousand shillings.\n${budget >= cost ? `${budget} ≥ ${cost}, so the money is enough, with ${budget - cost} thousand shillings left.` : `${budget} < ${cost}, so the money is not enough: ${cost - budget} thousand shillings more is needed, or ${third.name} should buy less.`}\nAward scores for using both prices, the comparison and clear advice.`),
+            prompt: `Advise ${third.name} whether ${third.his} money is enough. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No Senior 3 builder for ${build.objectiveId}.`);
@@ -407,14 +436,17 @@ function extendedAlt(build: Build): ExtendedItem {
       for (let attempt = 0; attempt < 200; attempt++) {
         const kitchen = gradientTask(build, build.rng.chance(0.5)); const store = gradientTask(build, build.rng.chance(0.5));
         const steep = [kitchen, store].map((line) => Math.abs(line.a / line.b));
-        if (steep[0] === steep[1]) continue;
-        const steeper = (steep[0] ?? 0) > (steep[1] ?? 0) ? 'kitchen' : 'store';
+        const [sk = 0, ss = 0] = steep;
+        if (Math.abs(sk - ss) < 0.15 * Math.max(sk, ss)) continue;
+        const steeper = sk > ss ? 'kitchen' : 'store';
         return { title: `Two roofs in ${place}`, facts: [kitchen, store].flatMap((line) => lineFacts(line.a, line.b, line.c)),
-          situation: `${person.name}, a carpenter in ${place}, draws the side views of two roofs on squared paper. On the drawing, the kitchen rafter lies along the line ${generalLineText(kitchen.a, kitchen.b, kitchen.c)} and the store rafter lies along the line ${generalLineText(store.a, store.b, store.c)}.`,
+          situation: `${person.name}, a carpenter in ${place}, draws the side views of two roofs on squared paper. On the drawing, the kitchen rafter lies along the line ${generalLineText(kitchen.a, kitchen.b, kitchen.c)} and the store rafter lies along the line ${generalLineText(store.a, store.b, store.c)}. Heavy rain falls in ${place}, and the store will keep bags of maize, so its roof needs the steeper slope. ${person.name} must decide whether the two drawings should be swapped.`,
           parts: [
             { body: task(kitchen), prompt: 'State the gradient of the kitchen rafter.' },
             { body: task(store), prompt: 'State the gradient of the store rafter.' },
-            { body: open(`Kitchen: ${fraction(-kitchen.a, kitchen.b)}; store: ${fraction(-store.a, store.b)}. Compare the sizes of the gradients (ignore the sign): the ${steeper} rafter has the larger size, so it is steeper and rain runs off it faster. The kitchen line crosses the y-axis at y = ${fraction(kitchen.c, kitchen.b)}.\nAward scores for comparing the sizes of the gradients and the y-intercept.`), prompt: 'Which rafter is steeper? Explain. Where does the kitchen rafter line cross the y-axis?' },
+            { body: open(`On the y-axis, x = 0. Putting x = 0 into ${generalLineText(kitchen.a, kitchen.b, kitchen.c)} gives ${Math.abs(kitchen.b) === 1 ? (kitchen.b < 0 ? '−' : '') : minus(kitchen.b)}y =${minus(kitchen.c)}, so y = ${fraction(kitchen.c, kitchen.b)}.\nThe kitchen line crosses the y-axis at (0, ${fraction(kitchen.c, kitchen.b)}).\nAward scores for putting x = 0 and the intercept.`), prompt: 'Where does the kitchen rafter line cross the y-axis?' },
+            { body: open(`Kitchen: ${fraction(-kitchen.a, kitchen.b)}; store: ${fraction(-store.a, store.b)}. Compare the sizes of the gradients (ignore the sign): the ${steeper} rafter has the larger size, so it is steeper and rain runs off it faster.\n${steeper === 'store' ? 'The store roof is already the steeper one, so the drawings should not be swapped.' : 'The kitchen roof is the steeper one, so the drawings should be swapped to give the store the steeper roof.'}\nAward scores for comparing the sizes of the gradients and a decision linked to the steeper roof.`),
+              prompt: `Should ${person.name} swap the two roof drawings? Justify your answer.` },
           ] };
       }
       throw new Error('Could not prepare two roofs.');
@@ -426,13 +458,13 @@ function extendedAlt(build: Build): ExtendedItem {
       const hedge = checked((): Through => ({ skill: 'line-through', m, k, point: gate, relation: 'parallel' }));
       const hedgeC = gate[1] - m * gate[0];
       const onHedge = build.rng.chance(0.5);
-      const tankX = gate[0] + build.rng.pick([-2, 2, 3]); const tank: Point = [tankX, m * tankX + hedgeC + (onHedge ? 0 : build.rng.pick([-1, 1]))];
+      const tankX = gate[0] + build.rng.pick([-2, 2, 3]); const tank: Point = [tankX, m * tankX + hedgeC + (onHedge ? 0 : build.rng.pick([-3, -2, 2, 3]))];
       return { title: `Irrigating a farm near ${place}`, facts: [...slopeFacts(m, k), ...pump.map(Math.abs), ...gate.map(Math.abs), ...tank.map(Math.abs)],
-        situation: `${person.name}, a vegetable farmer near ${place}, plans water pipes on a grid map of the farm. The main canal follows the line ${lineText(m, k)}. A pipe from the pump at P ${pointText(pump)} must cross the canal at right angles. A hedge through the gate at G ${pointText(gate)} must run alongside the canal and never meet it. The water tank stands at T ${pointText(tank)}.`,
+        situation: `${person.name}, a vegetable farmer near ${place}, plans water pipes on a grid map of the farm. The main canal follows the line ${lineText(m, k)}. A pipe from the pump at P ${pointText(pump)} must cross the canal at right angles. A hedge through the gate at G ${pointText(gate)} must run alongside the canal and never meet it. The water tank stands at T ${pointText(tank)}. ${person.name} wants the tank to stand against the hedge, so that the hedge shades it. ${he(person)} must decide whether the tank has to be moved.`,
         parts: [
           { body: task(pipe), prompt: 'Find the equation of the pipe through P.' },
           { body: task(hedge), prompt: 'Find the equation of the hedge through G.' },
-          { body: open(`Hedge: ${slope(hedge)}. At x = ${minus(tank[0])}: y = ${minus(m)} × ${minus(tank[0])} ${hedgeC < 0 ? '−' : '+'} ${Math.abs(hedgeC)} = ${minus(m * tank[0] + hedgeC)}. ${onHedge ? `This equals ${minus(tank[1])}, so T is on the hedge line.` : `T has y = ${minus(tank[1])}, so T is not on the hedge line.`}\nAward scores for substituting x into the hedge equation and a correct conclusion.`), prompt: 'Does the water tank T lie on the hedge line? Show your working.' },
+          { body: open(`Hedge: ${slope(hedge)}. At x = ${minus(tank[0])}: y = ${minus(m)} × ${minus(tank[0])} ${hedgeC < 0 ? '−' : '+'} ${Math.abs(hedgeC)} = ${minus(m * tank[0] + hedgeC)}. ${onHedge ? `This equals ${minus(tank[1])}, so T is on the hedge line. The tank already stands against the hedge and should not be moved.` : `T has y = ${minus(tank[1])}, so T is not on the hedge line. The tank should be moved to a point on the hedge line, such as (${minus(tank[0])}, ${minus(m * tank[0] + hedgeC)}).`}\nAward scores for substituting x into the hedge equation, the comparison with T and a clear decision.`), prompt: `Should ${person.name} move the water tank? Justify your answer.` },
         ] };
     }
     case 'BUS3-B': {
@@ -454,14 +486,18 @@ function extendedAlt(build: Build): ExtendedItem {
     case 'BUS3-D': {
       const usd = currencyTask(build, 'US dollars', 'to-ugx');
       const received = usd.amount * CURRENCIES['US dollars'];
-      const left = Math.max(1, Math.floor(received * build.rng.int(10, 40) / 100 / CURRENCIES.euros));
+      const left = Math.max(10, Math.floor(received * build.rng.int(10, 40) / 100 / CURRENCIES.euros));
       const eur: Currency = { skill: 'currency', amount: left * CURRENCIES.euros, currency: 'euros', direction: 'from-ugx' };
-      return { title: 'A visit to Kasese', facts: [usd.amount, CURRENCIES['US dollars'], eur.amount, CURRENCIES.euros],
-        situation: `${person.name} visits Kasese to see Queen Elizabeth National Park. On arrival, ${person.he} changes ${fmt(usd.amount)} US dollars into Uganda shillings. The forex bureau uses ${rateText('US dollars')} and ${rateText('euros')}. At the end of the visit, ${person.he} changes the ${fmt(eur.amount)} Uganda shillings that are left into euros.`,
+      const fare = left + build.rng.pick([-1, 1]) * Math.max(3, Math.round(left * build.rng.int(15, 30) / 100));
+      const enough = left >= fare;
+      return { title: 'A visit to Kasese', facts: [usd.amount, CURRENCIES['US dollars'], eur.amount, CURRENCIES.euros, fare],
+        situation: `${person.name} visits Kasese to see Queen Elizabeth National Park. On arrival, ${person.he} changes ${fmt(usd.amount)} US dollars into Uganda shillings. The forex bureau uses ${rateText('US dollars')} and ${rateText('euros')}. At the end of the visit, ${person.he} has ${fmt(eur.amount)} Uganda shillings left and will change it into euros. ${he(person)} needs ${fmt(fare)} euros for a train ticket from the airport at home. ${he(person)} is not sure whether the money left is enough, or whether to change more money.`,
         parts: [
           { body: task(usd), prompt: 'How many Uganda shillings does the visitor get on arrival?' },
-          { body: task(eur), prompt: 'How many euros does the visitor get at the end of the visit?' },
           { body: open(`Received ${fmt(received)} Uganda shillings; left ${fmt(eur.amount)}. Spent ${fmt(received)} − ${fmt(eur.amount)} = ${fmt(received - eur.amount)} Uganda shillings.\nAward scores for using part (a) and a correct subtraction with units.`), prompt: 'How many Uganda shillings did the visitor spend in Kasese?' },
+          { body: task(eur), prompt: 'How many euros does the visitor get for the money that is left?' },
+          { body: open(`${fmt(eur.amount)} ÷ ${fmt(CURRENCIES.euros)} = ${fmt(left)} euros.\n${enough ? `${fmt(left)} ≥ ${fmt(fare)}, so the money left is enough for the ticket, with ${fmt(left - fare)} euros to spare. The visitor does not need to change more money.` : `${fmt(left)} < ${fmt(fare)}, so the money left is not enough. The visitor needs ${fmt(fare - left)} more euros, so should change more money before leaving.`}\nAward scores for the euros, the comparison with ${fmt(fare)} euros and clear advice.`),
+            prompt: `Advise ${person.name} whether the money left is enough for the train ticket. Support your advice with calculations.` },
         ] };
     }
     case 'MAT-C': {
@@ -472,10 +508,10 @@ function extendedAlt(build: Build): ExtendedItem {
         const good = keys.map((e, i) => (det(e) !== 0 ? `K${i + 1}` : '')).filter(Boolean);
         const zero = keys.findIndex((e) => det(e) === 0) + 1;
         return { title: `Choosing a code key in ${place}`, facts: keys.flat().map(Math.abs),
-          situation: `${person.name} leads a coding club at a school in ${place}. Members suggest three key matrices: K1 = ${matrixText(keys[0] as Entries)}, K2 = ${matrixText(keys[1] as Entries)} and K3 = ${matrixText(keys[2] as Entries)}. The club only uses a key whose determinant is not 0, because only then can a coded message be decoded.`,
+          situation: `${person.name} leads a coding club at a school in ${place}. Members suggest three key matrices: K1 = ${matrixText(keys[0] as Entries)}, K2 = ${matrixText(keys[1] as Entries)} and K3 = ${matrixText(keys[2] as Entries)}. The club only uses a key whose determinant is not 0, because only then can a coded message be decoded. ${person.name} must decide which of the three keys the club should use.`,
           parts: [
             ...keys.map((e, i) => ({ body: task(matrixTask(e, 'determinant')), prompt: `Find the determinant of K${i + 1}.` })),
-            { body: open(`Determinants: ${keys.map((e, i) => `K${i + 1} = ${minus(det(e))}`).join(', ')}. The club can use ${good.join(' and ')}. K${zero} has determinant 0, so a message coded with it cannot be decoded.\nAward scores for using the three determinants and a reason.`), prompt: 'Which keys can the club use? Explain.' },
+            { body: open(`Determinants: ${keys.map((e, i) => `K${i + 1} = ${minus(det(e))}`).join(', ')}. The club should use ${good.join(' or ')}, because their determinants are not 0. K${zero} has determinant 0, so a message coded with it cannot be decoded; the club should not use it.\nAward scores for using the three determinants and a decision with a reason.`), prompt: 'Which keys should the club use? Justify your answer.' },
           ] };
       }
       throw new Error('Could not prepare three keys.');
@@ -484,13 +520,16 @@ function extendedAlt(build: Build): ExtendedItem {
       const t = invertible(build, [1, 5]);
       const corner: Point = [build.rng.int(1, 6), build.rng.int(1, 6)];
       const image: Point = [t[0] * corner[0] + t[1] * corner[1], t[2] * corner[0] + t[3] * corner[1]];
-      const s = singular(build);
+      const undo = build.rng.chance(0.5);
+      const s = undo ? invertible(build, [1, 5]) : singular(build);
       return { title: `Undoing a move in a phone game`, facts: [...t, ...image, ...s].map(Math.abs),
-        situation: `${person.name}, a game designer in ${place}, moves a character on the screen with the matrix T = ${matrixText(t)}. After the move, a corner of the character is at the point ${pointText(image)}. A second effect in the game uses the matrix S = ${matrixText(s)}.`,
+        situation: `${person.name}, a game designer in ${place}, moves a character on the screen with the matrix T = ${matrixText(t)}. After the move, a corner of the character is at the point ${pointText(image)}. A second effect in the game uses the matrix S = ${matrixText(s)}. Players have asked for a "back" button that undoes effect S. ${person.name} must decide whether such a button can be added.`,
         parts: [
           { body: task(matrixTask(t, 'inverse')), prompt: 'Find the inverse of T.' },
           { body: open(`T^-1 × (${minus(image[0])} over ${minus(image[1])}) = (${corner[0]} over ${corner[1]}). The corner started at ${pointText(corner)}. Check: T × (${corner[0]} over ${corner[1]}) = (${minus(image[0])} over ${minus(image[1])}).\nAward scores for multiplying by the inverse and checking.`), prompt: 'Where was the corner before the move?' },
-          { body: task(matrixTask(s, 'inverse')), prompt: 'Can the effect of S be undone? Find the inverse of S, or explain why it has none.' },
+          { body: task(matrixTask(s, 'inverse')), prompt: 'Find the inverse of S, or show that it has none.' },
+          { body: open(`Determinant of S = ${minus(s[0])} × ${minus(s[3])} − ${minus(s[1])} × ${minus(s[2])} = ${minus(det(s))}.\n${undo ? 'The determinant is not 0, so S has an inverse. The "back" button can multiply by S^-1 to undo the effect, so it should be added.' : 'The determinant is 0, so S has no inverse. Different points can end up at the same place, so the effect cannot be undone; the "back" button should not be added for S.'}\nAward scores for the determinant of S and a decision linked to the inverse.`),
+            prompt: `Should ${person.name} add the "back" button for effect S? Justify your answer.` },
         ] };
     }
     case 'SIMEQ-A': case 'SIMEQ-B': {
@@ -499,12 +538,16 @@ function extendedAlt(build: Build): ExtendedItem {
       const heads = value.first[2]; const legs = value.second[2];
       const goats = (legs - 2 * heads) / 2; const chickens = heads - goats;
       const [hen, goat] = [build.rng.int(20, 35), build.rng.int(150, 250)];
-      return { title: `Counting animals near ${place}`, facts: [heads, legs, 2, 4],
-        situation: `${person.name}, a poultry farmer near ${place}, keeps chickens and goats in one compound. At the evening count, ${person.he} finds ${heads} heads and ${legs} legs. A chicken has 2 legs and a goat has 4 legs.`,
+      const worth = chickens * hen + goats * goat;
+      const fees = worth + build.rng.pick([-1, 1]) * 50 * Math.max(1, Math.round(worth * build.rng.int(10, 20) / 5000));
+      const enough = worth >= fees;
+      return { title: `Counting animals near ${place}`, facts: [heads, legs, 2, 4, hen, goat, fees],
+        situation: `${person.name}, a poultry farmer near ${place}, keeps chickens and goats in one compound. At the evening count, ${person.he} finds ${heads} heads and ${legs} legs. A chicken has 2 legs and a goat has 4 legs. A chicken sells for ${hen} thousand shillings and a goat for ${goat} thousand shillings. ${person.name} needs ${fmt(fees)} thousand shillings for school fees. ${he(person)} wants to know whether selling all the animals will raise enough money.`,
         parts: [
           { body: task(value), prompt: `Form two equations, with x chickens and y goats, and solve them by ${method}.` },
-          { body: open(`${chickens} chickens × ${hen} thousand = ${chickens * hen} thousand; ${goats} goats × ${goat} thousand = ${goats * goat} thousand. Total = ${chickens * hen + goats * goat} thousand shillings.\nAward scores for using both numbers of animals and a correct total.`), prompt: `A chicken sells for ${hen} thousand shillings and a goat for ${goat} thousand shillings. What are all the animals worth?` },
           { body: open(`Heads: ${chickens} + ${goats} = ${heads}. Legs: 2 × ${chickens} + 4 × ${goats} = ${legs}. Both totals match, so the answer is correct.\nAward scores for checking both totals.`), prompt: 'Show that your answer gives the correct number of heads and legs.' },
+          { body: open(`${chickens} chickens × ${hen} thousand = ${fmt(chickens * hen)} thousand; ${goats} goats × ${goat} thousand = ${fmt(goats * goat)} thousand. Total = ${fmt(worth)} thousand shillings.\n${enough ? `${fmt(worth)} ≥ ${fmt(fees)}, so selling all the animals raises enough for the fees, with ${fmt(worth - fees)} thousand shillings left.` : `${fmt(worth)} < ${fmt(fees)}, so selling all the animals is not enough: ${fmt(fees - worth)} thousand shillings more is needed.`}\nAward scores for the value of both kinds of animal, the total, the comparison and clear advice.`),
+            prompt: `Advise ${person.name} whether selling all the animals will raise enough money for the school fees. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No Senior 3 builder for ${build.objectiveId}.`);

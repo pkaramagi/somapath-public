@@ -175,23 +175,29 @@ function extended(build: Build): ExtendedItem {
       const first = checked((): Rounding => ({ skill: 'rounding', value: String(people), places: 2, mode: 'significant-figures' }));
       const second = checked((): Rounding => ({ skill: 'rounding', value: String(budget), places: 3, mode: 'significant-figures' }));
       const perPerson = Math.round(budget / people);
-      return { title: `A district report in ${place}`, facts: [people, budget],
-        situation: `${person.name}, a planning officer in ${place}, is writing a short report for a community meeting. The district has ${fmt(people)} people and a health budget of ${fmt(budget)} shillings.`,
+      const estimate = Math.round(Number(answerOf(second)) / Number(answerOf(first)));
+      const claim = Math.round((estimate * build.rng.pick([0.6, 1.5])) / 100) * 100;
+      return { title: `A district report in ${place}`, facts: [people, budget, claim],
+        situation: `${person.name}, a planning officer in ${place}, is writing a short report for a community meeting. The district has ${fmt(people)} people and a health budget of ${fmt(budget)} shillings. A speaker at the meeting says the district spends more than ${fmt(claim)} shillings on health for each person. ${person.name} wants to check this claim using rounded figures.`,
         parts: [
           { body: task(first), prompt: 'Write the number of people correct to 2 significant figures.' },
           { body: task(second), prompt: 'Write the health budget correct to 3 significant figures.' },
-          { body: open(`Using rounded values: ${answerOf(second)} ÷ ${answerOf(first)} ≈ ${fmt(Math.round(Number(answerOf(second)) / Number(answerOf(first))))} shillings per person. Exact value: about ${fmt(perPerson)} shillings.\nAward scores for using the rounded values, a sensible estimate, and a comment that rounding makes the figures easier to read.`), prompt: 'Use your rounded figures to estimate the budget for each person. Why do reports often use rounded numbers?' },
+          { body: open(`Using rounded values: ${answerOf(second)} ÷ ${answerOf(first)} ≈ ${fmt(estimate)} shillings per person. Exact value: about ${fmt(perPerson)} shillings.\n${estimate > claim ? `${fmt(estimate)} > ${fmt(claim)}, so the speaker is right and ${person.name} should agree.` : `${fmt(estimate)} < ${fmt(claim)}, so the speaker is wrong; ${person.name} should say the district spends about ${fmt(estimate)} shillings per person.`}\nAward scores for using the rounded values, a sensible estimate, the comparison with ${fmt(claim)} and a clear conclusion.`),
+            prompt: `Use your rounded figures to estimate the health budget for each person. Should ${person.name} agree with the speaker? Justify your answer.` },
         ] };
     }
     case 'standard-form': {
       const large = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.int(7, 9), direction: 'to-standard' }));
       const small = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.int(-6, -4), direction: 'to-standard' }));
+      const friend = build.cast.person();
+      const wrong = `${small.mantissa} × 10^${-small.exponent}`;
       return { title: `Large and small numbers in science, ${place}`, facts: [],
-        situation: `The science club at a school in ${place} is making a poster. ${person.name} finds that a nearby lake holds about ${ordinaryNumber(large)} litres of water, and that a germ found in the lake is about ${ordinaryNumber(small)} m long.`,
+        situation: `The science club at a school in ${place} is making a poster. ${person.name} finds that a nearby lake holds about ${ordinaryNumber(large)} litres of water, and that a germ found in the lake is about ${ordinaryNumber(small)} m long. ${friend.name} has already written the length of the germ on the poster as ${wrong} m. ${person.name} must decide whether to keep it.`,
         parts: [
           { body: task(large), prompt: 'Write the volume of water in standard form.' },
           { body: task(small), prompt: 'Write the length of the germ in standard form.' },
-          { body: open(`Volume: ${formText(large)}. Length: ${formText(small)}.\nThe power of ten is positive for numbers greater than 10 and negative for numbers less than 1. Standard form makes very large and very small numbers shorter and easier to compare.\nAward scores for the comparison of the indices and a clear reason.`), prompt: 'Explain how standard form shows which numbers are very large and which are very small.' },
+          { body: open(`Length: ${ordinaryNumber(small)} m = ${formText(small)} m. It is less than 1, so the power of ten must be negative.\n${wrong} m is a very large number (${ordinaryNumber({ ...small, exponent: -small.exponent })} m), not a tiny length. ${person.name} should not keep it and should write ${formText(small)} m.\nAward scores for the correct standard form, the reason about the sign of the index and clear advice.`),
+            prompt: `Should ${person.name} keep ${friend.name}'s value for the length of the germ? Justify your answer.` },
         ] };
     }
     case 'index-laws': {
@@ -204,12 +210,16 @@ function extended(build: Build): ExtendedItem {
       const strip: Indices = { skill: 'index-laws', letter, operation: 'divide', first: total, second: { coefficient: side.coefficient, power: side.power } };
       const square: Indices = { skill: 'index-laws', letter, operation: 'power', first: side, second: { coefficient: 1, power: 2 } };
       const term = (t: { coefficient: number; power: number }) => `${t.coefficient === 1 ? '' : t.coefficient}${letter}${t.power === 1 ? '' : `^${t.power}`}`;
+      const helper = build.cast.person();
+      const wrong = term({ coefficient: side.coefficient, power: 2 * side.power });
       return { title: `Designing a garden bed in ${place}`, facts: [side.coefficient, side.power, width.coefficient, width.power].filter((value) => value > 1),
-        situation: `${person.name} is designing garden beds for a school in ${place}. In the plan, a rectangular bed is ${term(side)} metres long and ${term(width)} metres wide. A square bed has sides of ${term(side)} metres.`,
+        situation: `${person.name} is designing garden beds for a school in ${place}. In the plan, a rectangular bed is ${term(side)} metres long and ${term(width)} metres wide. A square bed has sides of ${term(side)} metres. ${helper.name} has written the area of the square bed on the plan as ${wrong} square metres. ${person.name} wants to know whether the plan is correct before giving it to the builder.`,
         parts: [
           { body: task(area), prompt: 'Find an expression for the area of the rectangular bed.' },
           { body: task(strip), prompt: `The area of the rectangular bed is divided by its length, ${term(side)}. Simplify ${areaTerm.replace(/\^(\d+)/, '^$1')} ÷ ${term(side)}.` },
           { body: task(square), prompt: 'Find an expression for the area of the square bed.' },
+          { body: open(`Area of the square bed = (${term(side)})^2 = ${side.coefficient}^2 × ${letter}^(${side.power} × 2) = ${answerOf(square)} square metres.\n${helper.name} wrote ${wrong}: the index is right, but ${side.coefficient} was not squared. ${person.name} should correct the plan to ${answerOf(square)} before giving it to the builder.\nAward scores for the correct area, finding the mistake and clear advice.`),
+            prompt: `Should ${person.name} give the plan to the builder without changing it? Justify your answer.` },
         ] };
     }
     case 'surd': {
@@ -218,12 +228,16 @@ function extended(build: Build): ExtendedItem {
       const other = build.rng.int(2, 6) === side ? side + 1 : build.rng.int(2, 6);
       const pair: Surd = checked(() => ({ skill: 'surd', operation: 'add', values: [2 * side * side, 2 * (other === side ? side + 1 : other) ** 2] }));
       const otherSide = Math.sqrt(pair.values[1] / 2);
-      return { title: `A tile mosaic in ${place}`, facts: [side, otherSide],
-        situation: `${person.name} is making a mosaic from small square tiles for a hall in ${place}. Small tiles have sides of ${side} cm and large tiles have sides of ${otherSide} cm. By Pythagoras’ theorem, a small tile's diagonal is √${2 * side * side} cm and a large tile's diagonal is √${pair.values[1]} cm.`,
+      const total = (side + otherSide) * 1.414;
+      const tape = Math.round(total) + build.rng.pick([-1, 1]) * build.rng.int(2, 3);
+      return { title: `A tile mosaic in ${place}`, facts: [side, otherSide, tape],
+        situation: `${person.name} is making a mosaic from small square tiles for a hall in ${place}. Small tiles have sides of ${side} cm and large tiles have sides of ${otherSide} cm. By Pythagoras’ theorem, a small tile's diagonal is √${2 * side * side} cm and a large tile's diagonal is √${pair.values[1]} cm. ${person.name} has a piece of gold tape ${tape} cm long and wants to know whether it can cover both diagonals.`,
         parts: [
           { body: task(diagonal), prompt: `Simplify √${2 * side * side}.` },
           { body: task(pair), prompt: `${capitalise(person.he)} places one small tile and one large tile corner to corner. Find the total length of the two diagonals as a single surd.` },
-          { body: open(`Total = ${answerOf(pair)} cm. Using √2 ≈ 1.414: ${side + otherSide} × 1.414 ≈ ${((side + otherSide) * 1.414).toFixed(2)} cm.\nAward scores for the substitution and a sensible rounded answer.`), prompt: 'Taking √2 ≈ 1.414, estimate the total length to 2 decimal places.' },
+          { body: open(`Total = ${answerOf(pair)} cm. Using √2 ≈ 1.414: ${side + otherSide} × 1.414 ≈ ${total.toFixed(2)} cm.\nAward scores for the substitution and a sensible rounded answer.`), prompt: 'Taking √2 ≈ 1.414, estimate the total length to 2 decimal places.' },
+          { body: open(`Both diagonals together are about ${total.toFixed(2)} cm; the tape is ${tape} cm.\n${tape > total ? `${tape} > ${total.toFixed(2)}, so the tape is long enough, with about ${(tape - total).toFixed(2)} cm to spare.` : `${tape} < ${total.toFixed(2)}, so the tape is too short by about ${(total - tape).toFixed(2)} cm; ${person.name} should get a longer piece.`}\nAward scores for the comparison and clear advice.`),
+            prompt: `Advise ${person.name} whether the gold tape is long enough to cover both diagonals. Support your advice with your answer to (c).` },
         ] };
     }
     default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -240,25 +254,31 @@ function extendedAlt(build: Build): ExtendedItem {
       const second = checked((): Rounding => ({ skill: 'rounding', value: String(takings), places: 3, mode: 'significant-figures' }));
       const third = checked((): Rounding => ({ skill: 'rounding', value: String(litres), places: 3, mode: 'significant-figures' }));
       const rough = Number(answerOf(second)) / Number(answerOf(first));
-      return { title: `A fuel station's month in ${place}`, facts: [litres, takings],
-        situation: `${person.name} manages a fuel station in ${place}. Last month the station sold ${fmt(litres)} litres of fuel and took ${fmt(takings)} shillings.`,
+      const belief = build.rng.pick([4_400, 5_600]);
+      return { title: `A fuel station's month in ${place}`, facts: [litres, takings, belief],
+        situation: `${person.name} manages a fuel station in ${place}. Last month the station sold ${fmt(litres)} litres of fuel and took ${fmt(takings)} shillings. The owner believes the average price was ${belief > 5_000 ? 'more' : 'less'} than ${fmt(belief)} shillings per litre. ${person.name} wants to check this quickly with rounded figures.`,
         parts: [
           { body: task(first), prompt: 'Write the number of litres sold correct to 2 significant figures.' },
           { body: task(third), prompt: 'Write the number of litres sold correct to 3 significant figures.' },
           { body: task(second), prompt: 'Write the money taken correct to 3 significant figures.' },
-          { body: open(`Using the rounded values: ${fmt(Number(answerOf(second)))} ÷ ${fmt(Number(answerOf(first)))} ≈ ${fmt(Math.round(rough))} shillings per litre. Exact: ${fmt(takings)} ÷ ${fmt(litres)} ≈ ${fmt(Math.round(takings / litres))} shillings per litre.\nAward scores for dividing the rounded values, a sensible price per litre and a comment on how close the estimate is.`), prompt: 'Use your answers to (a) and (c) to estimate the average price of one litre of fuel.' },
+          { body: open(`Using the rounded values: ${fmt(Number(answerOf(second)))} ÷ ${fmt(Number(answerOf(first)))} ≈ ${fmt(Math.round(rough))} shillings per litre. Exact: ${fmt(takings)} ÷ ${fmt(litres)} ≈ ${fmt(Math.round(takings / litres))} shillings per litre.\n${belief > 5_000 ? `${fmt(Math.round(rough))} < ${fmt(belief)}, so the average price was not more than ${fmt(belief)} shillings; ${person.name} should tell the owner the belief is wrong.` : `${fmt(Math.round(rough))} > ${fmt(belief)}, so the average price was not less than ${fmt(belief)} shillings; ${person.name} should tell the owner the belief is wrong.`}\nAward scores for dividing the rounded values, a sensible price per litre, the comparison with ${fmt(belief)} and clear advice.`),
+            prompt: `Use your answers to (a) and (c) to estimate the average price of one litre of fuel. Advise ${person.name} whether the owner is right.` },
         ] };
     }
     case 'standard-form': {
       const cells = checked((): Standard => ({ skill: 'standard-form', mantissa: `${build.rng.int(4, 5)}.${build.rng.int(1, 9)}`, exponent: 6, direction: 'to-standard' }));
       const width = checked((): Standard => ({ skill: 'standard-form', mantissa: `${build.rng.int(6, 8)}.${build.rng.int(1, 9)}`, exponent: -6, direction: 'from-standard' }));
       const count = Number(ordinaryNumber(cells).replace(/,/g, ''));
+      const sharp = build.rng.pick([true, false]);
+      const limit = sharp ? '0.000001' : '0.00002';
       return { title: `Looking at blood in a laboratory in ${place}`, facts: [count, Number(width.mantissa)],
-        situation: `${person.name} is a laboratory assistant at a hospital in ${place}. ${capitalise(person.he)} reads that 1 mm³ of healthy blood holds about ${ordinaryNumber(cells)} red blood cells, and that one red blood cell is about ${formText(width)} m wide.`,
+        situation: `${person.name} is a laboratory assistant at a hospital in ${place}. ${capitalise(person.he)} reads that 1 mm³ of healthy blood holds about ${ordinaryNumber(cells)} red blood cells, and that one red blood cell is about ${formText(width)} m wide. The old microscope in the laboratory can only show objects that are at least ${limit} m wide. ${person.name} must decide whether to use it to look at red blood cells.`,
         parts: [
           { body: task(cells), prompt: 'Write the number of red blood cells in 1 mm³ in standard form.' },
           { body: task(width), prompt: 'Write the width of one red blood cell as an ordinary decimal number.' },
           { body: open(`Count: ${formText(cells)}; width: ${ordinaryNumber(width)} m.\nThe count has a positive power of ten because it is a very large number; the width has a negative power of ten because it is much smaller than 1.\nAward scores for comparing the signs of the indices and a clear reason.`), prompt: 'One number has a positive power of ten and the other has a negative power. Explain why.' },
+          { body: open(`Cell width = ${ordinaryNumber(width)} m = ${formText(width)} m. Smallest width the microscope shows = ${limit} m = ${sharp ? '1 × 10^−6' : '2 × 10^−5'} m.\n${sharp ? `${formText(width)} > 1 × 10^−6, so the cells are wide enough to see; ${person.name} should use the microscope.` : `${formText(width)} < 2 × 10^−5, so the cells are too small for this microscope; ${person.name} should not use it and should find a stronger one.`}\nAward scores for writing both widths in the same form, the comparison and clear advice.`),
+            prompt: `Should ${person.name} use the old microscope to look at red blood cells? Justify your answer.` },
         ] };
     }
     case 'index-laws': {
@@ -270,26 +290,36 @@ function extendedAlt(build: Build): ExtendedItem {
       const base: Indices = { skill: 'index-laws', letter, operation: 'power', first: side, second: { coefficient: 1, power: 2 } };
       const face: Indices = { skill: 'index-laws', letter, operation: 'multiply', first: side, second: height };
       const strip: Indices = { skill: 'index-laws', letter, operation: 'divide', first: label, second: side };
+      const wrong = term({ coefficient: label.coefficient / side.coefficient, power: label.power + side.power });
       return { title: `A wooden box from a workshop in ${place}`, facts: [side.coefficient, side.power, height.coefficient, height.power, label.coefficient, label.power].filter((value) => value > 1),
-        situation: `${person.name}, a carpenter in ${place}, makes a box with a square base. In the plan, each side of the base is ${term(side)} cm and the height of the box is ${term(height)} cm. A rectangular label with an area of ${term(label)} cm² is stuck along one side of the base, and its length is equal to that side.`,
+        situation: `${person.name}, a carpenter in ${place}, makes a box with a square base. In the plan, each side of the base is ${term(side)} cm and the height of the box is ${term(height)} cm. A rectangular label with an area of ${term(label)} cm² is stuck along one side of the base, and its length is equal to that side. An apprentice has written the width of the label on the cutting list as ${wrong} cm. ${person.name} must decide whether to cut the label to that width.`,
         parts: [
           { body: task(base), prompt: 'Find an expression for the area of the base.' },
           { body: task(face), prompt: 'Find an expression for the area of one side face of the box.' },
           { body: task(strip), prompt: 'Find an expression for the width of the label.' },
+          { body: open(`Width = ${term(label)} ÷ ${term(side)} = ${label.coefficient / side.coefficient}${letter}^(${label.power} − ${side.power}) = ${answerOf(strip)} cm.\nThe apprentice wrote ${wrong}: the indices were added instead of subtracted. ${person.name} should not cut the label to that width; the cutting list should say ${answerOf(strip)} cm.\nAward scores for the correct width, finding the mistake and clear advice.`),
+            prompt: `Should ${person.name} cut the label to the width on the cutting list? Justify your answer.` },
         ] };
     }
     case 'surd': {
-      const path = surdTask(build, 'simplify');
-      const pair = surdTask(build, 'add');
+      let path = surdTask(build, 'simplify'); let pair = surdTask(build, 'add');
+      const lengths = () => [Math.sqrt(path.values[0]), Math.sqrt(pair.values[0]) + Math.sqrt(pair.values[1])] as const;
+      for (let attempt = 0; attempt < 60 && Math.abs(lengths()[0] - lengths()[1]) < 0.1 * Math.max(...lengths()); attempt++) {
+        path = surdTask(build, 'simplify'); pair = surdTask(build, 'add');
+      }
       const sign = surdTask(build, 'multiply');
       const [a] = path.values; const [b, c] = pair.values; const [m, n] = sign.values;
+      const [first, second] = lengths();
       return { title: `Paths and a sign at a school in ${place}`, facts: [a, b, c, m, n],
-        situation: `${person.name} is planning a school garden in ${place}. A straight path across the garden is √${a} m long. A second path is made of two straight parts, √${b} m and √${c} m long. At the gate there is a rectangular sign √${m} m wide and √${n} m tall.`,
+        situation: `${person.name} is planning a school garden in ${place}. A straight path across the garden is √${a} m long. A second path is made of two straight parts, √${b} m and √${c} m long. At the gate there is a rectangular sign √${m} m wide and √${n} m tall. ${person.name} will lay a water pipe along one of the two paths and must decide which path needs less pipe.`,
         parts: [
           { body: task(path), prompt: 'Write the length of the first path in its simplest surd form.' },
           { body: task(pair), prompt: 'Find the total length of the second path as a single surd.' },
           { body: task(sign), prompt: 'Find the area of the sign in its simplest form.' },
+          { body: open(`First path = ${answerOf(path)} ≈ ${first.toFixed(2)} m. Second path = ${answerOf(pair)} ≈ ${second.toFixed(2)} m.\n${first < second ? `${first.toFixed(2)} < ${second.toFixed(2)}, so ${person.name} should lay the pipe along the first path; it saves about ${(second - first).toFixed(2)} m of pipe.` : `${second.toFixed(2)} < ${first.toFixed(2)}, so ${person.name} should lay the pipe along the second path; it saves about ${(first - second).toFixed(2)} m of pipe.`}\nAccept a comparison of the surds in the same form, such as k√r.\nAward scores for comparing the two lengths and a clear choice.`),
+            prompt: `Which path should ${person.name} choose for the water pipe? Justify your answer.` },
         ] };
+
     }
     default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
   }
