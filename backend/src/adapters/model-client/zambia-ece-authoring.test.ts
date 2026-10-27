@@ -92,6 +92,11 @@ describe('Zambia ECE Muse response contract and checks', () => {
     expect(result.rejectedTextSlots).toEqual([]);
   });
 
+  it('accepts a circle prompt that does not name the object', () => {
+    const result = acceptZambiaEceMuseResponse(input, prompt('prompt-circle', 'Now circle the numeral that matches each group.'));
+    expect(result.rejectedTextSlots).toEqual([]);
+  });
+
   it('keeps the prepared story when it does not show counting', () => {
     const result = acceptZambiaEceMuseResponse(input, story('Mwansa and Luyando are in Mongu. They sit near a basket of mangoes. They laugh and sing a soft song.'));
     expect(result.rejectedTextSlots).toEqual(['story']);

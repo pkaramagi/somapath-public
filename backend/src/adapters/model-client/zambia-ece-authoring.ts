@@ -316,7 +316,7 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
   const responsePrompts = new Map(response.prompts.map((prompt) => [prompt.slotId, prompt.text]));
   const spokenPrompts = input.preparedPack.teacherCard.spokenPrompts.map((preparedPrompt) => {
     const text = responsePrompts.get(preparedPrompt.slotId)!;
-    const needsObject = preparedPrompt.slotId === 'prompt-touch' || preparedPrompt.slotId === 'prompt-circle';
+    const needsObject = preparedPrompt.slotId === 'prompt-touch';
     const job = PROMPT_SLOT_JOBS[preparedPrompt.slotId];
     const reason = textRule(text, promptNumberTokens, 'it used a number outside the oral-range endpoint tokens')
       ?? (job && !job.check(text, input.catalogue.limits.oral) ? 'it changed what this prompt asks learners to do' : null)
