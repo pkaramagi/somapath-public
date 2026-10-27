@@ -34,6 +34,8 @@ Open **Copy** below a question to copy plain text or LaTeX. Text copying exclude
 
 The draft is saved in this browser (`localStorage`) and reopens after a refresh. No learner names, accounts or personal data are collected. Marks and rubrics are proposals for teacher review, not an official NCDC marking scheme.
 
+Choose **Zambia** above the studio to use the separate ECE activity-pack flow. The current Nursery starter pack covers `0.1.1.2.1 Recognise numbers.` In mock mode it is clearly labelled as demo content. Teachers review and may edit the title, story, spoken prompts and parent wording, then preview and download four separate A4 files: teacher card, learner picture sheet, observation checklist and parent take-home page. The ECE pack uses observation rather than marks and has no answer key.
+
 Developer tools (offline, no model calls), run from `backend/`:
 
 ```powershell
@@ -55,7 +57,7 @@ Read the [project decisions](docs/decisions.md) for the current scope, teaching 
 
 Uganda starts with **lower secondary**; primary is deferred. Add the source PDF or complete Markdown extraction bundle under [`docs/curriculum/sources/uganda/lower-secondary/`](docs/curriculum/sources/uganda/lower-secondary/README.md). This decision supersedes the Uganda ECD / Primary 1–3 scope in older plans and skill examples.
 
-Zambia references remain a separate country catalogue. All curriculum wording, source verification, model validation and separate student/answer-key export requirements still apply. The current runtime catalogue and practice registry cover 31 selected S1 outcomes. Availability is representative practice rather than complete teaching or assessment of every skill in an outcome; 38 other source outcomes remain pending.
+Zambia ECE remains a separate country catalogue and UI flow. Its first implemented pack is the Section A Nursery competence `0.1.1.2.1`; Reception and other competences are not yet available. Uganda lower-secondary availability remains representative practice rather than complete teaching or assessment of every skill in an outcome.
 
 The [Senior 1 topic map](docs/curriculum/sources/uganda/lower-secondary/math/S1-TOPIC-MAP.md) covers all 14 planned topics. The [runtime catalogue](backend/data/curriculum/README.md) contains 31 source-checked outcomes across the three terms. The displayed 2019 is the supplied syllabus's copyright year. Its curriculum implementation status remains unknown; source verification is not official approval of generated workbooks.
 

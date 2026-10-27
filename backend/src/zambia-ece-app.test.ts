@@ -91,6 +91,19 @@ describe('Zambia ECE Stage 3b API', () => {
     expect(parsed.demoLabel).toBe('Demo content — not from live Muse');
   });
 
+  it('serves the implemented catalogue and checks teacher edits without changing them', async () => {
+    const app = await createApp();
+    const catalogue = await app.inject({ url: '/api/zambia-ece/catalogue' });
+    expect(catalogue.statusCode).toBe(200);
+    expect(catalogue.json().competences).toEqual([expect.objectContaining({ id: ZAMBIA_ECE_STARTER_COMPETENCE_ID, level: 'Nursery' })]);
+    const pack = await preparedPack(app);
+    pack.teacherCard.readAloud = { ...pack.teacherCard.readAloud, text: 'Ask for the learner name at https://example.com', origin: 'teacher', statusLabel: 'Edited by you' };
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/check', payload: { pack } });
+    expect(response.statusCode).toBe(200);
+    expect(response.json()).toMatchObject({ valid: false, issues: expect.arrayContaining([expect.objectContaining({ code: 'TEACHER_TEXT_INVALID' })]) });
+    expect(pack.teacherCard.readAloud.text).toContain('https://example.com');
+  });
+
   it('applies the generation rate limit to the ECE generate endpoint', async () => {
     const app = await createApp(createMockModelClient(), '1');
     const request = { method: 'POST' as const, url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } };
@@ -135,6 +148,20 @@ describe('Zambia ECE Stage 3b API', () => {
     expect(response.statusCode).toBe(400);
     expect(response.json().error).toMatchObject({ code: 'INVALID_INPUT' });
     expect(first.groups[0]).toMatchObject({ shownCount: 3, correctNumeral: 2 });
+  });
+
+  it('keeps a reviewed teacher card with ordinary teacher edits on one A4 page', async () => {
+    const app = await createApp();
+    const pack = await preparedPack(app);
+    pack.teacherCard.title = 'Counting fruit together in Chipata';
+    pack.teacherCard.readAloud = { ...pack.teacherCard.readAloud, text: 'Tandi and Chileshe visit a fruit stall in Chipata. They touch the oranges carefully and count together. Can we help them?', origin: 'teacher', statusLabel: 'Edited by you' };
+    pack.teacherCard.spokenPrompts[0] = { ...pack.teacherCard.spokenPrompts[0]!, text: 'Let us count together from 1 to 10.', origin: 'teacher', statusLabel: 'Edited by you' };
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'teacher-card', reviewed: true } });
+    expect(response.statusCode, response.body.slice(0, 160)).toBe(200);
+    const rendered = await pdfText(response.rawPayload);
+    expect(rendered.pages).toBe(1);
+    expect(rendered.text).toContain('Counting fruit together in Chipata');
+    expect(rendered.text).toContain('Spoken prompt 1: Edited by you');
   });
 
   it('keeps story, standard, checklist and teacher wording out of the learner-sheet PDF text', async () => {

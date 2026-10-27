@@ -1,0 +1,43 @@
+.country-choice {
+  display: flex; align-items: center; gap: var(--space-2); min-height: 52px;
+  padding: var(--space-1) max(var(--space-4), calc((100vw - var(--content-width)) / 2));
+  background: var(--surface); border-bottom: 1px solid var(--line-soft);
+}
+.country-choice > span { font-weight: 700; margin-right: var(--space-1); }
+.country-option {
+  min-height: 44px; padding: 0 var(--space-4); border: 1.5px solid var(--line);
+  border-radius: var(--radius-control); background: var(--surface); cursor: pointer; font-weight: 600;
+}
+.country-option.selected { color: var(--on-action); background: var(--action); border-color: var(--action); }
+.zambia-ece .class-option { min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.zambia-choice-details { display: grid; gap: var(--space-3); }
+.detail-list { display: grid; gap: var(--space-2); margin: 0; }
+.detail-list > div { display: grid; grid-template-columns: minmax(100px, 140px) minmax(0, 1fr); gap: var(--space-2); }
+.detail-list dt { color: var(--ink-muted); font-weight: 600; }
+.detail-list dd { margin: 0; }
+.zambia-locked { display: grid; gap: var(--space-3); }
+.zambia-locked .provenance { margin: 0; }
+.zambia-review-panels { display: grid; gap: var(--space-4); }
+.zambia-edit-field { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--line-soft); }
+.zambia-edit-field:first-of-type { border-top: 0; }
+.edit-field-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
+.edit-field-head label { font-weight: 700; }
+.zambia-edit-field .button.quiet { justify-self: start; }
+.accessible-summary { background: var(--paper); border-radius: var(--radius-control); padding: var(--space-3); margin-bottom: var(--space-4); }
+.accessible-summary ul, .zambia-ece .panel ul { padding-left: var(--space-5); }
+.zambia-review-signoff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.zambia-review-signoff .field-help, .zambia-review-signoff .message { flex-basis: 100%; }
+.zambia-export-grid { display: grid; gap: var(--space-4); }
+.zambia-export-card { min-width: 0; }
+.zambia-part-preview { margin-top: var(--space-4); }
+.ece-export-checks { display: grid; gap: var(--space-1); }
+@media (min-width: 820px) {
+  .zambia-review-panels, .zambia-export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+}
+@media (max-width: 480px) {
+  .country-choice { padding: var(--space-1) var(--space-3); }
+  .country-option { flex: 1; padding: 0 var(--space-2); }
+  .detail-list > div { grid-template-columns: 1fr; gap: 0; }
+  .zambia-review-signoff { align-items: stretch; }
+  .zambia-review-signoff .button { width: 100%; }
+}

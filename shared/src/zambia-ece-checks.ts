@@ -17,7 +17,8 @@ export type ZambiaEceCheckCode =
   | 'FORBIDDEN_FIELD'
   | 'SCENE_MISMATCH'
   | 'PROVENANCE_INVALID'
-  | 'CATALOGUE_MISMATCH';
+  | 'CATALOGUE_MISMATCH'
+  | 'TEACHER_TEXT_INVALID';
 
 export interface ZambiaEceCheckIssue {
   code: ZambiaEceCheckCode;

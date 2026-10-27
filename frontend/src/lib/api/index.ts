@@ -1,7 +1,9 @@
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
+  GenerateZambiaEcePackResponseSchema, ListZambiaEceCatalogueResponseSchema, CheckZambiaEcePackResponseSchema,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
+  type ZambiaEcePack, type ZambiaEcePart,
 } from '@somapath/shared';
 
 /** A failed request. `code` is null when the server could not be reached at all. */
@@ -88,4 +90,33 @@ export async function reviewWording(input: ReviewWordingRequest, signal: AbortSi
   const parsed = ReviewWordingResponseSchema.safeParse(await response.json() as unknown);
   if (!parsed.success) throw new RequestError('The wording review came back incomplete.', 'MODEL_OUTPUT_INVALID');
   return parsed.data;
+}
+
+export async function listZambiaEceCatalogue(signal: AbortSignal) {
+  const response = await request('/zambia-ece/catalogue', { signal });
+  const parsed = ListZambiaEceCatalogueResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The Zambia ECE catalogue could not be read.', 'INTERNAL');
+  return parsed.data;
+}
+
+export async function generateZambiaEcePack(competenceId: string, signal: AbortSignal) {
+  const response = await request('/zambia-ece/packs/generate', postOptions({ competenceId }, signal));
+  const parsed = GenerateZambiaEcePackResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The activity pack came back incomplete.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
+}
+
+export async function checkZambiaEcePack(pack: ZambiaEcePack, signal: AbortSignal) {
+  const response = await request('/zambia-ece/packs/check', postOptions({ pack }, signal));
+  const parsed = CheckZambiaEcePackResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The activity-pack checks could not be read.', 'INTERNAL');
+  return parsed.data;
+}
+
+export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal) {
+  return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part }, signal)));
+}
+
+export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal) {
+  return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true }, signal)));
 }

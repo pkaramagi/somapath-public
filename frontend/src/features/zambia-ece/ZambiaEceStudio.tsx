@@ -1,0 +1,65 @@
+import { useEffect, useRef, useState } from 'react';
+import type { ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import { Badge } from '../../components/Badge.tsx';
+import { StepNav, type Step } from '../../components/StepNav.tsx';
+import { getHealth, listZambiaEceCatalogue } from '../../lib/api/index.ts';
+import { ZambiaEceChooseStep } from './ZambiaEceChooseStep.tsx';
+import { ZambiaEceReviewStep } from './ZambiaEceReviewStep.tsx';
+import { ZambiaEceExportStep } from './ZambiaEceExportStep.tsx';
+
+export interface ZambiaEceDraft {
+  pack: ZambiaEcePack;
+  original: ZambiaEcePack;
+  editedKeys: string[];
+  reviewSigned: boolean;
+}
+
+export function ZambiaEceStudio() {
+  const [step, setStep] = useState<Step>('choose');
+  const [catalogue, setCatalogue] = useState<{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; records: ZambiaEceCatalogueRecord[] }>({ status: 'loading' });
+  const [provider, setProvider] = useState<'mock' | 'meta' | null>(null);
+  const [draft, setDraft] = useState<ZambiaEceDraft | null>(null);
+  const [attempt, setAttempt] = useState(0);
+  const moved = useRef(false);
+  useEffect(() => {
+    const controller = new AbortController();
+    void Promise.all([listZambiaEceCatalogue(controller.signal), getHealth(controller.signal)]).then(([result, health]) => {
+      if (!controller.signal.aborted) { setCatalogue({ status: 'ready', records: result.competences }); setProvider(health.modelProvider); }
+    }).catch(() => { if (!controller.signal.aborted) setCatalogue({ status: 'error', message: 'The Zambia ECE catalogue could not be loaded. Check the connection and try again.' }); });
+    return () => controller.abort();
+  }, [attempt]);
+  useEffect(() => { if (moved.current) document.getElementById('step-title')?.focus(); }, [step]);
+  const go = (next: Step) => { moved.current = true; setStep(next); window.scrollTo({ top: 0 }); };
+  const setGenerated = (pack: ZambiaEcePack) => {
+    setProvider(pack.provider);
+    setDraft({ pack, original: structuredClone(pack), editedKeys: [], reviewSigned: false });
+    go('review');
+  };
+  const updateDraft = (pack: ZambiaEcePack, editedKey: string, edited: boolean) => setDraft((current) => current ? {
+    ...current,
+    pack,
+    editedKeys: edited ? [...new Set([...current.editedKeys, editedKey])] : current.editedKeys.filter((key) => key !== editedKey),
+    reviewSigned: false,
+  } : current);
+
+  return <>
+    <header className="context-bar">
+      <div className="context-brand"><img src="/favicon-64.png" alt="" width={28} height={28} /><span>SomaPath</span></div>
+      <p className="context-path"><span>Zambia</span><span>Early childhood</span><span>{draft?.pack.context.level ?? 'Choose a section'}</span>{draft && <span className="context-outcome">{draft.pack.context.exactCompetence}</span>}</p>
+      <div className="context-meta">{provider === 'mock' ? <Badge kind="demo">Demo packs</Badge> : provider === 'meta' ? <Badge kind="draft">Muse packs</Badge> : null}</div>
+    </header>
+    <StepNav current={step} onSelect={go} available={{
+      choose: null,
+      review: draft ? null : 'Create an activity pack first.',
+      export: draft ? null : 'Create an activity pack first.',
+    }} />
+    <main id="main" className="page zambia-ece">
+      {provider === 'mock' && <p className="message message-demo" role="status">Demo content — not from live Muse</p>}
+      {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the Zambia ECE catalogue…</p>
+        : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>
+          : <ZambiaEceChooseStep records={catalogue.records} onCreated={setGenerated} />)}
+      {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onContinue={() => go('export')} />}
+      {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onBackToReview={() => go('review')} />}
+    </main>
+  </>;
+}

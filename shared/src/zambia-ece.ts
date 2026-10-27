@@ -238,6 +238,19 @@ export const GenerateZambiaEcePackResponseSchema = z.strictObject({
   pack: ZambiaEcePackSchema,
   demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL).optional(),
 });
+export const ListZambiaEceCatalogueResponseSchema = z.strictObject({
+  competences: z.array(ZambiaEceCatalogueRecordSchema),
+});
+export const CheckZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema });
+export const ZambiaEceUiCheckIssueSchema = z.strictObject({
+  code: z.string().min(1).max(80),
+  path: z.string().min(1).max(200),
+  message: z.string().min(1).max(500),
+});
+export const CheckZambiaEcePackResponseSchema = z.strictObject({
+  valid: z.boolean(),
+  issues: z.array(ZambiaEceUiCheckIssueSchema),
+});
 export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema });
 export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, reviewed: z.literal(true) });
 

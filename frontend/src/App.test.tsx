@@ -5,11 +5,14 @@ import App from './App.tsx';
 import * as api from './lib/api/index.ts';
 import { STORAGE_KEY } from './features/workbook/session.ts';
 import { fixtureCatalogue, makeWorkbook } from './features/workbook/workbook-fixture.test-data.ts';
+import { zambiaCatalogueFixture, zambiaPackFixture } from './features/zambia-ece/zambia-ece-fixture.test-data.ts';
 
 vi.mock('./lib/api/index.ts', async (importOriginal) => ({
   ...await importOriginal<typeof import('./lib/api/index.ts')>(),
   getHealth: vi.fn(), listObjectives: vi.fn(), generateDraft: vi.fn(), exportPdf: vi.fn(), previewPdf: vi.fn(), downloadBlob: vi.fn(),
   analysePaper: vi.fn(), reviewWording: vi.fn(),
+  listZambiaEceCatalogue: vi.fn(), generateZambiaEcePack: vi.fn(), checkZambiaEcePack: vi.fn(),
+  previewZambiaEcePdf: vi.fn(), exportZambiaEcePdf: vi.fn(),
 }));
 const generated = (workbook = makeWorkbook()) => ({ workbook, validation: { issues: [] }, generation: { provider: workbook.provider, model: 'demo', durationMs: 0, promptVersion: 'test' } });
 
@@ -34,8 +37,95 @@ beforeEach(() => {
   vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', promptVersion: 'test' });
   vi.mocked(api.generateDraft).mockResolvedValue(generated());
   vi.mocked(api.exportPdf).mockResolvedValue(new Blob(['%PDF-test'], { type: 'application/pdf' }));
+  vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture()] });
+  vi.mocked(api.generateZambiaEcePack).mockResolvedValue({ pack: zambiaPackFixture(), demoLabel: 'Demo content — not from live Muse' });
+  vi.mocked(api.checkZambiaEcePack).mockResolvedValue({ valid: true, issues: [] });
+  vi.mocked(api.previewZambiaEcePdf).mockResolvedValue(new Blob(['%PDF-zambia-preview'], { type: 'application/pdf' }));
+  vi.mocked(api.exportZambiaEcePdf).mockResolvedValue(new Blob(['%PDF-zambia-export'], { type: 'application/pdf' }));
+  Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') });
+  Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+async function openZambiaPack() {
+  render(<App />);
+  fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+  await screen.findByRole('heading', { name: 'Choose an activity pack' });
+  fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
+  await screen.findByRole('heading', { name: 'Review and edit' });
+}
+
+describe('Zambia ECE studio', () => {
+  it('switches country without changing the Uganda flow and keeps the mock banner visible', async () => {
+    render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
+    expect(screen.getByText('Demo content — not from live Muse')).toBeTruthy();
+    expect(screen.getByText(/Recognise numbers\./)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Generate draft' })).toBeTruthy();
+  });
+
+  it('runs Zambia choose, create, review and four-file export', async () => {
+    await openZambiaPack();
+    expect(screen.getByRole('heading', { name: 'Learner sheet' })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    expect(await screen.findByRole('heading', { name: 'Export' })).toBeTruthy();
+    for (const label of [
+      /read the safety and observation notes/,
+      /reviewed the story, prompts and pictures/,
+      /entered no private learner information/,
+      /pack practises only part of the competence/,
+    ]) fireEvent.click(screen.getByLabelText(label));
+    const downloads = screen.getAllByRole('button', { name: /^Download/ }) as HTMLButtonElement[];
+    expect(downloads).toHaveLength(4);
+    expect(downloads.every((button) => !button.disabled)).toBe(true);
+    for (const button of downloads) fireEvent.click(button);
+    await waitFor(() => expect(vi.mocked(api.exportZambiaEcePdf)).toHaveBeenCalledTimes(4));
+  });
+
+  it('labels an edit, clears sign-off and restores the prepared wording', async () => {
+    await openZambiaPack();
+    const signOff = screen.getByLabelText(/I have reviewed the wording and pictures/) as HTMLInputElement;
+    fireEvent.click(signOff);
+    const story = screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement;
+    fireEvent.change(story, { target: { value: 'Tandi counts safe fruit in Chipata.' } });
+    expect(signOff.checked).toBe(false);
+    expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
+    expect(screen.getByText(/edit cleared the review sign-off/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Restore prepared wording for read-aloud story/ }));
+    expect((screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toContain('fruit stall in Chipata');
+  });
+
+  it('keeps edits after failed preview and export', async () => {
+    vi.mocked(api.previewZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Preview unavailable', 'EXPORT_FAILED'));
+    await openZambiaPack();
+    const editedStory = 'Tandi counts oranges safely in Chipata.';
+    fireEvent.change(screen.getByLabelText('Read-aloud story'), { target: { value: editedStory } });
+    expect(await screen.findByText(/Your edits are still here/)).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    await screen.findByRole('heading', { name: 'Export' });
+    for (const checkbox of screen.getAllByRole('checkbox')) fireEvent.click(checkbox);
+    vi.mocked(api.exportZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Export unavailable', 'EXPORT_FAILED'));
+    fireEvent.click(screen.getAllByRole('button', { name: /^Download/ })[0] as HTMLElement);
+    expect(await screen.findByText(/Your edits are still here/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Review/ }));
+    expect((await screen.findByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toBe(editedStory);
+  });
+
+  it('explains why every download is disabled', async () => {
+    await openZambiaPack();
+    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    await screen.findByRole('heading', { name: 'Export' });
+    expect(screen.getAllByText('Tick all four checks before downloading.')).toHaveLength(4);
+    expect((screen.getAllByRole('button', { name: /^Download/ }) as HTMLButtonElement[]).every((button) => button.disabled)).toBe(true);
+  });
+});
 
 describe('Choose step', () => {
   it('lists topics by term with honest readiness counts and shows each outcome in syllabus wording', async () => {

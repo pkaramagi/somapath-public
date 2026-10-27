@@ -162,6 +162,10 @@ function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
   const promptLabels = [...new Set(pack.teacherCard.spokenPrompts.map((prompt) => prompt.statusLabel))];
+  const promptGroups = promptLabels.map((label) => ({
+    label,
+    numbers: pack.teacherCard.spokenPrompts.flatMap((prompt, index) => prompt.statusLabel === label ? [index + 1] : []),
+  }));
   return <Page size="A4" style={styles.page}>
     <TeacherFooter pack={pack} reviewed={reviewed} />
     <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
@@ -190,7 +194,7 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
     <BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
     {promptLabels.length === 1
       ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
-      : <View>{pack.teacherCard.spokenPrompts.map((prompt) => <Text key={prompt.slotId} style={styles.provenance}>{prompt.slotId}: {printable(prompt.statusLabel)}</Text>)}</View>}
+      : <View>{promptGroups.map((group) => <Text key={group.label} style={styles.provenance}>Spoken {group.numbers.length === 1 ? 'prompt' : 'prompts'} {group.numbers.join(', ')}: {printable(group.label)}</Text>)}</View>}
     <View style={styles.box} wrap={false}><Text style={styles.smallHeading}>How this links to the competence</Text><Text>{printable(pack.teacherCard.competenceLink)}</Text></View>
   </Page>;
 }
