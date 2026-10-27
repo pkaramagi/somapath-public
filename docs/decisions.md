@@ -189,7 +189,7 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Percentage profit or loss.** Guided stories ask for the "percentage profit or loss", so the learner decides which it is. Short items name it ("Find the percentage loss"), as Ugandan papers do. About one item in three is a loss. Without other expenses, the working uses C.P. and S.P. instead of "total cost".
 - **Wider cast and settings.** The cast now has about 100 names from many regions and 70 towns. Shared pools in `backend/src/content/settings.ts` hold jobs and offices (such as LC chairperson, VHT member, bursar, matron, extension officer and SACCO treasurer), 30 businesses with goods, 25 community events, and invented schools, hospitals, clubs, companies and places of worship. Only the town in those names is real, so no story makes a claim about a real organisation. Business and time short items now vary their setting instead of always reading "Goods bought for …".
 
-## 2026-10-28: Senior 2 mathematics
+## 2026-10-27: Senior 2 mathematics
 
 - **Order and depth.** The user chose S2 first, then S3, then S4, with about two representative outcomes per topic as in S1. S3/S4 question style will come from papers the user supplies.
 - **S2 catalogue.** All 13 S2 topics are recorded with their sources; 21 outcomes in 12 topics have practice. See [S2-COVERAGE.md](curriculum/S2-COVERAGE.md). Vectors and translation waits for column-vector notation.
@@ -198,7 +198,7 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Style sources.** The NCDC S1/S2 sample items and syllabus sample assessment strategies ground the question shapes. Fresh-Teacher S2 papers and notes were studied for style only; they mix old-curriculum and S1 content and contain errors, so no item is copied.
 - **Repository.** The project is pushed to a private GitHub repository, github.com/pkaramagi/somapath (branches master, ncdc-sections-redesign, s2-mathematics).
 
-## 2026-10-28: All S2 outcomes, less repetition, Muse features for the hackathon
+## 2026-10-27: All S2 outcomes, less repetition, Muse features for the hackathon
 
 - **Hackathon.** SomaPath is entered in Meta's Global AI Developer Hackathon (submission due 2026-11-04, 9 PM ET). The user chose Muse features first, then a few S3/S4 topics; full S3/S4 and English follow the hackathon. Small paid live calls are approved (about 50, each logged in `docs/meta-api.md`).
 - **All 57 S2 outcomes** have practice, including Vectors and translation (column vectors are written "(3 over −2)" and typeset as columns).
@@ -207,7 +207,7 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Muse features.** (1) Past paper → outcomes: Muse reads a photo or PDF and maps each question to an outcome ID restricted to the verified catalogue; the file is not stored. (2) Local context: one teacher line sets stories where learners live; with it, towns may change but names, numbers and units stay locked. (3) Wording review: suggestions are kept only when their quote exists and their numbers are unchanged, and are applied only by the teacher.
 - **Gender-neutral roles.** Story names are random, so job titles are gender-neutral (a live Muse review caught "Ssemwanga, the matron"); a test enforces this.
 
-## 2026-10-29: Learning from Ugandan papers
+## 2026-10-27: Learning from Ugandan papers
 
 - **Purpose of `docs/uganda`.** The user supplied about 150 S1–S4 papers, scoring guides and notes as learning material to improve the questions, scoring and Muse prompts. Findings are in [UGANDA-PAPER-STYLE.md](curriculum/UGANDA-PAPER-STYLE.md); the real UNEB UCE 2024 and 2025 papers are the strongest evidence. Stories and numbers stay our own: the papers contain many errors.
 - **Items and tasks.** Extended items are headed "Section C: Item 1", with the situation, a bold "Task" line and parts (a), (b), (c). Instructions use the 2025 UNEB verb: "Respond to all parts of this item."
@@ -217,11 +217,11 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Tax bands and rates in questions** are stated "for this question" and are not Uganda's current PAYE rates; hire purchase, depreciation and exchange figures are likewise teaching values. Results that would be part-shillings or fractional people are rejected by the calculators, never rounded.
 - **Every extended item ends with a decision.** All 224 extended items (S1–S4) end with an advice or decision part based on calculation, and each situation ends with what the person must decide. New limits are drawn at least 10% (or 2 whole units) from the computed value so either decision can occur without rounding doubts, and are protected as facts. A test enforces this; `backend/scripts/decision-audit.ts` lists any gaps.
 
-## 2026-10-30: Muse writes, code checks
+## 2026-10-27: Muse writes, code checks
 
 - **Muse writes the extended items.** Because Muse is central to the hackathon entry, Muse now writes each extended item (situation, numbers, linked parts, closing decision) instead of only rewording prepared ones. Checkable parts are task data in the outcome's skill schema; the studio calculates answers, works out the decision from Muse's threshold (refused within 10%), writes the guide and checks facts, hints, gendered titles and real-town directions. A refused item keeps the prepared item, labelled. Items Muse wrote show "Written by Muse". Outcomes without a calculated skill (drawing and data-collection outcomes, the S1 bean-trader case study) keep prepared items.
 
-## 2026-10-31: English begins; tables; review fixes
+## 2026-10-27: English begins; tables; review fixes
 
 - **English (first slice).** Nine verified English outcomes have practice: punctuation (S1, S3), sentence transformation (S1 conjunctions, S2 reported speech, S2 relative clauses, S3 habitual past), functional writing (S1 formal letter, S4 letter of application) and creative writing (S3 composition on integrity). The English catalogue (354 outcomes) is loaded; outcomes without practice stay hidden.
 - **English: Muse writes, code checks.** Muse writes the short items and writing tasks; guided items are prepared. Code checks what it can: a punctuation item keeps every word in order and changes only punctuation; a transformation uses the required structure and keeps the source's ideas; a writing task is complete, safe and within the class word range. Code cannot prove a key is the only correct answer, so every English key says it is a proposal; writing is marked by the teacher with a fixed rubric template (task and content 4, organisation 3, format and register or development 3, language 5), never a model-written rubric. A failed item keeps the prepared one, labelled. Nothing English is reworded.

@@ -7,7 +7,7 @@ const SYLLABUS = { title: 'Mathematics Syllabus (Lower Secondary Curriculum, 201
 const src = (pageOrSection) => ({ ...SYLLABUS, pageOrSection });
 const THEMES = { numbers: 'UG-LS-MATH-2019-THEME-NUMBERS', geometry: 'UG-LS-MATH-2019-THEME-GEOMETRY', algebra: 'UG-LS-MATH-2019-THEME-ALGEBRA', data: 'UG-LS-MATH-2019-THEME-DATA' };
 const THEME_TITLE = { numbers: 'Numbers', geometry: 'Geometry and Measures', algebra: 'Patterns and Algebra', data: 'Data and Probability' };
-const VERIFIED = { status: 'verified', verifiedOn: '2026-10-28' };
+const VERIFIED = { status: 'verified', verifiedOn: '2026-10-27' };
 const page = (printed) => `p. ${printed} (PDF p. ${printed + 2})`;
 
 // [grade, code, contentKey, term, theme, planner title, detailed title, periods, printed page, competency, total, discrepancies[[field, planner, detailed]]]
@@ -46,18 +46,18 @@ const OUTCOMES = [
   ['FUNC', 'A', 'understand and use function notation. (k u s)', 'outcome a'],
   ['FUNC', 'B', 'describe and understand a composite function. (k u s)', 'outcome b'],
   ['PLANE', 'A', 'applies Pythagoras theorem in 3D to calculate the distance between two points. (u s)', 'outcome a'],
-  // Added 2026-10-29: the outcomes most often examined in S3/S4 papers (docs/curriculum/UGANDA-PAPER-STYLE.md).
-  ['BUS3', 'A', 'use a multiplier when calculating percentage change. (u s)', 'outcome a', '2026-10-29'],
-  ['BUS3', 'C', 'understand and calculate depreciation and appreciation. (u s)', 'outcome c', '2026-10-29'],
-  ['BUS3', 'E', 'understand and calculate hire purchase. (u)', 'outcome e', '2026-10-29'],
-  ['BUS3', 'G', 'calculate income tax given income tax bands. (u, v/a)', 'outcome g', '2026-10-29'],
-  ['RATIO', 'B', 'understand and apply direct and inverse proportional reasoning. (u s)', 'outcome b', '2026-10-29'],
-  ['DATA3', 'D', 'draw and use frequency tables for grouped data. (u, s)', 'outcome d', '2026-10-29'],
-  ['DATA3', 'E', 'estimate measures of location and dispersion for grouped data, (u, s)', 'outcome e', '2026-10-29'],
-  ['TRIG2', 'C', 'apply sine and cosine rules to solve real life problems. (k u s)', 'outcome c', '2026-10-29'],
-  ['PROB', 'G', 'use Venn diagrams to determine probabilities. (u, s, v/a)', 'outcome g', '2026-10-29'],
-  ['LP', 'A', 'form linear inequalities based on real life situations. (u, s)', 'outcome a', '2026-10-29'],
-  ['LP', 'C', 'find and interpret the optimum solution of a set of linear inequalities in two unknowns. (u, s, v/a)', 'outcome c', '2026-10-29'],
+  // Added 2026-10-27: the outcomes most often examined in S3/S4 papers (docs/curriculum/UGANDA-PAPER-STYLE.md).
+  ['BUS3', 'A', 'use a multiplier when calculating percentage change. (u s)', 'outcome a', '2026-10-27'],
+  ['BUS3', 'C', 'understand and calculate depreciation and appreciation. (u s)', 'outcome c', '2026-10-27'],
+  ['BUS3', 'E', 'understand and calculate hire purchase. (u)', 'outcome e', '2026-10-27'],
+  ['BUS3', 'G', 'calculate income tax given income tax bands. (u, v/a)', 'outcome g', '2026-10-27'],
+  ['RATIO', 'B', 'understand and apply direct and inverse proportional reasoning. (u s)', 'outcome b', '2026-10-27'],
+  ['DATA3', 'D', 'draw and use frequency tables for grouped data. (u, s)', 'outcome d', '2026-10-27'],
+  ['DATA3', 'E', 'estimate measures of location and dispersion for grouped data, (u, s)', 'outcome e', '2026-10-27'],
+  ['TRIG2', 'C', 'apply sine and cosine rules to solve real life problems. (k u s)', 'outcome c', '2026-10-27'],
+  ['PROB', 'G', 'use Venn diagrams to determine probabilities. (u, s, v/a)', 'outcome g', '2026-10-27'],
+  ['LP', 'A', 'form linear inequalities based on real life situations. (u, s)', 'outcome a', '2026-10-27'],
+  ['LP', 'C', 'find and interpret the optimum solution of a set of linear inequalities in two unknowns. (u, s, v/a)', 'outcome c', '2026-10-27'],
 ];
 
 const plannerPage = (grade, term) => (grade === 'Senior 4' || term === 3 ? 'p. 15 (PDF p. 17), S3 Term 3 and S4 programme planner' : 'p. 14 (PDF p. 16), S3 programme planner');

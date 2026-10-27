@@ -1,6 +1,6 @@
 # Senior 2 mathematics practice coverage
 
-Updated 2026-10-28. The S2 section of the syllabus has 57 learning-outcome bullets across 13 topics (printed pp. 29–41, PDF pp. 31–43; programme planner on printed p. 14, PDF p. 16). **All 57 outcomes now have practice**, each with guided stories, short items, two different extended scenarios and a Situation of Integration for its topic. Broad outcomes may still be only partly exercised (notes below).
+Updated 2026-10-27. The S2 section of the syllabus has 57 learning-outcome bullets across 13 topics (printed pp. 29–41, PDF pp. 31–43; programme planner on printed p. 14, PDF p. 16). **All 57 outcomes now have practice**, each with guided stories, short items, two different extended scenarios and a Situation of Integration for its topic. Broad outcomes may still be only partly exercised (notes below).
 
 | Remaining limits | |
 |---|---|

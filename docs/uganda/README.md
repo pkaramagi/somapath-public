@@ -1,12 +1,12 @@
 # Uganda lower-secondary mathematics papers (S1–S4)
 
-Papers, holiday packages and scoring guides added by the project owner on 2026-10-28 (first 15 files, listed with source page, size and SHA-256 in [download_manifest.csv](download_manifest.csv)) and 2026-10-29 (about 140 more, mostly S3/S4 mocks; not in the manifest). The original notes are in [README.txt](README.txt).
+Papers, holiday packages and scoring guides added by the project owner on 2026-10-27 (first 15 files, listed with source page, size and SHA-256 in [download_manifest.csv](download_manifest.csv)) and 2026-10-27 (about 140 more, mostly S3/S4 mocks; not in the manifest). The original notes are in [README.txt](README.txt).
 
 **Use:** study of Ugandan question style and marking, and realistic test pages for "Start from a past paper". These are third-party school materials: do not copy their items into the app's content or demo, and keep this repository private. The NCDC syllabus remains the only source for outcomes.
 
 **Old and new curriculum:** S4 papers from 2022–2023 (UCE mocks with Paper 1 / Paper 2 and numbered questions) are the old curriculum. New-curriculum papers use "Items" with a scenario and a task. Several files in `S3/Assessments` are S4 UCE mocks, three files in `S4/Assessments` are S1 or S3 papers, and a few others are mislabelled (see the inventory in the style study).
 
-**Not in Git:** PDFs, `.zip` and `.doc` files added on 2026-10-29 are ignored by Git (one is 44 MB). They stay on this machine; the Markdown copies are committed.
+**Not in Git:** PDFs, `.zip` and `.doc` files added on 2026-10-27 are ignored by Git (one is 44 MB). They stay on this machine; the Markdown copies are committed.
 
 ## Markdown copies
 

@@ -37,7 +37,7 @@ describe('Muse-written English items', () => {
     expect(short?.questions[0]?.prompt).toContain('kato sells maize beans and rice');
     expect(short?.questions[0]?.kind === 'open' && short.questions[0].assessmentGuide).toContain('Kato sells maize, beans and rice at the market in Lira.');
     const workbook = WorkbookSchema.parse({ ...draft, id: '16fe3db6-80a4-43b9-9b45-ab7c607d7ca5', objectiveId: context.objectiveId, countryCode: 'UG', audience: 'teacher',
-      difficulty: 'medium', language: 'en', provider: 'meta', promptVersion: 'test', generatedAt: '2026-10-31T10:00:00Z' });
+      difficulty: 'medium', language: 'en', provider: 'meta', promptVersion: 'test', generatedAt: '2026-10-27T10:00:00Z' });
     expect(checkWorkbook(workbook, context.objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 

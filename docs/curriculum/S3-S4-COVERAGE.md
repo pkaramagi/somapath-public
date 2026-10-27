@@ -1,6 +1,6 @@
 # Senior 3 and Senior 4 mathematics practice coverage
 
-Updated 2026-10-29. The syllabus has 71 Senior 3 outcomes in 13 topics (printed pp. 42–55, PDF pp. 44–57) and 16 Senior 4 outcomes in 5 topics (printed pp. 56–60, PDF pp. 58–62); the planners are on printed pp. 14–15. All 18 topics are in the catalogue with their sources. For the hackathon, 24 outcomes in 11 topics have practice, chosen because their answers can be checked exactly or within a stated rounding:
+Updated 2026-10-27. The syllabus has 71 Senior 3 outcomes in 13 topics (printed pp. 42–55, PDF pp. 44–57) and 16 Senior 4 outcomes in 5 topics (printed pp. 56–60, PDF pp. 58–62); the planners are on printed pp. 14–15. All 18 topics are in the catalogue with their sources. For the hackathon, 24 outcomes in 11 topics have practice, chosen because their answers can be checked exactly or within a stated rounding:
 
 | Class | Topic | Outcomes with practice |
 |---|---|---|
@@ -16,7 +16,7 @@ Updated 2026-10-29. The syllabus has 71 Senior 3 outcomes in 13 topics (printed 
 | S4 | Linear programming | a (forming inequalities from real situations), c (the optimum whole-number solution) |
 | S4 | Lines and planes in three dimensions | a (distance between two points in 3D) |
 
-Notes on the 2026-10-29 additions (DATA3-D, DATA3-E, TRIG2-C, PROB-G, LP-A, LP-C):
+Notes on the 2026-10-27 additions (DATA3-D, DATA3-E, TRIG2-C, PROB-G, LP-A, LP-C):
 
 - Grouped estimates and triangle answers are rounded to 1 decimal place and matched within 0.06 (grouped) or 0.1 (triangles), so four-figure tables are accepted. Grouped classes are whole-number intervals such as 20–29 with boundaries 19.5, 29.5; the median and quartiles use L + ((position − F) ÷ f) × c with position n ÷ 2, n ÷ 4 and 3n ÷ 4; the mode uses L + (d₁ ÷ (d₁ + d₂)) × c.
 - The sine-rule angle case is only set when the angle is acute and unique (the side opposite it is the shorter one). Chained parts ("Using your answer to (a)") check the next part against the value rounded to 1 decimal place.

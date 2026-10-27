@@ -59,7 +59,7 @@ describe('Muse-written extended items', () => {
     expect(decision?.kind === 'open' && decision.assessmentGuide).toContain('is not at most 6,000,000. Advice: Okello should not buy on hire purchase');
     expect(activity?.facts).toEqual(expect.arrayContaining([6_000_000, 450_000]));
     const workbook = WorkbookSchema.parse({ ...input.preparedDraft, activities: input.preparedDraft.activities.map((candidate) => activity && candidate.id === activity.id ? activity : candidate),
-      id: '16fe3db6-80a4-43b9-9b45-ab7c607d7ca5', objectiveId: context.objectiveId, countryCode: 'UG', audience: 'teacher', difficulty: 'medium', language: 'en', provider: 'meta', promptVersion: 'test', generatedAt: '2026-10-30T10:00:00Z' });
+      id: '16fe3db6-80a4-43b9-9b45-ab7c607d7ca5', objectiveId: context.objectiveId, countryCode: 'UG', audience: 'teacher', difficulty: 'medium', language: 'en', provider: 'meta', promptVersion: 'test', generatedAt: '2026-10-27T10:00:00Z' });
     expect(checkWorkbook(workbook, context.objectiveId).filter((issue) => issue.severity === 'error')).toEqual([]);
   });
 
