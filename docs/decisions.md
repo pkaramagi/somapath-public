@@ -220,3 +220,11 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 ## 2026-10-30: Muse writes, code checks
 
 - **Muse writes the extended items.** Because Muse is central to the hackathon entry, Muse now writes each extended item (situation, numbers, linked parts, closing decision) instead of only rewording prepared ones. Checkable parts are task data in the outcome's skill schema; the studio calculates answers, works out the decision from Muse's threshold (refused within 10%), writes the guide and checks facts, hints, gendered titles and real-town directions. A refused item keeps the prepared item, labelled. Items Muse wrote show "Written by Muse". Outcomes without a calculated skill (drawing and data-collection outcomes, the S1 bean-trader case study) keep prepared items.
+
+## 2026-10-31: English begins; tables; review fixes
+
+- **English (first slice).** Nine verified English outcomes have practice: punctuation (S1, S3), sentence transformation (S1 conjunctions, S2 reported speech, S2 relative clauses, S3 habitual past), functional writing (S1 formal letter, S4 letter of application) and creative writing (S3 composition on integrity). The English catalogue (354 outcomes) is loaded; outcomes without practice stay hidden.
+- **English: Muse writes, code checks.** Muse writes the short items and writing tasks; guided items are prepared. Code checks what it can: a punctuation item keeps every word in order and changes only punctuation; a transformation uses the required structure and keeps the source's ideas; a writing task is complete, safe and within the class word range. Code cannot prove a key is the only correct answer, so every English key says it is a proposal; writing is marked by the teacher with a fixed rubric template (task and content 4, organisation 3, format and register or development 3, language 5), never a model-written rubric. A failed item keeps the prepared one, labelled. Nothing English is reworded.
+- **Tables.** Tax bands and frequency data are printed as tables derived from the checked task data, as UNEB papers present them.
+- **Units on answers.** A bare-number answer is shown with the unit its question names and with thousands separators (display only).
+- **Helper agents.** Briefs in `docs/agent-briefs/`; reviews in `docs/reviews/`; each agent works on its own branch and worktree.
