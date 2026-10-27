@@ -25,3 +25,6 @@ Thumbs.db
 docs/uganda/**/*.pdf
 docs/uganda/**/*.zip
 docs/uganda/**/*.doc
+
+# Agent worktrees
+.claude/worktrees/
