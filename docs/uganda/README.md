@@ -4,7 +4,7 @@ Papers, holiday packages and scoring guides added by the project owner on 2026-1
 
 **Use:** study of Ugandan question style and marking, and realistic test pages for "Start from a past paper". These are third-party school materials: do not copy their items into the app's content or demo, and keep this repository private. The NCDC syllabus remains the only source for outcomes.
 
-**Old and new curriculum:** S4 papers from 2022–2023 (UCE mocks with Paper 1 / Paper 2 and numbered questions) are the old curriculum. New-curriculum papers use "Items" with a scenario and a task. Several files in `S3/Assessments` are S4 UCE mocks from 2024, and a few files are mislabelled (see the inventory in the style study).
+**Old and new curriculum:** S4 papers from 2022–2023 (UCE mocks with Paper 1 / Paper 2 and numbered questions) are the old curriculum. New-curriculum papers use "Items" with a scenario and a task. Several files in `S3/Assessments` are S4 UCE mocks, three files in `S4/Assessments` are S1 or S3 papers, and a few others are mislabelled (see the inventory in the style study).
 
 **Not in Git:** PDFs, `.zip` and `.doc` files added on 2026-10-29 are ignored by Git (one is 44 MB). They stay on this machine; the Markdown copies are committed.
 
