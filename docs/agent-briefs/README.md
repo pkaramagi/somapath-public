@@ -1,0 +1,24 @@
+# Briefs for helper agents
+
+SomaPath has two subjects: **Mathematics** (built) and **English** (starting now). The lead agent works on the app code. Helper agents take the jobs below, which produce data, studies, specifications and reviews that the lead then builds on.
+
+| # | Job | Brief | Main output |
+|---|---|---|---|
+| 1 | English curriculum catalogue (S1–S4) | [01-english-catalogue.md](01-english-catalogue.md) | Verified English themes, topics and outcomes, as catalogue JSON |
+| 2 | English assessment style study | [02-english-style-study.md](02-english-style-study.md) | `docs/curriculum/ENGLISH-PAPER-STYLE.md` |
+| 3 | English item types and how to check them | [03-english-item-design.md](03-english-item-design.md) | `docs/curriculum/ENGLISH-ITEM-DESIGN.md` |
+| 4 | Maths drafts: teacher review | [04-maths-teacher-review.md](04-maths-teacher-review.md) | `docs/reviews/MATHS-DRAFT-REVIEW.md` |
+| 5 | Hackathon README, screenshots and demo script | [05-demo-and-readme.md](05-demo-and-readme.md) | Screenshots, `docs/demo/VIDEO-SCRIPT.md`, `docs/demo/README-JUDGES.md` |
+| 6 | Interface and accessibility review | [06-ui-review.md](06-ui-review.md) | `docs/reviews/UI-REVIEW.md` |
+
+Jobs 1, 2, 4, 5 and 6 can start at once. Job 3 is best started after a first pass of jobs 1 and 2, but can begin from the syllabus and the NCDC sample items.
+
+## Ground rules for every helper agent
+
+1. Read `AGENTS.md` first. Its non-negotiable rules apply to you.
+2. Work on your **own branch**, made from `s2-mathematics` (`git switch -c <job-name> s2-mathematics`). Do not commit to `s2-mathematics` or `master`, and do not push unless the owner asks.
+3. Change **only the files your brief names**. Do not edit `backend/src`, `shared/src` or `frontend/src`; the lead agent owns the code. Report code problems in your output instead.
+4. **No paid Muse calls**, and no API keys in any file or log. The app's demo mode needs no key.
+5. Third-party papers and notes are for learning style only: never copy their items, passages or stories into app content, data or demos. Keep the repository private.
+6. Use the exact wording of official sources and record page references (printed page and PDF page). Never invent outcomes, sources, marks or approval claims.
+7. Write for the reader named in your brief, in plain English. Finish with a short summary: what you did, what you are unsure about, and what the lead must decide.
