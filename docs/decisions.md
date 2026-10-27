@@ -255,3 +255,13 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **PROPOSED Stage 2 format — not approved.** The pack would be an activity pack, not a Uganda-style workbook: a teacher activity card with materials, steps, what to say and a read-aloud story; a learner picture sheet for counting, circling, tracing, matching and colouring with almost no text; a separate observation checklist built from the expected standard with no marks; and a parent take-home page.
 - **Separation from Uganda.** Zambia remains a separate curriculum. Nothing from this Stage 1 extraction goes into the application catalogue.
 - **Stage boundary.** Stage 1 is source extraction and rendered-PDF verification only. Format design, catalogue modelling and implementation wait for review.
+
+## 2026-10-27: Zambia ECE (Stage 1 review decisions)
+
+Stage 1 was reviewed against rendered PDF pages (printed pages 1, 11, 31, 32, 34, 57, 63, 75 and 78, among others) and accepted. The user decided:
+
+- **Age labels.** Section A is **3–4 years (Nursery)** and Section B is **4–5 years (Reception)**. Three introductions agree on this; the Section A heading on printed page 1 ("SECTION A: 4 - 5 YEARS") is treated as a printing error. The app shows these labels; the source record keeps the printed heading and the discrepancy note.
+- **Duplicated rows.** Printed page 34 repeats the two Section A rows on page 33 (`0.1.2.1.1`, `0.1.3.1.1`). This is a printing duplicate; each competence is counted once.
+- **Malformed codes.** The printed Section B English codes `02.3.3.1` and `02.9.6.1` are shown to teachers as printed, but app identifiers use the corrected forms `0.2.3.3.1` and `0.2.9.6.1`.
+- **Spelling.** Teacher-facing text uses **corrected spelling in British English** (for example "batter system" → "barter system", "livings things" → "living things", "colored" → "coloured", "min computers" → "mini computers"). Corrections change spelling only, never meaning, number ranges or codes. The Stage 1 source records keep the printed wording, and each correction must be listed beside the original so a reviewer can trace it.
+- **Still open.** Listening and Speaking rows marked "Markdown only, not checked" must be fully checked against the PDF before they are used in a pack.
