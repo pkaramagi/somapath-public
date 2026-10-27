@@ -180,7 +180,7 @@ export function calculateS34Task(task: S34Task): Calculation {
       const inverse = [q(d, determinant), q(-b, determinant), q(-c, determinant), q(a, determinant)];
       return done(matrixText(inverse.map((value) => qText(value, true))).replace(/−/g, '-'), [...detLines,
         'Swap a and d, change the signs of b and c, then divide every entry by the determinant.',
-        `Inverse = 1/${minus(determinant)} × ${matrixText([d, -b, -c, a])} = ${matrixText(inverse.map((value) => qText(value)))}.`,
+        `Inverse = 1 ÷ ${bracket(determinant)} × ${matrixText([d, -b, -c, a])} = ${matrixText(inverse.map((value) => qText(value)))}.`,
         'Check: the matrix multiplied by its inverse gives the identity matrix (1 0 over 0 1).']);
     }
     case 'simultaneous': {

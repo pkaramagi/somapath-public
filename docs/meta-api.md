@@ -69,3 +69,6 @@ No key, page content or model text is written to logs; the server logs only coun
 | 2026-10-28 | Story rewording with a local context (prompt `workbook_sections_v9`), S1 BUS-B, 2 guided + 1 extended | 2 | Both HTTP 200 in about 6–7 s; every passage accepted (none kept prepared wording). First run kept the original towns (they were locked), which read oddly ("a shop in Entebbe near people who dig Irish potatoes"). With a local context, towns are now settings Muse may change; the second run set all three stories near Lake Bunyonyi in Kabale. This is also the first live check of the sections protocol since the redesign. |
 
 Running total: about 6 live calls.
+| 2026-10-28 | Past paper → outcomes, our own demo exam page (`docs/demo/sample-test-page.jpg`, 7 questions across S1–S3) | 1 | HTTP 200 in 11.0 s. All mapped correctly: base conversion → S1 NB-002, sets → S2 SET-B, inequality → S2 INEQ-C, determinant → S3 MAT-C, compound interest (a, b) → S3 BUS3-B, Pythagoras journey → S2 LA-C; the histogram question was correctly left unmatched (no practice yet). |
+
+Running total: about 7 live calls.
