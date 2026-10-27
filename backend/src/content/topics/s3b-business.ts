@@ -1,4 +1,4 @@
-import { calculateMathTask, taxBandsText, type MathTask, type S3BTask } from '@somapath/shared';
+import { calculateMathTask, TAX_TABLE_SENTENCE, taxBandsText, type MathTask, type S3BTask } from '@somapath/shared';
 import type { Character } from '../characters.ts';
 import { pickFrame } from '../frames.ts';
 import { answerOf, checked, fmt, he, open, task } from '../s2-kit.ts';
@@ -292,7 +292,8 @@ const BAND_SETS: readonly { limits: number[]; rates: number[] }[] = [
 ];
 const bandsFor = (build: Build) => build.rng.pick(build.level === 0 ? BAND_SETS.slice(0, 3) : build.level === 1 ? BAND_SETS.slice(1, 5) : BAND_SETS.slice(3));
 const tax = (income: number, allowances: number, bands: { limits: number[]; rates: number[] }, ask: IncomeTax['ask']): IncomeTax => ({ skill: 'income-tax', income, allowances, limits: bands.limits, rates: bands.rates, ask });
-const bandFacts = (bands: { limits: number[]; rates: number[] }) => [...bands.limits.map((limit, i) => limit - (bands.limits[i - 1] ?? 0)), bands.limits.at(-1) ?? 0, ...bands.rates];
+// The tax-band table states each band's upper limit and rate.
+const bandFacts = (bands: { limits: number[]; rates: number[] }) => [...bands.limits, ...bands.rates];
 const TAX_HINT = 'Tax is paid only on taxable income: the gross income minus any tax-free allowances. Each part of the taxable income is taxed at the rate for its band.';
 interface TaxFrame { job: (p: Character, place: string) => string; allowance: string; pay: [number, number] }
 const TAX_FRAMES: readonly TaxFrame[] = [
@@ -314,7 +315,7 @@ function taxGuided(build: Build, index: number): GuidedItem {
   });
   const earns = value.allowances ? `${he(person)} earns a gross salary of ${money(value.income)} a month, which includes ${frame.allowance} of ${money(value.allowances)}.` : `${his(person)} monthly taxable income is ${money(value.income)}.`;
   const question = { tax: `How much income tax does ${person.name} pay each month?`, net: `How much does ${person.name} receive each month after income tax?`, taxable: `What is ${person.name}'s monthly taxable income?` }[ask];
-  return { body: task(value), story: `${frame.job(person, build.cast.place())} ${earns} ${taxBandsText(value.limits, value.rates)} ${TAX_HINT} ${question}` };
+  return { body: task(value), story: `${frame.job(person, build.cast.place())} ${earns} ${TAX_TABLE_SENTENCE} ${TAX_HINT} ${question}` };
 }
 function taxExtended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place();
@@ -327,7 +328,7 @@ function taxExtended(build: Build): ExtendedItem {
     const rent = Math.round(netRise * (1 + build.rng.pick([-1, 1]) * build.rng.int(15, 30) / 100) / 5000) * 5000;
     if (Math.abs(rent - netRise) < 10_000) return null;
     return { title: `A promotion offer in ${place}`, facts: factsOf([salary, allowance, rise, rent, ...bandFacts(bands)]),
-      situation: `${person.name} is a laboratory technician at a hospital in ${place}. ${his(person)} gross monthly salary is ${money(salary)}, which includes a tax-free allowance of ${money(allowance)}. ${taxBandsText(bands.limits, bands.rates)} ${person.name} has been offered a promotion at a hospital in another town. The promotion adds ${money(rise)} a month to the gross salary, and the allowance stays the same. If ${person.he} moves, ${person.his} monthly rent will rise by ${money(rent)}. ${person.name} wants to know whether the pay rise, after tax, will cover the extra rent.`,
+      situation: `${person.name} is a laboratory technician at a hospital in ${place}. ${his(person)} gross monthly salary is ${money(salary)}, which includes a tax-free allowance of ${money(allowance)}. ${TAX_TABLE_SENTENCE} ${person.name} has been offered a promotion at a hospital in another town. The promotion adds ${money(rise)} a month to the gross salary, and the allowance stays the same. If ${person.he} moves, ${person.his} monthly rent will rise by ${money(rent)}. ${person.name} wants to know whether the pay rise, after tax, will cover the extra rent.`,
       parts: [
         { body: task(tax(salary, allowance, bands, 'taxable')), prompt: `Find ${person.name}'s monthly taxable income now.` },
         { body: task(now), prompt: `Calculate the income tax ${person.name} pays each month now.` },
@@ -349,7 +350,7 @@ function taxExtendedAlt(build: Build): ExtendedItem {
     if (Math.abs(netA - netB) < 10_000) return null;
     const better = netB > netA ? 'B' : 'A';
     return { title: `Two job offers in ${place}`, facts: factsOf([salaryA, salaryB, housing, ...bandFacts(bands)]),
-      situation: `${person.name}, a newly qualified accountant from ${place}, has two job offers. Offer A has a gross monthly salary of ${money(salaryA)}, and all of it is taxable. Offer B has a gross monthly salary of ${money(salaryB)}, which includes a tax-free housing allowance of ${money(housing)}. ${taxBandsText(bands.limits, bands.rates)} ${person.name} wants to accept the offer that leaves more money each month after income tax.`,
+      situation: `${person.name}, a newly qualified accountant from ${place}, has two job offers. Offer A has a gross monthly salary of ${money(salaryA)}, and all of it is taxable. Offer B has a gross monthly salary of ${money(salaryB)}, which includes a tax-free housing allowance of ${money(housing)}. ${TAX_TABLE_SENTENCE} ${person.name} wants to accept the offer that leaves more money each month after income tax.`,
       parts: [
         { body: task(offerA), prompt: 'Calculate the monthly income tax under offer A.' },
         { body: task(offerB), prompt: 'Calculate the monthly income tax under offer B.' },

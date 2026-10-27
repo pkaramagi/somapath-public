@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  checkWorkbook, hasMethodHint, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
+  activityTables, checkWorkbook, hasMethodHint, questionTable, tableText, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
   type SectionPlan,
 } from '@somapath/shared';
 import { buildPreparedDraft, examMoney, wordingPhrases } from './registry.ts';
@@ -33,11 +33,12 @@ describe('NCDC-style prepared workbooks', () => {
       for (const activity of draft.activities) {
         if (activity.section === 'short') for (const question of activity.questions) {
           expect(hasMethodHint(question.prompt), `${objectiveId}: ${question.prompt}`).toBe(false);
-          expect(missingFacts(question.prompt, keyNumbers(question)), `${objectiveId}: ${question.prompt}`).toEqual([]);
+          const table = questionTable(question);
+          expect(missingFacts(`${question.prompt} ${table ? tableText(table) : ''}`, keyNumbers(question)), `${objectiveId}: ${question.prompt}`).toEqual([]);
         }
         if (activity.section === 'extended') {
           expect(hasMethodHint(activity.situation ?? ''), `${objectiveId}: ${activity.situation}`).toBe(false);
-          expect(missingFacts(activity.situation ?? '', activity.facts ?? []), objectiveId).toEqual([]);
+          expect(missingFacts([activity.situation ?? '', ...activityTables(activity).map(tableText)].join(' '), activity.facts ?? []), objectiveId).toEqual([]);
           for (const question of activity.questions) expect(hasMethodHint(question.prompt), `${objectiveId}: ${question.prompt}`).toBe(false);
         }
       }

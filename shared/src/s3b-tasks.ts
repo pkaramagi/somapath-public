@@ -121,7 +121,10 @@ function taxParts(task: Of<'income-tax'>): { taxable: number; parts: { lower: nu
   if (parts.some((part) => !Number.isInteger(part.tax))) return 'The tax in each band must be a whole number of shillings.';
   return { taxable, parts, tax: parts.reduce((sum, part) => sum + part.tax, 0) };
 }
-/** The bands as one sentence each, labelled as the bands for this question only. */
+/** Used where the bands are printed as a table built from the task data (see data-tables.ts). */
+export const TAX_TABLE_SENTENCE = 'For this question, monthly income tax is charged using the tax bands in the table.';
+
+/** The bands as one sentence each, labelled as the bands for this question only (where no table is printed). */
 export function taxBandsText(limits: readonly number[], rates: readonly number[], period = 'monthly'): string {
   const lines = [`For this question, ${period} income tax is charged in bands: the first ${money(limits[0] ?? 0)} of taxable income is taxed at ${rates[0] ?? 0}%.`];
   for (let i = 1; i < limits.length; i++) lines.push(`The next ${money((limits[i] ?? 0) - (limits[i - 1] ?? 0))} is taxed at ${rates[i] ?? 0}%.`);
@@ -167,7 +170,7 @@ export function describeS3BTask(task: S3BTask): string {
     case 'income-tax': {
       const earns = task.allowances ? `A worker's gross monthly income is ${money(task.income)}, of which ${money(task.allowances)} is tax-free allowances.` : `A worker's monthly taxable income is ${money(task.income)}.`;
       const ask = { taxable: "Find the worker's monthly taxable income.", tax: "Find the worker's monthly income tax.", net: "Find the worker's monthly income after tax." }[task.ask];
-      return `${taxBandsText(task.limits, task.rates)} ${earns} ${ask}`;
+      return `${TAX_TABLE_SENTENCE} ${earns} ${ask}`;
     }
     case 'proportion': return `y is ${task.relation === 'direct' ? 'directly' : 'inversely'} proportional to x. When x = ${fmt(task.x1)}, y = ${fmt(task.y1)}. Find y when x = ${fmt(task.x2)}.`;
   }
@@ -179,7 +182,8 @@ export function s3bKeyNumbers(task: S3BTask): number[] {
     case 'percent-change': return big([...(['new-value', 'original'].includes(task.ask) ? [task.amount] : []), ...task.changes.map((change) => change.percent)]);
     case 'depreciation': return big([task.value, task.rate, task.years]);
     case 'hire-purchase': return big([task.cashPrice, task.depositPercent, task.count, task.plan === 'instalments' ? task.instalment : task.interestRate]);
-    case 'income-tax': return big([task.income, task.allowances, ...task.limits.map((limit, i) => limit - (i === 0 ? 0 : task.limits[i - 1] ?? 0)), task.limits.at(-1) ?? 0, ...task.rates]);
+    // The tax-band table states each band's upper limit (see data-tables.ts).
+    case 'income-tax': return big([task.income, task.allowances, ...task.limits, ...task.rates]);
     case 'proportion': return big([task.x1, task.y1, task.x2]);
   }
 }

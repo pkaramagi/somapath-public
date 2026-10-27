@@ -4,6 +4,7 @@ import { keyNumbers, shortItemText } from './item-text.ts';
 import { missingFacts } from './wording.ts';
 import { taskFitsOutcome } from './practice-objectives.ts';
 import { taxBandsText } from './s3b-tasks.ts';
+import { tableText, taskTable } from './data-tables.ts';
 
 function answer(task: MathTask): string {
   const result = calculateMathTask(MathTaskSchema.parse(task));
@@ -13,7 +14,8 @@ function answer(task: MathTask): string {
 const fails = (task: MathTask) => calculateMathTask(MathTaskSchema.parse(task)).ok === false;
 const working = (task: MathTask) => { const result = calculateMathTask(task); return result.ok ? result.explanation : result.error; };
 /** Every number a short item needs must be printed in its text. */
-const keepsFacts = (task: MathTask) => missingFacts(shortItemText({ kind: 'math-task', id: 'q', prompt: 'p', task, expectedAnswer: answer(task) }), keyNumbers({ kind: 'math-task', id: 'q', prompt: 'p', task, expectedAnswer: '0' }));
+/** The item text plus any table printed from the task data (tax bands) must state every number the answer uses. */
+const keepsFacts = (task: MathTask) => { const table = taskTable(task); return missingFacts(`${shortItemText({ kind: 'math-task', id: 'q', prompt: 'p', task, expectedAnswer: answer(task) })} ${table ? tableText(table) : ''}`, keyNumbers({ kind: 'math-task', id: 'q', prompt: 'p', task, expectedAnswer: '0' })); };
 
 describe('Senior 3 business mathematics and proportion', () => {
   it('uses multipliers for percentage change (syllabus: 0.8 for a 20% decrease, 1.05 for a 5% increase)', () => {

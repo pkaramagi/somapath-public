@@ -144,7 +144,7 @@ function frequencyGuided(build: Build): GuidedItem {
   const ask = build.rng.pick(([['table', 'table', 'class', 'modal-class'], ['table', 'at-most', 'modal-class', 'class'], ['at-least', 'at-most', 'table', 'modal-class']] as const)[build.level]);
   const n = between(build, ([[20, 24], [28, 32], [36, 40]] as const)[build.level]);
   const value = rawTask(build, frame, ask, n);
-  return { body: task(value), story: `${frame.raw(build.cast.person(), build.cast.place(), n)} ${value.raw.join(', ')}. ${TALLY_HINT(groupedClassLabel(value.start, value.start + value.width - 1))} Using the class intervals ${classList(value.start, value.width, value.classes)}, ${groupedAsk(frame, value)}` };
+  return { body: task(value), story: `${frame.raw(build.cast.person(), build.cast.place(), n).replace(/ are:$/, ' are in the table.')} ${TALLY_HINT(groupedClassLabel(value.start, value.start + value.width - 1))} Using the class intervals ${classList(value.start, value.width, value.classes)}, ${groupedAsk(frame, value)}` };
 }
 
 const MEASURE_HINT = (boundary: string): Record<GroupedMeasure['ask'], string> => ({
@@ -179,7 +179,7 @@ function frequencyExtended(build: Build): ExtendedItem {
     const make = (ask: GroupedFrequency['ask'], classIndex = 0): GroupedFrequency => ({ ...table, ask, classIndex });
     const met = percent >= target;
     return { title: `Waiting times at a health centre in ${place}`, facts: facts([n, target, 39, ...table.raw]),
-      situation: `${head.name} is the in-charge of a health centre in ${place}. One busy Monday, the nurses recorded how long each of ${n} patients waited before seeing a clinical officer. The waiting times, in minutes, were: ${table.raw.join(', ')}. The district expects at least ${target}% of patients to be seen within 39 minutes. If the health centre has missed this target, ${head.name} will ask the district for another clinical officer, but ${head.he} is not sure whether the target was met.`,
+      situation: `${head.name} is the in-charge of a health centre in ${place}. One busy Monday, the nurses recorded how long each of ${n} patients waited before seeing a clinical officer. The waiting times, in minutes, are shown in the table. The district expects at least ${target}% of patients to be seen within 39 minutes. If the health centre has missed this target, ${head.name} will ask the district for another clinical officer, but ${head.he} is not sure whether the target was met.`,
       parts: [
         { body: task(make('table')), prompt: 'Using class intervals 10–19, 20–29, 30–39, …, construct a frequency distribution table for the waiting times.' },
         { body: task(make('modal-class')), prompt: 'State the modal class of the waiting times.' },
@@ -200,7 +200,7 @@ function frequencyExtendedAlt(build: Build): ExtendedItem {
     const make = (ask: GroupedFrequency['ask'], classIndex = 0): GroupedFrequency => ({ ...table, ask, classIndex });
     const frequencies = answerOf(make('table'));
     return { title: `Milk deliveries at a cooperative in ${place}`, facts: facts([n, 30, ...table.raw]),
-      situation: `${manager.name} manages a dairy cooperative in ${place}. One morning, ${n} farmers delivered milk to the collection centre. The amounts, in litres, were: ${table.raw.join(', ')}. The cooperative has one small cooler. ${manager.name} will buy a bigger cooler only if more than half of the farmers deliver 30 litres or more each, and does not yet know whether this is so.`,
+      situation: `${manager.name} manages a dairy cooperative in ${place}. One morning, ${n} farmers delivered milk to the collection centre. The amounts, in litres, are shown in the table. The cooperative has one small cooler. ${manager.name} will buy a bigger cooler only if more than half of the farmers deliver 30 litres or more each, and does not yet know whether this is so.`,
       parts: [
         { body: task(make('table')), prompt: 'Using class intervals 10–19, 20–29, 30–39, …, construct a frequency distribution table for the amounts of milk.' },
         { body: open(`Teacher-assessed drawing: automatic checks do not assess the histogram.\nHorizontal axis: milk delivered (litres), marked with the class boundaries 9.5, 19.5, 29.5, 39.5, 49.5 and 59.5. Vertical axis: number of farmers (frequency), with a uniform scale.\nBars touch and have heights ${frequencies}. Accept heights within half a small square.\nAward scores for a uniform scale, correct bars on the class boundaries, labelled axes and a title.`),
@@ -223,9 +223,8 @@ function measureExtended(build: Build): ExtendedItem {
     const gap = estimate - (last + 3);
     if (Math.abs(gap) < 1.5) return null;
     const median: GroupedMeasure = { ...mean, ask: 'median' };
-    const pairs = groupedClasses(mean.start, mean.width, mean.frequencies).map((c) => `${groupedClassLabel(c.low, c.high)}: ${c.f}`).join('; ');
     return { title: `End-of-term marks at a school in ${place}`, facts: facts([n, last, ...mean.frequencies]),
-      situation: `At a school in ${place}, ${n} senior three learners sat the same mathematics test at the end of term. ${head.name}, the head of the mathematics department, grouped their marks out of 100 (marks: number of learners): ${pairs}. Last term, the mean mark was ${last}. The department will report that the class has improved only if this term's mean mark is at least 3 marks higher than last term's. ${head.name} has not yet worked out this term's mean.`,
+      situation: `At a school in ${place}, ${n} senior three learners sat the same mathematics test at the end of term. ${head.name}, the head of the mathematics department, grouped their marks out of 100, as shown in the table. Last term, the mean mark was ${last}. The department will report that the class has improved only if this term's mean mark is at least 3 marks higher than last term's. ${head.name} has not yet worked out this term's mean.`,
       parts: [
         { body: task(mean), prompt: 'Calculate an estimate of the mean mark, correct to 1 decimal place.' },
         { body: task(median), prompt: 'Estimate the median mark, correct to 1 decimal place.' },
@@ -245,10 +244,9 @@ function measureExtendedAlt(build: Build): ExtendedItem {
     const m = Number(answerOf(median)); const spread = Number(answerOf(iqr));
     const minMedian = Math.round(m + build.rng.pick([-4, -3, -2, 2, 3])); const maxSpread = Math.round(spread + build.rng.pick([-4, -3, -2, 2, 3, 4]));
     if (Math.abs(m - minMedian) < 1.5 || Math.abs(spread - maxSpread) < 1.5 || maxSpread < 5) return null;
-    const pairs = groupedClasses(10, 10, frequencies).map((c) => `${groupedClassLabel(c.low, c.high)}: ${c.f}`).join('; ');
     const ok = m >= minMedian && spread <= maxSpread;
     return { title: `Boda boda takings at a stage in ${place}`, facts: facts([n, minMedian, maxSpread, ...frequencies]),
-      situation: `${chair.name} chairs the savings group of the boda boda riders at a stage in ${place}. One Saturday, ${n} riders recorded their takings, in thousands of shillings (takings: number of riders): ${pairs}. A lender will offer the group loans for new motorcycles only if the median daily takings are at least ${minMedian} thousand shillings and the interquartile range is at most ${maxSpread} thousand shillings. ${chair.name} must decide whether to apply.`,
+      situation: `${chair.name} chairs the savings group of the boda boda riders at a stage in ${place}. One Saturday, ${n} riders recorded their takings, in thousands of shillings, as shown in the table. A lender will offer the group loans for new motorcycles only if the median daily takings are at least ${minMedian} thousand shillings and the interquartile range is at most ${maxSpread} thousand shillings. ${chair.name} must decide whether to apply.`,
       parts: [
         { body: task(mode), prompt: 'Estimate the modal daily takings, correct to 1 decimal place.' },
         { body: task(median), prompt: 'Estimate the median daily takings, correct to 1 decimal place.' },
@@ -267,13 +265,12 @@ function groupedShortPrompt(body: QuestionBody): string | undefined {
     const c = groupedClasses(value.start, value.width, Array.from({ length: value.classes }, () => 0))[value.classIndex];
     const ask = { table: 'construct a frequency distribution table', class: `find the frequency of the class ${c ? groupedClassLabel(c.low, c.high) : ''}`,
       'at-most': `find how many ${frame.count[1]} ${frame.atMost(c?.high ?? 0)}`, 'at-least': `find how many ${frame.count[1]} ${frame.atLeast(c?.low ?? 0)}`, 'modal-class': 'state the modal class' }[value.ask];
-    return `${frame.exam(value.raw.length)}: ${value.raw.join(', ')}. Using class intervals ${classList(value.start, value.width, value.classes)}, ${ask}.`;
+    return `${frame.exam(value.raw.length)} as shown in the table. Using class intervals ${classList(value.start, value.width, value.classes)}, ${ask}.`;
   }
   if (value.skill === 'grouped-measure') {
     const frame = frameOf(value); if (!frame) return undefined;
     const n = value.frequencies.reduce((sum, f) => sum + f, 0);
-    const pairs = groupedClasses(value.start, value.width, value.frequencies).map((c) => `${groupedClassLabel(c.low, c.high)}: ${c.f}`).join('; ');
-    return `${frame.exam(n)} grouped as follows (class: frequency): ${pairs}. Calculate an estimate of ${measureQuestion(frame, value.ask)}, correct to 1 decimal place.`;
+    return `${frame.exam(n)} grouped as shown in the table. Calculate an estimate of ${measureQuestion(frame, value.ask)}, correct to 1 decimal place.`;
   }
   return undefined;
 }
