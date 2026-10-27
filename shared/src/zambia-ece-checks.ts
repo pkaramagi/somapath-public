@@ -3,7 +3,7 @@ import {
   type ZambiaEcePack,
   type ZambiaEceTask,
 } from './zambia-ece.ts';
-import { ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral, type ZambiaEceInitialSound } from './zambia-ece-icons.ts';
+import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral, type ZambiaEceInitialSound, type ZambiaEceObjectIconKey } from './zambia-ece-icons.ts';
 
 export type ZambiaEceCheckCode =
   | 'RANGE_INVALID'
@@ -20,7 +20,9 @@ export type ZambiaEceCheckCode =
   | 'CATALOGUE_MISMATCH'
   | 'TEACHER_TEXT_INVALID'
   | 'OPERATION_INVALID'
-  | 'SOUND_INVALID';
+  | 'SOUND_INVALID'
+  | 'CIRCLE_INVALID'
+  | 'DELIVERY_MISMATCH';
 
 export interface ZambiaEceCheckIssue {
   code: ZambiaEceCheckCode;
@@ -177,6 +179,29 @@ function checkSoundTask(task: Extract<ZambiaEceTask, { kind: 'initial-sound' }>,
   });
 }
 
+function checkCircleTask(task: Extract<ZambiaEceTask, { kind: 'circle-pictures' }>, path: string): ZambiaEceCheckIssue[] {
+  const issues: ZambiaEceCheckIssue[] = [];
+  if (task.actionWords.length !== 1 || task.actionWords[0] !== 'Circle') issues.push(issue('LEARNER_TEXT_INVALID', `${path}.actionWords`, 'A circle-the-pictures task uses the single action word Circle.'));
+  task.rows.forEach((row, index) => {
+    const rowPath = `${path}.rows.${index}`;
+    const rule: { size?: 'big' | 'small'; yes?: readonly ZambiaEceObjectIconKey[]; no?: readonly ZambiaEceObjectIconKey[] } = ZAMBIA_ECE_CIRCLE_RULES[row.rule];
+    if (rule.size) {
+      const sameIcon = row.pictures.every((picture) => picture.iconKey === row.pictures[0]!.iconKey && picture.size !== undefined);
+      const targets = row.pictures.filter((picture) => picture.size === rule.size).length;
+      if (!sameIcon) issues.push(issue('CIRCLE_INVALID', rowPath, 'A size row shows one picture, each drawn big or small.'));
+      if (targets !== 1) issues.push(issue('CIRCLE_INVALID', rowPath, `Exactly one picture must be ${rule.size}.`));
+      return;
+    }
+    const keys = row.pictures.map((picture) => picture.iconKey);
+    if (row.pictures.some((picture) => picture.size !== undefined)) issues.push(issue('CIRCLE_INVALID', rowPath, 'Only size rows draw pictures big or small.'));
+    if (new Set(keys).size !== keys.length) issues.push(issue('CIRCLE_INVALID', rowPath, 'The pictures in a row must be different.'));
+    if (keys.some((key) => !rule.yes?.includes(key) && !rule.no?.includes(key))) issues.push(issue('CIRCLE_INVALID', rowPath, 'Every picture must be reviewed as fitting or not fitting this rule.'));
+    const fits = keys.filter((key) => rule.yes?.includes(key)).length;
+    if (fits < 1 || fits === keys.length) issues.push(issue('CIRCLE_INVALID', rowPath, 'A row needs at least one picture that fits the rule and one that does not.'));
+  });
+  return issues;
+}
+
 function sameNumbers(left: readonly number[], right: readonly number[]): boolean {
   return left.length === right.length && left.every((value, index) => value === right[index]);
 }
@@ -210,6 +235,7 @@ function taskResponses(task: ZambiaEceTask): number {
     case 'trace-shape': return task.shapes.length;
     case 'trace-pattern': return task.rows.length;
     case 'initial-sound': return task.rows.length;
+    case 'circle-pictures': return task.rows.length;
     default: { const exhaustive: never = task; return exhaustive; }
   }
 }
@@ -255,15 +281,23 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
       case 'trace-shape': break;
       case 'trace-pattern': issues.push(...checkPatternTask(task, path)); break;
       case 'initial-sound': issues.push(...checkSoundTask(task, path)); break;
+      case 'circle-pictures': issues.push(...checkCircleTask(task, path)); break;
       default: { const exhaustive: never = task; return exhaustive; }
     }
   });
   pack.scene.objects.forEach((iconKey, index) => {
     if (!isZambiaEceObjectIconKey(iconKey)) issues.push(issue('ICON_UNKNOWN', `pack.scene.objects.${index}`, 'The scene object is not in the reviewed registry.'));
   });
+  const oral = catalogue.delivery === 'oral';
+  if (oral !== (pack.learnerSheet.tasks.length === 0)) {
+    issues.push(issue('DELIVERY_MISMATCH', 'pack.learnerSheet.tasks', oral ? 'This competence is practised by speaking and doing, so the pack has no picture sheet.' : 'This pack needs at least one picture-sheet task.'));
+  }
   for (const indicator of pack.observationChecklist.indicators) {
     if (indicator.derivedFromTaskIds.some((id) => !pack.learnerSheet.tasks.some((task) => task.id === id))) {
       issues.push(issue('CATALOGUE_MISMATCH', `pack.observationChecklist.indicators.${indicator.key}`, 'Checklist indicators must refer to tasks in this pack.'));
+    }
+    if (!oral && indicator.derivedFromTaskIds.length === 0) {
+      issues.push(issue('CATALOGUE_MISMATCH', `pack.observationChecklist.indicators.${indicator.key}`, 'Each indicator in a picture-sheet pack names the task it is observed in.'));
     }
   }
   const colouring = pack.parentTakeHome.colouring;

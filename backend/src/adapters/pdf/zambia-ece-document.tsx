@@ -17,7 +17,9 @@ import {
   ZAMBIA_ECE_NUMERAL_TRACES,
   ZAMBIA_ECE_PATTERN_TRACES,
   ZAMBIA_ECE_SHAPE_TRACES,
+  ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_OBJECT_ICONS,
+  hasPictureSheet,
   type ZambiaEceIconShape,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
@@ -183,6 +185,7 @@ function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
+  const rowRules = circleRowInstructions(pack);
   const promptLabels = [...new Set(pack.teacherCard.spokenPrompts.map((prompt) => prompt.statusLabel))];
   const promptGroups = promptLabels.map((label) => ({
     label,
@@ -220,8 +223,13 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
           ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
           : <View>{promptGroups.map((group) => <Text key={group.label} style={styles.provenance}>Spoken {group.numbers.length === 1 ? 'prompt' : 'prompts'} {group.numbers.join(', ')}: {printable(group.label)}</Text>)}</View>}
       </View>
-      {pack.parentTakeHome.colouring && <View style={{ marginTop: 8 }}><MarketScene iconKey={pack.parentTakeHome.colouring.iconKey} count={pack.parentTakeHome.colouring.count} width={140} /></View>}
+      {pack.parentTakeHome.colouring
+        ? <View style={{ marginTop: 8 }}><MarketScene iconKey={pack.parentTakeHome.colouring.iconKey} count={pack.parentTakeHome.colouring.count} width={140} /></View>
+        : rowRules.length > 0 && <View style={[styles.box, { flex: 1, marginTop: 8 }]}><Text style={styles.smallHeading}>Say the rule for each row</Text><BulletList items={rowRules} /></View>}
     </View>
+    {pack.parentTakeHome.colouring && rowRules.length > 0 && <View style={styles.box} wrap={false}>
+      <Text style={styles.smallHeading}>Say the rule for each row of the picture sheet</Text><BulletList items={rowRules} />
+    </View>}
     <View style={styles.box} wrap={false}><Text style={styles.smallHeading}>How this links to the competence</Text><Text>{printable(pack.teacherCard.competenceLink)}</Text></View>
   </Page>;
 }
@@ -342,6 +350,25 @@ function TracePatternBand({ task }: { task: Extract<LearnerTask, { kind: 'trace-
   </View>;
 }
 
+/** Numbered rows so the teacher can say each row's rule ("Row 1: circle the living things"). */
+function CircleBand({ task }: { task: Extract<LearnerTask, { kind: 'circle-pictures' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    {task.rows.map((row, index) => <View key={row.id} style={styles.countRow} wrap={false}>
+      <View style={{ width: 56, alignItems: 'center' }}><Text style={styles.choiceText}>{index + 1}</Text></View>
+      <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderLeftWidth: 1, borderLeftColor: BORDER }}>
+        {row.pictures.map((picture, pictureIndex) => <ObjectIcon key={pictureIndex} iconKey={picture.iconKey} size={picture.size === 'small' ? 44 : picture.size === 'big' ? 104 : 80} />)}
+      </View>
+    </View>)}
+  </View>;
+}
+
+/** What the teacher says for each circle-the-pictures row, in sheet order. */
+export function circleRowInstructions(pack: ZambiaEcePack): string[] {
+  return pack.learnerSheet.tasks.flatMap((task) => task.kind === 'circle-pictures'
+    ? task.rows.map((row, index) => `Row ${index + 1}: ${ZAMBIA_ECE_CIRCLE_RULES[row.rule].say}`) : []);
+}
+
 function SoundBand({ task }: { task: Extract<LearnerTask, { kind: 'initial-sound' }> }) {
   return <View style={styles.band}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
@@ -364,6 +391,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
       if (task.kind === 'match-left-to-right') return <MatchBand key={task.id} task={task} />;
       if (task.kind === 'trace-shape') return <TraceShapeBand key={task.id} task={task} />;
       if (task.kind === 'trace-pattern') return <TracePatternBand key={task.id} task={task} />;
+      if (task.kind === 'circle-pictures') return <CircleBand key={task.id} task={task} />;
       return <SoundBand key={task.id} task={task} />;
     })}
   </Page>;
@@ -398,8 +426,10 @@ export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInp
 
 export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   const parent = pack.parentTakeHome;
+  // The numeral strip belongs to packs that count; other packs do not print numerals for the child.
+  const counting = pack.learnerSheet.tasks.some((task) => task.kind === 'count-and-circle' || task.kind === 'picture-operation' || task.kind === 'trace-number');
   const range = pack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle')?.writtenNumeralRange ?? { min: 1, max: 5 };
-  const strip = Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index);
+  const strip = counting ? Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index) : [];
   return <Page size="A4" style={styles.page}>
     <QuietFooter pack={pack} label="Parent take-home activity" />
     <Text style={styles.eyebrow}>A simple activity to do together</Text>
@@ -413,10 +443,10 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
       <Text style={{ marginBottom: 4 }}>Colour the picture together. Ask your child to touch and count the {ZAMBIA_ECE_OBJECT_ICONS[parent.colouring.iconKey].plural} on the table.</Text>
       <MarketScene iconKey={parent.colouring.iconKey} count={parent.colouring.count} width={330} />
     </View>}
-    <View style={{ alignItems: 'center', marginVertical: parent.colouring ? 6 : 24 }}>
+    {strip.length > 0 && <View style={{ alignItems: 'center', marginVertical: parent.colouring ? 6 : 24 }}>
       <Text style={styles.smallHeading}>Numeral strip</Text>
       <View style={{ flexDirection: 'row', gap: strip.length > 5 ? 5 : 10 }}>{strip.map((numeral) => <View key={numeral} style={strip.length > 5 ? styles.smallChoice : styles.choice}><Text style={strip.length > 5 ? styles.smallTokenText : styles.tokenText}>{numeral}</Text></View>)}</View>
-    </View>
+    </View>}
     <Text style={styles.heading}>Feedback</Text><Text>{printable(parent.feedbackPrompt)}</Text><View style={styles.feedbackLine} /><View style={styles.feedbackLine} />
     <View style={styles.paperFields}>{parent.paperFields.map((field) => <Text key={field} style={styles.paperField}>{field}: </Text>)}</View>
   </Page>;
@@ -427,7 +457,7 @@ function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.C
   const shows = (part: ZambiaEceExportPart) => input.part === part || input.part === 'whole-pack';
   return <Document title={title} author="SomaPath">
     {shows('teacher-card') && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
-    {shows('learner-sheet') && <ZambiaEceLearnerSheetPage pack={input.pack} />}
+    {shows('learner-sheet') && hasPictureSheet(input.pack) && <ZambiaEceLearnerSheetPage pack={input.pack} />}
     {shows('observation-checklist') && <ZambiaEceObservationChecklistPage pack={input.pack} />}
     {shows('parent-take-home') && <ZambiaEceParentTakeHomePage pack={input.pack} />}
   </Document>;

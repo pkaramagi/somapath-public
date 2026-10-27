@@ -4,7 +4,7 @@ import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import { ObjectPicture } from './ObjectPicture.tsx';
-import { PACK_PAGES } from './pack-pages.ts';
+import { packPages } from './pack-pages.ts';
 
 export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: {
   records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void;
@@ -17,6 +17,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
   const selected = available.find((record) => record.id === chosenId) ?? available[0];
   const previewFor = (id: string) => previews.find((item) => item.competenceId === id);
   const chosen = selected ? previewFor(selected.id) : undefined;
+  const pages = packPages(chosen?.pictureSheet ?? true);
   const create = async () => {
     if (!selected || !provider || busy) return;
     const controller = new AbortController();
@@ -26,7 +27,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     finally { setBusy(false); }
   };
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick the class, then an activity. Each pack gives you four pages to print.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick the class, then an activity. Each pack gives you pages to print for the lesson, the checklist and home.</p></div>
     <section className="panel" aria-labelledby="section-heading">
       <h2 id="section-heading">1. Class</h2>
       <div className="class-picker" role="group" aria-label="Class">
@@ -51,8 +52,9 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         <h2 id="pack-contents-heading">3. What you get and what you need</h2>
         <div className="pack-summary">
           <div>
-            <h3>You will get 4 pages to print</h3>
-            <ol className="pack-pages">{PACK_PAGES.map((page) => <li key={page.part}><strong>{page.name}</strong> {page.help}</li>)}</ol>
+            <h3>You will get {pages.length} pages to print</h3>
+            {chosen && !chosen.pictureSheet && <p className="field-help">This activity is done by speaking and doing, so there is no picture sheet.</p>}
+            <ol className="pack-pages">{pages.map((page) => <li key={page.part}><strong>{page.name}</strong> {page.help}</li>)}</ol>
           </div>
           {chosen && <div>
             <h3>Collect before the lesson</h3>

@@ -528,5 +528,1026 @@
     "coverageNotes": [
       "This pack practises the starting sounds s, a, t and p with pictures whose names the teacher says aloud. Other sounds in the source list are not covered yet."
     ]
+  },
+  {
+    "id": "zm-ece-2024-pms-a-0.1.1.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.1.1.1",
+      "exactName": "Grouping of things"
+    },
+    "canonicalCode": "0.1.1.1.1",
+    "printedCode": "0.1.1.1.1",
+    "exactCompetence": "Grouping things according to their characteristics",
+    "exactLearningActivities": [
+      "Sorting Living things and non-living things in the environment",
+      "Counting living things and non-living things in the environment 1-5",
+      "Exploring places where living things are found",
+      "Matching familiar livings things according to the places they are found.",
+      "Creating patterns using natural materials from the local environment",
+      "Measuring lengths of different things",
+      "Comparing lengths of different things"
+    ],
+    "exactExpectedStandard": "Things grouped according to their attributes.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        38
+      ],
+      "printedPages": [
+        31
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures",
+      "count-and-circle"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises sorting living and non-living things and counting living things 1 to 5. Places where living things are found, patterns and measuring are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-a-0.1.1.3.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.1.1.3",
+      "exactName": "Things in the Surrounding"
+    },
+    "canonicalCode": "0.1.1.3.1",
+    "printedCode": "0.1.1.3.1",
+    "exactCompetence": "Recognise money",
+    "exactLearningActivities": [
+      "Identifying of coins and small notes up to K5",
+      "Count money up to K5.",
+      "Creating patterns using coins and small notes.",
+      "Sequencing money (small notes) according to pattern",
+      "Making a choice of what to buy and other means (batter system)."
+    ],
+    "exactExpectedStandard": "Money up to K5 recognised correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        39
+      ],
+      "printedPages": [
+        32
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "match-left-to-right",
+      "count-and-circle"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises recognising K1, K2 and K5 coins and counting K1 coins up to 5. Choosing what to buy, patterns and sequencing money are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-a-0.1.1.3.2",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.1.1.3",
+      "exactName": "Things in the Surrounding"
+    },
+    "canonicalCode": "0.1.1.3.2",
+    "printedCode": "0.1.1.3.2",
+    "exactCompetence": "Manage waste",
+    "exactLearningActivities": [
+      "Disposing waste items in the correct bins or designated places.",
+      "Sorting out waste such as solid waste (garbage), liquid waste (dirty water, used oil), e-waste (damaged phones and electric toys) and general waste (leftover food stuff).",
+      "Participating in waste management activities such as Reduce, Reuse, Recycle...",
+      "Comparing lengths and widths of different objects",
+      "Measuring length and width of different objects using nonstandard units."
+    ],
+    "exactExpectedStandard": "Waste managed accordingly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        39
+      ],
+      "printedPages": [
+        32
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises identifying rubbish that goes in the bin. Sorting kinds of waste, reduce-reuse-recycle and measuring are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-a-0.1.2.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.2",
+      "exactName": "UNDERSTANDING MY BODY"
+    },
+    "subTopic": {
+      "code": "0.1.2.1",
+      "exactName": "The External Human Body Parts"
+    },
+    "canonicalCode": "0.1.2.1.1",
+    "printedCode": "0.1.2.1.1",
+    "exactCompetence": "Care for external parts of the Human body",
+    "exactLearningActivities": [
+      "Identifying the parts of the human body (head, eyes, nose, mouth, arms, legs, hands, feet) through games and songs.",
+      "Relating external parts of the human body to their functions through songs and activities such as eyes for seeing, hands for eating, legs for walking",
+      "Demonstrating personal hygiene habits",
+      "Comparing lengths of body parts using non-standard units"
+    ],
+    "exactExpectedStandard": "Care for external parts of the human body done accordingly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        40,
+        41
+      ],
+      "printedPages": [
+        33,
+        34
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises personal hygiene and relating the eyes, ears and hands to their functions. Naming every body part and comparing lengths are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-a-0.1.3.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.3",
+      "exactName": "EXPLORING THE SKY AND SEASONS"
+    },
+    "subTopic": {
+      "code": "0.1.3.1",
+      "exactName": "Time and Seasons"
+    },
+    "canonicalCode": "0.1.3.1.1",
+    "printedCode": "0.1.3.1.1",
+    "exactCompetence": "Tell time by activities of the day",
+    "exactLearningActivities": [
+      "Telling time by using activities of the day",
+      "Telling the days of the week.",
+      "Recognising the characteristics of daytime and nighttime.",
+      "Identifying visible components of day (sun) and night (moon, stars). Creating patterns using natural materials such as clouds , shadows....",
+      "Recognising the seasons (cold, hot and wet) in Zambia through games, stories songs...",
+      "Observing weather changes,",
+      "Comparing pictures of the same place during different seasons,",
+      "Discussing why some changes happen over time.",
+      "Recognising effects of climate change in the local environment"
+    ],
+    "exactExpectedStandard": "Tell time of the day correctly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        40,
+        41
+      ],
+      "printedPages": [
+        33,
+        34
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises the characteristics of daytime and night-time and what we see in the sky. Days of the week, patterns and seasons are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.1.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.2.1.1",
+      "exactName": "Grouping of Things"
+    },
+    "canonicalCode": "0.2.1.1.1",
+    "printedCode": "0.2.1.1.1.",
+    "exactCompetence": "Grouping things according to their characteristic",
+    "exactLearningActivities": [
+      "Exploring the surrounding (Physical, Virtue....) to identify living and non-living things: Plants (e.g. trees, grass....) Animals (e.g. cats, Insects, chicken, cow, dog, snake...) and non-living things (e.g. Stones, Soil, Water Toys, crayons, pencil, book......) according to given criteria such as quantity and size.",
+      "Grouping living things according to characteristics:(e.g. Feeding, Breathing, Growth) and non-living things according to given criteria such as size and colour.",
+      "Identifying living things: Plants (e.g. trees, Grass...) Animals: (e.g cat chicken, Insects, cow, dog, snake, Worms.....) and non-living things (e.g. Water, stone, Soils) toys, crayons, pencil, book)."
+    ],
+    "exactExpectedStandard": "Things grouped according to their characteristics",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        81
+      ],
+      "printedPages": [
+        74
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures",
+      "count-and-circle"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises identifying living and non-living things and counting animals up to 10. Grouping by feeding, breathing and growth is discussed orally; size and colour criteria are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.1.3.2",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.2.1.3",
+      "exactName": "Things in the Surroundings"
+    },
+    "canonicalCode": "0.2.1.3.2",
+    "printedCode": "0.2.1.3.2",
+    "exactCompetence": "Manage waste in everyday life",
+    "exactLearningActivities": [
+      "Identifying waste from the surroundings",
+      "Disposing waste items in the correct bins or designated places.",
+      "Sorting out waste such as solid waste (garbage), liquid waste (dirty water, used oil), e-waste (damaged phones and electric toys) and general waste (leftover food stuff).",
+      "Participating in waste management activities such as Reduce, Reuse, Recycle...",
+      "Comparing lengths and widths of different objects",
+      "Measuring length and width of different things using nonstandard units."
+    ],
+    "exactExpectedStandard": "Waste managed accordingly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        82,
+        83
+      ],
+      "printedPages": [
+        75,
+        76
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures",
+      "count-and-circle"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises identifying waste and putting it in the bin, and counting items up to 10. Liquid waste, e-waste, recycling and measuring are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.2.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.2",
+      "exactName": "UNDERSTANDING MY BODY"
+    },
+    "subTopic": {
+      "code": "0.2.2.1",
+      "exactName": "The Five Senses"
+    },
+    "canonicalCode": "0.2.2.1.1",
+    "printedCode": "0.2.2.1.1",
+    "exactCompetence": "Care for parts of the human body associated with the five senses",
+    "exactLearningActivities": [
+      "Recognising the five senses (smelling, tasting, feeling/touching, seeing, hearing) through games and songs.",
+      "Counting the five senses",
+      "Making basic shapes of five senses using different materials",
+      "Comparing shapes of the five senses according to characteristics such as size (big and small), differences of various shapes.",
+      "Matching senses with corresponding body parts (eyes, ears, skin, tongue, nose) using games, songs......",
+      "Recognising and naming the body parts associated with the five senses (eyes, ears, nose, tongue, skin",
+      "Using pictures, diagrams, and models of the human body to identify the body parts associated with the five senses and their functions",
+      "Demonstrating care for the five senses",
+      "Matching the body parts associated with the five senses with the five senses."
+    ],
+    "exactExpectedStandard": "The parts of the human body associated with senses cared for accordingly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        83
+      ],
+      "printedPages": [
+        76
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises matching seeing, hearing and touching to the eyes, ears and hands. Smell, taste, counting the senses and making shapes are covered orally or not at all."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.3.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.3",
+      "exactName": "EXPLORING THE SKY AND SEASONS"
+    },
+    "subTopic": {
+      "code": "0.2.3.1",
+      "exactName": "Time and Seasons"
+    },
+    "canonicalCode": "0.2.3.1.1",
+    "printedCode": "0.2.3.1.1",
+    "exactCompetence": "Tell time by activities of the day",
+    "exactLearningActivities": [
+      "Telling time by using activities of the day",
+      "Telling the days of the week.",
+      "Recognising the characteristics of daytime and nighttime.",
+      "Identifying visible components of day (sun) and night (moon, stars). Creating patterns using natural materials such as clouds , shadows....",
+      "Recognising the seasons (cold, hot and wet) in Zambia through games, stories songs...",
+      "Observing weather changes,",
+      "Comparing pictures of the same place during different seasons,",
+      "Discussing why some changes happen over time.",
+      "Recognising effects of climate change in the local environment"
+    ],
+    "exactExpectedStandard": "Tell time of the day correctly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        84
+      ],
+      "printedPages": [
+        77
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises telling time by activities of the day and the characteristics of daytime and night-time. Days of the week are said orally; seasons and weather are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.4.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.4",
+      "exactName": "UNDERSTANDING MATERIALS"
+    },
+    "subTopic": {
+      "code": "0.2.4.1",
+      "exactName": "Shapes and patterns"
+    },
+    "canonicalCode": "0.2.4.1.1",
+    "printedCode": "0.2.4.1.1",
+    "exactCompetence": "Create simple shapes",
+    "exactLearningActivities": [
+      "Exploring materials in the local environment",
+      "Constructing shapes using various materials.",
+      "Making lines using real objects",
+      "Creating 2 dimensional (2D) shapes diagrams.",
+      "Making 3 dimensional (3D) shapes",
+      "Comparing shapes of different materials according to size and colour",
+      "Tracing and drawing shapes of different materials"
+    ],
+    "exactExpectedStandard": "Shapes created successfully",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        84
+      ],
+      "printedPages": [
+        77
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "trace-shape",
+      "match-left-to-right"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises constructing, tracing and matching a circle, a square and a triangle. 3D shapes and comparing size and colour are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-pms-b-0.2.5.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.2.5",
+      "exactName": "EXPLORING MIXTURES"
+    },
+    "subTopic": {
+      "code": "0.2.5.1",
+      "exactName": "Adding and Subtracting things"
+    },
+    "canonicalCode": "0.2.5.1.1",
+    "printedCode": "0.2.5.1.1",
+    "exactCompetence": "Use mathematical operations in everyday life",
+    "exactLearningActivities": [
+      "Exploring concrete objects in the environment",
+      "Adding concrete objects up to the sum of 10.",
+      "Subtracting concrete objects up to the difference of 9."
+    ],
+    "exactExpectedStandard": "Mathematical operations of addition and subtraction used correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        85
+      ],
+      "printedPages": [
+        78
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "picture-operation"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 20
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 4,
+      "operations": {
+        "maxSum": 10,
+        "maxDifference": 9
+      }
+    },
+    "coverageNotes": [
+      "This pack practises adding pictured groups up to a sum of 10 and taking away with a difference up to 9."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-a-0.1.1.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "English Language",
+    "component": "Listening and Speaking",
+    "topic": {
+      "code": "0.1.1",
+      "exactName": "NAMING"
+    },
+    "subTopic": {
+      "code": "0.1.1.1",
+      "exactName": "Own Name"
+    },
+    "canonicalCode": "0.1.1.1.1",
+    "printedCode": "0.1.1.1.1",
+    "exactCompetence": "Tell own name",
+    "exactLearningActivities": [
+      "Responding to own name (raising hand, saying present)",
+      "Telling own name: (What is your name? My name is...)"
+    ],
+    "exactExpectedStandard": "Own name told accordingly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        14
+      ],
+      "printedPages": [
+        7
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "delivery": "oral",
+    "allowedTaskKinds": [],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 1,
+      "maxResponses": 1
+    },
+    "coverageNotes": [
+      "This pack practises responding to and telling own name by speaking. Nothing about a child is written down."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-a-0.1.2.2.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "English Language",
+    "component": "Listening and Speaking",
+    "topic": {
+      "code": "0.1.2",
+      "exactName": "CONVERSATION"
+    },
+    "subTopic": {
+      "code": "0.1.2.2",
+      "exactName": "Simple Commands"
+    },
+    "canonicalCode": "0.1.2.2.1",
+    "printedCode": "0.1.2.2.1",
+    "exactCompetence": "Listen and respond to commands",
+    "exactLearningActivities": [
+      "Listening and responding to simple commands (sit down, stand up, jump, come here, go there, close the door, raise your hand, write, read..., )",
+      "Giving out simple commands to friends"
+    ],
+    "exactExpectedStandard": "Commands listened and responded to appropriately",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        15
+      ],
+      "printedPages": [
+        8
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "delivery": "oral",
+    "allowedTaskKinds": [],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 1,
+      "maxResponses": 1
+    },
+    "coverageNotes": [
+      "This pack practises listening and responding to simple commands and giving them to a friend. Commands to write and read are not covered."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-a-0.1.4.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "English Language",
+    "component": "Listening and Speaking",
+    "topic": {
+      "code": "0.1.4",
+      "exactName": "DESCRIPTIONS"
+    },
+    "subTopic": {
+      "code": "0.1.4.1",
+      "exactName": "Describing Things"
+    },
+    "canonicalCode": "0.1.4.1.1",
+    "printedCode": "0.1.4.1.1",
+    "exactCompetence": "Describe things according to attributes",
+    "exactLearningActivities": [
+      "Discussing language to use when describing things according to attributes (size- small, big (small/ black bag, big / small pot...)",
+      "Describing things according to their attributes"
+    ],
+    "exactExpectedStandard": "Things described according to their attributes correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        16
+      ],
+      "printedPages": [
+        9
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
+    "coverageNotes": [
+      "This pack practises describing things as big or small. Colour and other attributes are discussed orally only."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-a-0.1.8.1.3",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "English Language",
+    "component": "Listening and Speaking",
+    "topic": {
+      "code": "0.1.8",
+      "exactName": "DRAMA"
+    },
+    "subTopic": {
+      "code": "0.1.8.1",
+      "exactName": "Simple Plays"
+    },
+    "canonicalCode": "0.1.8.1.3",
+    "printedCode": "0.1.8.1.3",
+    "exactCompetence": "Use appropriate language to talk about food hygiene",
+    "exactLearningActivities": [
+      "Using appropriate language to talk about food hygiene (covering food, washing fruits, drinking clean water...)",
+      "Role playing good practices of food hygiene"
+    ],
+    "exactExpectedStandard": "Appropriate language to talk about food hygiene used appropriately.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        17
+      ],
+      "printedPages": [
+        10
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "delivery": "oral",
+    "allowedTaskKinds": [],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 1,
+      "maxResponses": 1
+    },
+    "coverageNotes": [
+      "This pack practises the language of covering food, washing fruit and drinking clean water through role play."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-a-0.1.9.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.1.9",
+      "exactName": "VISUAL DISCRIMINATION"
+    },
+    "subTopic": {
+      "code": "0.1.9.1",
+      "exactName": "Book Handling"
+    },
+    "canonicalCode": "0.1.9.1.1",
+    "printedCode": "0.1.9.1.1",
+    "exactCompetence": "Demonstrate correct book handling habits.",
+    "exactLearningActivities": [
+      "Discussing correct book handling habits (shelving, keeping books away from water and food, no chewing of paper and tearing of pages, handling books gently...)",
+      "Role-Playing correct handling of books"
+    ],
+    "exactExpectedStandard": "Books handled correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        18
+      ],
+      "printedPages": [
+        11
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "delivery": "oral",
+    "allowedTaskKinds": [],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 5
+      },
+      "picture": {
+        "min": 1,
+        "max": 5
+      },
+      "written": {
+        "min": 1,
+        "max": 5
+      },
+      "maxTaskBands": 1,
+      "maxResponses": 1
+    },
+    "coverageNotes": [
+      "This pack practises holding a book, turning pages gently and putting books away through discussion and role play."
+    ]
   }
 ]

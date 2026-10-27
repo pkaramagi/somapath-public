@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import { zambiaEcePackFilename, type ZambiaEceExportPart } from '@somapath/shared';
+import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
-import { PACK_PAGES, pageName } from './pack-pages.ts';
+import { packPages, pageName } from './pack-pages.ts';
 
 const CHECKS = [
   'I have not written any child’s name or private information in the pack.',
@@ -31,6 +31,7 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
     }
   };
   const busy = status?.state === 'working';
+  const pages = packPages(hasPictureSheet(draft.pack));
   return <div>
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Export</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
     {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></p>}
@@ -42,8 +43,8 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
       <h2 id="ece-download-heading">Download</h2>
       <button className="button primary download-whole" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
         <Icon name="download" />Download the whole pack</button>
-      <p className="field-help">All 4 pages in one PDF, in print order. Or download one page at a time:</p>
-      <div className="download-parts">{PACK_PAGES.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
+      <p className="field-help">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
+      <div className="download-parts">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
         <Icon name="download" />{pageLabel}</button>)}</div>
       <p id="download-reason" role="status" className={blocked ? 'field-help' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'visually-hidden'}>{blocked ?? status?.message ?? ''}</p>
     </section>

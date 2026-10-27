@@ -1,4 +1,4 @@
-import { checkZambiaEcePack, type ZambiaEceCheckIssue, type ZambiaEceExportPart, type ZambiaEcePack } from '@somapath/shared';
+import { checkZambiaEcePack, hasPictureSheet, type ZambiaEceCheckIssue, type ZambiaEceExportPart, type ZambiaEcePack } from '@somapath/shared';
 import type { ZambiaEcePdfRenderer } from '../adapters/pdf/zambia-ece-document.tsx';
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { checkZambiaEceTeacherText } from '../content/zambia-ece/teacher-text-checks.ts';
@@ -18,6 +18,9 @@ export async function renderZambiaEcePack(
   const issues = checkZambiaEcePackForUi(pack);
   if (issues.length > 0) {
     throw new AppError('INVALID_INPUT', issues[0]?.message ?? 'Fix the activity pack checks before previewing or exporting.', undefined, issues.map((item) => item.code).join(','));
+  }
+  if (options.part === 'learner-sheet' && !hasPictureSheet(pack)) {
+    throw new AppError('INVALID_INPUT', 'This activity is done by speaking and doing, so it has no picture sheet.', undefined, 'ZAMBIA_ECE_NO_PICTURE_SHEET');
   }
   try {
     return await pdf.render({ pack, ...options });

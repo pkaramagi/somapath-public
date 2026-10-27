@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_NUMERAL_TRACES,
   ZAMBIA_ECE_OBJECT_ICONS,
   ZAMBIA_ECE_PATTERN_TRACES,
@@ -14,7 +15,7 @@ export const ZAMBIA_ECE_SCENE_MAX_OBJECTS = 5;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
 export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v2' as const;
 
-export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number', 'picture-operation', 'trace-shape', 'trace-pattern', 'initial-sound']);
+export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number', 'picture-operation', 'trace-shape', 'trace-pattern', 'initial-sound', 'circle-pictures']);
 export type ZambiaEceTaskKind = z.infer<typeof ZambiaEceTaskKindSchema>;
 
 export const ZambiaEceObjectIconKeySchema = z.enum(
@@ -61,7 +62,9 @@ export const ZambiaEceCatalogueRecordSchema = z.strictObject({
   exactExpectedStandard: z.string().min(1).max(500),
   source: SourceReferenceSchema,
   teacherTextCorrections: z.array(TeacherTextCorrectionSchema).max(20),
-  allowedTaskKinds: z.array(ZambiaEceTaskKindSchema).min(1).max(7),
+  /** A speaking-and-doing competence has no picture sheet; its pack prints three pages. */
+  delivery: z.enum(['picture-sheet', 'oral']).optional(),
+  allowedTaskKinds: z.array(ZambiaEceTaskKindSchema).max(8),
   limits: z.strictObject({
     oral: ZambiaEceNumberRangeSchema,
     picture: ZambiaEceNumberRangeSchema,
@@ -200,6 +203,17 @@ export const InitialSoundTaskSchema = z.strictObject({
   })).min(1).max(4),
 });
 
+/** The teacher says each row's rule; the learner circles every picture that fits it. */
+export const CirclePicturesTaskSchema = z.strictObject({
+  ...CommonTaskFields,
+  kind: z.literal('circle-pictures'),
+  rows: z.array(z.strictObject({
+    id: z.string().min(1).max(60),
+    rule: z.enum(Object.keys(ZAMBIA_ECE_CIRCLE_RULES) as [keyof typeof ZAMBIA_ECE_CIRCLE_RULES, ...(keyof typeof ZAMBIA_ECE_CIRCLE_RULES)[]]),
+    pictures: z.array(z.strictObject({ iconKey: ZambiaEceObjectIconKeySchema, size: z.enum(['big', 'small']).optional() })).min(2).max(4),
+  })).min(1).max(4),
+});
+
 export const ZambiaEceTaskSchema = z.discriminatedUnion('kind', [
   CountAndCircleTaskSchema,
   MatchLeftToRightTaskSchema,
@@ -208,6 +222,7 @@ export const ZambiaEceTaskSchema = z.discriminatedUnion('kind', [
   TraceShapeTaskSchema,
   TracePatternTaskSchema,
   InitialSoundTaskSchema,
+  CirclePicturesTaskSchema,
 ]);
 export type ZambiaEceTask = z.infer<typeof ZambiaEceTaskSchema>;
 
@@ -262,7 +277,8 @@ export const ZambiaEcePackSchema = z.strictObject({
     competenceLink: PrintableTextSchema,
   }),
   learnerSheet: z.strictObject({
-    tasks: z.array(ZambiaEceTaskSchema).min(1).max(10),
+    /** Empty when the competence is practised by speaking and doing (no picture sheet). */
+    tasks: z.array(ZambiaEceTaskSchema).max(10),
     lowInk: z.literal(true),
   }),
   observationChecklist: z.strictObject({
@@ -271,7 +287,8 @@ export const ZambiaEcePackSchema = z.strictObject({
     indicators: z.array(z.strictObject({
       key: z.string().min(1).max(80),
       text: PrintableTextSchema,
-      derivedFromTaskIds: z.array(z.string().min(1).max(60)).min(1).max(2),
+      /** Empty for a speaking-and-doing pack, whose indicators come from the activity, not a sheet. */
+      derivedFromTaskIds: z.array(z.string().min(1).max(60)).max(2),
     })).min(1).max(4),
     learnerRows: z.literal(12),
     limitation: PrintableTextSchema,
@@ -310,6 +327,7 @@ export const ZambiaEceActivityPreviewSchema = z.strictObject({
   purpose: PrintableTextSchema,
   materials: z.array(PrintableTextSchema).min(1).max(10),
   iconKeys: z.array(ZambiaEceObjectIconKeySchema).max(3),
+  pictureSheet: z.boolean(),
 });
 export type ZambiaEceActivityPreview = z.infer<typeof ZambiaEceActivityPreviewSchema>;
 export const ListZambiaEceCatalogueResponseSchema = z.strictObject({
@@ -331,6 +349,11 @@ export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEc
 export const ZambiaEceExportPartSchema = z.enum([...ZambiaEcePartSchema.options, 'whole-pack']);
 export type ZambiaEceExportPart = z.infer<typeof ZambiaEceExportPartSchema>;
 export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEceExportPartSchema, reviewed: z.literal(true) });
+
+/** Speaking-and-doing packs have no picture sheet and print three pages. */
+export function hasPictureSheet(pack: ZambiaEcePack): boolean {
+  return pack.learnerSheet.tasks.length > 0;
+}
 
 export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEceExportPart): string {
   return `${pack.competenceId}-${part}.pdf`;

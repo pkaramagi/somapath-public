@@ -1,0 +1,1102 @@
+[
+  {
+    "competence": {
+      "area": "pms",
+      "section": "A",
+      "code": "0.1.1.1.1",
+      "name": "Grouping things according to their characteristics"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Sorting familiar living things and non-living things, and counting groups of living things up to 5.",
+      "activitiesCovered": [
+        "Sorting Living things and non-living things in the environment",
+        "Counting living things and non-living things in the environment 1-5",
+        "Matching familiar livings things according to the places they are found."
+      ],
+      "notCovered": [
+        "Exploring places where living things are found",
+        "Creating patterns using natural materials from the local environment",
+        "Measuring lengths of different things",
+        "Comparing lengths of different things"
+      ]
+    },
+    "limits": {
+      "oral": [1, 5],
+      "picture": [1, 5],
+      "written": [1, 5],
+      "evidence": [
+        "Counting living things and non-living things in the environment 1-5"
+      ]
+    },
+    "scene": {
+      "place": "Chipata",
+      "characters": ["Chileshe", "Tandi"],
+      "settingDescription": "A shady school garden in Chipata with plants, crawling insects, cups and stones."
+    },
+    "teacherCard": {
+      "title": "Living and non-living things in Chipata",
+      "purpose": "Help learners identify living things that grow and feed, sort them from non-living things, and count groups up to 5.",
+      "materials": [
+        "Clean stones and green leaves collected from the yard",
+        "Plastic cups or clean bottle tops",
+        "One learner picture sheet and one thick crayon per learner"
+      ],
+      "preparation": [
+        "Collect three clean stones and three leaves in a small basket.",
+        "Draw two sorting circles on the ground with chalk or string."
+      ],
+      "steps": [
+        "I do: hold up a green leaf and a clean stone. Explain that the leaf comes from a living plant that grows, while the stone cannot grow. Place them into different circles.",
+        "We do: pick up another object together, ask if it grows or feeds, and place it into the correct circle.",
+        "You do with objects: give learners leaves and bottle tops to sort into living and non-living groups, then count each group up to 5.",
+        "You do on paper: draw a line from each living creature on the left to where it belongs on the right. Then count the living chickens and circle the matching numeral.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-sort",
+          "text": "Does this leaf come from something that grows? Put it in the living circle.",
+          "job": "Guide classification by living characteristics."
+        },
+        {
+          "slotId": "prompt-count",
+          "text": "Touch each chicken once as you count. How many chickens can you see?",
+          "job": "Prompt one-to-one counting of living items up to 5."
+        },
+        {
+          "slotId": "prompt-circle",
+          "text": "Circle the numeral that matches the number of chickens.",
+          "job": "Direct learners to circle the correct numeral."
+        }
+      ],
+      "story": "Chileshe and Tandi walk around the garden in Chipata. Tandi spots a little bird hopping near a tree. Chileshe finds a smooth grey stone resting on the path. They notice that the bird drinks water and flies, while the stone stays still. They decide to look for more living and non-living things together.",
+      "safetyNotes": [
+        "Use stones too large to swallow. Check the outdoor area for thorns or sharp edges before children collect leaves."
+      ],
+      "competenceLink": "The activity practises the source learning activities of sorting living and non-living things and counting groups up to 5 with real objects before paper practice."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-living-places",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-living",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "bird-tree", "left": { "iconKey": "bird-outline" }, "right": { "iconKey": "tree-outline", "shownCount": 1 } },
+            { "pairId": "chick-nest", "left": { "iconKey": "chick-outline" }, "right": { "iconKey": "nest-outline", "shownCount": 1 } },
+            { "pairId": "ant-leaf", "left": { "iconKey": "ant-outline" }, "right": { "iconKey": "leaf-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["nest", "tree", "leaf"]
+        },
+        {
+          "id": "count-living-chickens",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-living",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 5 },
+          "writtenNumeralRange": { "min": 1, "max": 5 },
+          "groups": [
+            { "sceneGroupId": "chickens-three", "iconKey": "chicken-outline", "shownCount": 3, "choices": [2, 3, 4], "correctNumeral": 3 },
+            { "sceneGroupId": "chickens-five", "iconKey": "chicken-outline", "shownCount": 5, "choices": [4, 5, 1], "correctNumeral": 5 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "sorts-living", "text": "Sorts real objects into living and non-living groups", "taskIds": ["match-living-places"] },
+        { "key": "matches-living", "text": "Matches living creatures from left to right across the page", "taskIds": ["match-living-places"] },
+        { "key": "counts-living", "text": "Counts pictured chickens up to 5 and circles the numeral", "taskIds": ["count-living-chickens"] }
+      ],
+      "limitation": "This observation samples sorting living and non-living items and counting up to 5. Measuring length and pattern creation are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Find living things at home",
+      "purpose": "Help your child tell the difference between living things that grow and non-living objects.",
+      "materials": ["Familiar items at home such as leaves, spoons, stones or pets"],
+      "steps": [
+        "Point to a plant or bird outside. Ask: 'Does it grow or drink water?'",
+        "Point to a cup or spoon. Ask: 'Does a cup grow or stay the same?'",
+        "Find three clean stones together and count them aloud: one, two, three."
+      ],
+      "colouring": { "iconKey": "chicken-outline", "count": 3 }
+    },
+    "openQuestions": [
+      "Check whether teachers in rural centres prefer farm animals or insects for living things sorting."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "A",
+      "code": "0.1.1.3.1",
+      "name": "Recognise money"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Identifying coins up to K5 through pretend shopping and counting K1 coins up to 5.",
+      "activitiesCovered": [
+        "Identifying of coins and small notes up to K5",
+        "Count money up to K5.",
+        "Making a choice of what to buy and other means (batter system)."
+      ],
+      "notCovered": [
+        "Creating patterns using coins and small notes.",
+        "Sequencing money (small notes) according to pattern"
+      ]
+    },
+    "limits": {
+      "oral": [1, 5],
+      "picture": [1, 5],
+      "written": [1, 5],
+      "evidence": [
+        "Identifying of coins and small notes up to K5",
+        "Count money up to K5."
+      ]
+    },
+    "scene": {
+      "place": "Mongu",
+      "characters": ["Likando", "Monde"],
+      "settingDescription": "A small pretend fruit stall under a tree in Mongu with fruit and coins up to K5."
+    },
+    "teacherCard": {
+      "title": "Recognising coins up to K5 in Mongu",
+      "purpose": "Help learners recognise K1, K2 and K5 coins and count K1 coins up to 5.",
+      "materials": [
+        "Real coins or clear cardboard teaching coins for K1, K2 and K5",
+        "Five clean bottle tops to stand in for K1 coins",
+        "Three toy fruit or clean stones to buy",
+        "One learner picture sheet and one crayon per learner"
+      ],
+      "preparation": [
+        "Place one K1, one K2 and one K5 coin on a cloth.",
+        "Set out five bottle tops ready as 1-kwacha counters."
+      ],
+      "steps": [
+        "I do: hold up the K1 coin and the K5 coin. Point to the numeral on each coin and say its name clearly.",
+        "We do: hold up a coin and ask learners to point to the matching coin on the cloth.",
+        "You do with objects: give learners bottle tops to pretend to buy a fruit for two kwacha, counting out two counters.",
+        "You do on paper: look at each coin on the left and draw a line to the identical coin on the right. Then count the K1 coins and circle the matching number.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-identify-coin",
+          "text": "Look at this coin. What number is written on it?",
+          "job": "Help learners read the numeral on the coin."
+        },
+        {
+          "slotId": "prompt-match-coin",
+          "text": "Draw a line from the coin on the left to the same coin on the right.",
+          "job": "Direct one-to-one visual matching of coins."
+        },
+        {
+          "slotId": "prompt-count-k1",
+          "text": "Touch each K1 coin once as we count up to five.",
+          "job": "Guide counting K1 coins up to 5."
+        }
+      ],
+      "story": "Likando and Monde set up a small fruit stall in Mongu. Monde brings small shiny coins to buy sweet mangoes. Likando shows Monde the K1 coin and the K5 coin. They look closely at the numerals on each coin. Then they count out three K1 coins to pay for three mangoes.",
+      "safetyNotes": [
+        "Small coins can be swallowed. Keep real coins under close adult supervision and count them back into the tin after the lesson."
+      ],
+      "competenceLink": "Adheres to the Nursery limit of coins up to K5. Real coins and counters provide concrete recognition before the paper matching task."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-coins-nursery",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-coins",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "k1-pair", "left": { "iconKey": "coin-k1" }, "right": { "iconKey": "coin-k1", "shownCount": 1 } },
+            { "pairId": "k2-pair", "left": { "iconKey": "coin-k2" }, "right": { "iconKey": "coin-k2", "shownCount": 1 } },
+            { "pairId": "k5-pair", "left": { "iconKey": "coin-k5" }, "right": { "iconKey": "coin-k5", "shownCount": 1 } }
+          ],
+          "rightOrder": ["k5", "k1", "k2"]
+        },
+        {
+          "id": "count-k1-coins",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-coins",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 5 },
+          "writtenNumeralRange": { "min": 1, "max": 5 },
+          "groups": [
+            { "sceneGroupId": "k1-two", "iconKey": "coin-k1", "shownCount": 2, "choices": [1, 2, 3], "correctNumeral": 2 },
+            { "sceneGroupId": "k1-four", "iconKey": "coin-k1", "shownCount": 4, "choices": [3, 4, 5], "correctNumeral": 4 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "names-coins", "text": "Names or points to K1, K2 and K5 coins when shown", "taskIds": ["match-coins-nursery"] },
+        { "key": "matches-coins", "text": "Matches identical coins from left to right", "taskIds": ["match-coins-nursery"] },
+        { "key": "counts-coins", "text": "Counts K1 coins up to 5 and circles the correct numeral", "taskIds": ["count-k1-coins"] }
+      ],
+      "limitation": "This observation samples recognising coins up to K5 and counting K1 coins. Money patterning and budgeting are not sampled."
+    },
+    "parentTakeHome": {
+      "title": "Look at coins together",
+      "purpose": "Help your child recognise K1 and K5 coins and count small amounts.",
+      "materials": ["K1, K2 or K5 coins shown under adult supervision"],
+      "steps": [
+        "Show your child a K1 coin and a K5 coin. Point to the numeral on each one.",
+        "Ask your child to touch the K1 coin.",
+        "Put two coins on the table and count together: one, two. Put the coins away safely."
+      ],
+      "colouring": { "iconKey": "coin-k1", "count": 3 }
+    },
+    "openQuestions": [
+      "Check whether teachers prefer introducing the 50 ngwee coin alongside K1, K2 and K5 at Nursery stage."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "A",
+      "code": "0.1.1.3.2",
+      "name": "Manage waste"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Disposing of waste into bins and counting waste items collected during clean-up up to 5.",
+      "activitiesCovered": [
+        "Disposing waste items in the correct bins or designated places.",
+        "Sorting out waste such as solid waste (garbage), liquid waste (dirty water, used oil), e-waste (damaged phones and electric toys) and general waste (leftover food stuff).",
+        "Participating in waste management activities such as Reduce, Reuse, Recycle..."
+      ],
+      "notCovered": [
+        "Comparing lengths and widths of different objects",
+        "Measuring length and width of different objects using nonstandard units."
+      ]
+    },
+    "limits": {
+      "oral": [1, 5],
+      "picture": [1, 5],
+      "written": [1, 5],
+      "evidence": [
+        "proposed: Nursery waste management focuses on 1-to-1 matching of rubbish to bins and counting up to 5 waste items"
+      ]
+    },
+    "scene": {
+      "place": "Kasama",
+      "characters": ["Bwalya", "Mutinta"],
+      "settingDescription": "A clean school compound in Kasama with rubbish bins and recycling boxes."
+    },
+    "teacherCard": {
+      "title": "Managing waste in Kasama",
+      "purpose": "Help learners identify rubbish, dispose of it into designated bins, and count items picked up.",
+      "materials": [
+        "Two clean boxes or buckets labelled as waste bins",
+        "Clean mock waste items: paper balls, banana peelings, clean plastic bottle tops",
+        "One learner picture sheet and one crayon per learner"
+      ],
+      "preparation": [
+        "Scatter a few clean paper scraps and dry leaves on a mat.",
+        "Place one bin for food scraps/leaves and one bin for dry waste."
+      ],
+      "steps": [
+        "I do: pick up a crumpled paper scrap. Explain that leaving rubbish on the ground attracts flies. Walk to the bin and drop the paper inside.",
+        "We do: sing a clean-up song while pointing to places where rubbish belongs.",
+        "You do with objects: give each learner a clean piece of waste (such as a bottle top) to drop into the bin, counting aloud.",
+        "You do on paper: draw a line from each waste item on the left to the bin on the right. Then count the bottle tops collected for reuse and circle the numeral.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-find-waste",
+          "text": "Is this rubbish? Where does rubbish go when we finish eating?",
+          "job": "Prompt identification of waste items."
+        },
+        {
+          "slotId": "prompt-drop-bin",
+          "text": "Draw a line from the waste item straight to the bin.",
+          "job": "Direct left-to-right matching from waste to disposal bin."
+        },
+        {
+          "slotId": "prompt-count-scraps",
+          "text": "How many bottle tops did we pick up? Count them with your finger.",
+          "job": "Guide counting collected items up to 5."
+        }
+      ],
+      "story": "Bwalya and Mutinta play outside in the yard in Kasama. They see banana peels and bottle tops on the path. Bwalya says that rubbish makes the play area untidy. Mutinta brings a small bin with a tight lid. Together, they pick up each scrap and put it safely into the bin.",
+      "safetyNotes": [
+        "Never use real dirty or sharp waste. Use clean mock waste like crumpled paper and washed bottle tops. Remind learners to wash hands after cleaning."
+      ],
+      "competenceLink": "Practises the source activity of disposing waste into correct bins and participating in clean-up. Non-standard measurement is omitted to keep the Nursery focus squarely on hygiene."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-waste-to-bin",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-waste-bin",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "banana-bin", "left": { "iconKey": "banana-outline" }, "right": { "iconKey": "pot-outline", "shownCount": 1 } },
+            { "pairId": "top-bin", "left": { "iconKey": "bottle-top-outline" }, "right": { "iconKey": "pot-outline", "shownCount": 1 } },
+            { "pairId": "stick-bin", "left": { "iconKey": "stick-outline" }, "right": { "iconKey": "pot-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["top-bin", "banana-bin", "stick-bin"]
+        },
+        {
+          "id": "count-waste-bottle-tops",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-waste",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 5 },
+          "writtenNumeralRange": { "min": 1, "max": 5 },
+          "groups": [
+            { "sceneGroupId": "waste-three", "iconKey": "bottle-top-outline", "shownCount": 3, "choices": [2, 3, 4], "correctNumeral": 3 },
+            { "sceneGroupId": "waste-four", "iconKey": "bottle-top-outline", "shownCount": 4, "choices": [4, 5, 2], "correctNumeral": 4 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [
+      {
+        "key": "bin-outline",
+        "label": "waste bin",
+        "plural": "waste bins",
+        "article": "a",
+        "category": "object",
+        "description": "An outline of an upright rubbish bin with a lid and side handles for disposal tasks."
+      }
+    ],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "identifies-waste", "text": "Identifies waste items that belong in a bin", "taskIds": ["match-waste-to-bin"] },
+        { "key": "matches-waste-bin", "text": "Matches waste items to the bin from left to right", "taskIds": ["match-waste-to-bin"] },
+        { "key": "counts-waste", "text": "Counts collected waste items up to 5 and circles the numeral", "taskIds": ["count-waste-bottle-tops"] }
+      ],
+      "limitation": "This observation covers basic waste disposal and counting. E-waste classification and measuring dimensions are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Keep our home tidy",
+      "purpose": "Encourage your child to put rubbish into a bin or pit at home.",
+      "materials": ["A home waste bin or compost pit", "Clean scraps like fruit peelings"],
+      "steps": [
+        "Show your child where waste goes in your home.",
+        "When preparing food, ask your child to carry two fruit peelings to the bin.",
+        "Wash hands together with clean water and soap."
+      ],
+      "colouring": { "iconKey": "banana-outline", "count": 2 }
+    },
+    "openQuestions": [
+      "Confirm whether rural Zambian preschools use compost pits rather than bins for organic waste."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "A",
+      "code": "0.1.2.1.1",
+      "name": "Care for external parts of the Human body"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Naming external body parts, relating them to everyday functions, and demonstrating hand washing.",
+      "activitiesCovered": [
+        "Identifying the parts of the human body (head, eyes, nose, mouth, arms, legs, hands, feet) through games and songs.",
+        "Relating external parts of the human body to their functions through songs and activities such as eyes for seeing, hands for eating, legs for walking",
+        "Demonstrating personal hygiene habits"
+      ],
+      "notCovered": [
+        "Comparing lengths of body parts using non-standard units"
+      ]
+    },
+    "limits": {
+      "oral": [1, 5],
+      "picture": [1, 5],
+      "written": null,
+      "evidence": [
+        "proposed: Nursery body identification covers naming up to 5 body parts and daily hygiene routines"
+      ]
+    },
+    "scene": {
+      "place": "Livingstone",
+      "characters": ["Kondwani", "Misozi"],
+      "settingDescription": "A wash station outside a preschool in Livingstone with water basin, soap and towels."
+    },
+    "teacherCard": {
+      "title": "Caring for our body in Livingstone",
+      "purpose": "Help learners name external body parts, connect them to functions, and practise hand washing.",
+      "materials": [
+        "A basin of clean water, mild soap and a clean towel",
+        "Picture cards showing hands, eyes and feet",
+        "One learner picture sheet and one crayon per learner"
+      ],
+      "preparation": [
+        "Set up the washbasin at child height with soap and towel.",
+        "Practise a body-parts action song like 'Head, Shoulders, Knees and Toes'."
+      ],
+      "steps": [
+        "I do: touch my hands, eyes and feet while naming them. Demonstrate rubbing hands with soap and water to wash away dirt.",
+        "We do: sing the body parts song together, touching head, eyes, nose, mouth, hands and feet.",
+        "You do with objects: let each learner practise washing their hands with soap, rubbing palms and fingers, then drying with the towel.",
+        "You do on paper: trace the lines from the hands and cup to the clean water, and match utensils used with clean hands.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-name-body",
+          "text": "Touch your hands. What do we use our clean hands for when we eat?",
+          "job": "Prompt naming and function of external body parts."
+        },
+        {
+          "slotId": "prompt-wash-hands",
+          "text": "Rub your palms with soap and water until bubbles appear.",
+          "job": "Direct practical hand hygiene routine."
+        },
+        {
+          "slotId": "prompt-trace-hygiene",
+          "text": "Follow the dotted line from the hands to the water pot.",
+          "job": "Guide left-to-right line tracing."
+        }
+      ],
+      "story": "Kondwani and Misozi play in the sand in Livingstone. Their hands get dusty from playing. Kondwani says it is time for morning porridge. Misozi takes Kondwani to the water basin. They wash their hands with clean water and soap until their hands are clean and ready to eat.",
+      "safetyNotes": [
+        "Supervise water play to prevent slippery wet floors. Use mild child-safe soap to avoid stinging eyes."
+      ],
+      "competenceLink": "Covers the source activities of identifying body parts, relating them to functions and demonstrating personal hygiene. Non-standard measurement is omitted for Nursery."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-eating-utensils",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-clean-items",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "cup-match", "left": { "iconKey": "cup-outline" }, "right": { "iconKey": "cup-outline", "shownCount": 1 } },
+            { "pairId": "plate-match", "left": { "iconKey": "plate-outline" }, "right": { "iconKey": "plate-outline", "shownCount": 1 } },
+            { "pairId": "pot-match", "left": { "iconKey": "pot-outline" }, "right": { "iconKey": "pot-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["plate-match", "cup-match", "pot-match"]
+        },
+        {
+          "id": "trace-clean-water-line",
+          "kind": "trace-pattern",
+          "observationIndicatorKey": "traces-hygiene-lines",
+          "actionWords": ["Trace"],
+          "rows": [
+            { "pattern": "sideways-line", "fromIcon": "cup-outline", "toIcon": "pot-outline" },
+            { "pattern": "sideways-line", "fromIcon": "plate-outline", "toIcon": "cup-outline" }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [
+      {
+        "key": "hand-outline",
+        "label": "hand",
+        "plural": "hands",
+        "article": "a",
+        "category": "object",
+        "description": "An outline of an open human hand with five fingers."
+      },
+      {
+        "key": "soap-outline",
+        "label": "soap bar",
+        "plural": "soap bars",
+        "article": "a",
+        "category": "object",
+        "description": "A rounded rectangular bar of soap with small bubble outlines."
+      }
+    ],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "names-body-parts", "text": "Points to and names external body parts (head, hands, feet, eyes)", "taskIds": [] },
+        { "key": "demonstrates-washing", "text": "Demonstrates washing hands with soap and water correctly", "taskIds": [] },
+        { "key": "matches-clean-items", "text": "Matches clean eating utensils from left to right", "taskIds": ["match-eating-utensils"] },
+        { "key": "traces-hygiene-lines", "text": "Traces lines connecting hygiene items from left to right", "taskIds": ["trace-clean-water-line"] }
+      ],
+      "limitation": "This observation covers naming body parts and hand hygiene. Internal organs and length measurement are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Wash hands together at home",
+      "purpose": "Help your child build the daily habit of washing hands with soap before eating.",
+      "materials": ["Clean water, soap and a clean dry towel"],
+      "steps": [
+        "Before eating, take your child to the wash area.",
+        "Wash hands together with soap, rubbing palms and fingers while singing a short song.",
+        "Praise your child for keeping their hands clean."
+      ],
+      "colouring": { "iconKey": "cup-outline", "count": 2 }
+    },
+    "openQuestions": [
+      "Confirm preferred local preschool songs for hand washing across provinces."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "A",
+      "code": "0.1.3.1.1",
+      "name": "Tell time by activities of the day"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Distinguishing daytime (sun, awake, school) and nighttime (moon, asleep) through daily activities.",
+      "activitiesCovered": [
+        "Telling time by using activities of the day",
+        "Recognising the characteristics of daytime and nighttime.",
+        "Identifying visible components of day (sun) and night (moon, stars)."
+      ],
+      "notCovered": [
+        "Telling the days of the week.",
+        "Creating patterns using natural materials such as clouds , shadows....",
+        "Recognising the seasons (cold, hot and wet) in Zambia through games, stories songs...",
+        "Observing weather changes,",
+        "Comparing pictures of the same place during different seasons,",
+        "Discussing why some changes happen over time.",
+        "Recognising effects of climate change in the local environment"
+      ]
+    },
+    "limits": {
+      "oral": null,
+      "picture": [1, 5],
+      "written": null,
+      "evidence": [
+        "proposed: Nursery time concepts focus on day vs night sequence and identifying sun vs moon"
+      ]
+    },
+    "scene": {
+      "place": "Solwezi",
+      "characters": ["Chipo", "Mwansa"],
+      "settingDescription": "A family home in Solwezi from morning sunrise to evening bedtime."
+    },
+    "teacherCard": {
+      "title": "Day and night in Solwezi",
+      "purpose": "Help learners tell time by daily activities and distinguish daytime (sun, awake) from nighttime (moon, asleep).",
+      "materials": [
+        "Picture cards of the sun and the moon",
+        "Props for daily routines: a small mat or blanket for sleeping, a book or cup for daytime",
+        "One learner picture sheet and one crayon per learner"
+      ],
+      "preparation": [
+        "Prepare large picture cards showing the yellow sun and a crescent moon with stars.",
+        "Arrange pictures showing waking up, eating breakfast and going to sleep."
+      ],
+      "steps": [
+        "I do: hold up the sun card. Say: when the sun comes up, it is daytime. We wake up and play. Hold up the moon card: when the moon appears, it is nighttime and we sleep.",
+        "We do: perform an action (such as yawning or drinking porridge). Learners call out 'Day!' or 'Night!'.",
+        "You do with objects: hand a learner the sun or moon card and ask what activity they do at that time.",
+        "You do on paper: match daytime objects from left to right, and trace the line from the sun to the daytime book.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-day-sky",
+          "text": "Look at the picture of the sun. Is it daytime or nighttime when the sun is up?",
+          "job": "Prompt identification of day vs night from sky symbols."
+        },
+        {
+          "slotId": "prompt-routine-action",
+          "text": "What do you do in the morning when the sun comes up?",
+          "job": "Connect time of day to daily routine activities."
+        },
+        {
+          "slotId": "prompt-trace-day-path",
+          "text": "Follow the dotted line from the sun across to the school book.",
+          "job": "Guide left-to-right line tracing."
+        }
+      ],
+      "story": "Chipo and Mwansa wake up when the bright morning sun shines over Solwezi. Mwansa washes his face and eats warm porridge. Chipo packs her little bag for preschool. They play and learn all day while the sun is in the sky. When the sun goes down and the stars appear, they curl up on their mats to sleep.",
+      "safetyNotes": [
+        "Remind learners never to stare directly at the real sun in the sky."
+      ],
+      "competenceLink": "Addresses the syllabus activities of telling time by activities of the day and recognising day versus night. Seasons, days of the week and climate change are left for later stages."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-day-symbols",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "identifies-day-night",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "sun-pair", "left": { "iconKey": "sun-outline" }, "right": { "iconKey": "sun-outline", "shownCount": 1 } },
+            { "pairId": "book-pair", "left": { "iconKey": "book-outline" }, "right": { "iconKey": "book-outline", "shownCount": 1 } },
+            { "pairId": "tree-pair", "left": { "iconKey": "tree-outline" }, "right": { "iconKey": "tree-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["tree-pair", "sun-pair", "book-pair"]
+        },
+        {
+          "id": "trace-sun-to-activity",
+          "kind": "trace-pattern",
+          "observationIndicatorKey": "tracks-day-routine",
+          "actionWords": ["Trace"],
+          "rows": [
+            { "pattern": "sideways-line", "fromIcon": "sun-outline", "toIcon": "book-outline" },
+            { "pattern": "sideways-line", "fromIcon": "sun-outline", "toIcon": "cup-outline" }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [
+      {
+        "key": "moon-outline",
+        "label": "crescent moon",
+        "plural": "moons",
+        "article": "a",
+        "category": "nature",
+        "description": "A crescent moon outline with two small star outlines for night sky tasks."
+      }
+    ],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "identifies-day-night", "text": "Distinguishes between daytime (sun) and nighttime (moon/stars)", "taskIds": ["match-day-symbols"] },
+        { "key": "names-routine", "text": "Names activities done during the day versus at night", "taskIds": [] },
+        { "key": "tracks-day-routine", "text": "Traces lines connecting daytime symbols to activities from left to right", "taskIds": ["trace-sun-to-activity"] }
+      ],
+      "limitation": "This observation samples day and night identification and routine activities. Telling clock time, days of the week and seasons are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Talk about day and night",
+      "purpose": "Help your child talk about what we do during the day and what we do at night.",
+      "materials": ["Looking at the sky together in the morning and evening"],
+      "steps": [
+        "In the morning, point to the sky: 'The sun is up, it is daytime! What will we do today?'",
+        "At bedtime, look outside at the stars: 'It is night now. What do we do at night?'",
+        "Ask your child: 'Do we go to sleep in the daytime or nighttime?'"
+      ],
+      "colouring": { "iconKey": "sun-outline", "count": 1 }
+    },
+    "openQuestions": [
+      "Check whether local terms for dawn and dusk are commonly used in Zambian early childhood classrooms."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.1.1.1",
+      "name": "Grouping things according to their characteristic"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Classifying living things and non-living things by characteristics (feeding, breathing, growth) and counting groups up to 10.",
+      "activitiesCovered": [
+        "Exploring the surrounding (Physical, Virtue....) to identify living and non-living things: Plants (e.g. trees, grass....) Animals (e.g. cats, Insects, chicken, cow, dog, snake...) and non-living things (e.g. Stones, Soil, Water Toys, crayons, pencil, book......) according to given criteria such as quantity and size.",
+        "Grouping living things according to characteristics:(e.g. Feeding, Breathing, Growth) and non-living things according to given criteria such as size and colour.",
+        "Identifying living things: Plants (e.g. trees, Grass...) Animals: (e.g cat chicken, Insects, cow, dog, snake, Worms.....) and non-living things (e.g. Water, stone, Soils) toys, crayons, pencil, book)."
+      ],
+      "notCovered": [
+        "Exploring virtual environments"
+      ]
+    },
+    "limits": {
+      "oral": [1, 20],
+      "picture": [1, 10],
+      "written": [1, 10],
+      "evidence": [
+        "Counting living and nonliving things 1 – 20",
+        "Identifying written numbers 1 – 10 using things"
+      ]
+    },
+    "scene": {
+      "place": "Chipata",
+      "characters": ["Chileshe", "Thandiwe"],
+      "settingDescription": "A farmyard in Chipata with grazing cows, goats, trees and farm tools."
+    },
+    "teacherCard": {
+      "title": "Grouping living things in Chipata",
+      "purpose": "Help Reception learners group living and non-living things by observable characteristics and count groups up to 10.",
+      "materials": [
+        "Real objects: fresh leaves, clean stones, pencils, cups",
+        "Animal and plant picture cards",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Label two trays 'Living (needs food, grows)' and 'Non-living (does not grow)'.",
+        "Set out counters for counting up to 10."
+      ],
+      "steps": [
+        "I do: hold up a small plant and a wooden pencil. Explain that the plant grows and feeds (living), while the pencil cannot feed or grow (non-living). Place them on the respective trays.",
+        "We do: examine pictures of a cow, goat, cup and book together, discussing which ones feed and grow.",
+        "You do with objects: give learners a mixed set of objects and pictures to sort into two groups, counting each group up to 10.",
+        "You do on paper: match each living animal to where it feeds or rests, and count the pictured cows and goats, circling the matching numerals.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-living-growth",
+          "text": "Does a goat need food and water to grow? Yes, all living animals need food.",
+          "job": "Highlight biological characteristics of living things."
+        },
+        {
+          "slotId": "prompt-count-animals",
+          "text": "Touch each cow once as you count: one, two, three...",
+          "job": "Guide one-to-one counting up to 10."
+        },
+        {
+          "slotId": "prompt-circle-count",
+          "text": "Find the numeral from 1 to 10 that shows how many cows there are, and circle it.",
+          "job": "Direct numeral recognition up to 10."
+        }
+      ],
+      "story": "Chileshe and Thandiwe explore a farm in Chipata. They watch cows grazing on grass and goats nibbling fresh leaves. Thandiwe notices that all the animals need food and water to stay healthy. Chileshe points to the fence posts and water pots, which do not eat or grow. They count how many living animals they can see.",
+      "safetyNotes": [
+        "Supervise learners closely if observing animals outside. Wash hands after handling outdoor items."
+      ],
+      "competenceLink": "Fulfills the Reception syllabus standard of grouping living and non-living things by characteristics and counting within the source range 1–10 on paper and up to 20 orally."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-animals-habitat",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "groups-living",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "cow-tree", "left": { "iconKey": "cow-outline" }, "right": { "iconKey": "tree-outline", "shownCount": 1 } },
+            { "pairId": "goat-leaf", "left": { "iconKey": "goat-outline" }, "right": { "iconKey": "leaf-outline", "shownCount": 1 } },
+            { "pairId": "bird-nest", "left": { "iconKey": "bird-outline" }, "right": { "iconKey": "nest-outline", "shownCount": 1 } },
+            { "pairId": "cat-plate", "left": { "iconKey": "cat-outline" }, "right": { "iconKey": "plate-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["leaf-outline", "plate-outline", "tree-outline", "nest-outline"]
+        },
+        {
+          "id": "count-farm-animals",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-living-10",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 20 },
+          "writtenNumeralRange": { "min": 1, "max": 10 },
+          "groups": [
+            { "sceneGroupId": "cows-six", "iconKey": "cow-outline", "shownCount": 6, "choices": [5, 6, 7], "correctNumeral": 6 },
+            { "sceneGroupId": "goats-eight", "iconKey": "goat-outline", "shownCount": 8, "choices": [7, 8, 9], "correctNumeral": 8 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "groups-living", "text": "Groups things into living and non-living using characteristics like growth and feeding", "taskIds": ["match-animals-habitat"] },
+        { "key": "explains-difference", "text": "Explains in simple words why an animal or plant is living", "taskIds": [] },
+        { "key": "counts-living-10", "text": "Counts pictured animals up to 10 and circles the matching numeral", "taskIds": ["count-farm-animals"] }
+      ],
+      "limitation": "This observation covers classifying living vs non-living things and counting to 10. Microscopic organisms and internal processes are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Living things around home",
+      "purpose": "Help your child observe living things (pets, birds, trees) and talk about what they need to live.",
+      "materials": ["Looking at plants, animals and objects around the house"],
+      "steps": [
+        "Look at a dog, cat or chicken. Ask: 'What does it eat? Does it breathe?'",
+        "Look at a chair or spoon. Ask: 'Does a spoon eat food? Is it living?'",
+        "Count five living plants or trees near your home together."
+      ],
+      "colouring": { "iconKey": "cow-outline", "count": 4 }
+    },
+    "openQuestions": [
+      "Check whether teachers in urban centres prefer domestic pets or wild animals for living things examples."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.1.3.2",
+      "name": "Manage waste in everyday life"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Categorising waste (organic food scraps, plastic, paper) and counting items sorted for recycling up to 10.",
+      "activitiesCovered": [
+        "Identifying waste from the surroundings",
+        "Disposing waste items in the correct bins or designated places.",
+        "Sorting out waste such as solid waste (garbage), liquid waste (dirty water, used oil), e-waste (damaged phones and electric toys) and general waste (leftover food stuff).",
+        "Participating in waste management activities such as Reduce, Reuse, Recycle..."
+      ],
+      "notCovered": [
+        "Comparing lengths and widths of different objects",
+        "Measuring length and width of different things using nonstandard units."
+      ]
+    },
+    "limits": {
+      "oral": [1, 20],
+      "picture": [1, 10],
+      "written": [1, 10],
+      "evidence": [
+        "proposed: Reception waste sorting handles multiple categories and counts items up to 10"
+      ]
+    },
+    "scene": {
+      "place": "Kasama",
+      "characters": ["Musonda", "Mapalo"],
+      "settingDescription": "A school recycling corner in Kasama with separate collection bins for compost and plastic."
+    },
+    "teacherCard": {
+      "title": "Sorting waste in Kasama",
+      "purpose": "Help Reception learners categorise waste by material and practise reuse and recycling.",
+      "materials": [
+        "Three bins labelled with symbols: 'Food waste', 'Plastic', 'Paper'",
+        "Clean sorted mock items: maize cobs, plastic bottle tops, paper sheets",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Label three boxes with clear picture symbols (leaf for food, bottle top for plastic, book for paper).",
+        "Place mock clean waste items on a sorting table."
+      ],
+      "steps": [
+        "I do: hold up a maize cob and a plastic bottle top. Explain that food scraps rot and feed soil (compost), while plastic should be collected to reuse or recycle.",
+        "We do: take an item from a mystery bag, describe its material, and decide together which bin it belongs to.",
+        "You do with objects: each learner sorts a mixed tray of items into the bins, counting how many plastic items were collected.",
+        "You do on paper: match each waste item to its disposal category, and count the bottle tops collected for reuse, circling the numeral.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-sort-material",
+          "text": "Is this food leftover or plastic? Put it into the matching bin.",
+          "job": "Direct classification by material type."
+        },
+        {
+          "slotId": "prompt-reuse-idea",
+          "text": "Can we wash and reuse this bottle top for counting? Reusing helps reduce waste.",
+          "job": "Encourage awareness of Reduce, Reuse and Recycle."
+        },
+        {
+          "slotId": "prompt-count-recycled",
+          "text": "Count all the bottle tops saved for reuse: one, two, three...",
+          "job": "Guide counting of sorted items up to 10."
+        }
+      ],
+      "story": "Musonda and Mapalo help tidy the school yard in Kasama. They find empty maize cobs, paper scraps and bottle tops. Mapalo knows that mixing all rubbish together is wasteful. They carry the maize cobs to the compost garden and put the plastic bottle tops into the reuse bucket. Their teacher praises them for being good waste managers.",
+      "safetyNotes": [
+        "Never handle medical waste, batteries, broken glass or sharp cans with children. Use thoroughly washed, clean plastic and dry vegetable scraps."
+      ],
+      "competenceLink": "Directly addresses the Reception learning activities of sorting solid waste, participating in Reduce-Reuse-Recycle and disposing waste into designated places."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-waste-types",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "sorts-waste-categories",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "maize-compost", "left": { "iconKey": "maize-outline" }, "right": { "iconKey": "leaf-outline", "shownCount": 1 } },
+            { "pairId": "top-recycle", "left": { "iconKey": "bottle-top-outline" }, "right": { "iconKey": "pot-outline", "shownCount": 1 } },
+            { "pairId": "paper-recycle", "left": { "iconKey": "book-outline" }, "right": { "iconKey": "book-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["pot-outline", "book-outline", "leaf-outline"]
+        },
+        {
+          "id": "count-recycled-tops",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-sorted-waste",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 20 },
+          "writtenNumeralRange": { "min": 1, "max": 10 },
+          "groups": [
+            { "sceneGroupId": "tops-seven", "iconKey": "bottle-top-outline", "shownCount": 7, "choices": [6, 7, 8], "correctNumeral": 7 },
+            { "sceneGroupId": "cobs-five", "iconKey": "maize-outline", "shownCount": 5, "choices": [4, 5, 6], "correctNumeral": 5 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "sorts-waste-categories", "text": "Sorts waste into designated categories (organic food scraps vs recyclable plastic/paper)", "taskIds": ["match-waste-types"] },
+        { "key": "explains-reuse", "text": "Explains how an item like a bottle top or box can be reused", "taskIds": [] },
+        { "key": "counts-sorted-waste", "text": "Counts sorted waste items up to 10 and circles the correct numeral", "taskIds": ["count-recycled-tops"] }
+      ],
+      "limitation": "This observation covers solid waste sorting and counting. Liquid waste and hazardous e-waste handling are not assessed with children."
+    },
+    "parentTakeHome": {
+      "title": "Sort waste and reuse at home",
+      "purpose": "Help your child separate food scraps from clean reusable containers.",
+      "materials": ["Two containers at home: one for food peelings, one for reusable clean containers"],
+      "steps": [
+        "Show your child where kitchen vegetable peelings go (garden or compost).",
+        "Find a clean plastic bottle or container and think of a new use for it (such as a plant pot).",
+        "Have your child help put three vegetable peelings into the garden compost."
+      ],
+      "colouring": { "iconKey": "maize-outline", "count": 3 }
+    },
+    "openQuestions": [
+      "Check whether colour-coded waste bins or labelled boxes are standard in Zambian Reception classrooms."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.2.1.1",
+      "name": "Care for parts of the human body associated with the five senses"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Matching the five senses to their body organs (eyes, ears, nose, tongue, skin) and counting the five senses.",
+      "activitiesCovered": [
+        "Recognising the five senses (smelling, tasting, feeling/touching, seeing, hearing) through games and songs.",
+        "Counting the five senses",
+        "Matching senses with corresponding body parts (eyes, ears, skin, tongue, nose) using games, songs......",
+        "Recognising and naming the body parts associated with the five senses (eyes, ears, nose, tongue, skin",
+        "Using pictures, diagrams, and models of the human body to identify the body parts associated with the five senses and their functions",
+        "Demonstrating care for the five senses",
+        "Matching the body parts associated with the five senses with the five senses."
+      ],
+      "notCovered": [
+        "Making basic shapes of five senses using different materials",
+        "Comparing shapes of the five senses according to characteristics such as size (big and small), differences of various shapes."
+      ]
+    },
+    "limits": {
+      "oral": [1, 5],
+      "picture": [1, 5],
+      "written": [1, 5],
+      "evidence": [
+        "Counting the five senses",
+        "Matching senses with corresponding body parts"
+      ]
+    },
+    "scene": {
+      "place": "Livingstone",
+      "characters": ["Mulenga", "Mutinta"],
+      "settingDescription": "A sensory discovery area in Livingstone with flowers, fruit, rattles and sunshine."
+    },
+    "teacherCard": {
+      "title": "The five senses in Livingstone",
+      "purpose": "Help Reception learners name the five senses, link them to sense organs, and demonstrate sensory care.",
+      "materials": [
+        "A slice of orange or lemon (smell/taste)",
+        "A small rattle or bell (hearing)",
+        "A smooth stone and rough leaf (touch)",
+        "A bright colourful picture (seeing)",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Set up a 'five senses station' with safe objects to explore each sense.",
+        "Review hygiene rules: never put small objects into ears or noses."
+      ],
+      "steps": [
+        "I do: point to my eyes (seeing), ears (hearing), nose (smelling), tongue (tasting) and skin (touching). Explain how to protect our eyes from bright sun and keep ears clean.",
+        "We do: play the 'Sense Detective' game. Ring a bell; learners touch their ears. Hold up an orange; learners touch their nose and tongue.",
+        "You do with objects: each learner visits the station, identifies which sense explores each object, and counts all five senses.",
+        "You do on paper: match each sensory object to its partner across the page, and count the five sensory fruit, circling numeral 5.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-sense-organ",
+          "text": "Which part of your body do you use to hear the bell ringing?",
+          "job": "Link sensory stimulus to body organ."
+        },
+        {
+          "slotId": "prompt-protect-ears",
+          "text": "Why do we never put sticks or small objects into our ears?",
+          "job": "Promote sensory organ safety and hygiene."
+        },
+        {
+          "slotId": "prompt-count-senses-5",
+          "text": "Let us count our five senses: one, two, three, four, five!",
+          "job": "Count the five senses in sequence."
+        }
+      ],
+      "story": "Mulenga and Mutinta explore a garden in Livingstone. Mulenga smells a sweet orange with his nose. Mutinta hears a bird chirping in the tree with her ears. They feel the warm sunshine on their skin. Mulenga reminds Mutinta that we must protect our eyes and ears and wash our faces every morning so our senses stay healthy.",
+      "safetyNotes": [
+        "Do not allow learners to put any objects inside ears or noses. Ensure taste samples are fresh, clean and allergen-free."
+      ],
+      "competenceLink": "Implements the syllabus activities of recognising the five senses, matching senses to body parts, counting the five senses (1–5) and demonstrating sensory organ care."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-sensory-items",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-sense-organs",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "sun-sense", "left": { "iconKey": "sun-outline" }, "right": { "iconKey": "sun-outline", "shownCount": 1 } },
+            { "pairId": "orange-sense", "left": { "iconKey": "orange-outline" }, "right": { "iconKey": "orange-outline", "shownCount": 1 } },
+            { "pairId": "bird-sense", "left": { "iconKey": "bird-outline" }, "right": { "iconKey": "bird-outline", "shownCount": 1 } },
+            { "pairId": "stone-sense", "left": { "iconKey": "stone-outline" }, "right": { "iconKey": "stone-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["stone-sense", "sun-sense", "bird-sense", "orange-sense"]
+        },
+        {
+          "id": "count-five-senses-items",
+          "kind": "count-and-circle",
+          "observationIndicatorKey": "counts-senses",
+          "actionWords": ["Count", "Circle"],
+          "oralRange": { "min": 1, "max": 5 },
+          "writtenNumeralRange": { "min": 1, "max": 5 },
+          "groups": [
+            { "sceneGroupId": "senses-five", "iconKey": "orange-outline", "shownCount": 5, "choices": [3, 4, 5], "correctNumeral": 5 },
+            { "sceneGroupId": "senses-three", "iconKey": "orange-outline", "shownCount": 3, "choices": [2, 3, 4], "correctNumeral": 3 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [
+      {
+        "key": "ear-outline",
+        "label": "ear",
+        "plural": "ears",
+        "article": "an",
+        "category": "object",
+        "description": "An outline of a human ear for hearing tasks."
+      },
+      {
+        "key": "eye-outline",
+        "label": "eye",
+        "plural": "eyes",
+        "article": "an",
+        "category": "object",
+        "description": "An outline of a human eye with pupil and eyelashes for seeing tasks."
+      }
+    ],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "names-five-senses", "text": "Names the five senses and points to the corresponding body parts", "taskIds": [] },
+        { "key": "matches-sense-organs", "text": "Matches sensory items from left to right across the page", "taskIds": ["match-sensory-items"] },
+        { "key": "describes-sense-care", "text": "Explains how to protect eyes and ears from injury or dirt", "taskIds": [] },
+        { "key": "counts-senses", "text": "Counts five sensory items and circles numeral 5", "taskIds": ["count-five-senses-items"] }
+      ],
+      "limitation": "This observation covers identifying the five senses and general sensory hygiene. Hearing or vision screening tests are not conducted."
+    },
+    "parentTakeHome": {
+      "title": "Explore the senses at home",
+      "purpose": "Help your child name what they see, hear, smell, taste and feel around the home.",
+      "materials": ["Familiar safe objects: a soft blanket, a cup, a slice of fruit, clean water"],
+      "steps": [
+        "Play a quick guessing game: close eyes and guess a fruit by smell.",
+        "Tap a metal cup with a spoon: 'Which body part helped you hear that sound?'",
+        "Remind your child to wash face and hands and never poke anything into their ears."
+      ],
+      "colouring": { "iconKey": "orange-outline", "count": 5 }
+    },
+    "openQuestions": [
+      "Confirm if Zambian Reception curriculum specifies 'skin' or 'hands' as the organ of touch in classroom practice."
+    ]
+  }
+]

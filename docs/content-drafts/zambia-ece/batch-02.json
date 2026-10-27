@@ -1,0 +1,889 @@
+[
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.3.1.1",
+      "name": "Tell time by activities of the day"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Telling time by sequencing daily routines (morning, afternoon, night) and reciting the seven days of the week.",
+      "activitiesCovered": [
+        "Telling time by using activities of the day",
+        "Telling the days of the week.",
+        "Recognising the characteristics of daytime and nighttime.",
+        "Identifying visible components of day (sun) and night (moon, stars). Creating patterns using natural materials such as clouds , shadows....",
+        "Recognising the seasons (cold, hot and wet) in Zambia through games, stories songs..."
+      ],
+      "notCovered": [
+        "Observing weather changes,",
+        "Comparing pictures of the same place during different seasons,",
+        "Discussing why some changes happen over time.",
+        "Recognising effects of climate change in the local environment"
+      ]
+    },
+    "limits": {
+      "oral": [1, 7],
+      "picture": [1, 5],
+      "written": null,
+      "evidence": [
+        "Telling the days of the week.",
+        "proposed: 7 days of the week orally; sequencing 3 parts of the day"
+      ]
+    },
+    "scene": {
+      "place": "Solwezi",
+      "characters": ["Chipo", "Kondwani"],
+      "settingDescription": "A family home in Solwezi tracking daily routines from morning sunrise to evening rest."
+    },
+    "teacherCard": {
+      "title": "Time and daily routines in Solwezi",
+      "purpose": "Help Reception learners tell time through morning, afternoon and night activities and name the seven days of the week.",
+      "materials": [
+        "Picture cards showing morning, afternoon and night",
+        "A large seven-day routine chart",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Draw symbols for morning (rising sun), afternoon (school bell/overhead sun) and night (moon/stars).",
+        "Review a days-of-the-week song."
+      ],
+      "steps": [
+        "I do: show the sequence of morning, afternoon and night. Explain what happens at each time: eating breakfast, learning at school, sleeping.",
+        "We do: sing the days of the week song together, touching seven fingers in turn.",
+        "You do with objects: give learners routine picture cards to place in order from morning to night.",
+        "You do on paper: match each time of day symbol to its routine activity, and trace the path of the sun from morning to afternoon.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-time-period",
+          "text": "When do we eat our midday meal? In the afternoon!",
+          "job": "Prompt identification of morning, afternoon, night."
+        },
+        {
+          "slotId": "prompt-days-week",
+          "text": "Let us name the days of the week together: Monday, Tuesday, Wednesday...",
+          "job": "Guide oral naming of the 7 days."
+        },
+        {
+          "slotId": "prompt-sequence-routine",
+          "text": "Draw a line from morning to eating porridge, and from night to sleeping.",
+          "job": "Direct matching of time period to activity."
+        }
+      ],
+      "story": "Chipo and Kondwani start their day early in Solwezi. In the morning, when the sun rises, they eat porridge and walk to school. In the afternoon, they read books and help sweep the yard. In the evening, when the stars appear, they wash their feet and get ready to sleep. They know each part of the day has its own special time.",
+      "safetyNotes": [
+        "Remind learners not to look directly at the sun."
+      ],
+      "competenceLink": "Implements the Reception syllabus standard of telling time by activities of the day, naming days of the week and sequencing routines."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-day-routine-b",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "sequences-routines",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "sun-book", "left": { "iconKey": "sun-outline" }, "right": { "iconKey": "book-outline", "shownCount": 1 } },
+            { "pairId": "pot-plate", "left": { "iconKey": "pot-outline" }, "right": { "iconKey": "plate-outline", "shownCount": 1 } },
+            { "pairId": "tree-nest", "left": { "iconKey": "tree-outline" }, "right": { "iconKey": "nest-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["plate-outline", "nest-outline", "book-outline"]
+        },
+        {
+          "id": "trace-sun-arc",
+          "kind": "trace-pattern",
+          "observationIndicatorKey": "tracks-sun-movement",
+          "actionWords": ["Trace"],
+          "rows": [
+            { "pattern": "sideways-line", "fromIcon": "sun-outline", "toIcon": "tree-outline" },
+            { "pattern": "sideways-line", "fromIcon": "sun-outline", "toIcon": "book-outline" }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "names-time-periods", "text": "Identifies morning, afternoon and night and describes what we do in each", "taskIds": [] },
+        { "key": "recites-days", "text": "Recites the days of the week in sequence", "taskIds": [] },
+        { "key": "sequences-routines", "text": "Matches daily activities to appropriate times of day on paper", "taskIds": ["match-day-routine-b"] }
+      ],
+      "limitation": "This observation covers daily routine sequencing and naming days of the week. Reading mechanical clock hands and formal seasonal science are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Daily routines at home",
+      "purpose": "Help your child talk about what happens in the morning, afternoon and evening.",
+      "materials": ["Observing daily family events"],
+      "steps": [
+        "At breakfast, ask: 'Is it morning or afternoon now?'",
+        "Before dinner, ask: 'What did you do this afternoon?'",
+        "Practice naming three days of the week together."
+      ],
+      "colouring": { "iconKey": "sun-outline", "count": 1 }
+    },
+    "openQuestions": [
+      "Check whether Reception teachers introduce clock faces or stick strictly to activity-based time."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.4.1.1",
+      "name": "Create simple shapes"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Constructing, tracing and comparing 2D shapes (circle, square, triangle, rectangle) and recognising their properties.",
+      "activitiesCovered": [
+        "Exploring materials in the local environment",
+        "Constructing shapes using various materials.",
+        "Making lines using real objects",
+        "Creating 2 dimensional (2D) shapes diagrams.",
+        "Comparing shapes of different materials according to size and colour",
+        "Tracing and drawing shapes of different materials"
+      ],
+      "notCovered": [
+        "Making 3 dimensional (3D) shapes"
+      ]
+    },
+    "limits": {
+      "oral": [1, 4],
+      "picture": [1, 4],
+      "written": null,
+      "evidence": [
+        "proposed: 4 basic 2D shapes (circle, square, triangle, rectangle)"
+      ]
+    },
+    "scene": {
+      "place": "Mongu",
+      "characters": ["Namukolo", "Monde"],
+      "settingDescription": "A building corner in Mongu with cut-out shapes, wooden sticks and clay."
+    },
+    "teacherCard": {
+      "title": "Creating shapes in Mongu",
+      "purpose": "Help Reception learners identify, construct, trace and match circles, squares, triangles and rectangles.",
+      "materials": [
+        "Clean straight sticks, string and clay",
+        "Cardboard shapes: circle, square, triangle, rectangle",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Cut out large cardboard models of the four shapes.",
+        "Tie sticks together to demonstrate a triangle and a square."
+      ],
+      "steps": [
+        "I do: display each shape. Count its sides and corners: a triangle has three sides, a square has four equal sides, a rectangle has two long and two short sides, and a circle has no corners.",
+        "We do: trace each shape in the air with our fingers while calling out its name.",
+        "You do with objects: learners use sticks or clay coils to construct one shape and describe its sides.",
+        "You do on paper: trace the dotted circle, square and triangle, then match each shape to the same shape on the right.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-count-sides",
+          "text": "How many sides does this triangle have? Count them: one, two, three!",
+          "job": "Guide side-counting for 2D shapes."
+        },
+        {
+          "slotId": "prompt-trace-careful",
+          "text": "Start at the dot and trace slowly around each shape.",
+          "job": "Direct shape tracing."
+        },
+        {
+          "slotId": "prompt-match-shape-type",
+          "text": "Draw a line from the shape on the left to the identical shape on the right.",
+          "job": "Direct shape matching."
+        }
+      ],
+      "story": "Namukolo and Monde make patterns in Mongu. Namukolo uses four sticks of the same length to build a square. Monde takes three sticks to make a sharp triangle. Then they use soft string to shape a round circle like the sun. They compare the shapes and see how each one has its own number of sides.",
+      "safetyNotes": [
+        "Use clean sticks without splinters. Ensure clay or dough is non-toxic."
+      ],
+      "competenceLink": "Covers the Reception syllabus activities of constructing shapes using local materials, comparing shapes and tracing 2D shapes."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "trace-2d-shapes-b",
+          "kind": "trace-shape",
+          "observationIndicatorKey": "traces-shapes-b",
+          "actionWords": ["Trace"],
+          "shapes": ["circle", "square", "triangle"]
+        },
+        {
+          "id": "match-shapes-reception",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-shapes-b",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "sq-sq", "left": { "iconKey": "square-shape" }, "right": { "iconKey": "square-shape", "shownCount": 1 } },
+            { "pairId": "circ-circ", "left": { "iconKey": "circle-shape" }, "right": { "iconKey": "circle-shape", "shownCount": 1 } },
+            { "pairId": "tri-tri", "left": { "iconKey": "triangle-shape" }, "right": { "iconKey": "triangle-shape", "shownCount": 1 } }
+          ],
+          "rightOrder": ["triangle-shape", "square-shape", "circle-shape"]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "constructs-shapes", "text": "Constructs a triangle, square or circle using sticks, string or clay", "taskIds": ["trace-2d-shapes-b"] },
+        { "key": "traces-shapes-b", "text": "Traces shapes accurately from the template", "taskIds": ["trace-2d-shapes-b"] },
+        { "key": "matches-shapes-b", "text": "Matches shapes from left to right", "taskIds": ["match-shapes-reception"] }
+      ],
+      "limitation": "This observation covers 2D shape identification, construction and tracing. 3D solid shapes are not assessed in this pack."
+    },
+    "parentTakeHome": {
+      "title": "Shape hunt at home",
+      "purpose": "Help your child find circles, squares and rectangles in home objects.",
+      "materials": ["Household items like plates (circle), doors/boxes (rectangle), windows/cloths (square)"],
+      "steps": [
+        "Look at a plate. Ask: 'What shape is this?' (Circle).",
+        "Look at a door or table. Count its four sides.",
+        "Make a triangle with three spoons or sticks together."
+      ],
+      "colouring": { "iconKey": "ball-outline", "count": 3 }
+    },
+    "openQuestions": [
+      "Confirm whether Zambian syllabus Reception level tests rectangles alongside squares on paper worksheets."
+    ]
+  },
+  {
+    "competence": {
+      "area": "pms",
+      "section": "B",
+      "code": "0.2.5.1.1",
+      "name": "Use mathematical operations in everyday life"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Adding concrete and pictured groups up to the sum of 10 and taking away up to the difference of 9.",
+      "activitiesCovered": [
+        "Exploring concrete objects in the environment",
+        "Adding concrete objects up to the sum of 10.",
+        "Subtracting concrete objects up to the difference of 9."
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": [1, 10],
+      "picture": [1, 10],
+      "written": [1, 10],
+      "evidence": [
+        "Adding concrete objects up to the sum of 10.",
+        "Subtracting concrete objects up to the difference of 9."
+      ]
+    },
+    "scene": {
+      "place": "Kasama",
+      "characters": ["Bupe", "Mutinta"],
+      "settingDescription": "A market produce stall in Kasama with baskets of tomatoes and sweet bananas."
+    },
+    "teacherCard": {
+      "title": "Adding and taking away in Kasama",
+      "purpose": "Help Reception learners add two groups of objects up to 10 and take away objects up to the difference of 9.",
+      "materials": [
+        "Ten clean bottle tops or counters",
+        "A counting tray or cloth",
+        "One learner picture sheet and one pencil per learner"
+      ],
+      "preparation": [
+        "Set out ten bottle tops in two distinct rows of five on a tray.",
+        "Prepare simple oral word stories about adding fruit and taking fruit away."
+      ],
+      "steps": [
+        "I do: place 4 bottle tops on the mat, then add 3 more. Count all together: 1, 2, 3, 4, 5, 6, 7. Then show 8 bottle tops and take away 2, counting what is left: 6.",
+        "We do: solve a story together: 'We have 5 mangoes and pick 2 more. How many mangoes do we have in total?' Count together.",
+        "You do with objects: give learners a group of counters to solve one addition problem and one take-away problem with real objects.",
+        "You do on paper: for each row, count the added or crossed-out items and circle the numeral that shows the result.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-add-total",
+          "text": "Here are some bananas, and here are some more. Count them all together.",
+          "job": "Prompt addition counting up to 10."
+        },
+        {
+          "slotId": "prompt-take-away-left",
+          "text": "Some bananas are sold and crossed out. How many bananas are left?",
+          "job": "Prompt subtraction counting with crossed-out items."
+        },
+        {
+          "slotId": "prompt-circle-result",
+          "text": "Circle the numeral that shows your final answer.",
+          "job": "Direct numeral circling."
+        }
+      ],
+      "story": "Bupe and Mutinta help at their family stall in Kasama. Bupe puts 5 yellow bananas on the wooden table. Mutinta adds 3 more fresh bananas to the pile. Together, they count all 8 bananas. Later, a hungry customer buys 2 bananas. They count what is left on the table so they know how many to sell next.",
+      "safetyNotes": [
+        "Use counters too large to swallow. Keep bottle tops under adult supervision."
+      ],
+      "competenceLink": "Directly matches the Reception syllabus range: addition up to the sum of 10 and subtraction up to the difference of 9 using real objects followed by picture representations."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "add-bananas-b",
+          "kind": "picture-operation",
+          "observationIndicatorKey": "adds-to-10",
+          "actionWords": ["Count", "Circle"],
+          "rows": [
+            { "id": "five-and-three", "operation": "add", "iconKey": "banana-outline", "startCount": 5, "changeCount": 3, "choices": [7, 8, 9], "correctNumeral": 8 },
+            { "id": "four-and-two", "operation": "add", "iconKey": "banana-outline", "startCount": 4, "changeCount": 2, "choices": [5, 6, 7], "correctNumeral": 6 }
+          ]
+        },
+        {
+          "id": "take-away-bananas-b",
+          "kind": "picture-operation",
+          "observationIndicatorKey": "takes-away-from-10",
+          "actionWords": ["Count", "Circle"],
+          "rows": [
+            { "id": "seven-take-three", "operation": "take-away", "iconKey": "banana-outline", "startCount": 7, "changeCount": 3, "choices": [3, 4, 5], "correctNumeral": 4 },
+            { "id": "eight-take-two", "operation": "take-away", "iconKey": "banana-outline", "startCount": 8, "changeCount": 2, "choices": [5, 6, 7], "correctNumeral": 6 }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "adds-to-10", "text": "Adds two pictured groups up to the sum of 10 and identifies the total", "taskIds": ["add-bananas-b"] },
+        { "key": "takes-away-from-10", "text": "Takes away from a pictured group and counts what remains (up to difference of 9)", "taskIds": ["take-away-bananas-b"] },
+        { "key": "manipulates-counters", "text": "Demonstrates adding and taking away with concrete counters up to 10", "taskIds": ["add-bananas-b", "take-away-bananas-b"] }
+      ],
+      "limitation": "This observation covers adding up to 10 and taking away within 10 using objects and pictures. Written plus/minus mathematical symbols (+ and -) are not assessed here."
+    },
+    "parentTakeHome": {
+      "title": "Add and take away at home",
+      "purpose": "Help your child practise putting groups together up to 10 and taking some away.",
+      "materials": ["Up to 10 safe objects like spoons, bottle tops or pebbles"],
+      "steps": [
+        "Put 4 spoons down, then add 2 more. Ask: 'How many spoons are there now?'",
+        "Put 6 bottle tops down. Take 2 away: 'How many are left?'",
+        "Let your child count aloud touching each object."
+      ],
+      "colouring": { "iconKey": "banana-outline", "count": 4 }
+    },
+    "openQuestions": [
+      "Check whether Reception teachers introduce the written '+' and '-' signs before Grade 1."
+    ]
+  },
+  {
+    "competence": {
+      "area": "eng",
+      "section": "A",
+      "code": "0.1.1.1.1",
+      "name": "Tell own name"
+    },
+    "deliveryFormat": "oral-only",
+    "focus": {
+      "facet": "Responding when called and stating own first name clearly in English using 'My name is...'.",
+      "activitiesCovered": [
+        "Responding to own name (raising hand, saying present)",
+        "Telling own name: (What is your name? My name is...)"
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": null,
+      "picture": null,
+      "written": null,
+      "evidence": [
+        "Responding to own name (raising hand, saying present)",
+        "Telling own name: (What is your name? My name is...)"
+      ]
+    },
+    "scene": {
+      "place": "Livingstone",
+      "characters": ["Chileshe", "Tandi"],
+      "settingDescription": "A welcoming nursery circle on a grass mat in Livingstone where children greet each other."
+    },
+    "teacherCard": {
+      "title": "Telling my name in Livingstone",
+      "purpose": "Help Nursery learners listen for their own name, respond by raising a hand, and say 'My name is...' in simple English.",
+      "materials": [
+        "A soft ball or beanbag to pass in the circle",
+        "Name cards prepared by the teacher for recognition"
+      ],
+      "preparation": [
+        "Arrange the seating in an open circle so every child can see the teacher.",
+        "Write each child's first name clearly on a cardboard strip."
+      ],
+      "steps": [
+        "I do: hold the ball, smile and say: 'Hello! What is your name? My name is Teacher.' Roll the ball to a co-teacher who says: 'My name is Mrs Banda.'",
+        "We do: chant a welcoming name song together: 'What is your name? Tell us your name!'",
+        "You do speaking: roll the soft ball to a learner. Ask: 'What is your name?' Guide them to say: 'My name is [Name].' Repeat round the circle.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-respond-roll-call",
+          "text": "When you hear your name, raise your hand and say: 'Present!'",
+          "job": "Prompt roll-call response."
+        },
+        {
+          "slotId": "prompt-ask-name",
+          "text": "What is your name? Say: My name is...",
+          "job": "Prompt full sentence self-identification."
+        },
+        {
+          "slotId": "prompt-cheer-friend",
+          "text": "Let us clap for our friend! Welcome to school!",
+          "job": "Build a supportive oral speaking environment."
+        }
+      ],
+      "story": "Chileshe and Tandi sit in a friendly circle in Livingstone. The teacher rolls a soft red ball across the mat to Chileshe. Chileshe smiles, holds the ball and says, 'My name is Chileshe!' Then Chileshe rolls the ball to Tandi. Tandi catches it and says, 'My name is Tandi!' Everyone claps happily.",
+      "safetyNotes": [
+        "Ensure learners sit comfortably without overcrowding. Roll the ball gently along the floor."
+      ],
+      "competenceLink": "Focuses on the exact source learning activities: responding to own name and stating 'My name is...' during circle time."
+    },
+    "learnerSheet": null,
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "responds-to-name", "text": "Responds when own name is called (raises hand or looks up)", "taskIds": [] },
+        { "key": "states-own-name", "text": "Says own first name clearly when asked 'What is your name?'", "taskIds": [] },
+        { "key": "uses-sentence-frame", "text": "Attempts the phrase 'My name is...' with or without modeling", "taskIds": [] }
+      ],
+      "limitation": "This observation assesses oral self-identification. Reading or writing name letters is not evaluated."
+    },
+    "parentTakeHome": {
+      "title": "Practise my name at home",
+      "purpose": "Help your child feel confident saying their name in English.",
+      "materials": ["Family conversation at home"],
+      "steps": [
+        "Ask your child cheerfully: 'What is your name?'",
+        "Encourage them to answer: 'My name is [child's name].'",
+        "Take turns: let your child ask you, 'What is your name?' and reply with your name."
+      ],
+      "colouring": null
+    },
+    "openQuestions": [
+      "Check whether preschools encourage children to state only first names or first and family names at Nursery stage."
+    ]
+  },
+  {
+    "competence": {
+      "area": "eng",
+      "section": "A",
+      "code": "0.1.2.2.1",
+      "name": "Listen and respond to commands"
+    },
+    "deliveryFormat": "oral-only",
+    "focus": {
+      "facet": "Listening and responding with physical actions to basic classroom action commands (stand up, sit down, jump, raise hand).",
+      "activitiesCovered": [
+        "Listening and responding to simple commands (sit down, stand up, jump, come here, go there, close the door, raise your hand, write, read..., )",
+        "Giving out simple commands to friends"
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": null,
+      "picture": null,
+      "written": null,
+      "evidence": [
+        "Listening and responding to simple commands (sit down, stand up, jump, come here, go there, close the door, raise your hand, write, read..., )"
+      ]
+    },
+    "scene": {
+      "place": "Chipata",
+      "characters": ["Chanda", "Bwalya"],
+      "settingDescription": "A spacious classroom and veranda in Chipata where children play movement games."
+    },
+    "teacherCard": {
+      "title": "Action commands in Chipata",
+      "purpose": "Help Nursery learners listen to and physically act out simple English action commands (stand up, sit down, jump, come here, raise your hand).",
+      "materials": [
+        "A small whistle or musical shaker for start/stop cues"
+      ],
+      "preparation": [
+        "Clear a safe open space in the classroom or veranda for movement.",
+        "Prepare command demonstration cards or gestures."
+      ],
+      "steps": [
+        "I do: say 'Stand up!' and stand up tall. Say 'Sit down!' and sit on the chair. Say 'Jump!' and jump once.",
+        "We do: play 'Simon Says' or 'Teacher Says'. Teacher gives commands: 'Teacher says jump!' Learners jump together.",
+        "You do speaking/movement: call individual learners or small groups to follow a single command ('Raise your hand!', 'Come here!'). Let confident learners take turns giving a command to a friend.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-stand-sit",
+          "text": "Listen carefully: Stand up! Now: Sit down!",
+          "job": "Give immediate paired action commands."
+        },
+        {
+          "slotId": "prompt-jump-raise",
+          "text": "Everyone: Jump twice! Now: Raise your hand!",
+          "job": "Direct whole-body action responses."
+        },
+        {
+          "slotId": "prompt-friend-command",
+          "text": "Tell your friend to sit down: say 'Sit down, please.'",
+          "job": "Prompt peer command giving."
+        }
+      ],
+      "story": "Chanda and Bwalya play an action game with their class in Chipata. The teacher says, 'Stand up!' and all the children stand up straight. The teacher says, 'Jump!' and Chanda jumps high into the air. When the teacher says, 'Sit down quietly,' Bwalya sits on the mat with a smile. They listen carefully to every word.",
+      "safetyNotes": [
+        "Ensure the floor is free of loose objects and dry to avoid slipping when jumping."
+      ],
+      "competenceLink": "Covers the source activities of listening and responding to simple commands and giving out simple commands to friends through Total Physical Response (TPR)."
+    },
+    "learnerSheet": null,
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "responds-stand-sit", "text": "Responds accurately to 'stand up' and 'sit down' with physical action", "taskIds": [] },
+        { "key": "responds-jump-hand", "text": "Responds accurately to 'jump' and 'raise your hand'", "taskIds": [] },
+        { "key": "gives-peer-command", "text": "Attempts giving a simple command to a peer during play", "taskIds": [] }
+      ],
+      "limitation": "This observation covers basic single-step commands. Multi-step complex instructions are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Action game at home",
+      "purpose": "Help your child practise listening to simple English action words.",
+      "materials": ["A small clear space at home"],
+      "steps": [
+        "Give your child a command with a smile: 'Stand up!'",
+        "Give another command: 'Sit down!' then 'Jump!'",
+        "Let your child give you a command and you follow it."
+      ],
+      "colouring": null
+    },
+    "openQuestions": [
+      "Check which action commands are standard in early term Nursery schemes across regions."
+    ]
+  },
+  {
+    "competence": {
+      "area": "eng",
+      "section": "A",
+      "code": "0.1.4.1.1",
+      "name": "Describe things according to attributes"
+    },
+    "deliveryFormat": "picture-sheet",
+    "focus": {
+      "facet": "Using descriptive words for size (big, small) to describe familiar objects and animals.",
+      "activitiesCovered": [
+        "Discussing language to use when describing things according to attributes (size- small, big (small/ black bag, big / small pot...)",
+        "Describing things according to their attributes"
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": null,
+      "picture": [1, 4],
+      "written": null,
+      "evidence": [
+        "Discussing language to use when describing things according to attributes (size- small, big (small/ black bag, big / small pot...)"
+      ]
+    },
+    "scene": {
+      "place": "Kasama",
+      "characters": ["Bupe", "Mutinta"],
+      "settingDescription": "A school porch in Kasama with big and small pots, baskets and cups."
+    },
+    "teacherCard": {
+      "title": "Big and small in Kasama",
+      "purpose": "Help Nursery learners describe real and pictured objects using the size words 'big' and 'small'.",
+      "materials": [
+        "A big pot and a small cup",
+        "A big leaf and a small leaf",
+        "A big stone and a small pebble",
+        "One learner picture sheet and one crayon per learner"
+      ],
+      "preparation": [
+        "Set out pairs of contrasting objects: big ball vs small ball, big basket vs small basket.",
+        "Have large gesture ready (arms wide for 'big', hands close for 'small')."
+      ],
+      "steps": [
+        "I do: hold up a big pot with arms stretched wide: 'This is a big pot.' Hold up a small cup: 'This is a small cup.'",
+        "We do: show two objects together. Ask learners: 'Is this ball big or small?' Say the words together with arm gestures.",
+        "You do with objects: hand a learner two leaves or stones and ask them to show you the 'big one' and the 'small one'.",
+        "You do on paper: point to the big pot and trace across to the big basket, and point to the small cup and trace to the small bowl.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-gesture-size",
+          "text": "Stretch your arms wide: big! Bring your hands close: small!",
+          "job": "Reinforce size vocabulary with gestures."
+        },
+        {
+          "slotId": "prompt-describe-object",
+          "text": "Look at this basket. Is it big or small?",
+          "job": "Prompt oral description using target adjectives."
+        },
+        {
+          "slotId": "prompt-match-size",
+          "text": "Draw a line from the big pot to the big basket.",
+          "job": "Direct matching by size attribute."
+        }
+      ],
+      "story": "Bupe and Mutinta unpack a basket on the porch in Kasama. Mutinta lifts out a big black cooking pot. Bupe lifts out a small metal cup. Mutinta says, 'Look at the big pot!' Bupe says, 'Look at the small cup!' They smile and look for other big and small things in the kitchen.",
+      "safetyNotes": [
+        "Use light, safe objects without sharp edges for children to handle."
+      ],
+      "competenceLink": "Directly fulfills the syllabus activity of using language to describe things by size attributes (big and small pot/bag)."
+    },
+    "learnerSheet": {
+      "tasks": [
+        {
+          "id": "match-by-size",
+          "kind": "match-left-to-right",
+          "observationIndicatorKey": "matches-by-size",
+          "actionWords": ["Match"],
+          "direction": "left-to-right",
+          "pairs": [
+            { "pairId": "big-pot-basket", "left": { "iconKey": "pot-outline" }, "right": { "iconKey": "basket-outline", "shownCount": 1 } },
+            { "pairId": "small-cup-spoon", "left": { "iconKey": "cup-outline" }, "right": { "iconKey": "spoon-outline", "shownCount": 1 } },
+            { "pairId": "ball-leaf", "left": { "iconKey": "ball-outline" }, "right": { "iconKey": "leaf-outline", "shownCount": 1 } }
+          ],
+          "rightOrder": ["spoon-outline", "basket-outline", "leaf-outline"]
+        },
+        {
+          "id": "trace-size-link",
+          "kind": "trace-pattern",
+          "observationIndicatorKey": "traces-size-path",
+          "actionWords": ["Trace"],
+          "rows": [
+            { "pattern": "sideways-line", "fromIcon": "pot-outline", "toIcon": "basket-outline" },
+            { "pattern": "sideways-line", "fromIcon": "cup-outline", "toIcon": "spoon-outline" }
+          ]
+        }
+      ]
+    },
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "identifies-big-small", "text": "Points correctly to 'big' and 'small' objects when requested", "taskIds": ["match-by-size"] },
+        { "key": "uses-words-big-small", "text": "Uses the words 'big' and 'small' spontaneously or when prompted", "taskIds": [] },
+        { "key": "matches-by-size", "text": "Matches paired objects from left to right on paper", "taskIds": ["match-by-size"] }
+      ],
+      "limitation": "This observation covers 'big' and 'small'. Other descriptive attributes (colours, textures, weights) are not assessed here."
+    },
+    "parentTakeHome": {
+      "title": "Find big and small things",
+      "purpose": "Help your child use the English words 'big' and 'small' at home.",
+      "materials": ["Two spoons (big and small) or two cups"],
+      "steps": [
+        "Hold up a big spoon and a small spoon.",
+        "Ask your child: 'Which one is big? Which one is small?'",
+        "Ask your child to bring you one 'small' thing and one 'big' thing from the room."
+      ],
+      "colouring": { "iconKey": "pot-outline", "count": 1 }
+    },
+    "openQuestions": [
+      "Check whether Zambian teachers introduce colour attributes before or after size attributes in Nursery."
+    ]
+  },
+  {
+    "competence": {
+      "area": "eng",
+      "section": "A",
+      "code": "0.1.8.1.3",
+      "name": "Use appropriate language to talk about food hygiene"
+    },
+    "deliveryFormat": "oral-only",
+    "focus": {
+      "facet": "Using simple English words to talk about food hygiene (covering food, washing fruit, drinking clean water).",
+      "activitiesCovered": [
+        "Using appropriate language to talk about food hygiene (covering food, washing fruits, drinking clean water...)",
+        "Role playing good practices of food hygiene"
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": null,
+      "picture": null,
+      "written": null,
+      "evidence": [
+        "Using appropriate language to talk about food hygiene (covering food, washing fruits, drinking clean water...)",
+        "Role playing good practices of food hygiene"
+      ]
+    },
+    "scene": {
+      "place": "Mongu",
+      "characters": ["Likando", "Namukolo"],
+      "settingDescription": "A kitchen prep area in Mongu with a clean water bucket, washing basin and food net cover."
+    },
+    "teacherCard": {
+      "title": "Clean food and water in Mongu",
+      "purpose": "Help Nursery learners use English phrases for food hygiene: 'Wash the fruit', 'Cover the food' and 'Drink clean water'.",
+      "materials": [
+        "A bowl of water and an orange or mango",
+        "A clean mesh food net or cloth cover",
+        "A clean drinking cup"
+      ],
+      "preparation": [
+        "Set an orange on a clean plate.",
+        "Have a clean cloth cover and a bowl of fresh water ready."
+      ],
+      "steps": [
+        "I do: hold up the orange. Say: 'Before we eat, we wash the fruit!' Wash the orange in the bowl. Cover the plate with the net: 'We cover the food to keep flies away!'",
+        "We do: role-play together: 'Wash, wash, wash the fruit! Cover, cover, cover the food!' with matching actions.",
+        "You do speaking/role-play: let learners take turns covering the food with the net and saying 'Cover the food!' and pretending to drink: 'Drink clean water.'",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-wash-fruit",
+          "text": "What do we do to the fruit before eating? Say: Wash the fruit!",
+          "job": "Prompt washing food phrase."
+        },
+        {
+          "slotId": "prompt-cover-food",
+          "text": "Why do we cover the food? Say: Keep flies away!",
+          "job": "Prompt food protection reasoning."
+        },
+        {
+          "slotId": "prompt-clean-water",
+          "text": "What kind of water do we drink? Say: Clean water!",
+          "job": "Reinforce safe drinking water phrase."
+        }
+      ],
+      "story": "Likando and Namukolo help prepare a snack in Mongu. Likando takes fresh mangoes to the water basin. He washes each mango carefully. Namukolo places the fruit on a clean plate and covers it with a white net. She says, 'We cover the food so no flies touch it.' Then they drink cups of cool, clean water.",
+      "safetyNotes": [
+        "Use clean potable water. Remind learners never to drink untreated or stagnant water."
+      ],
+      "competenceLink": "Fulfills the exact syllabus activities: using language to talk about food hygiene (covering food, washing fruits, drinking clean water) and role-playing good practices."
+    },
+    "learnerSheet": null,
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "says-wash-fruit", "text": "Says 'wash the fruit' or demonstrates washing before eating", "taskIds": [] },
+        { "key": "says-cover-food", "text": "Says 'cover the food' or demonstrates covering to protect from flies", "taskIds": [] },
+        { "key": "demonstrates-roleplay", "text": "Participates in simple food hygiene role-play with peers", "taskIds": [] }
+      ],
+      "limitation": "This observation assesses oral language and role-play of food hygiene. Cooking skills and microbial science are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Food hygiene at home",
+      "purpose": "Help your child practise washing fruit and covering food before eating.",
+      "materials": ["Fruit and a clean cloth or cover at home"],
+      "steps": [
+        "Before eating fruit, have your child wash it with clean water: say 'Wash the fruit!'",
+        "Cover the food bowl with a clean plate or cloth: say 'Cover the food!'",
+        "Praise your child for keeping food safe from flies."
+      ],
+      "colouring": null
+    },
+    "openQuestions": [
+      "Check whether food hygiene terminology in early childhood classes includes specific local water treatment terms."
+    ]
+  },
+  {
+    "competence": {
+      "area": "eng",
+      "section": "A",
+      "code": "0.1.9.1.1",
+      "name": "Demonstrate correct book handling habits."
+    },
+    "deliveryFormat": "oral-only",
+    "focus": {
+      "facet": "Holding a book upright, turning pages gently by the corner, and keeping books away from water and food.",
+      "activitiesCovered": [
+        "Discussing correct book handling habits (shelving, keeping books away from water and food, no chewing of paper and tearing of pages, handling books gently...)",
+        "Role-Playing correct handling of books"
+      ],
+      "notCovered": []
+    },
+    "limits": {
+      "oral": null,
+      "picture": null,
+      "written": null,
+      "evidence": [
+        "Discussing correct book handling habits (shelving, keeping books away from water and food, no chewing of paper and tearing of pages, handling books gently...)",
+        "Role-Playing correct handling of books"
+      ]
+    },
+    "scene": {
+      "place": "Solwezi",
+      "characters": ["Mwansa", "Chipo"],
+      "settingDescription": "A reading corner in Solwezi with a wooden bookshelf and picture books."
+    },
+    "teacherCard": {
+      "title": "Caring for books in Solwezi",
+      "purpose": "Help Nursery learners hold books upright, turn pages gently from the top corner, and protect books from tearing and spills.",
+      "materials": [
+        "Sturdy picture books or board books",
+        "A small shelf or box for book storage"
+      ],
+      "preparation": [
+        "Select books with clear front covers and durable pages.",
+        "Set up a clean, dry table space for book handling."
+      ],
+      "steps": [
+        "I do: hold a book upright with the cover facing learners. Show how to open the front cover and turn pages gently by the top right corner without tearing.",
+        "We do: practise gentle 'page-turner fingers' together in the air: pinch the corner and flip softly.",
+        "You do with objects: hand each learner a book. Guide them to hold it right side up, turn three pages gently, and place it back on the shelf with clean hands.",
+        "Observe each learner. Record one level per indicator on the separate checklist."
+      ],
+      "prompts": [
+        {
+          "slotId": "prompt-book-upright",
+          "text": "Look at the picture on the front. Is the book right side up or upside down?",
+          "job": "Direct correct orientation of book."
+        },
+        {
+          "slotId": "prompt-turn-gently",
+          "text": "Use your gentle fingers. Turn one page at a time by the corner.",
+          "job": "Guide gentle page turning."
+        },
+        {
+          "slotId": "prompt-protect-book",
+          "text": "Why do we keep water and food away from books? So the pages stay clean!",
+          "job": "Reinforce book protection."
+        }
+      ],
+      "story": "Mwansa and Chipo visit the reading corner in Solwezi. Mwansa picks up a colourful picture book with two clean hands. He holds it upright so the animals on the cover are standing on their feet. Chipo turns the pages slowly and gently by the corner. They love looking at the pictures and always put the book safely on the shelf when finished.",
+      "safetyNotes": [
+        "Ensure paper edges are not sharp. Clean books regularly."
+      ],
+      "competenceLink": "Directly matches the syllabus standard: demonstrating correct book handling habits (orientation, turning pages gently, no tearing, keeping books dry)."
+    },
+    "learnerSheet": null,
+    "newTaskProposals": [],
+    "picturesNeeded": [],
+    "observationChecklist": {
+      "indicators": [
+        { "key": "holds-book-upright", "text": "Holds the book right side up with front cover visible", "taskIds": [] },
+        { "key": "turns-pages-gently", "text": "Turns pages one by one from the corner without tearing or crumpling", "taskIds": [] },
+        { "key": "protects-books", "text": "Keeps book away from food/water and places it on the shelf when finished", "taskIds": [] }
+      ],
+      "limitation": "This observation assesses physical handling and care of books. Word reading and comprehension are not assessed."
+    },
+    "parentTakeHome": {
+      "title": "Reading together at home",
+      "purpose": "Help your child hold books gently and turn pages one by one.",
+      "materials": ["Any book, magazine or picture pamphlet available at home"],
+      "steps": [
+        "Hand the book to your child and check if they hold it right side up.",
+        "Look at the pictures together and let your child turn the pages gently by the corner.",
+        "Put the book in a safe, dry spot when finished."
+      ],
+      "colouring": null
+    },
+    "openQuestions": [
+      "Check whether board books or regular paper books are typically supplied to Zambian Nursery classes."
+    ]
+  }
+]

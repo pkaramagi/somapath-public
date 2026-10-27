@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ZAMBIA_ECE_OBJECT_ICONS, type ZambiaEcePack, type ZambiaEcePart } from '@somapath/shared';
+import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_OBJECT_ICONS, hasPictureSheet, type ZambiaEcePack, type ZambiaEcePart } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
@@ -45,6 +45,7 @@ function learnerSummary(pack: ZambiaEcePack) {
     if (task.kind === 'picture-operation') return `Add or take away, then circle the numeral: ${task.rows.map((row) => row.operation === 'add'
       ? `${row.startCount} and ${row.changeCount} more` : `${row.startCount} with ${row.changeCount} crossed out`).join('; ')}.`;
     if (task.kind === 'trace-shape') return `Trace the shapes: ${task.shapes.join(', ')}.`;
+    if (task.kind === 'circle-pictures') return task.rows.map((row, index) => `Row ${index + 1}: ${ZAMBIA_ECE_CIRCLE_RULES[row.rule].say} Pictures: ${row.pictures.map((picture) => `${picture.size ? `${picture.size} ` : ''}${ZAMBIA_ECE_OBJECT_ICONS[picture.iconKey].label}`).join(', ')}.`).join(' ');
     if (task.kind === 'trace-pattern') return `Trace the patterns from left to right: ${task.rows.map((row) => row.pattern.replaceAll('-', ' ')).join('; ')}.`;
     return `Circle the picture that starts with each sound: ${task.rows.map((row) => `${row.letter} (${row.pictures.map((key) => ZAMBIA_ECE_OBJECT_ICONS[key].label).join(', ')})`).join('; ')}.`;
   });
@@ -94,12 +95,13 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
     } catch (error) { const friendly = describeError(error); setCheckState({ busy: false, message: `${friendly.title}. ${friendly.detail}` }); }
   };
   const card = pack.teacherCard;
+  const sheet = hasPictureSheet(pack);
   const parent = pack.parentTakeHome;
   const sceneStatus: Status = pack.scene.origin === 'rejected-with-reason' ? { kind: 'warn', label: "Prepared pictures kept: Muse's scene failed a check" }
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read the four pages in the order they print. Use Edit to change the wording on a page.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
 
     <div className="pack-cards">
@@ -129,12 +131,12 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
         </div>
       </PackCard>
 
-      <PackCard pack={pack} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
+      {sheet && <PackCard pack={pack} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
         <details className="sheet-words"><summary>Describe the sheet in words</summary><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></details>
-      </PackCard>
+      </PackCard>}
 
-      <PackCard pack={pack} part="observation-checklist" number={3} status={{ kind: 'official', label: 'From the syllabus; cannot be edited' }} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined}>
+      <PackCard pack={pack} part="observation-checklist" number={sheet ? 3 : 2} status={{ kind: 'official', label: 'From the syllabus; cannot be edited' }} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined}>
         <div className="pack-read">
           <p><strong>Expected standard:</strong> {pack.observationChecklist.exactExpectedStandard}</p>
           <h4>What to look for</h4><ul>{pack.observationChecklist.indicators.map((indicator) => <li key={indicator.key}>{indicator.text}</li>)}</ul>
@@ -142,7 +144,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
         </div>
       </PackCard>
 
-      <PackCard pack={pack} part="parent-take-home" number={4} status={authoredStatus([], parentKeys.length > 0)}
+      <PackCard pack={pack} part="parent-take-home" number={sheet ? 4 : 3} status={authoredStatus([], parentKeys.length > 0)}
         editing={editing === 'parent-take-home'} canEdit canUndo={parentKeys.length > 0} onEdit={(open) => setEditing(open ? 'parent-take-home' : null)}
         onUndo={() => undo(parentKeys, { ...pack, parentTakeHome: { ...parent, title: original.parentTakeHome.title, purpose: original.parentTakeHome.purpose, steps: original.parentTakeHome.steps, safetyNote: original.parentTakeHome.safetyNote } })}
         editor={<>

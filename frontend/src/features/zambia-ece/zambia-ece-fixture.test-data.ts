@@ -38,5 +38,5 @@ export function zambiaPackFixture(): ZambiaEcePack {
 }
 
 export function zambiaPreviewFixture(): ZambiaEceActivityPreview {
-  return { competenceId: 'zm-ece-2024-pms-a-0.1.1.2.1', title: 'Counting fruit in Chipata', purpose: 'Count fruit.', materials: ['Five clean bottle tops'], iconKeys: ['orange-outline'] };
+  return { competenceId: 'zm-ece-2024-pms-a-0.1.1.2.1', title: 'Counting fruit in Chipata', purpose: 'Count fruit.', materials: ['Five clean bottle tops'], iconKeys: ['orange-outline'], pictureSheet: true };
 }

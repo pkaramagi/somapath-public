@@ -10,7 +10,7 @@ export type ZambiaEceIconShape =
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: 'ink' }
   | { kind: 'text'; x: number; y: number; size: number; value: string };
 
-export type ZambiaEceIconCategory = 'food' | 'animal' | 'object' | 'nature' | 'shape' | 'money';
+export type ZambiaEceIconCategory = 'food' | 'animal' | 'object' | 'nature' | 'shape' | 'money' | 'body';
 
 interface ZambiaEceIcon {
   label: string;
@@ -236,6 +236,49 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     { kind: 'circle', cx: 32, cy: 32, r: 13 },
     path('M 32 5 L 32 13 M 32 51 L 32 59 M 5 32 L 13 32 M 51 32 L 59 32 M 13 13 L 19 19 M 45 45 L 51 51 M 51 13 L 45 19 M 13 51 L 19 45'),
   ] },
+  'moon-outline': { label: 'moon', article: 'a', plural: 'moons', category: 'nature', countable: false, shapes: [
+    path('M 42 6 C 24 8 12 20 12 34 C 12 50 26 60 44 56 C 32 52 24 44 24 31 C 24 19 31 11 42 6 Z'),
+  ] },
+  'star-outline': { label: 'star', article: 'a', plural: 'stars', category: 'nature', countable: false, shapes: [
+    path('M 32 6 L 39 24 L 58 24 L 43 36 L 49 55 L 32 44 L 15 55 L 21 36 L 6 24 L 25 24 Z'),
+  ] },
+  // Rubbish, for sorting what goes in the bin (not counting objects)
+  'peel-outline': { label: 'banana peel', article: 'a', plural: 'banana peels', category: 'object', countable: false, shapes: [
+    path('M 29 8 L 35 8 L 35 20 L 29 20 Z'),
+    path('M 28 20 L 36 20 L 37 30 C 45 34 53 43 56 54 C 49 51 43 46 38 41 L 36 56 C 34 59 30 59 28 56 L 26 41 C 21 46 15 51 8 54 C 11 43 19 34 27 30 Z'),
+  ] },
+  'tin-outline': { label: 'empty tin', article: 'an', plural: 'empty tins', category: 'object', countable: false, shapes: [
+    { kind: 'ellipse', cx: 32, cy: 14, rx: 16, ry: 5 },
+    path('M 16 14 L 16 50 C 16 57 48 57 48 50 L 48 14'),
+    path('M 16 26 C 16 31 48 31 48 26 M 16 40 C 16 45 48 45 48 40'),
+  ] },
+  'paper-outline': { label: 'crumpled paper', article: 'a', plural: 'pieces of crumpled paper', category: 'object', countable: false, shapes: [
+    path('M 12 30 L 20 15 L 32 20 L 44 11 L 53 25 L 56 40 L 46 53 L 32 48 L 18 54 L 9 42 Z'),
+    path('M 20 15 L 28 32 L 18 54 M 44 11 L 37 30 L 46 53 M 28 32 L 37 30 M 9 42 L 28 32 M 37 30 L 56 40'),
+  ] },
+  // Keeping clean
+  'soap-outline': { label: 'soap', article: 'a', plural: 'bars of soap', category: 'object', countable: false, shapes: [
+    path('M 8 40 C 8 32 12 30 20 30 L 44 30 C 52 30 56 34 56 40 C 56 48 52 52 44 52 L 20 52 C 12 52 8 48 8 40 Z'),
+    { kind: 'circle', cx: 20, cy: 19, r: 5 }, { kind: 'circle', cx: 32, cy: 12, r: 4 }, { kind: 'circle', cx: 43, cy: 20, r: 6 },
+  ] },
+  'toothbrush-outline': { label: 'toothbrush', article: 'a', plural: 'toothbrushes', category: 'object', countable: false, shapes: [
+    path('M 5 47 L 43 31 L 45 36 L 7 52 Z'),
+    path('M 43 29 L 57 23 L 59 29 L 45 35 Z'),
+    path('M 46 28 L 44 21 M 50 26 L 48 19 M 54 24 L 52 17 M 58 23 L 56 16'),
+  ] },
+  // Parts of the body, for the senses (not counting objects)
+  'eye-outline': { label: 'eye', article: 'an', plural: 'eyes', category: 'body', countable: false, shapes: [
+    path('M 4 32 C 16 14 48 14 60 32 C 48 50 16 50 4 32 Z'),
+    { kind: 'circle', cx: 32, cy: 32, r: 10 },
+    { kind: 'circle', cx: 32, cy: 32, r: 4, fill: 'ink' },
+  ] },
+  'ear-outline': { label: 'ear', article: 'an', plural: 'ears', category: 'body', countable: false, shapes: [
+    path('M 22 18 C 24 8 36 4 45 9 C 55 15 55 29 48 37 C 43 42 41 46 40 51 C 38 59 28 61 23 55'),
+    path('M 30 22 C 32 15 42 15 44 23 C 45 29 39 32 37 36 C 35 40 34 44 30 44'),
+  ] },
+  'hand-outline': { label: 'hand', article: 'a', plural: 'hands', category: 'body', countable: false, shapes: [
+    path('M 20 60 L 17 40 L 9 29 C 6 25 10 21 14 24 L 21 32 L 21 13 C 21 8 27 8 27 13 L 27 29 L 28 8 C 28 3 34 3 34 8 L 34 29 L 36 11 C 36 6 42 6 42 11 L 40 31 L 44 18 C 45 13 51 14 50 19 L 46 42 C 44 51 41 57 38 60 Z'),
+  ] },
   // Shapes, for tracing and matching (not counting objects)
   'circle-shape': { label: 'circle', article: 'a', plural: 'circles', category: 'shape', countable: false, shapes: [{ kind: 'circle', cx: 32, cy: 32, r: 24 }] },
   'square-shape': { label: 'square', article: 'a', plural: 'squares', category: 'shape', countable: false, shapes: [path('M 10 10 L 54 10 L 54 54 L 10 54 Z')] },
@@ -264,6 +307,32 @@ export type ZambiaEceObjectIconKey = keyof typeof ZAMBIA_ECE_OBJECT_ICONS;
 /** Objects Muse may choose for children to count: one plain thing per drawing. */
 export const ZAMBIA_ECE_COUNTABLE_ICON_KEYS = (Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as ZambiaEceObjectIconKey[])
   .filter((key) => { const icon: ZambiaEceIcon = ZAMBIA_ECE_OBJECT_ICONS[key]; return icon.countable && icon.museChoice !== false; });
+
+/**
+ * Rules for "circle the pictures" rows. The teacher says the rule; the learner circles every picture
+ * that fits it. Each rule lists the pictures that fit (`yes`) and those that clearly do not (`no`);
+ * a picture in neither list cannot be used with that rule, so every row has one checkable answer.
+ * Size rules show one picture drawn big or small.
+ */
+export const ZAMBIA_ECE_CIRCLE_RULES = {
+  living: { say: 'Circle the living things.',
+    yes: ['chicken-outline', 'chick-outline', 'goat-outline', 'cow-outline', 'dog-outline', 'cat-outline', 'fish-outline', 'bird-outline', 'ant-outline', 'insect-outline', 'tree-outline'],
+    no: ['stone-outline', 'cup-outline', 'ball-outline', 'book-outline', 'pot-outline', 'spoon-outline', 'plate-outline', 'pencil-outline', 'basket-outline', 'bottle-top-outline'] },
+  rubbish: { say: 'Circle the rubbish that goes in the bin.',
+    yes: ['peel-outline', 'tin-outline', 'paper-outline'],
+    no: ['book-outline', 'ball-outline', 'cup-outline', 'orange-outline', 'pencil-outline', 'spoon-outline'] },
+  'keeps-clean': { say: 'Circle the things we use to keep our body clean.',
+    yes: ['soap-outline', 'toothbrush-outline'],
+    no: ['ball-outline', 'stone-outline', 'book-outline', 'pencil-outline', 'pot-outline'] },
+  'night-sky': { say: 'Circle what we see in the sky at night.', yes: ['moon-outline', 'star-outline'], no: ['sun-outline'] },
+  'day-sky': { say: 'Circle what we see in the sky in the daytime.', yes: ['sun-outline'], no: ['moon-outline', 'star-outline'] },
+  'see-with': { say: 'Circle the part of the body we see with.', yes: ['eye-outline'], no: ['ear-outline', 'hand-outline'] },
+  'hear-with': { say: 'Circle the part of the body we hear with.', yes: ['ear-outline'], no: ['eye-outline', 'hand-outline'] },
+  'touch-with': { say: 'Circle the part of the body we touch and feel with.', yes: ['hand-outline'], no: ['eye-outline', 'ear-outline'] },
+  big: { say: 'Circle the big one.', size: 'big' },
+  small: { say: 'Circle the small one.', size: 'small' },
+} as const satisfies Record<string, { say: string; yes?: readonly ZambiaEceObjectIconKey[]; no?: readonly ZambiaEceObjectIconKey[]; size?: 'big' | 'small' }>;
+export type ZambiaEceCircleRule = keyof typeof ZAMBIA_ECE_CIRCLE_RULES;
 
 /** Dotted shapes to trace, in the same 64 x 72 box as the numerals. */
 export const ZAMBIA_ECE_SHAPE_TRACES = {

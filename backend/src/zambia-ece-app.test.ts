@@ -121,9 +121,9 @@ describe('Zambia ECE Stage 3b API', () => {
     const catalogue = await app.inject({ url: '/api/zambia-ece/catalogue' });
     expect(catalogue.statusCode).toBe(200);
     const competences = catalogue.json().competences as Array<{ id: string; level: string }>;
-    expect(competences).toHaveLength(8);
-    expect(competences.filter((record) => record.level === 'Nursery')).toHaveLength(5);
-    expect(competences.filter((record) => record.level === 'Reception')).toHaveLength(3);
+    expect(competences).toHaveLength(24);
+    expect(competences.filter((record) => record.level === 'Nursery')).toHaveLength(15);
+    expect(competences.filter((record) => record.level === 'Reception')).toHaveLength(9);
     expect(competences).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: ZAMBIA_ECE_STARTER_COMPETENCE_ID, level: 'Nursery' }),
       expect.objectContaining({ id: 'zm-ece-2024-pms-b-0.2.1.2.1', level: 'Reception', exactExpectedStandard: 'Numbers 1-20 recognised correctly' }),
@@ -173,8 +173,14 @@ describe('Zambia ECE Stage 3b API', () => {
       const created = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: id, provider: 'mock' } });
       expect(created.statusCode, id).toBe(200);
       const pack = GenerateZambiaEcePackResponseSchema.parse(created.json()).pack;
+      const oral = pack.learnerSheet.tasks.length === 0;
       for (const part of parts) {
         const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/preview', payload: { pack, part } });
+        if (oral && part === 'learner-sheet') {
+          // A speaking-and-doing pack has no picture sheet, so that part is refused rather than printed blank.
+          expect(response.statusCode, `${id} ${part}`).toBe(400);
+          continue;
+        }
         expect(response.statusCode, `${id} ${part}`).toBe(200);
         expect((await pdfText(response.rawPayload)).pages, `${id} ${part}`).toBe(1);
       }
@@ -243,7 +249,7 @@ describe('Zambia ECE Stage 3b API', () => {
     expect(rendered.text).toContain('Spoken prompt 1: Edited by you');
   });
 
-  it('exports every prepared pack as one four-page PDF in print order and lists a preview for each', async () => {
+  it('exports every prepared pack as one PDF in print order (four pages, or three without a picture sheet) and lists a preview for each', async () => {
     const app = await createApp();
     const catalogue = (await app.inject({ method: 'GET', url: '/api/zambia-ece/catalogue' })).json();
     expect(new Set(catalogue.previews.map((item: { competenceId: string }) => item.competenceId))).toEqual(new Set(catalogue.competences.map((item: { id: string }) => item.id)));
@@ -254,8 +260,13 @@ describe('Zambia ECE Stage 3b API', () => {
       expect(response.statusCode, response.body.slice(0, 160)).toBe(200);
       expect(response.headers['content-disposition']).toContain(`${pack.competenceId}-whole-pack.pdf`);
       const rendered = await pdfText(response.rawPayload);
-      expect(rendered.pages, id).toBe(4);
-      expect(rendered.sizes[2]!.width).toBeGreaterThan(rendered.sizes[2]!.height);
+      const pages = pack.learnerSheet.tasks.length === 0 ? 3 : 4;
+      expect(rendered.pages, id).toBe(pages);
+      // The landscape observation checklist comes after the teacher card and any picture sheet.
+      const checklist = rendered.sizes[pages - 2]!;
+      expect(checklist.width, id).toBeGreaterThan(checklist.height);
+      const preview = catalogue.previews.find((item: { competenceId: string }) => item.competenceId === id) as { pictureSheet: boolean };
+      expect(preview.pictureSheet, id).toBe(pages === 4);
     }
   }, 60_000);
 

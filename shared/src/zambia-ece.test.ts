@@ -213,6 +213,40 @@ describe('Zambia ECE new task checks', () => {
     expect(codes(withTasks([sound(['pot-outline', 'pencil-outline', 'goat-outline'])], soundRecord), soundRecord)).toContain('SOUND_INVALID');
     expect(codes(withTasks([sound(['leaf-outline', 'stone-outline', 'goat-outline'])], soundRecord), soundRecord)).toContain('SOUND_INVALID');
   });
+
+  it('requires every circle-the-pictures row to be reviewed, with a picture that fits and one that does not', () => {
+    const circleRecord = { ...catalogue, allowedTaskKinds: ['circle-pictures'] } as ZambiaEceCatalogueRecord;
+    const circle = (rule: string, pictures: Array<{ iconKey: string; size?: string }>, actionWords: string[] = ['Circle']) =>
+      ({ id: 'c', kind: 'circle-pictures', observationIndicatorKey: 'c', actionWords, rows: [{ id: 'r', rule, pictures }] });
+    const run = (task: unknown) => codes(withTasks([task], circleRecord), circleRecord);
+    expect(run(circle('living', [{ iconKey: 'bird-outline' }, { iconKey: 'stone-outline' }]))).not.toContain('CIRCLE_INVALID');
+    // The sun is reviewed for neither list of the living rule, so the row has no checkable answer.
+    expect(run(circle('living', [{ iconKey: 'bird-outline' }, { iconKey: 'sun-outline' }]))).toContain('CIRCLE_INVALID');
+    expect(run(circle('living', [{ iconKey: 'bird-outline' }, { iconKey: 'goat-outline' }]))).toContain('CIRCLE_INVALID');
+    expect(run(circle('living', [{ iconKey: 'bird-outline' }, { iconKey: 'bird-outline' }]))).toContain('CIRCLE_INVALID');
+    expect(run(circle('living', [{ iconKey: 'bird-outline' }, { iconKey: 'stone-outline' }], ['Count', 'Circle']))).toContain('LEARNER_TEXT_INVALID');
+  });
+
+  it('draws a size row as one picture in two sizes with exactly one big or small target', () => {
+    const circleRecord = { ...catalogue, allowedTaskKinds: ['circle-pictures'] } as ZambiaEceCatalogueRecord;
+    const size = (pictures: Array<{ iconKey: string; size?: string }>) =>
+      codes(withTasks([{ id: 'c', kind: 'circle-pictures', observationIndicatorKey: 'c', actionWords: ['Circle'], rows: [{ id: 'r', rule: 'big', pictures }] }], circleRecord), circleRecord);
+    expect(size([{ iconKey: 'pot-outline', size: 'small' }, { iconKey: 'pot-outline', size: 'big' }])).not.toContain('CIRCLE_INVALID');
+    expect(size([{ iconKey: 'pot-outline', size: 'big' }, { iconKey: 'pot-outline', size: 'big' }])).toContain('CIRCLE_INVALID');
+    expect(size([{ iconKey: 'pot-outline', size: 'small' }, { iconKey: 'cup-outline', size: 'big' }])).toContain('CIRCLE_INVALID');
+    expect(size([{ iconKey: 'pot-outline' }, { iconKey: 'pot-outline', size: 'big' }])).toContain('CIRCLE_INVALID');
+  });
+
+  it('lets a speaking-and-doing competence have no picture sheet, and only that kind', () => {
+    const oralRecord = { ...catalogue, delivery: 'oral', allowedTaskKinds: [] } as ZambiaEceCatalogueRecord;
+    const oralPack = { ...withTasks([], oralRecord), observationChecklist: { ...validPack().observationChecklist, indicators: [{ key: 'says', text: 'Says their name.', derivedFromTaskIds: [] }] } };
+    expect(codes(oralPack, oralRecord)).toEqual([]);
+    expect(codes(withTasks(validPack().learnerSheet.tasks, oralRecord), oralRecord)).toContain('DELIVERY_MISMATCH');
+    expect(codes(withTasks([]), catalogue)).toContain('DELIVERY_MISMATCH');
+    // A picture-sheet pack must say which task each indicator is observed in.
+    const unlinked = { ...validPack(), observationChecklist: { ...validPack().observationChecklist, indicators: [{ key: 'count', text: 'Counts objects.', derivedFromTaskIds: [] }] } };
+    expect(codes(unlinked, catalogue)).toContain('CATALOGUE_MISMATCH');
+  });
 });
 
 describe('Zambia ECE picture library', () => {

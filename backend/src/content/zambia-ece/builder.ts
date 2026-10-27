@@ -3,12 +3,15 @@ import {
   ZAMBIA_ECE_DEMO_LABEL,
   ZAMBIA_ECE_PROMPT_VERSION,
   checkZambiaEcePack,
+  hasPictureSheet,
   type ZambiaEceActivityPreview,
   type ZambiaEceCatalogueRecord,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
 } from '@somapath/shared';
 import { ZAMBIA_ECE_STARTER_RECORD, findZambiaEceRecord } from './bank.ts';
+import { OBJECT_SAFETY, OBSERVE_STEP, type PackContent, type Place } from './pack-content.ts';
+import { STARTER_SET_2 } from './starter-set-2.ts';
 
 const preparedText = (slotId: string, text: string) => ({
   slotId,
@@ -16,34 +19,6 @@ const preparedText = (slotId: string, text: string) => ({
   origin: 'prepared' as const,
   statusLabel: ZAMBIA_ECE_DEMO_LABEL,
 });
-
-type Place = 'Chipata' | 'Mongu' | 'Kasama' | 'Livingstone' | 'Solwezi';
-
-/** Prepared wording and checked task data for one pack. Exact syllabus fields come from the catalogue record. */
-interface PackContent {
-  packId: string;
-  place: Place;
-  settingDescription: string;
-  characters: [string, string];
-  sceneObjects: ZambiaEceObjectIconKey[];
-  sceneGroups?: Array<{ id: string; iconKey: ZambiaEceObjectIconKey; count: number }>;
-  /** Learner-sheet tasks; parsed and checked against the catalogue when the pack is built. */
-  tasks: unknown[];
-  facet: string;
-  title: string;
-  purpose: string;
-  materials: Array<{ text: string; iconKey?: ZambiaEceObjectIconKey; quantity?: number }>;
-  preparation: string[];
-  steps: string[];
-  prompts: Array<[slotId: string, text: string]>;
-  story: string;
-  safetyNotes: string[];
-  competenceLink: string;
-  indicators: Array<{ key: string; text: string; taskIds: string[] }>;
-  limitation: string;
-  parent: { title: string; purpose: string; materials: string[]; steps: string[] };
-  colouring: { iconKey: ZambiaEceObjectIconKey; count: number };
-}
 
 /** The count-and-trace packs, whose prompt slots Muse also writes. */
 interface CountingPackContent {
@@ -72,9 +47,6 @@ interface CountingPackContent {
   parent: { title: string; purpose: string; materials: string[]; steps: string[] };
   colouringCount: number;
 }
-
-const OBJECT_SAFETY = 'Use objects too large to swallow. Keep bottle tops under adult supervision.';
-const OBSERVE_STEP = 'Observe each learner. Record one level per indicator on the separate checklist.';
 
 function countingPack(record: ZambiaEceCatalogueRecord, content: CountingPackContent): PackContent {
   return {
@@ -720,6 +692,7 @@ const PREPARED_CONTENT: Record<string, (record: ZambiaEceCatalogueRecord) => Pac
   'zm-ece-2024-pms-b-0.2.1.2.1': (record) => countingPack(record, RECEPTION_RECOGNISE_NUMBERS),
   'zm-ece-2024-pms-b-0.2.1.3.1': () => RECEPTION_MONEY,
   'zm-ece-2024-eng-b-0.2.8.2.1': () => RECEPTION_INITIAL_SOUNDS,
+  ...Object.fromEntries(Object.entries(STARTER_SET_2).map(([id, content]) => [id, () => content])),
 };
 
 /** Competence IDs that have a prepared, checked pack. */
@@ -737,12 +710,14 @@ export function buildPreparedZambiaEcePack(competenceId: string = ZAMBIA_ECE_STA
 
 /** The plain name, purpose and materials of each prepared pack, shown before the teacher creates one. */
 export const ZAMBIA_ECE_PREVIEWS: readonly ZambiaEceActivityPreview[] = ZAMBIA_ECE_IMPLEMENTED_IDS.map((competenceId) => {
-  const { teacherCard, scene } = buildPreparedZambiaEcePack(competenceId);
+  const pack = buildPreparedZambiaEcePack(competenceId);
+  const { teacherCard, scene } = pack;
   return {
     competenceId,
     title: teacherCard.title,
     purpose: teacherCard.purpose,
     materials: teacherCard.materials.map((item) => item.text),
     iconKeys: scene.objects.slice(0, 2),
+    pictureSheet: hasPictureSheet(pack),
   };
 });
