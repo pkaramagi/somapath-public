@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { practiceDefinition } from '@somapath/shared';
+import { practiceLabel } from '@somapath/shared';
 import { ContextBar } from './components/ContextBar.tsx';
 import { StepNav, type Step } from './components/StepNav.tsx';
 import { useConfirm } from './components/ConfirmDialog.tsx';
@@ -26,7 +26,7 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#main">Skip to the workbook</a>
-    <ContextBar grade={topic?.gradeOrAgeBand ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceDefinition(contextId)?.label ?? null} provider={provider} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} provider={provider} onAbout={() => about.current?.showModal?.()} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { practiceDefinition, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
+import { practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
 import { TeachingNotes } from './TeachingNotes.tsx';
@@ -38,7 +38,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           })}</ul>
         </nav>
         <WordingReview workbook={workbook} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
-        <p className="field-help">{practiceDefinition(workbook.objectiveId)?.label} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
+        <p className="field-help">{practiceLabel(workbook.objectiveId)} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
       </aside>
 
       <div className="sheet" aria-busy={busy}>

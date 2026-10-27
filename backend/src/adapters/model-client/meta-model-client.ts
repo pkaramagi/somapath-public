@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
 import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
+import { acceptEnglishItems, buildEnglishMessages, buildEnglishSchema, isEnglishInput } from './english-authoring.ts';
 import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
 
@@ -122,6 +123,16 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
   return {
     provider: 'meta',
     async generateWorkbookDraft(input, options) {
+      // English: Muse writes the short items and writing tasks, which the studio checks; nothing is reworded.
+      if (isEnglishInput(input)) {
+        const count = input.preparedDraft.activities.filter((activity) => activity.section === 'short' || activity.section === 'extended')
+          .reduce((total, activity) => total + (activity.section === 'short' ? activity.questions.length : 1), 0);
+        if (!count) return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: 0 } };
+        const { raw, durationMs } = await completeJson({ messages: buildEnglishMessages(input), schemaName: 'english_items', schema: buildEnglishSchema(input),
+          maxTokens: 1500 + count * 700, reasoning: 'low', signal: options?.signal });
+        const { draft, kept, authored } = contract(() => acceptEnglishItems(input, raw));
+        return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs, kept, authored } };
+      }
       // Muse writes the extended items (checked here) and rewords the other teaching passages, in parallel.
       const targets = authoredActivities(input);
       const authoredIds = new Set(targets.map((activity) => activity.id));

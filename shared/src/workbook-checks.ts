@@ -7,6 +7,7 @@ import type { ValidationIssue } from './validation.ts';
 import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 import { hasMethodHint, missingFacts } from './wording.ts';
 import { activityTables, questionTable, tableText } from './data-tables.ts';
+import { isEnglishObjective } from './english.ts';
 import { keyNumbers } from './item-text.ts';
 
 type Report = (code: ValidationIssue['code'], message: string, activityId: string | null, questionId: string | null, severity?: ValidationIssue['severity']) => void;
@@ -30,7 +31,9 @@ function checkSection(activity: Activity, objectiveId: string, issue: Report) {
   if (section === 'extended') {
     if (!activity.situation) structure('An extended item needs one situation that all its parts use.');
     if (activity.integration) structure('Only a Situation of Integration has support, resources and a rubric.');
-    if (activity.questions.length < WORKBOOK_LIMITS.minExtendedParts || activity.questions.length > WORKBOOK_LIMITS.maxExtendedParts) structure(`An extended item needs ${WORKBOOK_LIMITS.minExtendedParts} to ${WORKBOOK_LIMITS.maxExtendedParts} linked parts.`);
+    // An English writing task is one extended response; maths extended items have linked parts.
+    const minParts = isEnglishObjective(objectiveId) ? 1 : WORKBOOK_LIMITS.minExtendedParts;
+    if (activity.questions.length < minParts || activity.questions.length > WORKBOOK_LIMITS.maxExtendedParts) structure(`An extended item needs ${WORKBOOK_LIMITS.minExtendedParts} to ${WORKBOOK_LIMITS.maxExtendedParts} linked parts.`);
     if (activity.questions.every((question) => question.kind === 'open') && isClosedOutcome(objectiveId)) structure('An extended item needs at least one part with a checked answer.');
   }
   if (section === 'integration') {
@@ -82,7 +85,7 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
   if (workbook.objectiveId !== objectiveId) issue('OBJECTIVE_MISMATCH', 'This draft belongs to a different learning outcome.', null, null);
   const ids = new Set<string>();
   const seen = new Set<string>();
-  const checkQuestion = (question: Question, activity: Pick<Activity, 'id' | 'section'>, compare: boolean) => {
+  const checkQuestion = (question: Question, activity: Pick<Activity, 'id' | 'section'> & { questions?: Activity['questions'] }, compare: boolean) => {
     const activityId = activity.id;
     if (ids.has(question.id)) issue('DUPLICATE_ID', 'Two questions have the same identifier.', activityId, question.id);
     ids.add(question.id);
@@ -130,6 +133,13 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
       case 'open': {
         const topic = practiceDefinition(objectiveId)?.topicId;
         if (!linked && ((topic === 'constructions' && question.visual?.kind !== 'construction') || (topic === 'data' && question.visual?.kind !== 'data-chart'))) issue('QUESTION_TYPE_MISMATCH', 'The drawing or data task does not match this outcome.', activityId, question.id);
+        // English: one note per section, not per item, because every English answer is teacher-marked.
+        if (isEnglishObjective(objectiveId)) {
+          if (question === activity.questions?.[0]) issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'guided' || activity.section === 'short'
+            ? 'A teacher marks these answers against the guide. The keys are proposals: accept other correct answers.'
+            : 'A teacher marks this writing with the rubric. Automatic checks do not assess the learner’s writing.', activityId, null, 'warning');
+          return;
+        }
         issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'integration'
           ? 'A teacher assesses this task with the rubric. Automatic checks do not assess the learner’s plan or reasoning.'
           : 'A teacher must check the drawing, data display or explanation against the assessment guidance.', activityId, question.id, 'warning');

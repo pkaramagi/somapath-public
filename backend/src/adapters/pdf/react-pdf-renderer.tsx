@@ -29,7 +29,7 @@ function Footer({ objective, reviewed, workbook, kind }: PdfInput) {
   return <View fixed style={styles.footer}>
     <Text>{COUNTRY_NAMES[objective.countryCode]} · {objective.gradeOrAgeBand} · {objective.subject} · {workbookOriginLabel(workbook.provider)} · {reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}</Text>
     <Text>Prepared practice, not an official NCDC paper.{kind === 'answer-key' ? ' Scores and rubrics are proposals for teacher review, not an official scoring guide.' : ''}</Text>
-    <Text>{objective.id} · NCDC Mathematics Syllabus · copyright 2019</Text>
+    <Text>{objective.id} · NCDC {objective.subject} Syllabus · copyright 2019</Text>
   </View>;
 }
 
@@ -39,7 +39,7 @@ function Header({ workbook, objective, kind, curriculumContext }: PdfInput) {
     <Text style={styles.title}>{printable(workbook.title)}{kind === 'answer-key' ? ': answer key' : ''}</Text>
     <View style={styles.source}>
       <Text>Learning outcome: {objective.objectiveText}</Text>
-      <Text>NCDC Mathematics Syllabus · copyright 2019 · {objective.source.pageOrSection}{curriculumContext ? ` · Term ${curriculumContext.topic.term ?? 'not recorded'}` : ''}{curriculumContext?.topic.plannedPeriods ? ` · Topic time: ${periodTimeText(curriculumContext.topic.plannedPeriods)}` : ''}</Text>
+      <Text>NCDC {objective.subject} Syllabus · copyright 2019 · {objective.source.pageOrSection}{curriculumContext ? ` · Term ${curriculumContext.topic.term ?? 'not recorded'}` : ''}{curriculumContext?.topic.plannedPeriods ? ` · Topic time: ${periodTimeText(curriculumContext.topic.plannedPeriods)}` : ''}</Text>
       {kind === 'answer-key' && curriculumContext?.topic.competency && <Text>Topic competency (syllabus): {curriculumContext.topic.competency.text}</Text>}
     </View>
     {kind === 'student' && <View style={styles.learner}><Text>Name</Text><View style={styles.blank} /><Text>Class</Text><View style={[styles.blank, { flex: 0.4 }]} /><Text>Date</Text><View style={[styles.blank, { flex: 0.5 }]} /></View>}

@@ -1,6 +1,6 @@
 import { useId, useMemo, useState } from 'react';
 import {
-  isSupportedPracticeObjective, periodsPerOutcome, periodTimeText, practiceDefinition, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
+  isPracticeObjective, periodsPerOutcome, periodTimeText, practiceLabel, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
   type CurriculumCatalogue, type CurriculumTopic, type Difficulty, type Objective, type SectionPlan,
 } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
@@ -37,16 +37,19 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void;
 }) {
   const [search, setSearch] = useState('');
-  const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isSupportedPracticeObjective(objective.id)), [catalogue.objectives]);
-  const allTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
-  const classes = useMemo(() => [...new Set(allTopics.map((topic) => topic.gradeOrAgeBand))].sort(), [allTopics]);
+  const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isPracticeObjective(objective.id)), [catalogue.objectives]);
+  const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
+  const subjects = useMemo(() => [...new Set(practiceTopics.map((topic) => topic.subject))].sort(), [practiceTopics]);
   const selected = available.find((objective) => objective.id === studio.objectiveId) ?? available[0];
+  const [subject, setSubject] = useState(selected?.subject ?? subjects[0] ?? '');
+  const allTopics = practiceTopics.filter((topic) => topic.subject === subject);
+  const classes = [...new Set(allTopics.map((topic) => topic.gradeOrAgeBand))].sort();
   const [grade, setGrade] = useState(selected?.gradeOrAgeBand ?? classes[0] ?? '');
   const topics = allTopics.filter((topic) => topic.gradeOrAgeBand === grade);
   const [topicId, setTopicId] = useState(selected?.topicId ?? topics[0]?.id ?? '');
   const query = search.trim().toLowerCase();
   const matches = (topic: CurriculumTopic) => !query || topic.title.toLowerCase().includes(query)
-    || available.some((objective) => objective.topicId === topic.id && `${objective.objectiveText} ${practiceDefinition(objective.id)?.label ?? ''}`.toLowerCase().includes(query));
+    || available.some((objective) => objective.topicId === topic.id && `${objective.objectiveText} ${practiceLabel(objective.id) ?? ''}`.toLowerCase().includes(query));
   const visible = topics.filter(matches);
   const terms = [...new Set(visible.map((topic) => topic.term))];
   const topic = topics.find((candidate) => candidate.id === topicId);
@@ -68,9 +71,15 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   const pickOutcome = (objectiveId: string) => {
     const objective = available.find((candidate) => candidate.id === objectiveId);
     if (!objective) return;
-    setGrade(objective.gradeOrAgeBand); setSearch(''); setTopicId(objective.topicId ?? '');
+    setSubject(objective.subject); setGrade(objective.gradeOrAgeBand); setSearch(''); setTopicId(objective.topicId ?? '');
     studio.chooseObjective(objective.id);
     document.getElementById('outcome-heading')?.scrollIntoView?.({ behavior: 'smooth' });
+  };
+
+  const chooseSubject = (next: string) => {
+    setSubject(next); setSearch('');
+    const first = practiceTopics.find((candidate) => candidate.subject === next);
+    if (first) { setGrade(first.gradeOrAgeBand); chooseTopic(first); }
   };
 
   const chooseClass = (next: string) => {
@@ -85,6 +94,9 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
       <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
     </div>
     <PaperUpload catalogue={catalogue} onPick={pickOutcome} />
+    {subjects.length > 1 && <div className="class-picker subject-picker" role="group" aria-label="Subject">
+      {subjects.map((option) => <button key={option} className={`class-option${option === subject ? ' selected' : ''}`} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>{option}</button>)}
+    </div>}
     {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
       {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
     </div>}
@@ -120,7 +132,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
           </fieldset>
           {selected && topic && <details className="about-outcome">
             <summary>Syllabus details for this outcome</summary>
-            <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC Mathematics Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
+            <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC {selected.subject} Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
               <p>{selected.objectiveText}</p>
             </ProvenanceBlock>
             {topic.competency && <ProvenanceBlock kind="official" label="Topic competency, syllabus wording" source={<span>{topic.competency.source.pageOrSection}</span>}><p>{topic.competency.text}</p></ProvenanceBlock>}
@@ -193,7 +205,7 @@ function SuggestedSize({ periods, current, onUse }: { periods: number | null; cu
 function OutcomeOption({ objective, checked, onChange }: { objective: Objective; checked: boolean; onChange: () => void }) {
   return <label className={`outcome-option${checked ? ' selected' : ''}`}>
     <input type="radio" name="outcome" checked={checked} onChange={onChange} />
-    <span><strong>{practiceDefinition(objective.id)?.label ?? objective.topic}</strong><span className="outcome-wording">{objective.objectiveText}</span></span>
+    <span><strong>{practiceLabel(objective.id) ?? objective.topic}</strong><span className="outcome-wording">{objective.objectiveText}</span></span>
   </label>;
 }
 

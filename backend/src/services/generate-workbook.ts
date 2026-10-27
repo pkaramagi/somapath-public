@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-  checkWorkbook, isSupportedPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
+  checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
   type GenerateWorkbookRequest, type GenerateWorkbookResponse,
 } from '@somapath/shared';
 import type { CurriculumRepository } from '../adapters/curriculum/curriculum-repository.ts';
@@ -38,7 +38,7 @@ async function requestDraft(modelClient: ModelClient, input: WorkbookGenerationI
 export async function generateWorkbook(request: GenerateWorkbookRequest, deps: GenerationDependencies): Promise<GenerateWorkbookResponse> {
   const objective = await deps.curriculum.findObjective(request.objectiveId);
   if (!objective || objective.verification.status !== 'verified') throw new AppError('NOT_FOUND', 'Choose an available, verified learning outcome.');
-  if (!isSupportedPracticeObjective(objective.id)) throw new AppError('INVALID_INPUT', 'This outcome is not ready for practice yet. Choose an available outcome.');
+  if (!isPracticeObjective(objective.id)) throw new AppError('INVALID_INPUT', 'This outcome is not ready for practice yet. Choose an available outcome.');
   const hierarchy = await curriculumContextFor(objective, deps.curriculum);
   const context: PracticeContext = {
     objectiveId: objective.id, objectiveText: objective.objectiveText, countryCode: objective.countryCode,

@@ -1,5 +1,5 @@
 import {
-  calculateBaseAnswer, calculateIntegerAnswer, calculateMathTask, isTrivialQuestion, practiceDefinition, shortItemText,
+  calculateBaseAnswer, calculateIntegerAnswer, englishPractice, calculateMathTask, isTrivialQuestion, practiceDefinition, shortItemText,
   RUBRIC_MARKS, WorkbookDraftSchema,
   type Activity, type PracticeDefinition, type Question, type WorkbookDraft,
 } from '@somapath/shared';
@@ -28,6 +28,7 @@ import { s3bBusinessBuilder } from './topics/s3b-business.ts';
 import { s3cDataBuilder } from './topics/s3c-data.ts';
 import { buildLearningGuide } from './learning-guides.ts';
 import { buildIntegration } from './integration.ts';
+import { buildEnglishDraft } from './english/builder.ts';
 
 const LEVELS = { easy: 0, medium: 1, challenging: 2 } as const;
 const MAX_ATTEMPTS = 25;
@@ -256,6 +257,7 @@ function withExamMoney(activity: Activity): Activity {
 
 /** Content is selected here; providers receive a ready, checked plan and know no topics. */
 export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
+  if (englishPractice(context.objectiveId)) return buildEnglishDraft(context);
   const definition = practiceDefinition(context.objectiveId);
   if (!definition) throw new Error('No prepared practice for the selected outcome.');
   const builder = builderFor(definition, context.objectiveId);
