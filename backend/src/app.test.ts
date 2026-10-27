@@ -20,6 +20,25 @@ const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', sections: { guided:
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
 describe('Senior 1 and Senior 2 workbook API', () => {
+  it('lists the drafting modes it offers and refuses AI mode clearly when no key is set', async () => {
+    const app = await createApp();
+    expect((await app.inject({ url: '/api/health' })).json()).toMatchObject({ modelProvider: 'mock', availableProviders: ['mock'] });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, provider: 'meta' } });
+    expect(response.json().error).toMatchObject({ code: 'MODEL_UNAVAILABLE', message: expect.stringContaining('no Meta API key') });
+  });
+
+  it('uses the mode the teacher chose when the server offers both', async () => {
+    const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
+    const live: ModelClient = { ...createMockModelClient(), provider: 'meta', generateWorkbookDraft: async (request) => ({ provider: 'meta', raw: request.preparedDraft, meta: { model: 'test', durationMs: 1 } }) };
+    const app = buildApp({ curriculum, modelClient: live, otherModelClient: createMockModelClient(), pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test' }) });
+    apps.push(app);
+    expect((await app.inject({ url: '/api/health' })).json().availableProviders).toEqual(['meta', 'mock']);
+    const demo = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, provider: 'mock' } });
+    expect(demo.json().workbook.provider).toBe('mock');
+    const ai = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
+    expect(ai.json().workbook.provider).toBe('meta');
+  });
+
   it('serves verified country-specific objectives and the configured CORS origin', async () => {
     const app = await createApp();
     const response = await app.inject({ url: '/api/objectives?country=UG&stage=lower-secondary', headers: { origin: 'http://localhost:5173' } });

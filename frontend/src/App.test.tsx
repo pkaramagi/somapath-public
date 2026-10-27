@@ -31,7 +31,7 @@ beforeEach(() => {
   HTMLDialogElement.prototype.close = function close() { this.removeAttribute('open'); };
   window.scrollTo = vi.fn();
   vi.mocked(api.listObjectives).mockResolvedValue(fixtureCatalogue());
-  vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', promptVersion: 'test' });
+  vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock'], promptVersion: 'test' });
   vi.mocked(api.generateDraft).mockResolvedValue(generated());
   vi.mocked(api.exportPdf).mockResolvedValue(new Blob(['%PDF-test'], { type: 'application/pdf' }));
 });
@@ -209,7 +209,7 @@ describe('Muse features', () => {
     vi.mocked(api.reviewWording).mockResolvedValue({ provider: 'meta', demo: false, durationMs: 900, issues: [
       { passageId: 'guided::guided-q1', type: 'unclear', quote: 'counts 33 (base 5) bags of coffee', suggestion: 'records 33 (base 5) bags of coffee at the store', explanation: 'Says where the count happens.' },
     ] });
-    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'meta', promptVersion: 'test' });
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'meta', availableProviders: ['meta', 'mock'], promptVersion: 'test' });
     await openDraft();
     fireEvent.click(await screen.findByRole('button', { name: 'Check wording with Muse' }));
     expect(await screen.findByText('Says where the count happens.')).toBeTruthy();

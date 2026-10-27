@@ -76,7 +76,8 @@ export function useWorkbookStudio(confirm: Confirm) {
     const controller = new AbortController(); generation.current = controller;
     dispatch({ type: 'generate' }); setExportStatus(null);
     try {
-      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) }, controller.signal);
+      const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : undefined;
+      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(), ...(provider ? { provider } : {}), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) }, controller.signal);
       if (controller.signal.aborted) return false;
       dispatch({ type: 'generated', workbook: result.workbook });
       return true;
@@ -90,15 +91,16 @@ export function useWorkbookStudio(confirm: Confirm) {
   async function regenerate(activity: Activity) {
     if (retryInSeconds > 0 || !review) return;
     const workbook = review.workbook;
-    if (modelProvider.state.status !== 'ready' || modelProvider.state.provider !== workbook.provider) {
-      setRegenerating({ id: activity.id, error: 'The drafting mode has changed since this draft was made. Generate a new draft to use the current mode.' });
+    // A new version uses the draft's own mode, so one draft never mixes demo and AI content.
+    if (modelProvider.state.status !== 'ready' || !modelProvider.state.available.includes(workbook.provider)) {
+      setRegenerating({ id: activity.id, error: workbook.provider === 'meta' ? 'This draft was made in AI mode, which this server does not offer now. Generate a new draft instead.' : 'The mode this draft was made in is not available now. Generate a new draft instead.' });
       return;
     }
     const controller = new AbortController(); regeneration.current = controller;
     setRegenerating({ id: activity.id, error: null });
     try {
       const result = await generateDraft({ objectiveId: workbook.objectiveId, sections: planOf(workbook), difficulty: workbook.difficulty,
-        audience: 'teacher', language: 'en', variation: nextVariation(), focus: activity.id }, controller.signal);
+        audience: 'teacher', language: 'en', variation: nextVariation(), focus: activity.id, provider: workbook.provider }, controller.signal);
       const replacement = result.workbook.activities[0];
       if (controller.signal.aborted) return;
       if (result.workbook.provider !== workbook.provider || replacement?.id !== activity.id) throw new RequestError('The new version did not match this draft.', 'MODEL_OUTPUT_INVALID');

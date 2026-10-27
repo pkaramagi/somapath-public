@@ -205,6 +205,8 @@ export const GenerateWorkbookRequestSchema = z.strictObject({
   focus: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional(),
   /** One line about the learners' surroundings, used by Muse to set the stories locally. No learner names. */
   localContext: z.string().trim().min(3).max(160).optional(),
+  /** The mode the teacher chose: demo (prepared content) or AI (Muse). Absent means the server default. */
+  provider: ModelProviderSchema.optional(),
 });
 export type GenerateWorkbookRequest = z.infer<typeof GenerateWorkbookRequestSchema>;
 

@@ -32,7 +32,7 @@ export function PaperUpload({ catalogue, onPick, demo }: { catalogue: Curriculum
     try {
       const data = await readBase64(file);
       if (data.length > MAX_PAPER_BASE64_LENGTH) { setState({ phase: 'failed', message: 'The file is too large. Use a photo under 6 MB or a shorter PDF.' }); return; }
-      const result = await analysePaper({ file: { name: file.name.slice(0, 120), mediaType: file.type as typeof PAPER_MEDIA_TYPES[number], data }, grade: null }, current.signal);
+      const result = await analysePaper({ file: { name: file.name.slice(0, 120), mediaType: file.type as typeof PAPER_MEDIA_TYPES[number], data }, grade: null, provider: demo ? 'mock' : 'meta' }, current.signal);
       setState({ phase: 'done', result, fileName: file.name });
     } catch (error) {
       if (current.signal.aborted) return;

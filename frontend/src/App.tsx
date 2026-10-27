@@ -34,7 +34,9 @@ export default function App() {
   const contextId = step !== 'choose' && studio.review ? studio.review.workbook.objectiveId : studio.objectiveId;
   const objective = ready?.objectives.find((candidate) => candidate.id === contextId);
   const topic = ready?.topics.find((candidate) => candidate.id === objective?.topicId);
-  const provider = studio.review?.workbook.provider ?? (studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null);
+  // The mode for new drafts; each draft keeps the label of the mode it was made in.
+  const provider = studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null;
+  const available = studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.available : [];
   // Each step's heading takes focus, so keyboard and screen-reader users start at the top of the new step.
   // The focus waits for the new step to render; it is not moved on the first page load.
   const moved = useRef(false);
@@ -44,7 +46,7 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#main">Skip to the workbook</a>
-    <ContextBar grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} provider={provider} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',

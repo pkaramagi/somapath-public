@@ -64,3 +64,8 @@
   .export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .sticky-bar { padding-left: max(var(--space-5), calc((100vw - var(--content-width)) / 2 + var(--space-5))); padding-right: max(var(--space-5), calc((100vw - var(--content-width)) / 2 + var(--space-5))); }
 }
+.mode-switch { display: inline-flex; border: 1px solid rgba(255, 255, 255, 0.55); border-radius: 999px; overflow: hidden; }
+.mode-switch button { font: inherit; font-size: var(--text-sm); padding: 0.35rem 0.8rem; border: 0; background: transparent; color: inherit; cursor: pointer; }
+.mode-switch button.selected { background: #ffffff; color: var(--ink, #18222b); font-weight: 700; }
+.mode-switch button:disabled { opacity: 0.55; cursor: not-allowed; }
+.mode-switch button:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; }

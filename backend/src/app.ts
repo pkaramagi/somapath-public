@@ -5,7 +5,7 @@ import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import {
   ExportKindSchema, ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
-  ListCurriculaQuerySchema, WorkbookSchema, workbookFilename, AnalysePaperRequestSchema, ReviewWordingRequestSchema,
+  ListCurriculaQuerySchema, WorkbookSchema, workbookFilename, AnalysePaperRequestSchema, ReviewWordingRequestSchema, type ModelProvider,
 } from '@somapath/shared';
 import type { Config } from './config.ts';
 import type { CurriculumRepository } from './adapters/curriculum/curriculum-repository.ts';
@@ -16,7 +16,8 @@ import { generateWorkbook } from './services/generate-workbook.ts';
 import { renderWorkbook } from './services/render-workbook.ts';
 import { analysePaper, reviewWording } from './services/muse-features.ts';
 
-interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer }
+/** `modelClient` is the default mode; `otherModelClient`, when set, is the other mode the teacher may choose. */
+interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; otherModelClient?: ModelClient; pdf: PdfRenderer }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw new AppError('INVALID_INPUT', 'Check the form and try again.');
@@ -42,8 +43,16 @@ export function buildApp(deps: Dependencies) {
     return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Something went wrong. Your edits are safe; try again.' } });
   });
   app.addHook('onSend', async (request, reply) => { reply.header('x-request-id', request.id); });
+  const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
+  /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
+  const clientFor = (provider: ModelProvider | undefined): ModelClient => {
+    if (!provider) return deps.modelClient;
+    const client = clients.find((candidate) => candidate.provider === provider);
+    if (!client) throw new AppError('MODEL_UNAVAILABLE', provider === 'meta' ? 'AI mode is not available on this server: no Meta API key is set. Use demo mode, or add the key and restart the server.' : 'That mode is not available on this server.');
+    return client;
+  };
   app.register(async function studioRoutes(routes) {
-    routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, promptVersion: deps.config.model.promptVersion }));
+    routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));
     routes.get('/api/curricula', async (request) => {
       const query = parseInput(ListCurriculaQuerySchema, request.query);
       return { curricula: await deps.curriculum.listCurricula(query.country) };
@@ -60,14 +69,17 @@ export function buildApp(deps: Dependencies) {
       return { objectives, topics, themes: themes.filter((theme) => themeIds.has(theme.id)), includesUnverified: false };
     });
     routes.post('/api/workbooks/generate', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
-      generateWorkbook(parseInput(GenerateWorkbookRequestSchema, request.body), {
-        curriculum: deps.curriculum, modelClient: deps.modelClient, promptVersion: deps.config.model.promptVersion, logger: request.log,
-      }));
+      { const body = parseInput(GenerateWorkbookRequestSchema, request.body);
+        return generateWorkbook(body, {
+        curriculum: deps.curriculum, modelClient: clientFor(body.provider), promptVersion: deps.config.model.promptVersion, logger: request.log,
+      }); });
     // Muse reads a teacher's exam page and maps it to verified outcomes. The file is not stored or logged.
     routes.post('/api/papers/analyse', { bodyLimit: 9_000_000, config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
-      analysePaper(parseInput(AnalysePaperRequestSchema, request.body), { curriculum: deps.curriculum, modelClient: deps.modelClient, logger: request.log }));
+      { const body = parseInput(AnalysePaperRequestSchema, request.body);
+        return analysePaper(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider), logger: request.log }); });
     routes.post('/api/workbooks/review', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
-      reviewWording(parseInput(ReviewWordingRequestSchema, request.body), { curriculum: deps.curriculum, modelClient: deps.modelClient, logger: request.log }));
+      { const body = parseInput(ReviewWordingRequestSchema, request.body);
+        return reviewWording(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider), logger: request.log }); });
     routes.post('/api/workbooks/preview', async (request, reply) => {
       const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
       const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, deps);

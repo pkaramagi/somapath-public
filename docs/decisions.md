@@ -246,3 +246,4 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Muse-written guides for open English questions** are marked "not checked"; the note on Muse items says SomaPath checks structure, not that a key is complete.
 - **Writing tasks say "You may invent names and details"**, so no learner has to disclose personal or family information.
 - **British English** is required in every Muse prompt (Uganda uses British English).
+- **Demo / AI switch.** The top bar has a "Demo | AI (Muse)" switch for new drafts, past-paper reading and the wording check. The server keeps its configured mode as the default and also offers the other one: demo always, AI only when a key is set (the health check lists `availableProviders`). The choice is remembered in the browser. A new version of one section always uses its draft's own mode, so a draft never mixes the two. Asking for AI mode without a key gives a clear error, never a silent switch to demo.

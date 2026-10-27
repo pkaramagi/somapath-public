@@ -35,7 +35,7 @@ export function WordingReview({ workbook, onApply, demo }: { workbook: Workbook;
     controller.current?.abort(); const current = new AbortController(); controller.current = current;
     setState({ phase: 'working', issues: [], demo: false });
     try {
-      const result = await reviewWording({ passages: passagesOf(workbook), grade: `Senior ${classLabel(workbook.objectiveId).slice(1)}` }, current.signal);
+      const result = await reviewWording({ passages: passagesOf(workbook), grade: `Senior ${classLabel(workbook.objectiveId).slice(1)}`, provider: demo ? 'mock' : 'meta' }, current.signal);
       setState({ phase: 'done', issues: result.issues, demo: result.demo });
     } catch (error) {
       if (current.signal.aborted) return;
