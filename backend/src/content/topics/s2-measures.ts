@@ -29,32 +29,32 @@ const SIMILAR_LENGTHS: readonly { unit: Similar['unit']; make: (build: Build) =>
   { unit: 'cm', make: (b) => { const s = b.rng.int(2, 5); return [s, s * b.rng.int(3, 6), b.rng.int(3, 8)]; },
     story: (p, place, v) => `${p.name} draws a map of a farm near ${place}. A fence ${v.small} cm long on the small map is ${v.large} cm long on a bigger, similar map. A path is ${v.known} cm long on the small map. Find the length of the path on the bigger map.` },
 ];
-const SIMILAR_SCALES: readonly { measure: 'area' | 'volume'; unit: Similar['unit']; quantity?: Similar['quantity']; story: (p: Character, place: string, v: Similar, unit: string) => string }[] = [
-  { measure: 'volume', unit: 'cm', quantity: 'people', story: (p, place, v) => `${p.name} has a cylindrical saucepan with a diameter of ${v.small} cm. The cook at a school in ${place} has a similar saucepan with a diameter of ${v.large} cm. ${p.name}'s saucepan holds enough porridge for ${v.known} ${v.known === 1 ? 'person' : 'people'}. How many people can the cook serve? Use the volume scale factor.` },
-  { measure: 'volume', unit: 'cm', quantity: 'litres', story: (p, place, v, unit) => `Two similar jerrycans are sold in ${place}. The small one is ${v.small} cm tall and holds ${v.known} ${unit}; the large one is ${v.large} cm tall. ${p.name} needs the capacity of the large jerrycan, in ${unit}.` },
-  { measure: 'area', unit: 'cm', story: (p, place, v, unit) => `${p.name} enlarges a school badge for a banner in ${place}. A length of ${v.small} cm on the badge becomes ${v.large} cm on the banner. The badge has an area of ${v.known} ${unit}. Find the area of the badge on the banner.` },
-  { measure: 'area', unit: 'm', story: (p, place, v, unit) => `Two similar rectangular plots are sold in ${place}. Their lengths are ${v.small} m and ${v.large} m. The smaller plot has an area of ${v.known} ${unit}. ${p.name} wants the area of the larger plot.` },
-  { measure: 'volume', unit: 'cm', story: (p, place, v, unit) => `A factory in ${place} makes two similar boxes. The small box is ${v.small} cm long and the large box is ${v.large} cm long. The small box holds ${v.known} ${unit}. ${p.name} needs the volume of the large box.` },
-  { measure: 'area', unit: 'cm', story: (p, place, v, unit) => `${p.name} photocopies a map of ${place}, enlarging every length from ${v.small} cm to ${v.large} cm. A lake on the small map covers ${v.known} ${unit}. Find its area on the enlarged map.` },
+const SIMILAR_SCALES: readonly { measure: 'area' | 'volume'; unit: Similar['unit']; quantity?: Similar['quantity']; size: [number, number]; factor: [number, number]; story: (p: Character, place: string, v: Similar, unit: string) => string }[] = [
+  { measure: 'volume', unit: 'cm', quantity: 'people', size: [12, 20], factor: [2, 4], story: (p, place, v) => `${p.name} has a cylindrical saucepan with a diameter of ${v.small} cm. The cook at a school in ${place} has a similar saucepan with a diameter of ${v.large} cm. ${p.name}'s saucepan holds enough porridge for ${v.known} ${v.known === 1 ? 'person' : 'people'}. How many people can the cook serve? Use the volume scale factor.` },
+  { measure: 'volume', unit: 'cm', quantity: 'litres', size: [15, 25], factor: [2, 2], story: (p, place, v, unit) => `Two similar jerrycans are sold in ${place}. The small one is ${v.small} cm tall and holds ${v.known} ${unit}; the large one is ${v.large} cm tall. ${p.name} needs the capacity of the large jerrycan, in ${unit}.` },
+  { measure: 'area', unit: 'cm', size: [3, 8], factor: [3, 6], story: (p, place, v, unit) => `${p.name} enlarges a school badge for a banner in ${place}. A length of ${v.small} cm on the badge becomes ${v.large} cm on the banner. The badge has an area of ${v.known} ${unit}. Find the area of the badge on the banner.` },
+  { measure: 'area', unit: 'm', size: [8, 20], factor: [2, 3], story: (p, place, v, unit) => `Two similar rectangular plots are sold in ${place}. Their lengths are ${v.small} m and ${v.large} m. The smaller plot has an area of ${v.known} ${unit}. ${p.name} wants the area of the larger plot.` },
+  { measure: 'volume', unit: 'cm', size: [5, 15], factor: [2, 3], story: (p, place, v, unit) => `A factory in ${place} makes two similar boxes. The small box is ${v.small} cm long and the large box is ${v.large} cm long. The small box holds ${v.known} ${unit}. ${p.name} needs the volume of the large box.` },
+  { measure: 'area', unit: 'cm', size: [3, 9], factor: [2, 4], story: (p, place, v, unit) => `${p.name} photocopies a map of ${place}, enlarging every length from ${v.small} cm to ${v.large} cm. A lake on the small map covers ${v.known} ${unit}. Find its area on the enlarged map.` },
 ];
 
 /* ---------- circles ---------- */
 
-const CIRCLES: readonly { measure: Circle['measure']; story: (p: Character, place: string, v: Circle) => string }[] = [
-  { measure: 'circumference', story: (p, place, v) => `${p.name} rides a bicycle in ${place}. Each wheel has a ${v.given} of ${v.length} ${v.unit}. In one full turn, the bicycle moves forward by the circumference of a wheel. Take π = ${v.pi}. Find how far it moves in one turn.` },
-  { measure: 'area', story: (p, place, v) => `A round flower bed in front of the town council offices in ${place} has a ${v.given} of ${v.length} ${v.unit}. ${p.name} must buy grass to cover it. Take π = ${v.pi}. Find the area of the flower bed.` },
-  { measure: 'circumference', story: (p, place, v) => `${p.name} is putting a wire fence around a circular borehole platform in ${place}. The platform has a ${v.given} of ${v.length} ${v.unit}. Take π = ${v.pi}. Find the length of fence needed for one round.` },
-  { measure: 'area', story: (p, place, v) => `A circular water tank at a school in ${place} has a lid with a ${v.given} of ${v.length} ${v.unit}. ${p.name} wants to paint the top of the lid. Take π = ${v.pi}. Find the area of the lid.` },
-  { measure: 'circumference', story: (p, place, v) => `A roundabout in ${place} is a circle with a ${v.given} of ${v.length} ${v.unit}. ${p.name} plans to plant flowers around its edge. Take π = ${v.pi}. Find the distance around the roundabout.` },
-  { measure: 'area', story: (p, place, v) => `${p.name} bakes a round cake for a wedding in ${place}. The cake has a ${v.given} of ${v.length} ${v.unit}. Take π = ${v.pi}. Find the area of the top of the cake.` },
-  { measure: 'circumference', story: (p, place, v) => `The running track in a stadium in ${place} has a circular warm-up area with a ${v.given} of ${v.length} ${v.unit}. ${p.name} jogs once around its edge. Take π = ${v.pi}. How far does ${p.he} jog?` },
+const CIRCLES: readonly { measure: Circle['measure']; unit: Circle['unit']; story: (p: Character, place: string, v: Circle) => string }[] = [
+  { measure: 'circumference', unit: 'cm', story: (p, place, v) => `${p.name} rides a bicycle in ${place}. Each wheel has a ${v.given} of ${v.length} ${v.unit}. In one full turn, the bicycle moves forward by the circumference of a wheel. Take π = ${v.pi}. Find how far it moves in one turn.` },
+  { measure: 'area', unit: 'm', story: (p, place, v) => `A round flower bed in front of the town council offices in ${place} has a ${v.given} of ${v.length} ${v.unit}. ${p.name} must buy grass to cover it. Take π = ${v.pi}. Find the area of the flower bed.` },
+  { measure: 'circumference', unit: 'm', story: (p, place, v) => `${p.name} is putting a wire fence around a circular borehole platform in ${place}. The platform has a ${v.given} of ${v.length} ${v.unit}. Take π = ${v.pi}. Find the length of fence needed for one round.` },
+  { measure: 'area', unit: 'cm', story: (p, place, v) => `A circular water tank at a school in ${place} has a lid with a ${v.given} of ${v.length} ${v.unit}. ${p.name} wants to paint the top of the lid. Take π = ${v.pi}. Find the area of the lid.` },
+  { measure: 'circumference', unit: 'm', story: (p, place, v) => `A roundabout in ${place} is a circle with a ${v.given} of ${v.length} ${v.unit}. ${p.name} plans to plant flowers around its edge. Take π = ${v.pi}. Find the distance around the roundabout.` },
+  { measure: 'area', unit: 'cm', story: (p, place, v) => `${p.name} bakes a round cake for a wedding in ${place}. The cake has a ${v.given} of ${v.length} ${v.unit}. Take π = ${v.pi}. Find the area of the top of the cake.` },
+  { measure: 'circumference', unit: 'm', story: (p, place, v) => `The running track in a stadium in ${place} has a circular warm-up area with a ${v.given} of ${v.length} ${v.unit}. ${p.name} jogs once around its edge. Take π = ${v.pi}. How far does ${p.he} jog?` },
 ];
-function circleTask(build: Build, measure: Circle['measure']): Circle {
+function circleTask(build: Build, measure: Circle['measure'], unit: Circle['unit']): Circle {
   return checked((): Circle => {
     const sevens = build.rng.chance(0.55);
     const given = build.rng.pick(['radius', 'diameter'] as const);
     const length = sevens ? (given === 'radius' ? 7 : 14) * build.rng.int(1, build.level === 2 ? 6 : 3) : build.rng.int(2, 20) * (given === 'diameter' ? 2 : 1);
-    return { skill: 'circle', measure, given, length, pi: sevens ? '22/7' : '3.142', unit: length > 40 ? 'cm' : build.rng.pick(['cm', 'm']) };
+    return { skill: 'circle', measure, given, length, pi: sevens ? '22/7' : '3.142', unit };
   });
 }
 
@@ -85,7 +85,7 @@ const RIGHT_TRIANGLES: readonly { find: Pythagoras['find']; unit: Pythagoras['un
   { find: 'hypotenuse', unit: 'm', story: (p, place, v) => `A rectangular football pitch in ${place} is ${v.legs[1]} ${v.unit} long and ${v.legs[0]} ${v.unit} wide. ${p.name} runs straight across it from one corner to the opposite corner. Find the length of this diagonal.` },
   { find: 'leg', unit: 'm', story: (p, place, v, c) => `${p.name} flies a kite in ${place}. The string is ${c} ${v.unit} long and pulled straight, and the kite is directly above a point ${v.legs[0]} ${v.unit} away. Find the height of the kite.` },
   { find: 'hypotenuse', unit: 'm', story: (p, place, v) => `A tent pole at a camp near ${place} is ${v.legs[0]} ${v.unit} tall. A rope is tied from its top to a peg ${v.legs[1]} ${v.unit} from its foot on level ground. ${p.name} needs the length of the rope. Find it.` },
-  { find: 'leg', unit: 'cm', story: (p, place, v, c) => `A rectangular television screen sold in ${place} has a diagonal of ${c} ${v.unit} and a height of ${v.legs[0]} ${v.unit}. ${p.name} wants to know its width. Find the width.` },
+  { find: 'leg', unit: 'cm', story: (p, place, v, c) => `A rectangular tablet screen sold in ${place} has a diagonal of ${c} ${v.unit} and a height of ${v.legs[0]} ${v.unit}. ${p.name} wants to know its width. Find the width.` },
 ];
 function pythagorasTask(build: Build, find: Pythagoras['find'], unit: Pythagoras['unit']): Pythagoras {
   const [a, b] = build.rng.pick(build.level === 0 ? TRIPLES.slice(0, 3) : TRIPLES);
@@ -133,7 +133,7 @@ function guided(build: Build, index: number): GuidedItem {
       }
       const frame = pickFrame(build, 'similar-scale', SIMILAR_SCALES);
       const value = checked((): Similar => {
-        const small = build.rng.int(2, 9); const large = small * build.rng.int(2, frame.measure === 'volume' ? 4 : 5);
+        const small = build.rng.int(...frame.size); const large = small * build.rng.int(...frame.factor);
         return { skill: 'similar-figures', measure: frame.measure, small, large, known: frame.quantity ? build.rng.int(1, 5) : build.rng.int(4, 60), unit: frame.unit, ...(frame.quantity ? { quantity: frame.quantity } : {}) };
       });
       const unit = value.quantity ?? (value.measure === 'area' ? `${value.unit}²` : `${value.unit}³`);
@@ -142,8 +142,9 @@ function guided(build: Build, index: number): GuidedItem {
     case 'circle': {
       const measure = index % 2 === 0 ? 'circumference' : 'area';
       const frames = CIRCLES.filter((frame) => frame.measure === measure);
-      const value = circleTask(build, measure);
-      return { body: task(value), story: `${pickFrame(build, `circle-${measure}`, frames).story(person, place, value)} The radius is half the diameter.` };
+      const frame = pickFrame(build, `circle-${measure}`, frames);
+      const value = circleTask(build, measure, frame.unit);
+      return { body: task(value), story: `${frame.story(person, place, value)} The radius is half the diameter.` };
     }
     case 'rotation': {
       const value = rotationTask(build, index);
@@ -201,7 +202,7 @@ function extended(build: Build): ExtendedItem {
         ] };
     }
     case 'circle': {
-      const value = circleTask(build, 'circumference');
+      const value = circleTask(build, 'circumference', 'm');
       const areaTask: Circle = { ...value, measure: 'area' };
       const price = build.rng.int(2, 6) * 1000;
       const length = Number(answerOf(value));

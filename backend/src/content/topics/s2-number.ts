@@ -125,7 +125,8 @@ function surdTask(build: Build, operation: Surd['operation']): Surd {
     const base = build.rng.pick(build.level === 0 ? [2, 3] : SURD_BASES);
     const k = () => build.rng.int(2, build.level === 2 ? 7 : 5);
     if (operation === 'simplify') return { skill: 'surd', operation, values: [k() ** 2 * base, 1] };
-    if (operation === 'multiply') return { skill: 'surd', operation, values: [build.rng.int(2, 15), build.rng.int(2, 15)] };
+    // A shared factor m makes the product m²uv, so there is always a square to take out.
+    if (operation === 'multiply') { const m = build.rng.pick([2, 3, 5, 6, 7]); const u = build.rng.int(1, 3); return { skill: 'surd', operation, values: [m * u, m * build.rng.int(u + 1, 5)] }; }
     const [first, second] = [build.rng.int(1, 5), k()];
     return { skill: 'surd', operation, values: [first ** 2 * base, second ** 2 * base] };
   });
@@ -217,8 +218,8 @@ function extended(build: Build): ExtendedItem {
       const other = build.rng.int(2, 6) === side ? side + 1 : build.rng.int(2, 6);
       const pair: Surd = checked(() => ({ skill: 'surd', operation: 'add', values: [2 * side * side, 2 * (other === side ? side + 1 : other) ** 2] }));
       const otherSide = Math.sqrt(pair.values[1] / 2);
-      return { title: `Square tiles in ${place}`, facts: [side, otherSide],
-        situation: `${person.name} is laying square floor tiles in a hall in ${place}. Small tiles have sides of ${side} cm and large tiles have sides of ${otherSide} cm. By Pythagoras’ theorem, a small tile's diagonal is √${2 * side * side} cm and a large tile's diagonal is √${pair.values[1]} cm.`,
+      return { title: `A tile mosaic in ${place}`, facts: [side, otherSide],
+        situation: `${person.name} is making a mosaic from small square tiles for a hall in ${place}. Small tiles have sides of ${side} cm and large tiles have sides of ${otherSide} cm. By Pythagoras’ theorem, a small tile's diagonal is √${2 * side * side} cm and a large tile's diagonal is √${pair.values[1]} cm.`,
         parts: [
           { body: task(diagonal), prompt: `Simplify √${2 * side * side}.` },
           { body: task(pair), prompt: `${capitalise(person.he)} places one small tile and one large tile corner to corner. Find the total length of the two diagonals as a single surd.` },

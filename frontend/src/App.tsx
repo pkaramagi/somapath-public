@@ -26,7 +26,7 @@ export default function App() {
 
   return <>
     <a className="skip-link" href="#main">Skip to the workbook</a>
-    <ContextBar topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceDefinition(contextId)?.label ?? null} provider={provider} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar grade={topic?.gradeOrAgeBand ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceDefinition(contextId)?.label ?? null} provider={provider} onAbout={() => about.current?.showModal?.()} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',
@@ -37,7 +37,7 @@ export default function App() {
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 
-      {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the S1 curriculum…</p>
+      {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
           : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} />)}
       {step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}

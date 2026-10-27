@@ -6,6 +6,7 @@ import { SVG } from '@mathjax/src/js/output/svg.js';
 import { liteAdaptor } from '@mathjax/src/js/adaptors/liteAdaptor.js';
 import { RegisterHTMLHandler } from '@mathjax/src/js/handlers/html.js';
 import type { LiteElement } from '@mathjax/src/js/adaptors/lite/Element.js';
+import { printable } from './diagrams.tsx';
 import '@mathjax/src/js/input/tex/base/BaseConfiguration.js';
 import '@mathjax/src/js/input/tex/ams/AmsConfiguration.js';
 import '@mathjax/src/js/util/asyncLoad/esm.js';
@@ -85,7 +86,7 @@ function needsTypesetting(parts: readonly MathPart[]): boolean {
 export function PdfMathText({ text, math, size = 11 }: { text: string; math: PdfMath; size?: number }) {
   return <View>{text.split('\n').map((line, index) => {
     const parts = mathTextParts(line);
-    if (!needsTypesetting(parts)) return <Text key={index} style={{ fontSize: size, lineHeight: 1.5, marginBottom: 3 }}>{line.replace(/→/g, 'becomes').replace(/−/g, '-')}</Text>;
+    if (!needsTypesetting(parts)) return <Text key={index} style={{ fontSize: size, lineHeight: 1.5, marginBottom: 3 }}>{printable(line)}</Text>;
     return <View key={index} wrap={false} style={{ flexDirection: 'row', flexWrap: 'wrap', alignItems: 'center', minHeight: size * 1.8, marginBottom: 6 }}>
       {parts.map((part, partIndex) => <PdfMathPart key={partIndex} part={part} math={math} size={size} />)}
     </View>;

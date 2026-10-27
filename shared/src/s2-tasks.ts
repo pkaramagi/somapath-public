@@ -157,7 +157,7 @@ function twoSetTotals(task: Extract<S2Task, { skill: 'two-sets' }>) {
 const TWO_SET_ASKS: Record<Extract<S2Task, { skill: 'two-sets' }>['given'], readonly string[]> = {
   'a-b-both': ['union', 'only-a', 'only-b'], 'total-a-b-neither': ['both', 'union', 'only-a'], 'total-a-b-both': ['neither', 'union'], 'total-a-only-a-neither': ['both', 'b'],
 };
-export const TWO_SET_LABELS = { both: 'n(A ∩ B)', union: 'n(A ∪ B)', 'only-a': 'n(A only)', 'only-b': 'n(B only)', neither: 'n(A ∪ B)′', b: 'n(B)' } as const;
+export const TWO_SET_LABELS = { both: 'n(A ∩ B)', union: 'n(A ∪ B)', 'only-a': 'n(A ∩ B′)', 'only-b': 'n(A′ ∩ B)', neither: 'n(A ∪ B)′', b: 'n(B)' } as const;
 /** The facts a two-set question states, as [label, value]. */
 export function twoSetFacts(task: Extract<S2Task, { skill: 'two-sets' }>): [string, number][] {
   const t = twoSetTotals(task);
@@ -165,7 +165,7 @@ export function twoSetFacts(task: Extract<S2Task, { skill: 'two-sets' }>): [stri
     'a-b-both': [['n(A)', t.a], ['n(B)', t.b], ['n(A ∩ B)', task.both]],
     'total-a-b-neither': [['n(U)', t.total], ['n(A)', t.a], ['n(B)', t.b], ['n(A ∪ B)′', task.neither]],
     'total-a-b-both': [['n(U)', t.total], ['n(A)', t.a], ['n(B)', t.b], ['n(A ∩ B)', task.both]],
-    'total-a-only-a-neither': [['n(U)', t.total], ['n(A)', t.a], ['n(A only)', task.onlyA], ['n(A ∪ B)′', task.neither]],
+    'total-a-only-a-neither': [['n(U)', t.total], ['n(A)', t.a], ['n(A ∩ B′)', task.onlyA], ['n(A ∪ B)′', task.neither]],
   }[task.given] as [string, number][];
 }
 
@@ -236,7 +236,7 @@ export function describeS2Task(task: S2Task): string {
       ? `Similar figures: corresponding sides ${task.small} ${task.unit} and ${task.large} ${task.unit}. Another side of the smaller figure is ${task.known} ${task.unit}. Find the matching side of the larger figure.`
       : `Similar figures: corresponding lengths ${task.small} ${task.unit} and ${task.large} ${task.unit}. The smaller figure has ${task.measure} ${task.known} ${measureUnit(task)}. Find the ${task.measure} of the larger figure.`;
     case 'circle': return `A circle has ${task.given} ${task.length} ${task.unit}. Use π = ${task.pi}. Find its ${task.measure}.`;
-    case 'rotation': return `Rotate P (${task.point.join(', ')}) ${task.turn === '180' ? 'through 180°' : `through 90° ${task.turn === '90-clockwise' ? 'clockwise' : 'anticlockwise'}`} about the origin. Write the coordinates of the image.`;
+    case 'rotation': return `Rotate P (${task.point.map(minus).join(', ')}) ${task.turn === '180' ? 'through 180°' : `through 90° ${task.turn === '90-clockwise' ? 'clockwise' : 'anticlockwise'}`} about the origin. Write the coordinates of the image.`;
     case 'pythagoras': return task.find === 'hypotenuse'
       ? `A right-angled triangle has shorter sides ${task.legs[0]} ${task.unit} and ${task.legs[1]} ${task.unit}. Find the hypotenuse.`
       : `A right-angled triangle has hypotenuse ${hypotenuse(task)} ${task.unit} and one shorter side ${task.legs[0]} ${task.unit}. Find the other shorter side.`;
@@ -270,7 +270,7 @@ export function s2ItemText(task: S2Task): string {
       ? `Two triangles are similar. A side of ${task.small} ${task.unit} in the smaller triangle corresponds to a side of ${task.large} ${task.unit} in the larger one. Another side of the smaller triangle is ${task.known} ${task.unit}. Find the corresponding side of the larger triangle.`
       : `Two similar ${task.measure === 'area' ? 'rectangles' : 'containers'} have corresponding lengths of ${task.small} ${task.unit} and ${task.large} ${task.unit}. The smaller one has ${task.measure === 'area' ? 'an area' : 'a volume'} of ${task.known} ${measureUnit(task)}. Find the ${task.measure} of the larger one.`;
     case 'circle': return `Find the ${task.measure} of a circle of ${task.given} ${task.length} ${task.unit}. (Take π = ${task.pi}.)`;
-    case 'rotation': return `The point P (${task.point.join(', ')}) is rotated ${task.turn === '180' ? 'through 180°' : `through 90° ${task.turn === '90-clockwise' ? 'clockwise' : 'anticlockwise'}`} about the origin. Find the coordinates of its image P′.`;
+    case 'rotation': return `The point P (${task.point.map(minus).join(', ')}) is rotated ${task.turn === '180' ? 'through 180°' : `through 90° ${task.turn === '90-clockwise' ? 'clockwise' : 'anticlockwise'}`} about the origin. Find the coordinates of its image P′.`;
     case 'pythagoras': return task.find === 'hypotenuse'
       ? `The two shorter sides of a right-angled triangle are ${task.legs[0]} ${task.unit} and ${task.legs[1]} ${task.unit}. Find the length of the hypotenuse.`
       : `The hypotenuse of a right-angled triangle is ${hypotenuse(task)} ${task.unit} and one of the shorter sides is ${task.legs[0]} ${task.unit}. Find the length of the third side.`;
@@ -510,14 +510,14 @@ export function calculateS2Task(task: S2Task): Calculation {
       if (!TWO_SET_ASKS[task.given].includes(task.ask)) return invalid('That question cannot be answered from the facts given.');
       const t = twoSetTotals(task);
       const steps: string[] = ['Draw two overlapping circles, A and B, inside a rectangle for U. The overlap is A ∩ B.'];
-      if (task.given === 'total-a-only-a-neither') steps.push(`n(A ∩ B) = n(A) − n(A only) = ${t.a} − ${task.onlyA} = ${task.both}.`, `n(B) = n(U) − n(A only) − n(A ∪ B)′ = ${t.total} − ${task.onlyA} − ${task.neither} = ${t.b}.`);
+      if (task.given === 'total-a-only-a-neither') steps.push(`n(A ∩ B) = n(A) − n(A ∩ B′) = ${t.a} − ${task.onlyA} = ${task.both}.`, `n(B) = n(U) − n(A ∩ B′) − n(A ∪ B)′ = ${t.total} − ${task.onlyA} − ${task.neither} = ${t.b}.`);
       else if (task.given === 'total-a-b-neither') steps.push(`n(A ∪ B) = n(U) − n(A ∪ B)′ = ${t.total} − ${task.neither} = ${t.union}.`, `n(A ∪ B) = n(A) + n(B) − n(A ∩ B), so n(A ∩ B) = ${t.a} + ${t.b} − ${t.union} = ${task.both}.`);
       else {
         steps.push(`n(A ∪ B) = n(A) + n(B) − n(A ∩ B) = ${t.a} + ${t.b} − ${task.both} = ${t.union}.`);
         if (task.given === 'total-a-b-both') steps.push(`n(A ∪ B)′ = n(U) − n(A ∪ B) = ${t.total} − ${t.union} = ${task.neither}.`);
       }
-      if (task.ask === 'only-a') steps.push(`n(A only) = n(A) − n(A ∩ B) = ${t.a} − ${task.both} = ${task.onlyA}.`);
-      if (task.ask === 'only-b') steps.push(`n(B only) = n(B) − n(A ∩ B) = ${t.b} − ${task.both} = ${task.onlyB}.`);
+      if (task.ask === 'only-a') steps.push(`n(A ∩ B′) = n(A) − n(A ∩ B) = ${t.a} − ${task.both} = ${task.onlyA}.`);
+      if (task.ask === 'only-b') steps.push(`n(A′ ∩ B) = n(B) − n(A ∩ B) = ${t.b} − ${task.both} = ${task.onlyB}.`);
       const answer = { both: task.both, union: t.union, 'only-a': task.onlyA, 'only-b': task.onlyB, neither: task.neither, b: t.b }[task.ask];
       steps.push(`Regions: A only ${task.onlyA}, both ${task.both}, B only ${task.onlyB}, neither ${task.neither}; total ${t.total}.`, `Answer: ${TWO_SET_LABELS[task.ask]} = ${answer}.`);
       return done(answer, steps);

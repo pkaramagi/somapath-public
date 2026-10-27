@@ -8,7 +8,7 @@ Flow: verified objective → AI-generated activities (Meta model, server-side) �
 Project decisions and outstanding questions are recorded in [docs/decisions.md](docs/decisions.md). Keep that record current when the user changes scope, teaching preferences or product behaviour.
 
 ## Current curriculum scope
-- Uganda starts with **lower secondary**. Primary is deferred while the user checks the curriculum materials. Uganda ECD is outside this starting scope.
+- Uganda starts with **lower secondary**: S1 and S2 mathematics are implemented; S3 and S4 come next. Primary is deferred while the user checks the curriculum materials. Uganda ECD is outside this starting scope.
 - Zambia source material remains separate, including the supplied early-childhood and O-level references. Source availability alone does not make content verified or implemented.
 - This scope decision supersedes the Uganda ECD / Primary 1–3 scope in older planning documents and skill examples. Keep their source-verification, validation, privacy and separate-export rules.
 - Use the exact subject, year/level labels and learning outcomes in the supplied syllabus. Do not assume early-maths activity types or answer checks cover lower-secondary subjects.
@@ -56,7 +56,7 @@ Project decisions and outstanding questions are recorded in [docs/decisions.md](
 5. `clean-code-patterns` applies throughout; it never justifies adding abstraction the current task does not need.
 
 ## Current implementation and remaining gaps
-- There is representative practice for 31 source-checked outcomes across all 14 S1 topics. Read `docs/curriculum/S1-COVERAGE.md` before claiming coverage: 38 source outcomes remain unavailable, and broad outcomes may be only partly exercised.
+- There is representative practice for 31 source-checked outcomes across all 14 S1 topics and 21 outcomes across 12 of the 13 S2 topics. Read `docs/curriculum/S1-COVERAGE.md` and `docs/curriculum/S2-COVERAGE.md` before claiming coverage: 38 S1 and 36 S2 source outcomes remain unavailable, S2 Vectors and translation has no practice yet, and broad outcomes may be only partly exercised. S3 and S4 wait for question-style sources from the user.
 - `app.ts` builds Fastify for `inject()` tests; `server.ts` loads configuration and starts listening. CORS uses validated `FRONTEND_ORIGIN`; helmet and generation rate limits are registered before routes.
 - The explicit provider flag is `MODEL_PROVIDER=mock|meta`. Providers receive a prepared, checked plan from `backend/src/content/`; they contain no topic branches. Meta rewords teaching passages only (guided stories, extended situations, integration scenarios); short items, part questions, support, resources and tasks are fixed exam wording. Structured maths, full worked solutions, expected answers, marks, IDs, titles and learning guides stay prepared. Unknown output fields, changed quantities/units, missing required names/places or new method hints in assessment passages are rejected. Never silently fall back or repair a model answer.
 - Minimal reasoning, output caps by passage count and zero automatic retries are the speed defaults. The default plan is 2 guided, 4 short and 1 extended item. The UI is three steps (Choose, Review and edit, Export); regenerating one section uses `focus`; failed calls retain edits. Paid latency benchmarks are deferred until the expanded content is ready for user testing.

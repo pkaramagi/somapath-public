@@ -2,13 +2,13 @@ import { periodTimeText, type ModelProvider } from '@somapath/shared';
 import { Badge } from './Badge.tsx';
 
 /** The one bold element: where the teacher is in the curriculum, and whether the content is a demo. */
-export function ContextBar({ topic, periods, outcome, provider, onAbout }: {
-  topic: string | null; periods: number | null; outcome: string | null; provider: ModelProvider | null; onAbout: () => void;
+export function ContextBar({ grade, topic, periods, outcome, provider, onAbout }: {
+  grade: string | null; topic: string | null; periods: number | null; outcome: string | null; provider: ModelProvider | null; onAbout: () => void;
 }) {
   return <header className="context-bar">
     <div className="context-brand"><img src="/favicon-64.png" alt="" width={28} height={28} /><span>SomaPath</span></div>
     <p className="context-path">
-      <span>Uganda</span><span>Senior 1 Mathematics</span>
+      <span>Uganda</span><span>{grade ?? 'Lower secondary'} Mathematics</span>
       {topic && <span>{topic}{periods ? ` (${periodTimeText(periods)})` : ''}</span>}
       {outcome && <span className="context-outcome">{outcome}</span>}
     </p>

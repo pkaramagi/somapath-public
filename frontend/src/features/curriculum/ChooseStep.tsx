@@ -9,7 +9,7 @@ import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
 const DIFFICULTY_LABELS: Record<Difficulty, { label: string; help: string }> = {
   easy: { label: 'Gentle start', help: 'Smaller numbers and fewer steps.' },
-  medium: { label: 'Core', help: 'Typical S1 numbers and steps.' },
+  medium: { label: 'Core', help: 'Typical numbers and steps for the class.' },
   challenging: { label: 'More challenging', help: 'Larger numbers and more steps.' },
 };
 
@@ -37,8 +37,11 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 }) {
   const [search, setSearch] = useState('');
   const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isSupportedPracticeObjective(objective.id)), [catalogue.objectives]);
-  const topics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
+  const allTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
+  const classes = useMemo(() => [...new Set(allTopics.map((topic) => topic.gradeOrAgeBand))].sort(), [allTopics]);
   const selected = available.find((objective) => objective.id === studio.objectiveId) ?? available[0];
+  const [grade, setGrade] = useState(selected?.gradeOrAgeBand ?? classes[0] ?? '');
+  const topics = allTopics.filter((topic) => topic.gradeOrAgeBand === grade);
   const [topicId, setTopicId] = useState(selected?.topicId ?? topics[0]?.id ?? '');
   const query = search.trim().toLowerCase();
   const matches = (topic: CurriculumTopic) => !query || topic.title.toLowerCase().includes(query)
@@ -60,11 +63,20 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
     if (first) studio.chooseObjective(first.id);
   };
 
+  const chooseClass = (next: string) => {
+    setGrade(next); setSearch('');
+    const first = allTopics.find((candidate) => candidate.gradeOrAgeBand === next);
+    if (first) chooseTopic(first);
+  };
+
   return <div className="choose-step">
     <div className="step-heading">
       <h1>Choose what to practise</h1>
-      <p>Pick an S1 topic and one learning outcome. Then choose which kinds of question to include.</p>
+      <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
     </div>
+    {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
+      {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
+    </div>}
 
     <div className="choose-grid">
       <section className="panel topic-panel" aria-labelledby="topic-heading">
@@ -108,7 +120,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
         <section className="panel" aria-labelledby="sections-heading">
           <h2 id="sections-heading">3. What to include</h2>
-          <p className="field-help">Sections follow the NCDC S1 sample papers and teacher guide. Every answer is calculated and checked by the studio.</p>
+          <p className="field-help">Sections follow the NCDC S1/S2 sample assessment items and the S1 teacher guide. Every answer is calculated and checked by the studio.</p>
           {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
           <div className="count-grid">
             <CountField label="Guided practice" help="Stories that explain the idea and hint at the method." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />

@@ -44,13 +44,13 @@ const MAPPING_QUESTIONS = {
 /* ---------- tables of values ---------- */
 
 const LINES: readonly { story: (p: Parameters<Setting>[0], place: string, m: number, c: number) => string; gradient: [number, number]; intercept: [number, number]; xs: number[] }[] = [
-  { story: (p, place, m, c) => `${p.name} rides a boda boda in ${place}. ${capitalise(p.he)} charges ${c} thousand shillings to start a trip and ${m} thousand shillings for each kilometre. For x kilometres, the fare in thousands of shillings is y = ${m}x + ${c}.`, gradient: [1, 3], intercept: [1, 4], xs: [0, 1, 2, 3, 4] },
-  { story: (p, place, m, c) => `${p.name} starts a savings box in ${place} with ${c} thousand shillings and adds ${m} thousand shillings every week. After x weeks the savings, in thousands of shillings, are y = ${m}x + ${c}.`, gradient: [2, 5], intercept: [5, 10], xs: [0, 2, 4, 6] },
-  { story: (p, place, m, c) => `A water tank at a school in ${place} holds ${c} hundred litres. ${p.name} notices that it loses ${-m} hundred litres each day during the dry season. After x days it holds y = ${m}x + ${c} hundred litres.`, gradient: [-4, -2], intercept: [9, 10], xs: [0, 1, 2, 3] },
-  { story: (p, place, m, c) => `${p.name} measures a bean seedling at a school garden in ${place}. It is ${c} cm tall and grows ${m} cm each week. After x weeks its height is y = ${m}x + ${c} centimetres.`, gradient: [1, 3], intercept: [2, 6], xs: [0, 1, 2, 3, 4, 5] },
-  { story: (p, place, m, c) => `${p.name} has ${c} thousand shillings of phone credit in ${place} and uses ${-m} thousand shillings a day. After x days, y = ${m}x + ${c} thousand shillings remain.`, gradient: [-3, -1], intercept: [8, 10], xs: [0, 1, 2, 3] },
-  { story: (p, place, m, c) => `${p.name} arranges chairs for a meeting in ${place}. Row x has y = ${m}x + ${c} chairs, because each row has ${m} more chairs than the one before.`, gradient: [2, 4], intercept: [1, 6], xs: [1, 2, 3, 4, 5] },
-  { story: (p, place, m, c) => `${p.name} is learning about straight-line graphs at a school in ${place}. The teacher writes the relation y = ${m}x ${c < 0 ? '−' : '+'} ${Math.abs(c)} on the board, including negative values of x.`, gradient: [-3, 3], intercept: [-5, 5], xs: [-2, -1, 0, 1, 2] },
+  { story: (p, place, m, c) => `${p.name} rides a boda boda in ${place}. ${capitalise(p.he)} charges ${c} thousand shillings to start a trip and ${m} thousand shillings for each kilometre. For x kilometres, the fare in thousands of shillings is y = ${linearText(m, c)}.`, gradient: [1, 3], intercept: [1, 4], xs: [0, 1, 2, 3, 4] },
+  { story: (p, place, m, c) => `${p.name} starts a savings box in ${place} with ${c} thousand shillings and adds ${m} thousand shillings every week. After x weeks the savings, in thousands of shillings, are y = ${linearText(m, c)}.`, gradient: [2, 5], intercept: [5, 10], xs: [0, 2, 4, 6] },
+  { story: (p, place, m, c) => `A water tank at a school in ${place} holds ${c} hundred litres. ${p.name} notices that it loses ${-m} hundred litres each day during the dry season. After x days it holds y = ${linearText(m, c)} hundred litres.`, gradient: [-4, -2], intercept: [9, 10], xs: [0, 1, 2, 3] },
+  { story: (p, place, m, c) => `${p.name} measures a bean seedling at a school garden in ${place}. It is ${c} cm tall and grows ${m} cm each week. After x weeks its height is y = ${linearText(m, c)} centimetres.`, gradient: [1, 3], intercept: [2, 6], xs: [0, 1, 2, 3, 4, 5] },
+  { story: (p, place, m, c) => `${p.name} has ${c} thousand shillings of phone credit in ${place} and uses ${-m} thousand shillings a day. After x days, y = ${linearText(m, c)} thousand shillings remain.`, gradient: [-3, -1], intercept: [8, 10], xs: [0, 1, 2, 3] },
+  { story: (p, place, m, c) => `${p.name} arranges chairs for a meeting in ${place}. Row x has y = ${linearText(m, c)} chairs, because each row has ${m} more chairs than the one before.`, gradient: [2, 4], intercept: [1, 6], xs: [1, 2, 3, 4, 5] },
+  { story: (p, place, m, c) => `${p.name} is learning about straight-line graphs at a school in ${place}. The teacher writes the relation y = ${linearText(m, c)} on the board, including negative values of x.`, gradient: [-3, 3], intercept: [-5, 5], xs: [-2, -1, 0, 1, 2] },
 ];
 function lineTask(build: Build): { value: Extract<MathTask, { skill: 'table-of-values' }>; frame: typeof LINES[number] } {
   const frame = pickFrame(build, 'line', LINES);
@@ -74,7 +74,7 @@ const INEQUALITY_STORIES: readonly ((build: Build) => GuidedItem)[] = [
   (build) => {
     const person = build.cast.person(); const place = build.cast.place();
     const a = build.rng.int(3, 6); const c = build.rng.int(1, a - 1); const k = build.rng.int(2, 8); const b = build.rng.int(1, 9); const d = (a - c) * k + b;
-    return { body: task(ineq([a, b], [c, d], '<')), story: `${person.name} compares two phone plans in ${place}. Plan A costs ${b} thousand shillings to join and ${a} thousand shillings a week. Plan B costs ${d} thousand shillings to join and ${c} thousand shillings a week. For x weeks, Plan A is cheaper when ${a}x + ${b} < ${c}x + ${d}. Solve this inequality.` };
+    return { body: task(ineq([a, b], [c, d], '<')), story: `${person.name} compares two phone plans in ${place}. Plan A costs ${b} thousand shillings to join and ${a} thousand shillings a week. Plan B costs ${d} thousand shillings to join and ${c} thousand shillings a week. For x weeks, Plan A is cheaper when ${linearText(a, b)} < ${linearText(c, d)}. Solve this inequality.` };
   },
   (build) => {
     const person = build.cast.person(); const place = build.cast.place();

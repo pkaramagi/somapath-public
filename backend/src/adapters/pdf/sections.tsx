@@ -32,7 +32,7 @@ export function activityMathTexts(activity: Activity, kind: ExportKind): string[
   return activity.questions.flatMap((question) => [
     ...(question.kind !== 'open' && activity.section === 'guided' ? [printedTask(question)] : []),
     ...(activity.section === 'short' ? [question.prompt] : []),
-    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question)] : []),
+    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question), ...questionCriteria(question, activity.section).map((criterion) => criterion.evidence)] : []),
   ]).concat(activity.situation ? [activity.situation] : []);
 }
 
@@ -44,13 +44,13 @@ function WritingLines({ count }: { count: number }) {
   return <View>{Array.from({ length: count }, (_, index) => <View key={index} style={styles.line} />)}</View>;
 }
 
-function ScoringTable({ question, activity }: { question: Question; activity: Activity }) {
+function ScoringTable({ question, activity, MathContent }: { question: Question; activity: Activity; MathContent: MathRenderer }) {
   const criteria = questionCriteria(question, activity.section);
   if (!criteria.length) return null;
   return <View style={styles.table} wrap={false}>
     <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Marks</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
     {criteria.map((criterion, index) => <View key={index} style={styles.tableRow}>
-      <Text style={styles.cellMarks}>{criterion.marks}</Text><Text style={styles.cell}>{printable(criterion.evidence)}</Text>
+      <Text style={styles.cellMarks}>{criterion.marks}</Text><View style={styles.cell}><MathContent text={criterion.evidence} size={9} /></View>
     </View>)}
   </View>;
 }
@@ -75,7 +75,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
         ? <Text style={styles.answer} minPresenceAhead={40}>Assessment guidance</Text>
         : <View style={styles.answerRow} minPresenceAhead={40}><Text style={[styles.answer, { marginTop: 0, marginRight: 6 }]}>Answer:</Text><MathContent size={12} text={displayQuestionAnswer(question)} /></View>}
       <View style={styles.working}><MathContent text={explainAnswer(question)} /></View>
-      <ScoringTable question={question} activity={activity} />
+      <ScoringTable question={question} activity={activity} MathContent={MathContent} />
     </View> : question.kind === 'open' && question.visual ? null : <View style={{ marginLeft: 22, marginTop: 4 }}><WritingLines count={lines} /></View>}
   </View>;
 }
