@@ -6,6 +6,12 @@ import type { Build, ExtendedItem, GuidedItem, QuestionBody, TopicBuilder } from
 const PARALLEL_GUIDE = 'Method: Draw a straight line with a ruler and label it AB. Use a set square and ruler to draw a second line in the same direction, at the stated distance from AB. Label it CD. Measure the distance between the lines at two or more points; it must stay the same. The lines must not meet when extended. Accept horizontal, vertical or sloping lines. Assess the method, straightness, equal spacing and labels.';
 const PERPENDICULAR_GUIDE = 'Method: Draw a straight line with a ruler and label it AB. Place a set square with one edge along AB. Draw along its right-angle edge to make CD meet AB. Mark the right angle with a small square. Check the angle with a protractor: it must be 90°. Other correct methods, such as a compass construction, are acceptable. Assess the steps, straight lines, angle, labels and right-angle mark.';
 
+/** A round limit clearly above or below `value` (by a tenth of it, and at least 2), so a decision never rests on rounding. */
+function clearTarget(value: number, above: boolean, step = 1): number {
+  const gap = Math.max(2, Math.ceil(Math.abs(value) / 10));
+  const below = Math.floor((value - gap) / step) * step;
+  return above || below < Math.max(step, 2) ? Math.ceil((value + gap) / step) * step : below;
+}
 function chartRows(build: Build, labels: readonly string[]): { label: string; count: number }[] {
   return labels.map((label) => ({ label, count: build.rng.int(2, [10, 15, 20][build.level] ?? 15) }));
 }
@@ -105,13 +111,16 @@ function extended(build: Build): ExtendedItem {
     const gap = build.rng.int(4, 7); const length = gap + build.rng.int(3, 5);
     const parallel: OpenVisual = { kind: 'construction', construction: 'parallel', lengthCm: length, offsetCm: gap };
     const perpendicular: OpenVisual = { kind: 'construction', construction: 'perpendicular', lengthCm: length, offsetCm: Math.floor(length / 2) };
-    return { title: `Marking a football pitch in ${place}`, facts: [length, gap],
-      situation: `A secondary school in ${place} is marking out a new football pitch. ${person.name}, the games teacher, first draws a plan. On the plan, each touchline is a straight line ${length} cm long. The two touchlines must be parallel and ${gap} cm apart. The halfway line must be perpendicular to both touchlines.`,
+    const width = gap * 10; const minimum = clearTarget(width, build.rng.chance(0.5), 5);
+    return { title: `Marking a football pitch in ${place}`, facts: [length, gap, 10, minimum],
+      situation: `A secondary school in ${place} is marking out a new football pitch. ${person.name}, the games teacher, first draws a plan. On the plan, each touchline is a straight line ${length} cm long. The two touchlines must be parallel and ${gap} cm apart. The halfway line must be perpendicular to both touchlines. On the plan, 1 cm stands for 10 metres on the ground. The district sports office says that a school pitch must be at least ${minimum} metres wide. ${person.name} must decide whether the planned pitch is wide enough.`,
       parts: [
         { body: { kind: 'open', visual: parallel, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${gap} cm`) }, prompt: 'Draw the two touchlines. Label them AB and CD.' },
         { body: { kind: 'open', visual: perpendicular, assessmentGuide: PERPENDICULAR_GUIDE }, prompt: 'Draw the halfway line EF so that it is perpendicular to AB and CD. Mark the right angles.' },
         { body: { kind: 'open', assessmentGuide: `Parallel: measure the gap between AB and CD at two or more places; each should be ${gap} cm. Perpendicular: measure the angle between EF and AB with a protractor or set square; it should be 90°.\nAward scores for naming a measuring tool and stating what each measurement should show.` },
           prompt: 'Explain how you can check that the touchlines are parallel and that the halfway line is perpendicular to them.' },
+        { body: { kind: 'open', assessmentGuide: `Width on the plan: ${gap} cm. Real width = ${gap} × 10 = ${width} metres.\n${width >= minimum ? `${width} ≥ ${minimum}, so the pitch is wide enough, by ${width - minimum} metres.` : `${width} < ${minimum}, so the pitch is ${minimum - width} metres too narrow. ${person.name} should widen the plan.`}\nAward scores for the real width in metres, the comparison with ${minimum} and the advice.` },
+          prompt: `Advise ${person.name} whether the planned pitch is wide enough. Support your advice with calculations.` },
       ] };
   }
   const rows = chartRows(build, ['S1 East', 'S1 West', 'S1 North', 'S1 South'].slice(0, 3 + (build.level > 0 ? 1 : 0)));
@@ -119,13 +128,16 @@ function extended(build: Build): ExtendedItem {
   const most = Math.max(...rows.map((row) => row.count));
   const winners = rows.filter((row) => row.count === most).map((row) => row.label).join(' and ');
   const visual: OpenVisual = { kind: 'data-chart', unit: 'seedlings', category: 'Class', countLabel: 'Seedlings planted', title: 'seedlings planted by each S1 class', rows };
-  return { title: `A tree planting record in ${place}`, facts: rows.map((row) => row.count),
-    situation: `The environment club at a school in ${place} plants trees in the school compound. ${person.name}, the club secretary, records how many seedlings each S1 class planted: ${rows.map((row) => `${row.label} planted ${row.count}`).join(', ')}.`,
+  const target = clearTarget(total, build.rng.chance(0.5), 5);
+  return { title: `A tree planting record in ${place}`, facts: [...rows.map((row) => row.count), target],
+    situation: `The environment club at a school in ${place} plants trees in the school compound. ${person.name}, the club secretary, records how many seedlings each S1 class planted: ${rows.map((row) => `${row.label} planted ${row.count}`).join(', ')}. The club set a target of ${target} seedlings for the S1 classes together. If the target is not reached, the club will hold a second planting day. ${person.name} must decide whether a second day is needed.`,
     parts: [
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Make a tally chart to show the number of seedlings planted by each class.' },
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'seedlings') }, prompt: 'Draw a bar chart to show the same information.' },
-      { body: { kind: 'open', assessmentGuide: `Most seedlings: ${winners}, with ${most}.\nTotal = ${rows.map((row) => row.count).join(' + ')} = ${total} seedlings.\nAward scores for reading the chart correctly and for the total.` },
-        prompt: 'Which class planted the most seedlings? How many seedlings were planted altogether?' },
+      { body: { kind: 'open', assessmentGuide: `Most seedlings: ${winners}, with ${most}.\nAward scores for reading the tallest bar correctly.` },
+        prompt: 'Which class planted the most seedlings?' },
+      { body: { kind: 'open', assessmentGuide: `Total = ${rows.map((row) => row.count).join(' + ')} = ${total} seedlings.\n${total >= target ? `${total} ≥ ${target}, so the S1 classes reached the target. No second planting day is needed.` : `${total} < ${target}, so the S1 classes were ${target - total} seedlings short. The club should hold a second planting day.`}\nAward scores for the total, the comparison with ${target} and the decision.` },
+        prompt: 'Should the club hold a second planting day? Give a reason based on your calculations.' },
     ] };
 }
 
@@ -136,13 +148,16 @@ function extendedAlt(build: Build): ExtendedItem {
     const width = build.rng.int(3, 6); const length = width + build.rng.int(4, 6); const crossing = build.rng.int(2, length - 2);
     const edges: OpenVisual = { kind: 'construction', construction: 'parallel', lengthCm: length, offsetCm: width };
     const path: OpenVisual = { kind: 'construction', construction: 'perpendicular', lengthCm: length, offsetCm: crossing };
-    return { title: `A road plan for the town council in ${place}`, facts: [length, width, crossing],
-      situation: `The town council in ${place} plans a new road beside the market. ${person.name}, a surveyor, draws the plan. On the plan, each edge of the road is a straight line ${length} cm long. The two edges must be parallel and ${width} cm apart. A footpath for pedestrians must cross the road at a right angle, at a point ${crossing} cm from A.`,
+    const real = width * 2; const reach = clearTarget(real, build.rng.chance(0.5));
+    return { title: `A road plan for the town council in ${place}`, facts: [length, width, crossing, 2, reach],
+      situation: `The town council in ${place} plans a new road beside the market. ${person.name}, a surveyor, draws the plan. On the plan, each edge of the road is a straight line ${length} cm long. The two edges must be parallel and ${width} cm apart. A footpath for pedestrians must cross the road at a right angle, at a point ${crossing} cm from A. On the plan, 1 cm stands for 2 metres on the ground. The council has one tin of road paint, which can mark a crossing up to ${reach} metres long. The council must decide whether to buy a second tin.`,
       parts: [
         { body: { kind: 'open', visual: edges, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${width} cm`) }, prompt: 'Draw the two edges of the road. Label them AB and CD.' },
         { body: { kind: 'open', visual: path, assessmentGuide: `EF meets AB at a point ${crossing} cm from A. ${PERPENDICULAR_GUIDE}` }, prompt: 'Draw the footpath EF across the road, perpendicular to AB. Mark the right angle.' },
         { body: { kind: 'open', assessmentGuide: `The footpath is perpendicular to both edges, so it is the shortest way across. On the plan it is ${width} cm long, the same as the distance between AB and CD. Any sloping path across the road is longer.\nAward scores for stating that the perpendicular path is the shortest and for giving its length on the plan as ${width} cm.` },
           prompt: `Why is a footpath at a right angle the shortest way across the road? How long is the footpath on the plan?` },
+        { body: { kind: 'open', assessmentGuide: `Crossing on the ground = ${width} × 2 = ${real} metres.\n${reach >= real ? `${reach} ≥ ${real}, so one tin is enough. There is no need to buy a second tin.` : `${reach} < ${real}, so one tin is ${real - reach} metres short. The council should buy a second tin.`}\nAward scores for the real length in metres, the comparison with ${reach} and the advice.` },
+          prompt: 'Advise the council whether to buy a second tin of road paint for the crossing. Support your advice with calculations.' },
       ] };
   }
   const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].slice(0, 4 + (build.level > 0 ? 1 : 0));
@@ -151,14 +166,15 @@ function extendedAlt(build: Build): ExtendedItem {
   const most = Math.max(...counts); const least = Math.min(...counts); const total = counts.reduce((sum, count) => sum + count, 0);
   const named = (value: number) => rows.filter((row) => row.count === value).map((row) => row.label).join(' and ');
   const visual: OpenVisual = { kind: 'data-chart', unit: 'litres', category: 'Day', countLabel: 'Litres bought', title: 'litres of petrol bought each day by a boda boda rider', rows };
-  return { title: `Petrol for a boda boda in ${place}`, facts: counts,
-    situation: `${person.name} rides a boda boda in ${place}. To plan ${person.his} spending on fuel, ${person.he} writes down how many litres of petrol ${person.he} buys each day from Monday to ${days[days.length - 1]}:${rows.map((row) => `${row.label} ${quantityText(row.count, 'litres')}`).join(', ')}.`,
+  const plan = clearTarget(total, build.rng.chance(0.5), 5);
+  return { title: `Petrol for a boda boda in ${place}`, facts: [...counts, plan],
+    situation: `${person.name} rides a boda boda in ${place}. To plan ${person.his} spending on fuel, ${person.he} writes down how many litres of petrol ${person.he} buys each day from Monday to ${days[days.length - 1]}: ${rows.map((row) => `${row.label} ${quantityText(row.count, 'litres')}`).join(', ')}. ${capitalise(person.he)} planned to buy no more than ${plan} litres in these days. ${person.name} must decide whether to change the plan for next week.`,
     parts: [
       { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'litres') }, prompt: 'Draw a bar chart to show the litres of petrol bought each day.' },
       { body: { kind: 'open', assessmentGuide: `Most petrol: ${named(most)}, with ${quantityText(most, 'litres')}. Least petrol: ${named(least)}, with ${quantityText(least, 'litres')}.\nDifference = ${most} − ${least} = ${quantityText(most - least, 'litres')}.\nAward scores for reading the highest and lowest bars correctly and for the difference.` },
         prompt: `On which day did ${person.name} buy the most petrol, and on which day the least? How many more litres were bought on the busiest day?` },
-      { body: { kind: 'open', assessmentGuide: `Total = ${counts.join(' + ')} = ${quantityText(total, 'litres')}.\nAward scores for adding all the days correctly and giving the unit.` },
-        prompt: 'How many litres of petrol did the rider buy altogether in these days?' },
+      { body: { kind: 'open', assessmentGuide: `Total = ${counts.join(' + ')} = ${quantityText(total, 'litres')}.\n${total <= plan ? `${total} ≤ ${plan}, so ${person.name} kept within the plan, with ${quantityText(plan - total, 'litres')} to spare. The plan can stay the same.` : `${total} > ${plan}, so ${person.name} bought ${quantityText(total - plan, 'litres')} more than planned. ${capitalise(person.he)} should plan for more petrol or ride less on the busiest days.`}\nAward scores for adding all the days correctly with the unit, the comparison with ${plan} and the advice.` },
+        prompt: `Did ${person.name} keep within the plan? Advise ${person.him} whether to change the plan for next week. Support your advice with calculations.` },
     ] };
 }
 

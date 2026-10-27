@@ -14,6 +14,12 @@ function amount(build: Build, low: number, high: number, step = 1000): number {
   return build.rng.int(Math.ceil(low / step), Math.floor(high / step)) * step;
 }
 function years(value: number): string { return `${value} ${value === 1 ? 'year' : 'years'}`; }
+/** A round limit clearly above or below `value` (by a tenth of it, and at least 2), so a decision never rests on rounding. */
+function clearTarget(value: number, above: boolean, step = 1): number {
+  const gap = Math.max(2, Math.ceil(Math.abs(value) / 10));
+  const below = Math.floor((value - gap) / step) * step;
+  return above || below < Math.max(step, 2) ? Math.ceil((value + gap) / step) * step : below;
+}
 
 function businessTask(build: Build, operation: BusinessOperation, loss = false): Extract<MathTask, { skill: 'business' }> {
   const scale = [1, 3, 8][build.level] ?? 3;
@@ -240,16 +246,22 @@ function extended(build: Build): ExtendedItem {
   const person = build.cast.person(); const place = build.cast.place('Kampala');
   const he = capitalise(person.he);
   if (build.definition.skill === 'elapsed-time') {
-    const day = timeTask(build, false); const night = timeTask(build, true);
-    const dayLength = day.endMinutes - day.startMinutes; const nightLength = night.endMinutes + 1440 - night.startMinutes;
+    const day = timeTask(build, false); let night = timeTask(build, true);
+    const length = (value: typeof night) => value.endMinutes + 1440 - value.startMinutes;
+    const dayLength = day.endMinutes - day.startMinutes;
+    // The faster bus is at least 20 minutes faster, so the choice is clear.
+    for (let attempt = 0; attempt < 30 && Math.abs(length(night) - dayLength) < 20; attempt++) night = timeTask(build, true);
+    const nightLength = length(night);
+    const faster = Math.abs(nightLength - dayLength) < 20 ? undefined : nightLength < dayLength ? 'night' : 'day';
+    const hm = (minutes: number) => `${Math.floor(minutes / 60)} h ${minutes % 60} min`;
     const times = [day.startMinutes, day.endMinutes, night.startMinutes, night.endMinutes];
     return { title: `Bus journeys from ${place}`, facts: times.flatMap((minutes) => [Math.floor(minutes / 60), minutes % 60]),
-      situation: `${person.name} plans a trip from ${place} to Kampala and back. The day bus leaves ${place} at ${clockText(day.startMinutes)} and arrives in Kampala at ${clockText(day.endMinutes)}. For the return trip, ${person.he} takes the night bus. It leaves Kampala at ${clockText(night.startMinutes)} and arrives in ${place} at ${clockText(night.endMinutes)} the next day. All times use the 24-hour clock.`,
+      situation: `${person.name} plans a trip from ${place} to Kampala and back. The day bus leaves ${place} at ${clockText(day.startMinutes)} and arrives in Kampala at ${clockText(day.endMinutes)}. For the return trip, ${person.he} takes the night bus. It leaves Kampala at ${clockText(night.startMinutes)} and arrives in ${place} at ${clockText(night.endMinutes)} the next day. All times use the 24-hour clock. Next month ${person.name} must make the same trip again. Both buses use the same road and cost the same, so ${person.he} must decide which bus spends less time on the road.`,
       parts: [
         { body: task(day), prompt: 'How long does the day bus take? Give your answer in minutes.' },
         { body: task(night), prompt: 'How long does the night bus take? Give your answer in minutes.' },
-        { body: { kind: 'open', assessmentGuide: `Day bus: ${dayLength} minutes = ${Math.floor(dayLength / 60)} h ${dayLength % 60} min.\nNight bus: ${nightLength} minutes = ${Math.floor(nightLength / 60)} h ${nightLength % 60} min.\n${dayLength === nightLength ? 'Both journeys take the same time.' : `The ${nightLength > dayLength ? 'night' : 'day'} bus takes longer by ${Math.abs(nightLength - dayLength)} minutes = ${Math.floor(Math.abs(nightLength - dayLength) / 60)} h ${Math.abs(nightLength - dayLength) % 60} min.`}\nAward scores for the difference and the change to hours and minutes.` },
-          prompt: 'Which journey takes longer, and by how much? Give your answer in hours and minutes.' },
+        { body: { kind: 'open', assessmentGuide: `Day bus: ${dayLength} minutes = ${hm(dayLength)}.\nNight bus: ${nightLength} minutes = ${hm(nightLength)}.\n${faster ? `The ${faster} bus is faster by ${Math.abs(nightLength - dayLength)} minutes = ${hm(Math.abs(nightLength - dayLength))}, so ${person.name} should take the ${faster} bus.` : 'The two journeys take almost the same time, so either bus can be chosen.'}\nAward scores for the difference, the change to hours and minutes and the advice.` },
+          prompt: `Should ${person.name} take the day bus or the night bus next month to spend less time on the road? Justify your answer in hours and minutes.` },
       ] };
   }
   if (build.objectiveId.endsWith('BUS-B')) return businessCase(build);
@@ -259,7 +271,7 @@ function extended(build: Build): ExtendedItem {
     const firstYears = build.rng.int(2, 4); const secondYears = firstYears - 1;
     const firstInterest = principal * first * firstYears / 100; const secondInterest = principal * second * secondYears / 100;
     return { title: `Choosing where to save in ${place}`, facts: [principal, first, firstYears, second, secondYears],
-      situation: `${person.name} has ${money(principal)} to save for ${person.his} family in ${place}. A SACCO offers simple interest at ${first}% per year if the money is saved for ${years(firstYears)}. A bank offers simple interest at ${second}% per year if the money is saved for ${years(secondYears)}.`,
+      situation: `${person.name} has ${money(principal)} to save for ${person.his} family in ${place}. A SACCO offers simple interest at ${first}% per year if the money is saved for ${years(firstYears)}. A bank offers simple interest at ${second}% per year if the money is saved for ${years(secondYears)}. ${person.name} must decide which offer to take.`,
       parts: [
         { body: task({ skill: 'business', operation: 'simple-interest', cost: principal, expenses: 0, sellingPrice: 0, rate: first, years: firstYears }), prompt: 'Find the interest that the SACCO would pay.' },
         { body: task({ skill: 'business', operation: 'simple-interest', cost: principal, expenses: 0, sellingPrice: 0, rate: second, years: secondYears }), prompt: 'Find the interest that the bank would pay.' },
@@ -270,13 +282,14 @@ function extended(build: Build): ExtendedItem {
   const sale = businessTask(build, 'profit');
   const laptop = amount(build, 300_000, 900_000, 10_000); const rate = build.rng.pick([5, 10, 15]);
   const profit = sale.sellingPrice - sale.cost - sale.expenses; const commission = laptop * rate / 100;
-  return { title: `A phone shop in ${place}`, facts: [sale.cost, sale.expenses, sale.sellingPrice, laptop, rate],
-    situation: `${person.name} runs a small phone shop in ${place}. This week ${person.he} buys phones for ${money(sale.cost)} and pays ${money(sale.expenses)} for transport. ${he} sells all the phones for ${money(sale.sellingPrice)}. ${he} also sells a customer's laptop for ${money(laptop)} and is paid a commission of ${rate}% of that price.`,
+  const earned = profit + commission; const cabinet = clearTarget(earned, build.rng.chance(0.5), 10_000);
+  return { title: `A phone shop in ${place}`, facts: [sale.cost, sale.expenses, sale.sellingPrice, laptop, rate, cabinet],
+    situation: `${person.name} runs a small phone shop in ${place}. This week ${person.he} buys phones for ${money(sale.cost)} and pays ${money(sale.expenses)} for transport. ${he} sells all the phones for ${money(sale.sellingPrice)}. ${he} also sells a customer's laptop for ${money(laptop)} and is paid a commission of ${rate}% of that price. ${he} wants to buy a glass display cabinet that costs ${money(cabinet)}, using only this week's earnings. ${person.name} is not sure whether the earnings are enough.`,
     parts: [
       { body: task(sale), prompt: 'Find the profit from the phones.' },
       { body: task({ skill: 'business', operation: 'commission', cost: laptop, expenses: 0, sellingPrice: 0, rate, years: 1 }), prompt: 'Find the commission from selling the laptop.' },
-      { body: { kind: 'open', assessmentGuide: `Profit from phones = ${money(profit)}. Commission = ${money(commission)}.\nTotal income = ${fmt(profit)} + ${fmt(commission)} = ${money(profit + commission)}.\n${profit > commission ? 'The phone sales earned more.' : profit < commission ? 'The commission earned more.' : 'Both earned the same.'}\nAward scores for the total and a comparison supported by the amounts.` },
-        prompt: `How much does ${person.name} earn altogether this week? Which activity earned more?` },
+      { body: { kind: 'open', assessmentGuide: `Profit from phones = ${money(profit)}. Commission = ${money(commission)}.\nTotal earnings = ${fmt(profit)} + ${fmt(commission)} = ${money(earned)}.\n${earned >= cabinet ? `${fmt(earned)} ≥ ${fmt(cabinet)}, so ${person.name} can buy the cabinet and keep ${money(earned - cabinet)}.` : `${fmt(earned)} < ${fmt(cabinet)}, so the earnings are ${money(cabinet - earned)} short. ${person.name} should wait or save more before buying the cabinet.`}\nAward scores for the total earnings, the comparison with the price and the advice.` },
+        prompt: `Advise ${person.name} whether this week's earnings are enough to buy the display cabinet. Support your advice with calculations.` },
     ] };
 }
 
@@ -288,26 +301,33 @@ function extendedAlt(build: Build): ExtendedItem {
     const day = timeTask(build, false); const night = timeTask(build, true);
     const dayLength = day.endMinutes - day.startMinutes; const nightLength = night.endMinutes + 1440 - night.startMinutes;
     const total = dayLength + nightLength;
+    // A whole number of hours at least 30 minutes away from the total, so the decision is clear.
+    const limit = build.rng.chance(0.5) ? Math.ceil((total + 30) / 60) : Math.max(1, Math.floor((total - 30) / 60));
     const times = [day.startMinutes, day.endMinutes, night.startMinutes, night.endMinutes];
-    return { title: `Duty shifts at a health centre in ${place}`, facts: times.flatMap((minutes) => [Math.floor(minutes / 60), minutes % 60]),
-      situation: `${person.name} is a nurse at a health centre in ${place}. The centre keeps a duty roster so that patients are always cared for. On Tuesday, ${person.name} works a day shift from ${clockText(day.startMinutes)} to ${clockText(day.endMinutes)}. On Friday, ${person.he} works a night shift. It starts at ${clockText(night.startMinutes)} and ends at ${clockText(night.endMinutes)} the next morning. All times use the 24-hour clock.`,
+    return { title: `Duty shifts at a health centre in ${place}`, facts: [...times.flatMap((minutes) => [Math.floor(minutes / 60), minutes % 60]), limit],
+      situation: `${person.name} is a nurse at a health centre in ${place}. The centre keeps a duty roster so that patients are always cared for. On Tuesday, ${person.name} works a day shift from ${clockText(day.startMinutes)} to ${clockText(day.endMinutes)}. On Friday, ${person.he} works a night shift. It starts at ${clockText(night.startMinutes)} and ends at ${clockText(night.endMinutes)} the next morning. All times use the 24-hour clock. A nurse who works more than ${limit} hours in these two shifts gets an extra day off. The nurse in charge must decide whether ${person.name} gets one.`,
       parts: [
         { body: task(day), prompt: 'How long is the Tuesday day shift? Give your answer in minutes.' },
         { body: task(night), prompt: 'How long is the Friday night shift? Give your answer in minutes.' },
-        { body: { kind: 'open', assessmentGuide: `Day shift: ${dayLength} minutes.\nNight shift: ${nightLength} minutes.\nTotal = ${dayLength} + ${nightLength} = ${total} minutes.\n${total} ÷ 60 = ${Math.floor(total / 60)} remainder ${total % 60}, so the total is ${Math.floor(total / 60)} h ${total % 60} min.\nAward scores for the total in minutes and the correct change to hours and minutes.` },
-          prompt: `For how long is ${person.name} on duty on the two days altogether? Give your answer in hours and minutes.` },
+        { body: { kind: 'open', assessmentGuide: `Day shift: ${dayLength} minutes.\nNight shift: ${nightLength} minutes.\nTotal = ${dayLength} + ${nightLength} = ${total} minutes.\n${total} ÷ 60 = ${Math.floor(total / 60)} remainder ${total % 60}, so the total is ${Math.floor(total / 60)} h ${total % 60} min.\n${limit} hours = ${limit * 60} minutes. ${total > limit * 60 ? `${total} > ${limit * 60}, so ${person.name} should get the extra day off.` : `${total} < ${limit * 60}, so ${person.name} does not get an extra day off.`}\nAward scores for the total in minutes, the change to hours and minutes, the comparison with ${limit} hours and the decision.` },
+          prompt: `Should ${person.name} get an extra day off? Justify your answer using the total time on duty in hours and minutes.` },
       ] };
   }
   if (build.objectiveId.endsWith('BUS-B')) {
-    const machine = businessTask(build, 'profit-percent'); const radio = businessTask(build, 'profit-percent', true);
-    const gain = machine.sellingPrice - machine.cost; const lost = radio.cost - radio.sellingPrice; const net = gain - lost;
+    const machine = businessTask(build, 'profit-percent'); let radio = businessTask(build, 'profit-percent', true);
+    const gain = machine.sellingPrice - machine.cost;
+    const netOf = (value: BusinessValue) => gain - (value.cost - value.sellingPrice);
+    // The overall result is clearly a gain or a loss: at least a tenth of the larger amount, and at least 2,000 shillings.
+    const clear = (value: BusinessValue) => Math.abs(netOf(value)) >= Math.max(2000, Math.max(gain, value.cost - value.sellingPrice) / 10);
+    for (let attempt = 0; attempt < 30 && !clear(radio); attempt++) radio = businessTask(build, 'profit-percent', true);
+    const lost = radio.cost - radio.sellingPrice; const net = gain - lost;
     return { title: `Second-hand goods at a weekend market in ${place}`, facts: [machine.cost, machine.sellingPrice, radio.cost, radio.sellingPrice],
-      situation: `${person.name} buys and sells second-hand goods at a weekend market in ${place}. Last month ${person.he} bought an old sewing machine for ${money(machine.cost)}. ${he} cleaned and oiled it, and a tailor bought it for ${money(machine.sellingPrice)}. ${he} also bought a radio for ${money(radio.cost)}. The radio had a weak speaker, so ${person.he} sold it for only ${money(radio.sellingPrice)}.`,
+      situation: `${person.name} buys and sells second-hand goods at a weekend market in ${place}. Last month ${person.he} bought an old sewing machine for ${money(machine.cost)}. ${he} cleaned and oiled it, and a tailor bought it for ${money(machine.sellingPrice)}. ${he} also bought a radio for ${money(radio.cost)}. The radio had a weak speaker, so ${person.he} sold it for only ${money(radio.sellingPrice)}. ${he} will keep trading in second-hand goods only if the two items together made money. ${person.name} must decide whether to continue.`,
       parts: [
         { body: task(machine), prompt: 'Find the percentage profit on the sewing machine.' },
         { body: task(radio), prompt: 'Find the percentage loss on the radio.' },
-        { body: { kind: 'open', assessmentGuide: `Profit on the sewing machine = ${fmt(machine.sellingPrice)} − ${fmt(machine.cost)} = ${money(gain)}.\nLoss on the radio = ${fmt(radio.cost)} − ${fmt(radio.sellingPrice)} = ${money(lost)}.\n${net === 0 ? `The profit and the loss are equal, so ${person.name} neither gained nor lost overall.` : `Overall ${net > 0 ? 'gain' : 'loss'} = ${fmt(Math.max(gain, lost))} − ${fmt(Math.min(gain, lost))} = ${money(Math.abs(net))}.`}\nAward scores for the profit and loss in shillings and a correct overall conclusion.` },
-          prompt: `Did ${person.name} gain or lose money on the two items together? By how many shillings?` },
+        { body: { kind: 'open', assessmentGuide: `Profit on the sewing machine = ${fmt(machine.sellingPrice)} − ${fmt(machine.cost)} = ${money(gain)}.\nLoss on the radio = ${fmt(radio.cost)} − ${fmt(radio.sellingPrice)} = ${money(lost)}.\n${net === 0 ? `The profit and the loss are equal, so ${person.name} neither gained nor lost overall and should think again before continuing.` : `Overall ${net > 0 ? 'gain' : 'loss'} = ${fmt(Math.max(gain, lost))} − ${fmt(Math.min(gain, lost))} = ${money(Math.abs(net))}, so ${person.name} ${net > 0 ? 'should keep trading' : 'should stop trading, or buy goods more carefully'}.`}\nA percentage profit and a percentage loss of different costs cannot be compared directly; the decision needs the amounts in shillings.\nAward scores for the profit and loss in shillings, the overall result and the decision.` },
+          prompt: `Should ${person.name} keep trading in second-hand goods? Justify your answer using the profit and the loss in shillings.` },
       ] };
   }
   if (build.objectiveId.endsWith('BUS-C')) {
@@ -317,20 +337,21 @@ function extendedAlt(build: Build): ExtendedItem {
     const firstYears = build.rng.int(2, 3); const secondYears = 1;
     const firstInterest = motorcycle * firstRate * firstYears / 100; const secondInterest = fuel * secondRate * secondYears / 100;
     const repay = motorcycle + firstInterest + fuel + secondInterest;
-    return { title: `Loans for a boda boda business in ${place}`, facts: [motorcycle, firstRate, firstYears, fuel, secondRate, secondYears],
-      situation: `${person.name} wants to start a boda boda business in ${place}. A microfinance company lends ${person.him} ${money(motorcycle)} to buy a used motorcycle. It charges simple interest at ${firstRate}% per annum, and the loan lasts ${years(firstYears)}. ${he} also borrows ${money(fuel)} from ${person.his} village savings group for fuel and a helmet. The group charges simple interest at ${secondRate}% per annum for ${years(secondYears)}.`,
+    const income = clearTarget(repay, build.rng.chance(0.5), 50_000);
+    return { title: `Loans for a boda boda business in ${place}`, facts: [motorcycle, firstRate, firstYears, fuel, secondRate, secondYears, income],
+      situation: `${person.name} wants to start a boda boda business in ${place}. A microfinance company lends ${person.him} ${money(motorcycle)} to buy a used motorcycle. It charges simple interest at ${firstRate}% per annum, and the loan lasts ${years(firstYears)}. ${he} also borrows ${money(fuel)} from ${person.his} village savings group for fuel and a helmet. The group charges simple interest at ${secondRate}% per annum for ${years(secondYears)}. ${he} expects the business to bring in ${money(income)} after running costs over the next ${years(firstYears)}. ${person.name} must decide whether to take both loans.`,
       parts: [
         { body: task({ skill: 'business', operation: 'simple-interest', cost: motorcycle, expenses: 0, sellingPrice: 0, rate: firstRate, years: firstYears }), prompt: 'Find the interest on the motorcycle loan.' },
         { body: task({ skill: 'business', operation: 'simple-interest', cost: fuel, expenses: 0, sellingPrice: 0, rate: secondRate, years: secondYears }), prompt: 'Find the interest on the loan from the savings group.' },
-        { body: { kind: 'open', assessmentGuide: `Motorcycle loan: ${fmt(motorcycle)} × ${firstRate} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${fmt(motorcycle)} + ${fmt(firstInterest)} = ${money(motorcycle + firstInterest)}.\nSavings group loan: ${fmt(fuel)} × ${secondRate} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${fmt(fuel)} + ${fmt(secondInterest)} = ${money(fuel + secondInterest)}.\nTotal to pay back = ${fmt(motorcycle + firstInterest)} + ${fmt(fuel + secondInterest)} = ${money(repay)}.\nAward scores for each amount and the correct total, including the money borrowed.` },
-          prompt: `How much must ${person.name} pay back altogether on both loans, including the money borrowed?` },
+        { body: { kind: 'open', assessmentGuide: `Motorcycle loan: ${fmt(motorcycle)} × ${firstRate} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${fmt(motorcycle)} + ${fmt(firstInterest)} = ${money(motorcycle + firstInterest)}.\nSavings group loan: ${fmt(fuel)} × ${secondRate} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${fmt(fuel)} + ${fmt(secondInterest)} = ${money(fuel + secondInterest)}.\nTotal to pay back = ${fmt(motorcycle + firstInterest)} + ${fmt(fuel + secondInterest)} = ${money(repay)}.\n${income >= repay ? `${fmt(income)} ≥ ${fmt(repay)}, so the expected income covers both loans, with ${money(income - repay)} left. ${person.name} can take the loans.` : `${fmt(income)} < ${fmt(repay)}, so the expected income is ${money(repay - income)} short. ${person.name} should not take both loans as planned.`}\nAward scores for each amount, the correct total including the money borrowed, the comparison with the expected income and the advice.` },
+          prompt: `Advise ${person.name} whether to take both loans. Support your advice with calculations.` },
       ] };
   }
   const chairs = businessTask(build, 'loss');
   const stock = amount(build, 300_000, 1_000_000, 50_000); const rate = build.rng.pick([2, 4, 5]);
   const loss = chairs.cost + chairs.expenses - chairs.sellingPrice; const premium = stock * rate / 100;
   return { title: `A carpentry workshop in ${place}`, facts: [chairs.cost, chairs.expenses, chairs.sellingPrice, stock, rate],
-    situation: `${person.name} makes wooden chairs at a carpentry workshop in ${place}. This month ${person.he} buys timber for ${money(chairs.cost)} and spends ${money(chairs.expenses)} on nails and varnish. Rain leaks through the roof and stains the chairs, so ${person.he} sells them all for only ${money(chairs.sellingPrice)}. An insurance company offers to cover the workshop and its stock, valued at ${money(stock)}, for a premium of ${rate}% of the value each year.`,
+    situation: `${person.name} makes wooden chairs at a carpentry workshop in ${place}. This month ${person.he} buys timber for ${money(chairs.cost)} and spends ${money(chairs.expenses)} on nails and varnish. Rain leaks through the roof and stains the chairs, so ${person.he} sells them all for only ${money(chairs.sellingPrice)}. An insurance company offers to cover the workshop and its stock, valued at ${money(stock)}, for a premium of ${rate}% of the value each year. ${person.name} must decide whether to buy the insurance.`,
     parts: [
       { body: task(chairs), prompt: 'Find the loss on the chairs.' },
       { body: task({ skill: 'business', operation: 'insurance', cost: stock, expenses: 0, sellingPrice: 0, rate, years: 1 }), prompt: 'Find the yearly insurance premium.' },
