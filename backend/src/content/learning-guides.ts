@@ -1,6 +1,7 @@
 import type { MathTask, PracticeDefinition, WorkbookDraft } from '@somapath/shared';
 import { skillNote, TOPIC_NOTES } from './topic-notes.ts';
 import { S2B_EXPLANATIONS, S2_EXPLANATIONS, S34_EXPLANATIONS } from './s2-notes.ts';
+import { S3B_EXPLANATIONS } from './topics/s3b-business.ts';
 
 const BASES = 'A base tells us when to make a new group. In base five, five ones make one group of five, and five groups of five make one group of 25. In base ten, we make a new group each time we reach ten. A digit is one symbol in a number. Its place tells the size of the group it counts. The same number of objects can be written in different bases.';
 
@@ -8,6 +9,7 @@ const EXPLANATIONS: Record<MathTask['skill'], string> = {
   ...S2_EXPLANATIONS,
   ...S2B_EXPLANATIONS,
   ...S34_EXPLANATIONS,
+  ...S3B_EXPLANATIONS,
   'business-case': 'Use the same business record throughout the problem. Include every cost. Profit is sales minus total cost. Express profit as a percentage of total cost. Use calculations to support any advice about a buyer’s offer.',
   'number-words': 'A million is 1,000,000. A billion is 1,000 million. A trillion is 1,000 billion. Split a large number into groups of three digits from the right. Read each group with its place name. Keep the unit, such as shillings, when you read the amount.',
   'number-property': 'Natural numbers start at 1 in this workbook. Whole numbers include zero. Integers include negative numbers, zero and positive numbers, with no fraction part. Even numbers divide exactly by 2; odd numbers do not. A prime number is greater than 1 and has exactly two positive factors. A composite number has more than two. The number 1 is neither prime nor composite.',

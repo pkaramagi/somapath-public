@@ -24,6 +24,7 @@ import { s2xGeometryBuilder } from './topics/s2x-geometry.ts';
 import { s2xSolidsSetsBuilder } from './topics/s2x-solids-sets.ts';
 import { s3xAlgebraBuilder } from './topics/s3x-algebra.ts';
 import { s34xMixedBuilder } from './topics/s34x-mixed.ts';
+import { s3bBusinessBuilder } from './topics/s3b-business.ts';
 import { buildLearningGuide } from './learning-guides.ts';
 import { buildIntegration } from './integration.ts';
 
@@ -87,6 +88,11 @@ const OUTCOME_BUILDERS: Readonly<Record<string, TopicBuilder>> = {
   'FUNC-A': s34xMixedBuilder,
   'FUNC-B': s34xMixedBuilder,
   'PLANE-A': s34xMixedBuilder,
+  'BUS3-A': s3bBusinessBuilder,
+  'BUS3-C': s3bBusinessBuilder,
+  'BUS3-E': s3bBusinessBuilder,
+  'BUS3-G': s3bBusinessBuilder,
+  'RATIO-B': s3bBusinessBuilder,
 };
 
 function builderFor(definition: PracticeDefinition, objectiveId = ''): TopicBuilder {
