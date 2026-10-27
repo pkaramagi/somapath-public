@@ -45,7 +45,7 @@ function DataTableBlock({ table }: { table: DataTable }) {
   const width = table.header.length || Math.max(...table.rows.map((row) => row.length));
   return <View style={{ marginVertical: 6 }} wrap={false}>
     <Text style={styles.label}>{table.caption}</Text>
-    <View style={[styles.table, { width: Math.min(100, width * 18) + '%' }]}>
+    <View style={[styles.table, { width: width <= 2 ? '60%' : '100%' }]}>
       {table.header.length > 0 && <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}>{table.header.map((cell) => <Text key={cell} style={[styles.cell, styles.label]}>{printable(cell)}</Text>)}</View>}
       {table.rows.map((row, index) => <View key={index} style={styles.tableRow}>{row.map((cell, column) => <Text key={column} style={styles.cell}>{printable(cell)}</Text>)}</View>)}
     </View>

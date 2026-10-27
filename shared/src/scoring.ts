@@ -19,6 +19,7 @@ function shorten(text: string): string {
 
 export function questionCriteria(question: Question, section: Section): ScoringCriterion[] {
   if (section === 'guided' || section === 'integration') return [];
+  if (question.kind === 'open' && question.criteria) return question.criteria;
   if (question.kind === 'open') return section === 'extended'
     ? [{ marks: 3, evidence: 'Gives a clear explanation or drawing that matches the assessment guidance.' },
       { marks: 2, evidence: 'Supports the answer with correct values from the situation.' }]
