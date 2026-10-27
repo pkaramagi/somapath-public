@@ -54,7 +54,7 @@ function PreparedLabel() {
   return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
-function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string }) {
+function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string; english: boolean }) {
   const marks = questionMarks(question, activity.section);
   const label = questionLabel(activity.section, index);
   return <li className="question" id={question.id}>
@@ -68,7 +68,7 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
       <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
       {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
       <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
+      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
     </div>
   </li>;
 }
@@ -83,6 +83,10 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   return <form ref={form} className="editor" aria-label={`Edit ${heading}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
     {titled && <label className="field-label">Title<input value={draft.title} maxLength={WORKBOOK_LIMITS.maxTitleLength} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>}
     <label className="field-label">Instructions<textarea value={draft.instructions} maxLength={WORKBOOK_LIMITS.maxInstructionLength} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} /></label>
+    {draft.passage && <label className="field-label">Passage
+      <textarea rows={10} value={draft.passage.text} maxLength={4500} onChange={(event) => draft.passage && setDraft({ ...draft, passage: { ...draft.passage, text: event.target.value } })} />
+      <small>The questions quote this passage. If you change it, check that every answer and quoted piece of evidence still matches.</small>
+    </label>}
     {draft.situation !== undefined && <label className="field-label">{activity.section === 'integration' ? 'Scenario' : 'Situation'}
       <textarea rows={5} value={draft.situation} maxLength={WORKBOOK_LIMITS.maxSituationLength} onChange={(event) => setDraft({ ...draft, situation: event.target.value })} />
       {activity.facts?.length ? <small>Keep these numbers; the answers depend on them: {activity.facts.join(', ')}.</small> : null}
@@ -165,6 +169,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
           </div> : activity.situation && <div className="situation"><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
+          {activity.passage && <section className="passage" aria-label={`Passage: ${activity.passage.title}`}><h3>{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
           {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{workbook.objectiveId.startsWith('UG-LS-ENG-')
             ? 'Muse wrote these items. SomaPath checked their structure (for example, a punctuation answer keeps every word and a rewrite uses the required structure). It cannot prove an answer key is complete: check the keys before marking.'
@@ -178,7 +183,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
+          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay english={workbook.objectiveId.startsWith('UG-LS-ENG-')} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 

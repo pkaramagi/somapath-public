@@ -9,7 +9,7 @@ import { ZambiaEceExportStep } from './ZambiaEceExportStep.tsx';
 import { loadZambiaEceDraft, saveZambiaEceDraft, type ZambiaEceDraft } from './zambia-ece-session.ts';
 
 export function ZambiaEceStudio() {
-  const savedDraft = useMemo(loadZambiaEceDraft, []);
+  const savedDraft = useMemo(() => loadZambiaEceDraft(), []);
   const [step, setStep] = useState<Step>(() => savedDraft ? 'review' : 'choose');
   const [catalogue, setCatalogue] = useState<{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; records: ZambiaEceCatalogueRecord[] }>({ status: 'loading' });
   const [provider, setProvider] = useState<'mock' | 'meta' | null>(null);

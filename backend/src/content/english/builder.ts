@@ -1,7 +1,7 @@
-import { englishPractice, RUBRIC_MARKS, WorkbookDraftSchema, type Activity, type EnglishDefinition, type Question, type WorkbookDraft } from '@somapath/shared';
+import { englishPractice, WorkbookDraftSchema, type Activity, type EnglishDefinition, type PassageQuestion, type Question, type WorkbookDraft } from '@somapath/shared';
 import type { PracticeContext } from '../types.ts';
 import { createRng, hashText, type Rng } from '../random.ts';
-import type { EnglishBank, FormatQuestion, PunctuationEntry, TransformEntry, WritingTask } from './bank-types.ts';
+import type { EnglishBank, FormatQuestion, MiniPassage, PunctuationEntry, ReadingPassage, SummaryTask, TransformEntry, WritingTask } from './bank-types.ts';
 import { ENGLISH_BANK } from './bank.ts';
 
 /**
@@ -10,27 +10,47 @@ import { ENGLISH_BANK } from './bank.ts';
  */
 
 export const ENGLISH_INSTRUCTIONS = {
-  guided: 'Read each example and the hint. Then do the task. Check your answer against the hint.',
-  short: 'Answer all the questions in this section.',
+  guided: 'Read each example and the hint. Then do the task. Write each answer as a full sentence, with correct punctuation.',
+  short: 'Answer all the questions in this section. Write each answer as a full, correctly punctuated sentence. A short or unfinished sentence scores nothing.',
   extended: 'Read the situation carefully. Plan your writing, then write your answer. Check your spelling and punctuation.',
   integration: 'Read the scenario, the support and the resources. Then carry out the task. Your teacher will assess your work using the criteria for this task.',
 } as const;
 
 const KEY_NOTE = 'These answers are proposals. Accept any other correct answer, and confirm the key before marking.';
 
-/** The item text a learner sees: the instruction, then the sentence(s) to work on. */
-export function englishPrompt(item: PunctuationEntry | TransformEntry | FormatQuestion): string {
+export type ShortItem = PunctuationEntry | TransformEntry | FormatQuestion | MiniPassage;
+
+/** The item text a learner sees: the instruction, then the sentence(s) or short passage to work on. */
+export function englishPrompt(item: ShortItem): string {
+  if ('passage' in item) return `Read the passage and answer the question. ${item.passage} ${item.question.question}`;
   if ('prompt' in item) return item.prompt;
   if ('source' in item) return `Rewrite the sentence with correct punctuation and capital letters: ${item.source}`;
   return `${item.instruction} ${item.sources.join(' ')}`;
 }
 
-export function englishGuide(item: PunctuationEntry | TransformEntry | FormatQuestion): string {
+/** The teacher's guide for a passage question: the proposed answer and the passage words that support it. */
+export function passageGuide(question: PassageQuestion): string {
+  const type = { literal: 'Found in the text', inference: 'Inference from the text', vocabulary: 'Meaning in context', opinion: 'Opinion with a reason' }[question.type];
+  return [`${type}. Proposed answer: ${question.answer}`, `Evidence in the passage: “${question.evidence}”`,
+    question.type === 'inference' || question.type === 'opinion' ? 'Accept any answer that is supported by the passage.' : '', KEY_NOTE].filter(Boolean).join('\n');
+}
+
+/** Scores for a passage question: one for a fact or a meaning; two for an inference or opinion with its support. */
+export function passageCriteria(question: PassageQuestion) {
+  // A short or unfinished sentence scores nothing, as in Ugandan marking.
+  if (question.type === 'inference') return [{ marks: 1, evidence: 'A sensible inference, in a full, correctly punctuated sentence.' }, { marks: 1, evidence: 'Supported by details from the passage.' }];
+  if (question.type === 'opinion') return [{ marks: 1, evidence: 'A clear opinion that answers the question, in a full, correctly punctuated sentence.' }, { marks: 1, evidence: 'A reason linked to the passage.' }];
+  return [{ marks: 1, evidence: `${question.type === 'vocabulary' ? 'A meaning that fits the word in this passage' : 'The correct detail from the passage'}, in a full, correctly punctuated sentence. A short or unfinished sentence scores 0.` }];
+}
+
+export function englishGuide(item: ShortItem): string {
+  if ('passage' in item) return passageGuide(item.question);
   if ('guide' in item) return `${item.guide}\n${KEY_NOTE}`;
   return [`Accepted answers:`, ...item.answers.map((answer) => `• ${answer}`), item.note, KEY_NOTE].join('\n');
 }
 
-export function englishCriteria(kind: EnglishDefinition['kind'], item: PunctuationEntry | TransformEntry | FormatQuestion) {
+export function englishCriteria(kind: EnglishDefinition['kind'], item: ShortItem) {
+  if ('passage' in item) return passageCriteria(item.question);
   // One score for a tightly controlled response, as in the NCDC S1–S2 sample items.
   if (kind === 'punctuation') return [{ marks: 1, evidence: 'Every capital letter and punctuation mark is correct, as in the accepted answers.' }];
   if ('structure' in item) return [{ marks: 1, evidence: `Uses “${item.structure}” correctly and keeps the meaning of the source, with correct grammar.` }];
@@ -71,9 +91,9 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
   return copy;
 }
 
-function itemQuestion(bank: EnglishBank, item: PunctuationEntry | TransformEntry | FormatQuestion, id: string, guided: boolean): Question {
-  const hint = guided && !('prompt' in item) ? ` Hint: ${item.note}` : '';
-  return { id, kind: 'open', prompt: `${englishPrompt(item)}${hint}`.slice(0, 600), assessmentGuide: englishGuide(item), ...(guided ? {} : { criteria: englishCriteria(bank.kind, item) }) };
+function itemQuestion(bank: EnglishBank, item: ShortItem, id: string, guided: boolean): Question {
+  const hint = !guided ? '' : 'passage' in item ? ` Hint: look for the words “${item.question.evidence.split(/\s+/).slice(0, 4).join(' ')}…”.` : 'note' in item ? ` Hint: ${item.note}` : '';
+  return { id, kind: 'open', prompt: `${englishPrompt(item)}${hint}`.slice(0, 800), assessmentGuide: englishGuide(item), ...(guided ? {} : { criteria: englishCriteria(bank.kind, item) }) };
 }
 
 export function writingActivity(kind: EnglishDefinition['kind'], task: WritingTask, id: string): Activity {
@@ -81,13 +101,38 @@ export function writingActivity(kind: EnglishDefinition['kind'], task: WritingTa
     questions: [{ id: `${id}-a`, kind: 'open', prompt: writingPrompt(task), assessmentGuide: writingGuide(kind, task), criteria: writingCriteria(kind) }] };
 }
 
+/** A comprehension item: the passage, then four to six questions (a), (b), … */
+export function readingActivity(reading: ReadingPassage, id: string): Activity {
+  // A passage that repeats its title as the first line shows the title once.
+  const text = reading.passage.trim().startsWith(reading.title.trim()) ? reading.passage.trim().slice(reading.title.trim().length).trim() : reading.passage;
+  return { id, section: 'extended', title: reading.title, instructions: 'Read the passage carefully, then answer the questions that follow. Write each answer as a full, correctly punctuated sentence. A short or unfinished sentence scores nothing.',
+    situation: 'Read the passage below and answer the questions that follow.', passage: { title: reading.title, text },
+    questions: reading.questions.map((question, index) => ({ id: `${id}-${String.fromCharCode(97 + index)}`, kind: 'open', prompt: question.question,
+      assessmentGuide: passageGuide(question), criteria: passageCriteria(question) })) };
+}
+
+/**
+ * A UNEB-style situational summary. Scores follow the UNEB 2024 sample's summary item (3): mainly the
+ * relevant points, then paragraph form, own words and length. The allocation is a SomaPath proposal.
+ */
+export function summaryActivity(task: SummaryTask, id: string): Activity {
+  return { id, section: 'extended', title: task.title, instructions: 'Read the situation and the text. Then write your summary in one paragraph.',
+    situation: task.situation, passage: { title: task.title, text: task.source },
+    questions: [{ id: `${id}-a`, kind: 'open', prompt: `${task.task} Write one paragraph of about ${task.words} words, in your own words.`,
+      assessmentGuide: [`Key points (credit any ${Math.min(6, task.points.length)} or more, in the learner's own words):`,
+        ...task.points.map((point) => `• ${point.point} (“${point.evidence}”)`),
+        `Length: about ${task.words} words; do not reward copying whole sentences from the text.`,
+        'The scores follow the UNEB 2024 sample summary item; the allocation is a SomaPath proposal, not an official marking scheme.', KEY_NOTE].join('\n').slice(0, 1200),
+      criteria: [{ marks: 2, evidence: 'Relevant points from the text: about one score for every three correct points.' },
+        { marks: 1, evidence: `One clear paragraph in the learner's own words, of about ${task.words} words, that keeps to the task.` }] }] };
+}
+
 export function buildEnglishDraft(context: PracticeContext): WorkbookDraft {
   const definition = englishPractice(context.objectiveId);
   const bank = ENGLISH_BANK[context.objectiveId];
   if (!definition || !bank) throw new Error('No prepared English practice for the selected outcome.');
   const rng = createRng(hashText(`${context.objectiveId}:${context.difficulty}`) ^ Math.imul(context.variation ?? 0, 2654435761));
-  const items = shuffled<PunctuationEntry | TransformEntry | FormatQuestion>(bank.items, rng);
-  const writing = shuffled(bank.writing, rng);
+  const items = shuffled<ShortItem>(bank.items, rng);
   const { sections } = context;
   const [example, ...rest] = items;
   if (!example) throw new Error('The English bank is empty.');
@@ -97,21 +142,14 @@ export function buildEnglishDraft(context: PracticeContext): WorkbookDraft {
     questions: take(sections.guided).map((item, index) => itemQuestion(bank, item, `guided-q${index + 1}`, true)) });
   if (sections.short) activities.push({ id: 'short', section: 'short', title: 'Short-response items', instructions: ENGLISH_INSTRUCTIONS.short,
     questions: take(sections.short).map((item, index) => itemQuestion(bank, item, `short-q${index + 1}`, false)) });
+  // Extended items: a reading passage, a situational summary or a writing task, by outcome kind.
+  // English has no Situation of Integration yet (the service refuses one).
+  const extended = bank.kind === 'comprehension' ? shuffled(bank.passages, rng).map((reading) => (id: string) => readingActivity(reading, id))
+    : bank.kind === 'summary' ? shuffled(bank.tasks, rng).map((task) => (id: string) => summaryActivity(task, id))
+      : shuffled(bank.writing, rng).map((task) => (id: string) => writingActivity(bank.kind, task, id));
   for (let index = 0; index < sections.extended; index++) {
-    const task = writing[index % writing.length];
-    if (task) activities.push(writingActivity(bank.kind, task, `extended-${index + 1}`));
-  }
-  if (sections.integration) {
-    const task = writing[sections.extended % writing.length] ?? writing[0];
-    if (task) activities.push({ id: 'integration', section: 'integration', title: task.title, instructions: ENGLISH_INSTRUCTIONS.integration, situation: task.situation,
-      integration: { support: `Points to include: ${task.requiredContent.join('; ')}. Length: ${task.words[0]}–${task.words[1]} words.`, resources: 'Your notes from this topic, and a dictionary if one is available.',
-        rubric: [
-          { code: 'C1', title: 'Correct interpretation of the problem', marks: RUBRIC_MARKS.C1, indicators: ['Understands the situation, the audience and the purpose.', 'Chooses a suitable form for the writing.'] },
-          { code: 'C2', title: 'Correct use of subject resources', marks: RUBRIC_MARKS.C2, indicators: ['Uses the language studied in this topic correctly.', 'Uses suitable vocabulary and register.'] },
-          { code: 'C3', title: 'Coherent flow of ideas', marks: RUBRIC_MARKS.C3, indicators: ['Ideas are in a sensible order, in paragraphs.', 'Linking words connect the ideas.'] },
-          { code: 'C4', title: 'Excellence', marks: RUBRIC_MARKS.C4, indicators: ['The writing is clear, accurate and engaging.'] },
-        ] },
-      questions: [{ id: 'integration-task', kind: 'open', prompt: `As a learner of English, ${task.task.charAt(0).toLowerCase()}${task.task.slice(1)}`, assessmentGuide: writingGuide(bank.kind, task) }] });
+    const make = extended[index % extended.length];
+    if (make) activities.push(make(`extended-${index + 1}`));
   }
   const exampleQuestion = itemQuestion(bank, example, 'worked-example-q', true);
   return WorkbookDraftSchema.parse({ title: definition.label, activities,

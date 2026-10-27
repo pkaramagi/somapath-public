@@ -18,6 +18,7 @@ export const AnalysePaperRequestSchema = z.strictObject({
     data: z.string().min(16).max(MAX_PAPER_BASE64_LENGTH).regex(/^[A-Za-z0-9+/=]+$/),
   }),
   grade: z.enum(['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4']).nullable().default(null),
+  provider: ModelProviderSchema.optional(),
 });
 export type AnalysePaperRequest = z.infer<typeof AnalysePaperRequestSchema>;
 
@@ -43,6 +44,7 @@ export const REVIEW_ISSUE_TYPES = ['unclear', 'too-long', 'vocabulary', 'cultura
 export const ReviewWordingRequestSchema = z.strictObject({
   passages: z.array(z.strictObject({ id: z.string().min(1).max(60), text: z.string().trim().min(1).max(1500) })).min(1).max(40),
   grade: z.string().min(1).max(40),
+  provider: ModelProviderSchema.optional(),
 });
 export type ReviewWordingRequest = z.infer<typeof ReviewWordingRequestSchema>;
 

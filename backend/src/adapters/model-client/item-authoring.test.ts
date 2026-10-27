@@ -94,4 +94,18 @@ describe('Muse-written extended items', () => {
     expect(result.meta.authored).toEqual(['extended-1']);
     expect(WorkbookDraftSchema.parse(result.raw).activities.find((activity) => activity.id === 'extended-1')?.title).toBe('A motorcycle for the boda boda stage');
   });
+
+  it('keeps the prepared extended item, labelled, when the item reply is unusable', async () => {
+    const config = loadConfig({ MODEL_PROVIDER: 'meta', MODEL_API_KEY: 'test-key-never-live' }).model;
+    const reply = (content: unknown) => new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: JSON.stringify(content) } }] }));
+    const fetch = vi.fn<typeof globalThis.fetch>().mockImplementation(async (_url, options) => {
+      const body = JSON.parse(String(options?.body)) as { response_format: { json_schema: { name: string } } };
+      if (body.response_format.json_schema.name === 'extended_items') return reply({ items: [] });
+      const rewordable = { ...input.preparedDraft, activities: input.preparedDraft.activities.filter((activity) => activity.section !== 'extended') };
+      return reply({ passages: passagesFor(rewordable).map((passage) => ({ id: passage.id, text: passage.text })) });
+    });
+    const result = await createMetaModelClient(config, { fetch }).generateWorkbookDraft(input);
+    expect(result.meta.authored).toEqual([]);
+    expect(result.meta.kept).toContainEqual(expect.objectContaining({ id: 'extended-1', rule: "Muse's item reply was unusable (malformed)" }));
+  });
 });

@@ -10,6 +10,7 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 4 | Maths drafts: teacher review | [04-maths-teacher-review.md](04-maths-teacher-review.md) | `docs/reviews/MATHS-DRAFT-REVIEW.md` |
 | 5 | Hackathon README, screenshots and demo script | [05-demo-and-readme.md](05-demo-and-readme.md) | Screenshots, `docs/demo/VIDEO-SCRIPT.md`, `docs/demo/README-JUDGES.md` |
 | 6 | Interface and accessibility review | [06-ui-review.md](06-ui-review.md) | `docs/reviews/UI-REVIEW.md` |
+| 7 | More English outcomes: sort, rank and write content | [07-english-expansion.md](07-english-expansion.md) | `docs/curriculum/ENGLISH-COVERAGE.md`, new banks |
 
 Jobs 1, 2, 4, 5 and 6 can start at once. Job 3 is best started after a first pass of jobs 1 and 2, but can begin from the syllabus and the NCDC sample items.
 

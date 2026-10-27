@@ -8,7 +8,7 @@ import { isSupportedPracticeObjective, practiceDefinition } from './practice-obj
  * cannot prove a key is the only correct answer, so every key is labelled a proposal for the teacher.
  */
 
-export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative';
+export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative' | 'comprehension' | 'summary';
 export interface EnglishDefinition {
   kind: EnglishKind; label: string; className: 'Senior 1' | 'Senior 2' | 'Senior 3' | 'Senior 4';
   /** transform: the structures an item may require; punctuation: the marks the outcome names. */
@@ -27,6 +27,13 @@ export const ENGLISH_PRACTICE: Readonly<Record<string, EnglishDefinition>> = {
   'UG-LS-ENG-2019-S3-T2-IDENTITY-CRISIS-I': define('punctuation', 'Use quotation marks, apostrophes and hyphens', 'Senior 3', ['quotation marks', 'apostrophe', 'hyphen']),
   'UG-LS-ENG-2019-S3-T2-INTEGRITY-F': define('creative', 'Write a composition on integrity', 'Senior 3', ['composition']),
   'UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-C': define('functional', 'Write a letter of application', 'Senior 4', ['letter of application']),
+  'UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-D': define('comprehension', 'Understand stories about the market', 'Senior 1', ['story']),
+  'UG-LS-ENG-2019-S2-T3-LEISURE-E': define('comprehension', 'Understand articles about leisure', 'Senior 2', ['article']),
+  'UG-LS-ENG-2019-S3-T3-BANKING-MONEY-G': define('comprehension', 'Understand texts about banking and money', 'Senior 3', ['article']),
+  'UG-LS-ENG-2019-S4-T12-CULTURE-B': define('comprehension', 'Compare texts about culture', 'Senior 4', ['article']),
+  'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-E': define('summary', 'Summarise printed materials', 'Senior 1', ['summary']),
+  'UG-LS-ENG-2019-S2-T3-LEISURE-G': define('summary', 'Write a summary', 'Senior 2', ['summary']),
+  'UG-LS-ENG-2019-S3-T2-INTEGRITY-C': define('summary', 'Summarise opinions', 'Senior 3', ['summary']),
 };
 
 export function englishPractice(objectiveId: string): EnglishDefinition | null { return ENGLISH_PRACTICE[objectiveId] ?? null; }
@@ -64,6 +71,8 @@ export function punctuationProblem(source: string, answers: readonly string[]): 
     if (wordsOf(answer).join(' ') !== words) return 'an answer changes, adds or removes words';
     if (!/[.?!]["”']?$/.test(answer.trim())) return 'an answer does not end with a full stop, question mark or exclamation mark';
     if (!/^["“]?[A-Z]/.test(answer.trim())) return 'an answer does not start with a capital letter';
+    const sentence = sentenceProblem(answer);
+    if (sentence) return sentence;
   }
   if (new Set(answers.map((answer) => answer.trim())).size !== answers.length) return 'two answers are the same';
   return null;
@@ -85,6 +94,8 @@ export function transformProblem(sources: readonly string[], structure: string, 
     const kept = contentWords(answer);
     if (ideas.length && ideas.filter((word) => kept.includes(word)).length / ideas.length < 0.6) return 'an answer drops the ideas of the source sentences';
     if (sources.some((source) => wordsOf(source).join(' ') === wordsOf(answer).join(' '))) return 'an answer only repeats a source sentence';
+    const sentence = sentenceProblem(answer);
+    if (sentence) return sentence;
   }
   if (new Set(answers.map((answer) => answer.trim())).size !== answers.length) return 'two answers are the same';
   return null;
@@ -102,6 +113,102 @@ export function writingProblem(className: EnglishDefinition['className'], task: 
   if (task.requiredContent.length < 2 || task.requiredContent.length > 6) return 'a writing task needs two to six points to include';
   if (wordsOf(task.situation).length < 20) return 'the situation is too short to write from';
   return commonProblems(task.situation, task.task, ...task.requiredContent);
+}
+
+/* ---------- full sentences ---------- */
+
+// A sentence may end with a preposition ("nothing to be proud of."), but not with a conjunction or an article.
+const ENDS_UNFINISHED = /\b(and|but|or|because|the|a|an|whose|than)\s*[.?!]["”’']?$/i;
+/** A small set of verbs and verb endings; a sentence with none of them is almost always a fragment ("At Lira market."). */
+const VERB = /\b(am|is|are|was|were|be|been|being|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|let|let's|said|told|asked|went|came|got|made|took|gave|saw|knew|thought|felt|left|kept|met|paid|sold|bought|brought|taught|caught|found|put|set|ran|sat|stood|wrote|read|spoke|ate|drank|grew|began|became|won|lost|built|sent|spent|meant|heard|held)\b|\b\w{2,}(ed|es|s|ing)\b/i;
+
+/**
+ * A full English sentence: a capital letter at the start, a full stop, question mark or exclamation
+ * mark at the end, at least four words, a verb, no unfinished ending and closed quotation marks.
+ * Ugandan marking treats a short or unfinished sentence as wrong, so every proposed answer must pass.
+ */
+export function sentenceProblem(text: string): string | null {
+  const sentence = text.trim();
+  if (!/^["“‘']?[A-Z0-9]/.test(sentence)) return 'an answer does not start with a capital letter';
+  if (!/[.?!]["”’']?$/.test(sentence)) return 'an answer does not end with a full stop, question mark or exclamation mark';
+  if (wordCount(sentence) < 4) return 'an answer is too short to be a full sentence';
+  if (ENDS_UNFINISHED.test(sentence)) return 'an answer is an unfinished sentence';
+  if (!VERB.test(sentence)) return 'an answer has no verb, so it is not a full sentence';
+  const straight = (sentence.match(/"/g) ?? []).length;
+  if (straight % 2 !== 0 || (sentence.match(/“/g) ?? []).length !== (sentence.match(/”/g) ?? []).length) return 'an answer has unclosed quotation marks';
+  return null;
+}
+
+/* ---------- reading and summary ---------- */
+
+export type QuestionType = 'literal' | 'inference' | 'vocabulary' | 'opinion';
+/** A question on a passage: the proposed answer and the exact words of the passage that support it. */
+export interface PassageQuestion { question: string; type: QuestionType; answer: string; evidence: string }
+
+/** Passage lengths by class, from the texts in the supplied papers: a range to review against, not an official rule. */
+export const PASSAGE_WORDS: Readonly<Record<EnglishDefinition['className'], { min: number; max: number }>> = {
+  'Senior 1': { min: 150, max: 320 }, 'Senior 2': { min: 180, max: 380 }, 'Senior 3': { min: 220, max: 450 }, 'Senior 4': { min: 250, max: 500 },
+};
+export const MINI_PASSAGE_WORDS = { min: 25, max: 110 } as const;
+
+/** Text compared without case, spacing or curly-quote differences. */
+export function normaliseText(text: string): string {
+  return text.replace(/[‘’`]/g, "'").replace(/[“”]/g, '"').replace(/[–—]/g, '-').replace(/\s+/g, ' ').trim().toLowerCase();
+}
+export const wordCount = (text: string) => text.trim().split(/\s+/).filter(Boolean).length;
+/** True when the quote appears word for word in the passage. */
+export function quotedFrom(passage: string, quote: string): boolean {
+  const q = normaliseText(quote).replace(/^["']+|["'.,;:!?]+$/g, '');
+  return q.length > 0 && normaliseText(passage).includes(q);
+}
+
+/** One question: its evidence is in the passage; a vocabulary question names a word that is in the passage. */
+export function passageQuestionProblem(passage: string, item: PassageQuestion): string | null {
+  if (wordCount(item.evidence) < 3) return 'the evidence is too short to support an answer';
+  if (!quotedFrom(passage, item.evidence)) return 'the evidence is not quoted word for word from the passage';
+  if (item.type === 'vocabulary') {
+    const word = /["“‘']([^"”’']{2,40})["”’']/.exec(item.question)?.[1];
+    if (!word || !quotedFrom(passage, word)) return 'a vocabulary question must quote a word or phrase that is in the passage';
+  }
+  if (item.type === 'literal') {
+    const answerWords = wordsOf(item.answer).filter((word) => word.length >= 4 && !STOP.has(word));
+    const passageWords = new Set(wordsOf(passage));
+    if (answerWords.length && answerWords.filter((word) => passageWords.has(word)).length / answerWords.length < 0.5) return 'a literal answer is not found in the passage';
+  }
+  if (normaliseText(item.question).includes(normaliseText(item.answer))) return 'the question gives the answer away';
+  return sentenceProblem(item.answer) ?? commonProblems(item.question, item.answer);
+}
+
+/** A full comprehension passage: realistic length, four to six distinct questions, literal and inference both asked. */
+export function readingProblem(className: EnglishDefinition['className'], reading: { title: string; passage: string; questions: readonly PassageQuestion[] }): string | null {
+  const range = PASSAGE_WORDS[className]; const words = wordCount(reading.passage);
+  if (words < range.min || words > range.max) return `the passage must be ${range.min}–${range.max} words (it has ${words})`;
+  if (reading.questions.length < 4 || reading.questions.length > 6) return 'a passage needs four to six questions';
+  if (!reading.questions.some((q) => q.type === 'literal') || !reading.questions.some((q) => q.type === 'inference')) return 'a passage needs at least one literal and one inference question';
+  if (new Set(reading.questions.map((q) => normaliseText(q.question))).size !== reading.questions.length) return 'two questions are the same';
+  for (const question of reading.questions) { const problem = passageQuestionProblem(reading.passage, question); if (problem) return problem; }
+  return commonProblems(reading.title, reading.passage);
+}
+
+/** A short passage with one question, for guided and short items. */
+export function miniPassageProblem(item: { passage: string; question: PassageQuestion }): string | null {
+  const words = wordCount(item.passage);
+  if (words < MINI_PASSAGE_WORDS.min || words > MINI_PASSAGE_WORDS.max) return `a short passage must be ${MINI_PASSAGE_WORDS.min}–${MINI_PASSAGE_WORDS.max} words (it has ${words})`;
+  return passageQuestionProblem(item.passage, item.question) ?? commonProblems(item.passage);
+}
+
+/** A summary task: a source of the right length, five to eight key points each quoted from it, and a sensible word target. */
+export function summaryProblem(className: EnglishDefinition['className'], task: { situation: string; source: string; task: string; words: number; points: readonly { point: string; evidence: string }[] }): string | null {
+  const range = PASSAGE_WORDS[className]; const words = wordCount(task.source);
+  if (words < range.min || words > range.max) return `the source text must be ${range.min}–${range.max} words (it has ${words})`;
+  if (task.words < 60 || task.words > 160) return 'the summary target must be 60–160 words';
+  if (task.words >= words / 2) return 'the summary target must be well under half the source length';
+  if (task.points.length < 5 || task.points.length > 8) return 'a summary needs five to eight key points';
+  if (new Set(task.points.map((p) => normaliseText(p.point))).size !== task.points.length) return 'two key points are the same';
+  for (const point of task.points) {
+    if (wordCount(point.evidence) < 3 || !quotedFrom(task.source, point.evidence)) return 'a key point is not supported by words quoted from the source';
+  }
+  return commonProblems(task.situation, task.source, task.task);
 }
 
 /* ---------- both subjects ---------- */

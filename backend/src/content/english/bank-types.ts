@@ -1,3 +1,4 @@
+import type { PassageQuestion } from '@somapath/shared';
 /**
  * Prepared English content: used in demo mode and kept whenever a Muse-written English item fails
  * its checks. Every entry is original (never copied from a paper or textbook) and passes the same
@@ -22,7 +23,16 @@ export interface EnglishNotes {
   summary: string[];
 }
 
+/** A short original passage (25–110 words) with one question, for guided and short items. */
+export interface MiniPassage { passage: string; question: PassageQuestion }
+/** An original reading passage with four to six questions, at least one literal and one inference. */
+export interface ReadingPassage { title: string; passage: string; questions: PassageQuestion[] }
+/** A UNEB-style situational summary: who writes for whom, an original source text, the task, a word target and the key points. */
+export interface SummaryTask { title: string; situation: string; source: string; task: string; words: number; points: { point: string; evidence: string }[] }
+
 export type EnglishBank =
   | { kind: 'punctuation'; notes: EnglishNotes; items: PunctuationEntry[]; writing: WritingTask[] }
   | { kind: 'transform'; notes: EnglishNotes; items: TransformEntry[]; writing: WritingTask[] }
-  | { kind: 'functional' | 'creative'; notes: EnglishNotes; items: FormatQuestion[]; writing: WritingTask[] };
+  | { kind: 'functional' | 'creative'; notes: EnglishNotes; items: FormatQuestion[]; writing: WritingTask[] }
+  | { kind: 'comprehension'; notes: EnglishNotes; items: MiniPassage[]; passages: ReadingPassage[] }
+  | { kind: 'summary'; notes: EnglishNotes; items: MiniPassage[]; tasks: SummaryTask[] };

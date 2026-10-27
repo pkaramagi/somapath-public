@@ -1,10 +1,14 @@
 import { periodTimeText, type ModelProvider } from '@somapath/shared';
-import { Badge } from './Badge.tsx';
 
-/** The one bold element: where the teacher is in the curriculum, and whether the content is a demo. */
-export function ContextBar({ grade, subject, topic, periods, outcome, provider, onAbout }: {
-  grade: string | null; subject: string | null; topic: string | null; periods: number | null; outcome: string | null; provider: ModelProvider | null; onAbout: () => void;
+/**
+ * The one bold element: where the teacher is in the curriculum, and the drafting mode. The switch
+ * sets the mode for new drafts; AI mode is offered only when the server has a key.
+ */
+export function ContextBar({ grade, subject, topic, periods, outcome, mode, available, onMode, onAbout }: {
+  grade: string | null; subject: string | null; topic: string | null; periods: number | null; outcome: string | null;
+  mode: ModelProvider | null; available: readonly ModelProvider[]; onMode: (mode: ModelProvider) => void; onAbout: () => void;
 }) {
+  const aiOffered = available.includes('meta');
   return <header className="context-bar">
     <div className="context-brand"><img src="/favicon-64.png" alt="" width={28} height={28} /><span>SomaPath</span></div>
     <p className="context-path">
@@ -13,8 +17,12 @@ export function ContextBar({ grade, subject, topic, periods, outcome, provider, 
       {outcome && <span className="context-outcome">{outcome}</span>}
     </p>
     <div className="context-meta">
-      {provider === 'mock' && <Badge kind="demo">Demo drafts</Badge>}
-      {provider === 'meta' && <Badge kind="draft">AI drafts</Badge>}
+      {mode && <div className="mode-switch" role="group" aria-label="Drafting mode for new drafts">
+        <button type="button" className={mode === 'mock' ? 'selected' : ''} aria-pressed={mode === 'mock'} onClick={() => onMode('mock')}>Demo</button>
+        <button type="button" className={mode === 'meta' ? 'selected' : ''} aria-pressed={mode === 'meta'} disabled={!aiOffered}
+          aria-describedby={aiOffered ? undefined : 'ai-mode-reason'} onClick={() => onMode('meta')}>AI (Muse)</button>
+        {!aiOffered && <span id="ai-mode-reason" className="visually-hidden">AI mode needs a Meta API key on the server.</span>}
+      </div>}
       <button className="button quiet on-dark" onClick={onAbout}>About</button>
     </div>
   </header>;

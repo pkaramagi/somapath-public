@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SomaPath</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bitter:wght@500;700;800&family=Source+Sans+3:ital,wght@0,400;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&family=Caveat:wght@600;700&display=swap">
+<style>
+/* Layout: a marked exam script. Printed items sit on ruled paper; the teacher's red pen
+   annotates what SomaPath checked. Sections follow the order a judge asks questions. */
+:root {
+  --paper: #fbfcfa;      /* page */
+  --sheet: #ffffff;      /* printed item */
+  --ink: #18222b;        /* printed text */
+  --muted: #55626d;      /* secondary text */
+  --rule: #d7e1e8;       /* ruled lines and borders */
+  --board: #1f4a3f;      /* chalkboard green: brand and headings */
+  --board-soft: #e6efeb; /* tinted panels */
+  --pen: #c8102e;        /* teacher's red pen: the one bold accent */
+  --biro: #1d3f8f;       /* learner's blue biro: links */
+  --display: "Bitter", Georgia, "Times New Roman", serif;
+  --body: "Source Sans 3", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  --hand: "Caveat", "Segoe Print", "Comic Sans MS", cursive;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --paper: #10181c; --sheet: #172328; --ink: #e7ece9; --muted: #a6b3b8; --rule: #2c3c43;
+    --board: #8fd1b8; --board-soft: #18302b; --pen: #ff6b72; --biro: #9db8ff; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --paper: #10181c; --sheet: #172328; --ink: #e7ece9; --muted: #a6b3b8; --rule: #2c3c43;
+  --board: #8fd1b8; --board-soft: #18302b; --pen: #ff6b72; --biro: #9db8ff; color-scheme: dark;
+}
+
+* { box-sizing: border-box; }
+body { background: var(--paper); color: var(--ink); font: 400 1.0625rem/1.6 var(--body); margin: 0; }
+.wrap { max-width: 68rem; margin: 0 auto; padding-inline: 1.25rem; }
+a { color: var(--biro); text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 3px solid var(--biro); outline-offset: 2px; border-radius: 3px; }
+h1, h2, h3 { font-family: var(--display); color: var(--board); text-wrap: balance; line-height: 1.15; margin: 0; }
+h2 { font-size: clamp(1.6rem, 3.2vw, 2.15rem); font-weight: 800; }
+h3 { font-size: 1.2rem; font-weight: 700; }
+p { margin: 0; max-width: 65ch; }
+.eyebrow { font: 500 0.78rem/1.2 var(--mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+section { padding-block: 3.5rem; border-top: 1px solid var(--rule); }
+section > .wrap { display: grid; gap: 1.5rem; }
+.lede { font-size: 1.15rem; color: var(--muted); }
+
+/* masthead */
+header.top { padding-block: 1rem; border-bottom: 1px solid var(--rule); }
+header.top .wrap { display: flex; flex-wrap: wrap; gap: 0.75rem 1.5rem; align-items: center; justify-content: space-between; }
+.brand { font: 800 1.35rem/1 var(--display); color: var(--board); letter-spacing: -0.01em; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0.25rem 1.1rem; font-size: 0.95rem; }
+
+/* hero */
+.hero { padding-block: 3rem 3.5rem; border-top: 0; }
+.hero .wrap { grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr); align-items: start; gap: 2.5rem; }
+.hero h1 { font-size: clamp(2.2rem, 5vw, 3.4rem); font-weight: 800; letter-spacing: -0.015em; }
+.hero h1 em { font-style: normal; color: var(--pen); }
+.hero .text { display: grid; gap: 1.1rem; min-width: 0; }
+.badges { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.badge { font: 500 0.8rem/1 var(--mono); padding: 0.45rem 0.6rem; border: 1px solid var(--rule); border-radius: 4px; color: var(--muted); background: var(--sheet); }
+
+/* the marked item: ruled paper with red-pen notes in the margin */
+.script { position: relative; background: var(--sheet); border: 1px solid var(--rule); border-radius: 2px; padding: 1.25rem 1.25rem 1.25rem 1.5rem; min-width: 0;
+  background-image: repeating-linear-gradient(to bottom, transparent 0 1.85rem, var(--rule) 1.85rem calc(1.85rem + 1px));
+  box-shadow: 0 1px 0 var(--rule), 0 14px 30px -24px rgba(0,0,0,0.35); }
+.script::before { content: ""; position: absolute; inset-block: 0; left: 0.75rem; width: 1px; background: var(--pen); opacity: 0.45; }
+.script .itemhead { display: flex; justify-content: space-between; gap: 1rem; font: 700 1rem/1.85rem var(--display); color: var(--ink); }
+.script .itemhead .score { font: 500 0.82rem/1.85rem var(--mono); color: var(--muted); }
+.script p, .script li { line-height: 1.85rem; font-size: 0.98rem; max-width: none; }
+.script .task { font-weight: 700; }
+.script ol { list-style: none; margin: 0; padding: 0; display: grid; }
+.script li { display: grid; grid-template-columns: 2rem minmax(0, 1fr); }
+.script li b { font-family: var(--mono); font-weight: 500; color: var(--muted); }
+.mark { font: 700 1.25rem/1.15 var(--hand); color: var(--pen); display: inline-block; transform: rotate(-2deg); }
+.notes { display: grid; gap: 0.6rem; margin-top: 0.9rem; padding-top: 0.75rem; border-top: 1px dashed var(--pen); }
+.notes .mark { transform: none; }
+.tick { font-family: var(--hand); color: var(--pen); font-size: 1.35rem; margin-right: 0.15rem; }
+
+/* problem */
+.three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.three > div { display: grid; gap: 0.4rem; align-content: start; min-width: 0; }
+.three h3 { font-size: 1.05rem; }
+
+/* steps: a real sequence, so it is numbered */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; counter-reset: step; }
+.step { background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1.1rem; display: grid; gap: 0.5rem; align-content: start; min-width: 0; }
+.step::before { counter-increment: step; content: "Step " counter(step); font: 500 0.78rem/1 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--pen); }
+
+/* Muse writes, code checks */
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1.25rem; }
+.panel { background: var(--board-soft); border-radius: 6px; padding: 1.25rem; display: grid; gap: 0.75rem; align-content: start; min-width: 0; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1rem; }
+.pair h4 { margin: 0 0 0.35rem; font: 500 0.78rem/1.2 var(--mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+ul.checks { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.4rem; font-size: 0.97rem; }
+ul.checks li { display: grid; grid-template-columns: 1.3rem minmax(0, 1fr); }
+ul.checks li::before { content: "✓"; font-family: var(--hand); font-size: 1.25rem; line-height: 1.2; color: var(--pen); }
+ul.plain { margin: 0; padding-left: 1.1rem; display: grid; gap: 0.35rem; font-size: 0.97rem; }
+.more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+.more > div { display: grid; gap: 0.4rem; align-content: start; min-width: 0; }
+
+/* tables */
+.tablewrap { overflow-x: auto; border: 1px solid var(--rule); border-radius: 6px; background: var(--sheet); }
+table { border-collapse: collapse; width: 100%; font-size: 0.97rem; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 0.65rem 0.85rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font: 600 0.82rem/1.3 var(--body); color: var(--muted); background: var(--board-soft); }
+tr:last-child td { border-bottom: 0; }
+td.num { font-family: var(--mono); white-space: nowrap; }
+.pill { display: inline-block; font: 500 0.76rem/1 var(--mono); padding: 0.3rem 0.45rem; border-radius: 999px; border: 1px solid currentColor; white-space: nowrap; }
+.pill.ok { color: var(--board); }
+.pill.kept { color: var(--muted); }
+
+/* screenshots */
+.shots { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.25rem; }
+figure { margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+figure img { width: 100%; height: auto; border: 1px solid var(--rule); border-radius: 4px; background: var(--sheet); }
+figcaption { font-size: 0.9rem; color: var(--muted); }
+
+.video { border: 2px dashed var(--rule); border-radius: 6px; padding: 1.5rem; display: grid; gap: 0.4rem; background: var(--sheet); }
+
+pre { margin: 0; overflow-x: auto; background: var(--sheet); border: 1px solid var(--rule); border-radius: 6px; padding: 1rem; font: 400 0.9rem/1.6 var(--mono); }
+.copyrow { display: flex; flex-wrap: wrap; gap: 0.75rem; align-items: center; }
+button.copy { font: 600 0.9rem/1 var(--body); padding: 0.6rem 0.9rem; border-radius: 4px; border: 1px solid var(--board); background: var(--sheet); color: var(--board); cursor: pointer; }
+button.copy:hover { background: var(--board-soft); }
+.status { font-size: 0.9rem; color: var(--muted); }
+
+footer { padding-block: 2.5rem; border-top: 1px solid var(--rule); color: var(--muted); font-size: 0.92rem; }
+footer .wrap { display: grid; gap: 0.5rem; }
+
+@media (max-width: 860px) {
+  .hero .wrap, .split, .three, .steps, .more, .shots { grid-template-columns: minmax(0, 1fr); }
+  .pair { grid-template-columns: minmax(0, 1fr); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .mark { transition: transform 0.2s ease; }
+  .script:hover .mark { transform: rotate(-4deg); }
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <div class="wrap">
+    <span class="brand">SomaPath</span>
+    <nav aria-label="Sections">
+      <a href="#how">How it works</a>
+      <a href="#muse">Muse writes, code checks</a>
+      <a href="#results">Live results</a>
+      <a href="#run">Run it</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="wrap">
+      <div class="text">
+        <span class="eyebrow">For teachers in Ugandan lower-secondary schools</span>
+        <h1 id="hero-title">Practice workbooks that Muse writes and <em>code checks</em> before a teacher sees them.</h1>
+        <p class="lede">SomaPath turns one verified outcome from Uganda's NCDC syllabus into a printable workbook in the style of real UNEB papers, with a separate answer key and full working. Mathematics, Senior 1 to 4, and a first set of English outcomes.</p>
+        <div class="badges" aria-label="Project facts">
+          <span class="badge">Meta Muse Spark</span>
+          <span class="badge">Indie track · Build for Your World</span>
+          <span class="badge">Teacher-facing, no learner data</span>
+        </div>
+      </div>
+
+      <article class="script" aria-label="Example: an extended item written by Muse, with SomaPath's checks marked in red">
+        <div class="itemhead"><span>Section C: Item 1</span><span class="score">15 scores</span></div>
+        <p>Akello runs a shop in Kitgum and wants a solar fridge. The cash price is Shs 2,400,000. On hire purchase she pays a deposit of 20% and 12 monthly instalments of Shs 190,000. She will accept hire purchase only if the extra cost is at most Shs 250,000.</p>
+        <p class="task">Task</p>
+        <ol>
+          <li><b>(a)</b><span>Find the hire purchase price of the fridge. <span class="mark">= Shs 2,760,000 ✓</span></span></li>
+          <li><b>(b)</b><span>Calculate the extra cost of buying on hire purchase. <span class="mark">= Shs 360,000 ✓</span></span></li>
+          <li><b>(c)</b><span>Advise Akello whether to take the hire purchase. Support your advice with calculations. <span class="mark">360,000 &gt; 250,000: save and pay cash</span></span></li>
+        </ol>
+        <div class="notes">
+          <span class="mark">Story, numbers and parts by Muse.</span>
+          <span class="mark">Answers worked out by SomaPath, never by the model.</span>
+          <span class="mark">Every number is in the story; the decision is clear by more than 10%.</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <section aria-labelledby="problem-title">
+    <div class="wrap">
+      <span class="eyebrow">The problem</span>
+      <h2 id="problem-title">A new curriculum, large classes and very little printed practice</h2>
+      <div class="three">
+        <div><h3>Practice must match the outcome</h3><p>Uganda's competency-based lower-secondary curriculum asks for practice tied to exact learning outcomes. Most books and question banks still follow the old syllabus.</p></div>
+        <div><h3>Learners are still learning English</h3><p>Questions need simple English, familiar places and work learners recognise, such as markets, farms, SACCOs and boda boda stages.</p></div>
+        <div><h3>A wrong answer key is the worst failure</h3><p>A generated question with a confident but wrong key misleads a whole class. Teachers need answers they can trust and edit.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how" aria-labelledby="how-title">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2 id="how-title">Three steps from outcome to two printed PDFs</h2>
+      <div class="steps">
+        <div class="step"><h3>Choose</h3><p>Pick Mathematics or English, a class, a topic and one learning outcome in the syllabus's exact words, or upload a past-paper page and let Muse find the outcome. Add one line about where the learners live.</p></div>
+        <div class="step"><h3>Review and edit</h3><p>The draft arrives in the shape of real papers: guided practice, short items, extended items headed "Item 1" with a Task line, and a Situation of Integration. Edit any section; checks run again on every change.</p></div>
+        <div class="step"><h3>Export</h3><p>Confirm the review, then download two A4 PDFs: the student workbook with writing space and no answers, and the answer key with full working and proposed scores.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="muse" aria-labelledby="muse-title">
+    <div class="wrap">
+      <span class="eyebrow">How SomaPath uses Muse</span>
+      <h2 id="muse-title">Muse writes, code checks</h2>
+      <p class="lede">Muse writes the items. Every checkable part comes back as structured data in the outcome's own schema, so SomaPath can verify it. Anything that fails is replaced by a prepared, checked item and labelled for the teacher.</p>
+      <div class="split">
+        <div class="panel">
+          <h3>Mathematics</h3>
+          <div class="pair">
+            <div><h4>Muse writes</h4><ul class="plain"><li>a new Ugandan situation</li><li>one to three linked parts as task data</li><li>a closing "Advise …" decision with its threshold</li></ul></div>
+            <div><h4>Code checks</h4><ul class="checks"><li>calculates every answer and worked solution</li><li>every number the answer uses is in the story</li><li>the decision is at least 10% from the threshold</li><li>no method hints, no gendered job titles, no bearings between real towns</li></ul></div>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>English</h3>
+          <div class="pair">
+            <div><h4>Muse writes</h4><ul class="plain"><li>punctuation and rewriting items</li><li>reading passages with questions</li><li>situational summaries and writing tasks</li></ul></div>
+            <div><h4>Code checks</h4><ul class="checks"><li>a punctuation answer keeps every word in order</li><li>a rewrite uses the required structure and keeps the ideas</li><li>every answer and summary point is quoted exactly from its passage</li><li>passage length and word targets suit the class</li></ul></div>
+          </div>
+        </div>
+      </div>
+      <div class="more">
+        <div><h3>Start from a past paper</h3><p>Muse reads a photo or PDF of an exam page and maps each question to a verified outcome. The outcome list is a fixed set, so Muse cannot invent one.</p></div>
+        <div><h3>Set it where learners live</h3><p>One line such as "near Lake Bunyonyi; families grow Irish potatoes" moves the stories there. Names, numbers and units stay locked.</p></div>
+        <div><h3>Check the wording</h3><p>Muse suggests clearer British English. A suggestion is kept only if its quote exists and its numbers are unchanged, and only the teacher applies it.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="results" aria-labelledby="results-title">
+    <div class="wrap">
+      <span class="eyebrow">Live results with Muse Spark</span>
+      <h2 id="results-title">What happened when Muse wrote real items</h2>
+      <p>Each run below is a real, logged call through the Meta Model API. Every maths answer was recalculated by hand.</p>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Item</th><th scope="col">Time</th><th scope="col">Outcome</th></tr></thead>
+          <tbody>
+            <tr><td>S3 hire purchase: a solar fridge in Kitgum</td><td class="num">8.6 s</td><td><span class="pill ok">accepted</span> hire purchase price Shs 2,760,000; extra cost Shs 360,000</td></tr>
+            <tr><td>S3 grouped data: maize harvests in Mubende and journey times in Arua</td><td class="num">12 s</td><td><span class="pill ok">accepted</span> mean 39.6 kg, median 39.1 kg; interquartile range 9.7 minutes</td></tr>
+            <tr><td>S2 English: reported speech, four items and a writing task</td><td class="num">7.4 s</td><td><span class="pill ok">accepted</span> correct tense back-shift, several accepted answers each</td></tr>
+            <tr><td>S3 English: a reading passage on saving money</td><td class="num">19.6 s</td><td><span class="pill ok">accepted</span> every answer backed by a quotation from the passage</td></tr>
+            <tr><td>Reliability batch: 9 drafts across maths and English</td><td class="num">6.5–19 s</td><td><span class="pill ok">no checked errors</span> English 3 of 3 written by Muse; maths 3 of 6, the rest <span class="pill kept">prepared item kept</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>When Muse's item fails a check, the teacher still gets a complete draft: the prepared item stays, labelled "Prepared wording". No model answer is ever repaired in secret.</p>
+    </div>
+  </section>
+
+  <section aria-labelledby="papers-title">
+    <div class="wrap">
+      <span class="eyebrow">Built on real papers</span>
+      <h2 id="papers-title">Studied from Ugandan papers, never copied from them</h2>
+      <p>We studied about 150 Ugandan mathematics papers and scoring guides and 25 English papers, including the 2024 and 2025 UNEB Uganda Certificate of Education papers, for style only. SomaPath changed to match them:</p>
+      <ul class="plain">
+        <li>assessed units are "Item n" with a Task line, and every extended maths item ends with an "Advise …" decision;</li>
+        <li>"scores" rather than "marks", a separate score for units, and "accept any other correct method" in the answer key;</li>
+        <li>money as "Shs 12,000", tax bands and frequency data as tables;</li>
+        <li>an English writing rubric with the UNEB 2024 sample's categories, and situational summaries like the 2025 paper's Item 1.</li>
+      </ul>
+      <div class="tablewrap">
+        <table>
+          <thead><tr><th scope="col">Subject and class</th><th scope="col">Outcomes with practice</th></tr></thead>
+          <tbody>
+            <tr><td>Mathematics, Senior 1</td><td class="num">31 of 69 · all 14 topics</td></tr>
+            <tr><td>Mathematics, Senior 2</td><td class="num">57 of 57</td></tr>
+            <tr><td>Mathematics, Senior 3</td><td class="num">19 of 71 · 8 of 13 topics</td></tr>
+            <tr><td>Mathematics, Senior 4</td><td class="num">5 of 16 · 3 of 5 topics</td></tr>
+            <tr><td>English, Senior 1–4</td><td class="num">16 of 354 · first set</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="see-title">
+    <div class="wrap">
+      <span class="eyebrow">See it</span>
+      <h2 id="see-title">The studio and the answer key</h2>
+      <div class="shots">
+        <figure><img src="shots/02-draft-extended-desktop.png" alt="Review step showing Section C, Item 1 with a situation and linked parts" loading="lazy"><figcaption>Review and edit: an extended item with its Task line.</figcaption></figure>
+        <figure><img src="shots/03-answers-scoring-desktop.png" alt="Answers shown with assessment guidance and a proposed scoring table" loading="lazy"><figcaption>Answers, guidance and proposed scores, shown only when the teacher asks.</figcaption></figure>
+        <figure><img src="shots/06-pdf-answer-key.png" alt="A page of the answer key PDF with worked solutions" loading="lazy"><figcaption>The separate answer-key PDF with full working.</figcaption></figure>
+      </div>
+      <div class="video">
+        <h3>Demo video</h3>
+        <p>A three-minute walkthrough with live Muse moments in mathematics and English. The link will be added here.</p>
+      </div>
+    </div>
+  </section>
+
+  <section aria-labelledby="safe-title">
+    <div class="wrap">
+      <span class="eyebrow">Safety</span>
+      <h2 id="safe-title">Built for a classroom</h2>
+      <div class="three">
+        <div><h3>Teacher-only</h3><p>No learner talks to the model. No learner names or personal data are collected; drafts stay in the teacher's browser.</p></div>
+        <div><h3>A person reviews</h3><p>A teacher reviews every workbook before export. The student PDF never contains answers; the answer key is separate.</p></div>
+        <div><h3>Model output is untrusted</h3><p>Every reply is parsed against a schema and checked. The API key stays on the server and prompts are never logged.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="run" aria-labelledby="run-title">
+    <div class="wrap">
+      <span class="eyebrow">Run it</span>
+      <h2 id="run-title">Try it in demo mode in five minutes</h2>
+      <p>Demo mode needs no API key and makes no model calls. It uses prepared, checked content and is always labelled. Requires Node.js 22.15 or newer.</p>
+      <pre id="cmds">npm install
+npm run dev
+# open http://127.0.0.1:5173</pre>
+      <div class="copyrow">
+        <button class="copy" type="button" id="copy-cmds">Copy commands</button>
+        <span class="status" id="copy-status" role="status" aria-live="polite"></span>
+      </div>
+      <p>For live Muse mode, set <code>MODEL_PROVIDER=meta</code> and your <code>MODEL_API_KEY</code> in <code>backend/.env</code>, then restart.</p>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>SomaPath · Meta Global AI Developer Hackathon 2026 · Indie track</span>
+    <span>An independent project. NCDC and UNEB have not reviewed or approved it. Scores and rubrics are proposals for teacher review, not an official marking scheme. All people in the stories are fictional.</span>
+  </div>
+</footer>
+
+<script>
+document.getElementById('copy-cmds').addEventListener('click', function () {
+  var text = 'npm install\nnpm run dev';
+  var status = document.getElementById('copy-status');
+  navigator.clipboard.writeText(text).then(function () { status.textContent = 'Copied.'; }, function () {
+    var range = document.createRange(); range.selectNodeContents(document.getElementById('cmds'));
+    var selection = window.getSelection(); selection.removeAllRanges(); selection.addRange(range);
+    status.textContent = 'Copying is blocked here. The commands are selected: press Ctrl+C.';
+  });
+});
+</script>
+</body>
+</html>

@@ -59,4 +59,13 @@ describe('Muse-written English items', () => {
     expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)).response_format.json_schema.name).toBe('english_items');
     expect(result.meta.authored).toEqual(['short', 'extended-1']);
   });
+
+  it('keeps every prepared item, labelled, when the English reply is unusable, so the draft still arrives', async () => {
+    const config = loadConfig({ MODEL_PROVIDER: 'meta', MODEL_API_KEY: 'test-key-never-live' }).model;
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response(JSON.stringify({ choices: [{ finish_reason: 'stop', message: { content: '{}' } }] })));
+    const result = await createMetaModelClient(config, { fetch }).generateWorkbookDraft(input);
+    expect(result.raw).toEqual(input.preparedDraft);
+    expect(result.meta.kept?.map((item) => item.id)).toEqual(['short-q1', 'short-q2', 'extended-1']);
+    expect(result.meta.kept?.[0]?.rule).toBe("Muse's item reply was unusable (malformed)");
+  });
 });

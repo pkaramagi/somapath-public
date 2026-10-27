@@ -30,6 +30,8 @@ export const HealthResponseSchema = z.strictObject({
   status: z.literal('ok'),
   /** "mock" means demo data: the UI must show a persistent banner. */
   modelProvider: ModelProviderSchema,
+  /** Modes this server can use: demo always; AI only when the server has a key. The teacher picks one. */
+  availableProviders: z.array(ModelProviderSchema).min(1).max(2),
   promptVersion: z.string(),
 });
 export type HealthResponse = z.infer<typeof HealthResponseSchema>;

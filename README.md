@@ -1,87 +1,86 @@
 # SomaPath — AI Workbook Studio
 
-SomaPath turns a verified curriculum outcome into an editable workbook in the NCDC style: guided practice, short-response items, extended items with linked parts and a Situation of Integration, with a separate answer key. Uganda Senior 1 Mathematics now has representative practice for **31 of 69 outcomes across all 14 topics**. Simple English and varied fictional people and places across Uganda introduce the maths, with explicit quantity units. See the [coverage and remaining work](docs/curriculum/S1-COVERAGE.md).
+SomaPath helps Ugandan lower-secondary teachers turn a verified NCDC syllabus outcome into a printable, editable workbook in the style of real Ugandan papers, with a separate answer key. It covers **Mathematics (Senior 1–4)** and a first slice of **English (Senior 1–4)**.
 
-## Run locally
+**Muse writes, code checks.** Meta's Muse model writes the assessment items, reads past papers and reviews wording. SomaPath's code calculates every maths answer, checks every item before a teacher sees it, and refuses anything it cannot verify. A teacher reviews everything before printing.
 
-Use Node.js 22.15 or newer. Backend startup uses the system's trusted certificates for HTTPS API calls.
+Built for Meta's Global AI Developer Hackathon 2026 (Indie track). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
+
+## What a teacher gets
+
+A teacher picks a subject, class, topic and outcome (or uploads a past-paper page) and gets:
+
+- **guided practice** — Ugandan stories in simple British English, with a worked example;
+- **short-response items** — exam wording, no method hints;
+- **extended items** — "Item n" with a Task line and linked parts; every maths item ends with an "Advise …" decision based on calculation; English extended items are reading passages, situational summaries or writing tasks;
+- **a Situation of Integration** (maths) in the NCDC shape.
+
+The teacher edits and reviews the draft, then downloads two A4 PDFs: the **student workbook** (no answers) and the **answer key** (full worked solutions, proposed scores, rubrics).
+
+| Subject and class | Outcomes with practice |
+|---|---|
+| Mathematics Senior 1 | 31 of 69, all 14 topics |
+| Mathematics Senior 2 | all 57 |
+| Mathematics Senior 3 | 19 of 71, 8 of 13 topics |
+| Mathematics Senior 4 | 5 of 16, 3 of 5 topics |
+| English Senior 1–4 | 16 of 354 (punctuation, sentence transformation, letters, composition, comprehension, summary) |
+
+Every outcome is the exact NCDC syllabus wording, checked against the PDF. Scores and rubrics are proposals for teacher review, not an official marking scheme; NCDC has not reviewed or approved SomaPath.
+
+## Run it (demo mode, no API key, under five minutes)
+
+Requires Node.js 22.15 or newer.
 
 ```powershell
 npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/** and click **Generate draft**. The API runs at `http://127.0.0.1:3001`. No API key is needed in the default, explicitly labelled mock mode. In live mode, Meta rewords the teaching stories and situations in simple English; the numbers, questions, answers and marks are prepared and checked by the studio. Full worked solutions appear on screen and in the separate answer key.
+Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled. Try Mathematics → Senior 3 → Business mathematics → hire purchase, or English → Senior 2 → "Report what people said", then **Generate draft**, **Show answers and scoring**, and **Export**.
 
-If npm reports a certificate-chain error and your organisation's certificate is in the Windows system trust store, use Node's system certificate store for the install:
+If npm reports a certificate-chain error and your organisation's certificate is in the Windows trust store, run `$env:NODE_OPTIONS = '--use-system-ca'` before `npm install`.
 
-```powershell
-$env:NODE_OPTIONS = '--use-system-ca'
-npm install
+### Live Muse mode
+
+Create `backend/.env` from `backend/.env.example` **only if it does not exist yet** (never overwrite an existing one: it may hold your key), then set:
+
+```
+MODEL_PROVIDER=meta
+MODEL_API_KEY=<your Meta Model API key>
 ```
 
-For optional server settings, copy `backend/.env.example` to `backend/.env`; the server loads it on startup. Keep secrets out of git. To use live generation, set `MODEL_API_KEY` privately and `MODEL_PROVIDER=meta`, then restart the backend. See [Meta setup, limits and smoke test](docs/meta-api.md). Live calls use API credit; mock mode makes no provider calls.
+Restart the backend. The key stays on the server and is never logged. Live calls use API credit; see [Meta setup and the live-call log](docs/meta-api.md).
 
-## Try the demo
+## How it is built
 
-The studio has three steps. The bar at the top always shows the topic and outcome, and whether the draft is a demo.
+| Part | Built with |
+|---|---|
+| Frontend | React 19, TypeScript, Vite; maths shown with KaTeX |
+| Backend | Fastify, TypeScript; PDFs with `@react-pdf/renderer`; maths drawn with MathJax as SVG |
+| Shared | Zod schemas, calculators and deterministic checks used by both |
+| Muse | Chat Completions with `response_format: json_schema` (item schemas), image and PDF parts for past papers |
 
-1. **Choose.** Search or pick a topic (grouped by term), then a learning outcome; the card shows its exact syllabus wording. Choose what to include: guided practice, short-response items, extended-response items and an optional Situation of Integration. Then choose the difficulty and click **Generate draft**.
-2. **Review and edit.** The draft appears as sections, the same as the printed workbook. Turn on **Show answers and scoring** to see full working and the proposed marks. Each section has **Edit** (with Save and Cancel), **New version** (with Undo), **Show original** and **Restore original**. Wrong answers and edits that remove a checked number are flagged and block export; they are never silently corrected. **Learn the idea** holds the explanation and worked example, which print as page 1.
-3. **Export.** Work through the checklist, preview either PDF, then download the student workbook and the answer key as **separate PDFs**. The student workbook never contains answers.
+There is no database: the curriculum is versioned JSON in the repository, drafts are saved in the teacher's browser, and no learner data is collected.
 
-Open **Copy** below a question to copy plain text or LaTeX. Text copying excludes diagrams; keep the PDF figure with graphical tasks.
-
-The draft is saved in this browser (`localStorage`) and reopens after a refresh. No learner names, accounts or personal data are collected. Marks and rubrics are proposals for teacher review, not an official NCDC marking scheme.
-
-Choose **Zambia** above the studio to use the separate ECE activity-pack flow. The current Nursery starter pack covers `0.1.1.2.1 Recognise numbers.` In mock mode it is clearly labelled as demo content. Teachers review and may edit the title, story, spoken prompts and parent wording, then preview and download four separate A4 files: teacher card, learner picture sheet, observation checklist and parent take-home page. The ECE pack uses observation rather than marks and has no answer key.
-
-Developer tools (offline, no model calls), run from `backend/`:
+Choose **Zambia** above the studio to use the separate ECE activity-pack flow. The current Nursery starter pack covers `0.1.1.2.1 Recognise numbers.` Teachers may edit its title, story, spoken prompts and parent wording, then preview and download four separate A4 files: teacher card, learner picture sheet, observation checklist and parent take-home page. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
 
 ```powershell
-node --import tsx scripts/dump-drafts.ts 5 INT-H     # print prepared drafts and any checked errors
-node --import tsx scripts/render-sample.ts UG-LS-MATH-2019-S1-T1-INT-H ../tmp   # render both PDFs
+npm run check     # typecheck, lint, tests and production build
 ```
 
-## Checks and structure
+Developer tools (offline, no model calls), from `backend/`:
 
 ```powershell
-npm run check
+node --import tsx scripts/sample-draft.ts UG-LS-MATH-2019-S3-T2-BUS3-E 3     # print a prepared draft
+node --import tsx scripts/render-sample.ts UG-LS-ENG-2019-S2-T1-PARENTS-AND-CHILDREN-O ../tmp   # render both PDFs
+node --import tsx scripts/decision-audit.ts                                   # extended items without a decision part
 ```
 
-This runs workspace typechecks, lint, tests and the frontend production build. See [architecture](docs/architecture.md) for boundaries, API routes and current limitations.
+## Where to read more
 
-Read the [project decisions](docs/decisions.md) for the current scope, teaching preferences and open questions. Start agent work with `AGENTS.md`: it lists the project rules, which skills to combine per task, and which rule wins when skills disagree.
-
-## Current curriculum scope
-
-Uganda starts with **lower secondary**; primary is deferred. Add the source PDF or complete Markdown extraction bundle under [`docs/curriculum/sources/uganda/lower-secondary/`](docs/curriculum/sources/uganda/lower-secondary/README.md). This decision supersedes the Uganda ECD / Primary 1–3 scope in older plans and skill examples.
-
-Zambia ECE remains a separate country catalogue and UI flow. Its first implemented pack is the Section A Nursery competence `0.1.1.2.1`; Reception and other competences are not yet available. Uganda lower-secondary availability remains representative practice rather than complete teaching or assessment of every skill in an outcome.
-
-The [Senior 1 topic map](docs/curriculum/sources/uganda/lower-secondary/math/S1-TOPIC-MAP.md) covers all 14 planned topics. The [runtime catalogue](backend/data/curriculum/README.md) contains 31 source-checked outcomes across the three terms. The displayed 2019 is the supplied syllabus's copyright year. Its curriculum implementation status remains unknown; source verification is not official approval of generated workbooks.
-
-## Skills (14)
-
-**Original eight (unchanged)**
-1. `fastify-backend` — Fastify API conventions, validation, security, route testing.
-2. `frontend-components` — accessible, reusable React components and UI states.
-3. `react-typescript-architecture` — baseline frontend conventions.
-4. `meta-model-api` — safe server-side Meta Model API integration.
-5. `zod-workbook-validation` — structured output schemas and deterministic checks.
-6. `printable-pdf-generation` — A4 workbook and separate answer-key PDFs.
-7. `curriculum-grounding` — verified Uganda curriculum objective handling.
-8. `testing-and-demo-readiness` — tests and a reliable hackathon demo.
-
-**New five**
-9. `ui-design-system` — visual language, tokens, typography, print parity, accessibility floor.
-10. `frontend-ux-flows` — the end-to-end journey as a state machine, editing, recovery, downloads, low-bandwidth behavior.
-11. `frontend-architecture` — feature structure, boundaries, shared contracts, API client, tooling.
-12. `backend-architecture` — layers, composition root, config, error taxonomy, security, observability.
-13. `clean-code-patterns` — code principles, the approved pattern set, review checklist.
-14. `workbook-ui-design` — curriculum provenance, scenario-based drafts and workbook-specific interface guidance.
-
-## Skill files
-Extract at the project root. It creates `AGENTS.md` and `.agents/skills/<name>/SKILL.md`. If your coding tool expects a different folder (for example `.claude/skills/`), copy the skill folders there and keep `AGENTS.md` at the root.
-
-The `.agents/skills/` files provide guidance. Application code lives in `shared/`, `backend/` and `frontend/`.
+- [docs/hackathon.md](docs/hackathon.md) — problem, Muse features, safety, demo script.
+- [docs/decisions.md](docs/decisions.md) — every product and teaching decision, with reasons.
+- [docs/architecture.md](docs/architecture.md) — boundaries, API routes and limitations.
+- [docs/curriculum/](docs/curriculum/) — coverage per class and the studies of real Ugandan papers (`UGANDA-PAPER-STYLE.md`, `ENGLISH-PAPER-STYLE.md`, `ENGLISH-ITEM-DESIGN.md`).
+- [docs/demo/VIDEO-SCRIPT.md](docs/demo/VIDEO-SCRIPT.md) and [docs/demo/screenshots/](docs/demo/screenshots/) — demo material.
+- `AGENTS.md` — rules for coding agents working on this repository.
