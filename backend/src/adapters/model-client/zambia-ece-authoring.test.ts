@@ -70,7 +70,7 @@ describe('Zambia ECE Muse response contract and checks', () => {
   });
 
   it('offers Muse only pictures approved for counting', () => {
-    const raw = scene({ objectIconKey: 'goat-outline' });
+    const raw = scene({ objectIconKey: 'sun-outline' });
     expect(buildZambiaEceMuseResponseSchema(input).safeParse(raw).success).toBe(false);
   });
 

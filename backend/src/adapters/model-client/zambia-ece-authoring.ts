@@ -12,7 +12,7 @@ import type { ZambiaEceGenerationInput } from './model-client.ts';
 
 export const ZAMBIA_ECE_APPROVED_PLACES = ['Chipata', 'Mongu', 'Kasama', 'Livingstone', 'Solwezi'] as const;
 
-/** Draft only: the owner will review this mixed-region fictional-name allow-list before broader use. */
+/** Fictional names approved by the user on 2026-10-27. */
 export const ZAMBIA_ECE_FICTIONAL_NAMES = [
   'Bwalya', 'Bupe', 'Chanda', 'Chileshe', 'Chipo', 'Chisomo', 'Kondwani', 'Likando', 'Luyando', 'Mapalo',
   'Misozi', 'Monde', 'Mulenga', 'Musonda', 'Mutinta', 'Mwansa', 'Mweemba', 'Namukolo', 'Tandi', 'Thandiwe',
