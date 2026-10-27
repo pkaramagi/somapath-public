@@ -13,23 +13,28 @@ Ugandan lower-secondary teachers follow a new competency-based curriculum from t
 
 ## What SomaPath does
 
-A teacher chooses a class (Senior 1 or Senior 2), a topic and an outcome, or starts from a past paper. SomaPath prepares a workbook with:
+A teacher chooses a subject (Mathematics or English), a class (Senior 1 to Senior 4), a topic and an outcome, or starts from a past paper. SomaPath prepares a workbook with:
 
 - guided practice;
 - short-response items;
 - extended items with linked parts;
 - a Situation of Integration, in the shape of the NCDC sample papers.
 
-The teacher reviews and edits it, then prints two A4 PDFs: the student workbook and the answer key with worked solutions and proposed marks.
+The teacher reviews and edits it, then prints two A4 PDFs: the student workbook and the answer key with worked solutions and proposed scores.
 
 Coverage:
 
-| Class | Outcomes with practice | Topics covered |
+| Subject and class | Outcomes with practice | Topics covered |
 |---|---|---|
-| Senior 1 | 31 of 69 | 14 of 14 |
-| Senior 2 | all 57 | 13 of 13 |
+| Mathematics Senior 1 | 31 of 69 | 14 of 14 |
+| Mathematics Senior 2 | all 57 | 13 of 13 |
+| Mathematics Senior 3 | 19 of 71 | 8 of 13 |
+| Mathematics Senior 4 | 5 of 16 | 3 of 5 |
+| English Senior 1–4 | 16 of 354 (first slice) | punctuation, sentence transformation, letters, composition, comprehension, summary |
 
 Every outcome is copied word for word from the NCDC syllabus and checked against the PDF.
+
+**Learning from real Ugandan papers.** The owner supplied about 150 Ugandan mathematics papers and scoring guides and 25 English papers and notes, including the real UNEB 2024 and 2025 Uganda Certificate of Education papers. We studied them for style only (`docs/curriculum/UGANDA-PAPER-STYLE.md`, `ENGLISH-PAPER-STYLE.md`) and changed SomaPath to match: assessed units are "Item n" with a "Task" line; every extended maths item ends with an "Advise …" decision based on calculation; "scores", not "marks"; money as "Shs 12,000"; tax bands and frequency data as tables; the English writing rubric uses the UNEB 2024 sample's categories. No item from any paper is copied.
 
 ## How SomaPath uses Muse (the Meta Model API)
 
@@ -41,6 +46,8 @@ The core design choice: **Muse writes, code checks.** Muse writes the assessment
    - SomaPath calculates every answer and worked solution, checks that every number the answer uses is in the story, works out the right decision from the threshold Muse chose (refusing anything within 10% of it), and writes the assessment guide. It refuses method hints, gendered job titles and directions between real towns.
    - A refused item keeps the prepared, checked item and is labelled; accepted items carry a "Written by Muse" badge.
    - Live tests: a solar-fridge hire-purchase item in Kitgum (8.6 s), and two grouped-data items (maize harvests in Mubende, journey times in Arua; 12 s). All answers recalculated by hand were correct.
+
+0b. **Muse writes English items too.** For English, Muse writes punctuation and sentence-transformation items, reading passages with questions, UNEB-style situational summaries and writing tasks. English answers cannot be calculated, so code checks what can be checked: a punctuation answer must keep every word in order and change only punctuation; a rewrite must use the required structure and keep the ideas; every reading answer and every summary point must be supported by words quoted exactly from its passage; passages and word targets must suit the class. Keys are labelled proposals for the teacher, and writing is marked with a fixed rubric, never a model-written one. Live test: four reported-speech items and a writing task in 7.4 s, all accepted.
 
 1. **Start from a past paper (Muse Spark, vision and structured output).**
    - The teacher photographs or uploads an exam page they are allowed to use.
@@ -83,8 +90,9 @@ The core design choice: **Muse writes, code checks.** Muse writes the assessment
 
 ## Demo script (3 minutes)
 
-1. Open SomaPath and choose Senior 2.
+1. Open SomaPath and choose Mathematics, Senior 2.
 2. In "Start from a past paper", upload the NCDC sample page. Muse lists the questions and their outcomes. Click "Practise this outcome" on the domain-and-range question.
 3. Type the local context ("near Lake Bunyonyi …") and generate. Show the extended items marked "Written by Muse": a new story, linked parts and an "Advise …" decision, with answers calculated by SomaPath (switch on "Show answers and scoring"). Show the guided stories set by Lake Bunyonyi and the diagrams.
 4. Click "Check wording with Muse". Apply one suggestion.
-5. Export the student workbook and the answer key, and show the worked solutions and proposed marks.
+5. Switch to English, Senior 2, "Report what people said". Generate: Muse writes new items; show the accepted answers and the note that SomaPath checked their structure.
+6. Export the student workbook and the answer key, and show the worked solutions, the scoring tables and the writing rubric.
