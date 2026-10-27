@@ -3,6 +3,7 @@ import { z } from 'zod';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
 import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
+import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
@@ -121,12 +122,30 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
   return {
     provider: 'meta',
     async generateWorkbookDraft(input, options) {
-      // Short-response items are fixed exam wording; with no passages there is nothing to reword.
-      if (!passagesFor(input.preparedDraft).length) return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: 0 } };
-      const { raw, durationMs } = await completeJson({ messages: buildWorkbookMessages(input), schemaName: 'workbook_practice', schema: buildPracticeSchema(input),
-        maxTokens: 400 + passagesFor(input.preparedDraft).length * 450, signal: options?.signal });
-      const { draft, kept } = applyPracticeWording(input, raw);
-      return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs, kept } };
+      // Muse writes the extended items (checked here) and rewords the other teaching passages, in parallel.
+      const targets = authoredActivities(input);
+      const authoredIds = new Set(targets.map((activity) => activity.id));
+      const rewordInput = { ...input, preparedDraft: withoutAuthored(input.preparedDraft, authoredIds) };
+      const started = Date.now();
+      const [wording, authoring] = await Promise.all([
+        // Short-response items are fixed exam wording; with no passages there is nothing to reword.
+        passagesFor(rewordInput.preparedDraft).length
+          ? completeJson({ messages: buildWorkbookMessages(rewordInput), schemaName: 'workbook_practice', schema: buildPracticeSchema(rewordInput),
+            maxTokens: 400 + passagesFor(rewordInput.preparedDraft).length * 450, signal: options?.signal })
+            .then(({ raw }) => applyPracticeWording(rewordInput, raw))
+          : Promise.resolve({ draft: rewordInput.preparedDraft, kept: [] }),
+        targets.length
+          ? completeJson({ messages: buildAuthoringMessages(input), schemaName: 'extended_items', schema: buildAuthoringSchema(input),
+            maxTokens: 1500 + targets.length * 2500, reasoning: 'low', signal: options?.signal })
+            .then(({ raw }) => contract(() => acceptAuthoredItems(input, raw)))
+          : Promise.resolve(null),
+      ]);
+      const reworded = new Map(wording.draft.activities.map((activity) => [activity.id, activity]));
+      const activities = input.preparedDraft.activities.map((activity) => authoring?.activities.get(activity.id) ?? reworded.get(activity.id) ?? activity);
+      // An item that failed its checks keeps the prepared item, which is reported like a kept passage.
+      const kept = [...wording.kept, ...(authoring?.rejected ?? []).map((item) => ({ id: item.id, kind: 'extended-item', rule: item.rule }))];
+      return { provider: 'meta', raw: { ...input.preparedDraft, activities },
+        meta: { model: config.modelId, durationMs: Date.now() - started, kept, authored: [...(authoring?.activities.keys() ?? [])] } };
     },
     async analysePaper(input, options) {
       const { raw, durationMs } = await completeJson({ messages: paperMessages(input), schemaName: 'paper_outcomes', schema: paperSchema(input.candidates),

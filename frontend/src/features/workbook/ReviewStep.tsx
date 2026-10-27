@@ -43,7 +43,8 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
 
       <div className="sheet" aria-busy={busy}>
         {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
-        {workbook.provider === 'meta' && (workbook.preparedPassages?.length ?? 0) > 0 && <p className="message message-info">The AI reworded most passages. {workbook.preparedPassages?.length} {workbook.preparedPassages?.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version changed a number, unit or name. These are labelled “Prepared wording”.</p>}
+        {workbook.provider === 'meta' && (workbook.preparedPassages?.length ?? 0) > 0 && <p className="message message-info">The AI reworded most passages. {workbook.preparedPassages?.length} {workbook.preparedPassages?.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version failed a studio check (for example, it changed a number or its answer could not be verified). These are labelled “Prepared wording”.</p>}
+        {(workbook.museItems?.length ?? 0) > 0 && <p className="message message-info">Muse wrote {workbook.museItems?.length} extended {workbook.museItems?.length === 1 ? 'item' : 'items'} for this draft. SomaPath calculated every answer from the item's data and checked it before showing it here.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
         <TeachingNotes workbook={workbook} />
         {workbook.activities.map((activity) => <ActivityCard key={activity.id} workbook={workbook} activity={activity}

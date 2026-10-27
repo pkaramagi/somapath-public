@@ -137,6 +137,8 @@ export const WorkbookSchema = z.strictObject({
   generatedAt: z.iso.datetime(),
   /** Server-set: passages that kept the prepared wording because the AI rewording broke a rule. */
   preparedPassages: z.array(IdSchema).max(40).optional(),
+  /** Server-set: extended items Muse wrote, whose answers the studio calculated and checked. */
+  museItems: z.array(IdSchema).max(10).optional(),
   guide: z.strictObject({
     title: z.string().trim().min(1).max(120),
     explanation: z.string().trim().min(1).max(700),

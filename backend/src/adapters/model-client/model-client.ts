@@ -10,6 +10,8 @@ import type { PracticeContext } from '../../content/types.ts';
 export interface WorkbookGenerationInput extends PracticeContext {
   preparedDraft: WorkbookDraft;
   requiredPhrases?: Readonly<Record<string, readonly string[]>>;
+  /** Real Ugandan place names: Muse-written items may use them as settings but never give directions between them. */
+  placeNames?: readonly string[];
 }
 
 /** A passage that kept its prepared wording, and the rule its rewording broke. Never the text itself. */
@@ -20,7 +22,7 @@ export interface ModelDraft {
   /** Untrusted until the domain schema accepts it. */
   raw: unknown;
   /** `kept`: passages that kept their prepared wording because the reworded text broke a rule. */
-  meta: { model: string; durationMs: number; kept?: KeptPassage[] };
+  meta: { model: string; durationMs: number; kept?: KeptPassage[]; authored?: string[] };
 }
 
 export interface ModelClient {

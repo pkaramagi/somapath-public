@@ -29,7 +29,7 @@ const EnvSchema = z
     ALLOW_CONTRIBUTOR_MODE: withDefault(z.stringbool(), 'false'),
     MODEL_TIMEOUT_MS: withDefault(z.coerce.number().int().min(1000).max(180_000), 60_000),
     MODEL_MAX_RETRIES: withDefault(z.coerce.number().int().min(0).max(2), 0),
-    MODEL_MAX_OUTPUT_TOKENS: withDefault(z.coerce.number().int().min(256).max(32_000), 4000),
+    MODEL_MAX_OUTPUT_TOKENS: withDefault(z.coerce.number().int().min(256).max(32_000), 8000),
     MODEL_REASONING_EFFORT: withDefault(z.enum(['minimal', 'low']), 'minimal'),
 
     GENERATE_RATE_LIMIT_PER_MINUTE: withDefault(z.coerce.number().int().min(1).max(600), 5),
@@ -58,7 +58,7 @@ const EnvSchema = z
   });
 
 /** Bumped whenever prompt templates change, so outputs can be compared and caches keyed. */
-export const PROMPT_VERSION = 'workbook_sections_v11';
+export const PROMPT_VERSION = 'workbook_sections_v12';
 
 export function loadConfig(env: NodeJS.ProcessEnv) {
   const parsed = EnvSchema.safeParse(env);

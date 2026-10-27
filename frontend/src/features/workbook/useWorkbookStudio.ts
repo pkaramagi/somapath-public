@@ -102,7 +102,8 @@ export function useWorkbookStudio(confirm: Confirm) {
       const replacement = result.workbook.activities[0];
       if (controller.signal.aborted) return;
       if (result.workbook.provider !== workbook.provider || replacement?.id !== activity.id) throw new RequestError('The new version did not match this draft.', 'MODEL_OUTPUT_INVALID');
-      dispatch({ type: 'replace', activity: replacement, ...(result.workbook.preparedPassages ? { preparedPassages: result.workbook.preparedPassages } : {}) });
+      dispatch({ type: 'replace', activity: replacement, ...(result.workbook.preparedPassages ? { preparedPassages: result.workbook.preparedPassages } : {}),
+        ...(result.workbook.museItems ? { museItems: result.workbook.museItems } : {}) });
       setRegenerating(null);
     } catch (error) {
       noteRetry(error);

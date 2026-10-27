@@ -26,7 +26,7 @@ export type SessionAction =
   | { type: 'clear' }
   | { type: 'edit'; activity: Activity }
   | { type: 'revert'; activityId: string }
-  | { type: 'replace'; activity: Activity; preparedPassages?: string[] }
+  | { type: 'replace'; activity: Activity; preparedPassages?: string[]; museItems?: string[] }
   | { type: 'undo' }
   | { type: 'review'; reviewed: boolean };
 
@@ -63,8 +63,9 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       // The replaced section's passages take the new section's labels; other sections keep theirs.
       const ids = new Set([previous.id, ...previous.questions.map((question) => question.id)]);
       const prepared = [...(kept.workbook.preparedPassages ?? []).filter((id) => !ids.has(id)), ...(action.preparedPassages ?? [])];
-      const { preparedPassages: _old, ...base } = withActivity(kept.workbook, action.activity);
-      return changed(kept, prepared.length ? { ...base, preparedPassages: prepared } : base, kept.editedIds.filter((id) => id !== previous.id), {
+      const muse = [...(kept.workbook.museItems ?? []).filter((id) => id !== previous.id), ...(action.museItems ?? [])];
+      const { preparedPassages: _old, museItems: _oldMuse, ...base } = withActivity(kept.workbook, action.activity);
+      return changed(kept, { ...base, ...(prepared.length ? { preparedPassages: prepared } : {}), ...(muse.length ? { museItems: muse } : {}) }, kept.editedIds.filter((id) => id !== previous.id), {
         original: withActivity(kept.original, action.activity),
         undo: { activity: previous, wasEdited: kept.editedIds.includes(previous.id) },
       });

@@ -7,6 +7,7 @@ import type { CurriculumRepository } from '../adapters/curriculum/curriculum-rep
 import { ModelClientError, type ModelClient, type WorkbookGenerationInput } from '../adapters/model-client/model-client.ts';
 import { AppError } from '../errors.ts';
 import { buildPreparedDraft, wordingPhrases } from '../content/registry.ts';
+import { UGANDA_PLACES } from '../content/characters.ts';
 import type { PracticeContext } from '../content/types.ts';
 import { curriculumContextFor } from './curriculum-context.ts';
 
@@ -58,13 +59,15 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   const prepared = WorkbookSchema.parse({ ...preparedDraft, ...metadata });
   const preparedErrors = checkWorkbook(prepared, objective.id).filter((issue) => issue.severity === 'error');
   if (preparedErrors.length) throw new AppError('MODEL_OUTPUT_INVALID', 'This practice could not be prepared. Your edits are safe; choose another outcome.', undefined, `Prepared plan failed: ${preparedErrors.slice(0, 5).map((issue) => `${issue.code} ${issue.questionId ?? issue.activityId ?? ''}`).join(', ')}.`);
-  const draft = await requestDraft(deps.modelClient, { ...context, preparedDraft, requiredPhrases: wordingPhrases(preparedDraft, { keepPlaces: !context.localContext }) });
+  const draft = await requestDraft(deps.modelClient, { ...context, preparedDraft, requiredPhrases: wordingPhrases(preparedDraft, { keepPlaces: !context.localContext }), placeNames: UGANDA_PLACES });
   const parsed = WorkbookDraftSchema.safeParse(draft.raw);
   if (!parsed.success || draft.provider !== deps.modelClient.provider) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft was incomplete. Your previous work is safe; try again.');
   const kept = draft.meta.kept ?? [];
+  const authored = draft.meta.authored ?? [];
   if (kept.length) deps.logger?.warn({ kept }, 'Some passages kept their prepared wording');
   const workbook = WorkbookSchema.parse({
     ...parsed.data, ...metadata, ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
+    ...(authored.length ? { museItems: authored } : {}),
   });
   const issues = checkWorkbook(workbook, objective.id);
   if (workbook.activities.length !== (request.focus ? 1 : plannedActivityCount(request.sections))) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft did not contain the requested sections.');

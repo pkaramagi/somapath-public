@@ -33,7 +33,14 @@ Every outcome is copied word for word from the NCDC syllabus and checked against
 
 ## How SomaPath uses Muse (the Meta Model API)
 
-The core design choice is that Muse does the work of language and vision, while code guarantees the mathematics. Every number, answer and outcome is prepared or checked by code, so a model mistake can never put a wrong answer in front of a class.
+The core design choice: **Muse writes, code checks.** Muse writes the assessment items, reads past papers and reviews wording; code calculates every answer and checks every item, so a model mistake can never put a wrong answer in front of a class.
+
+0. **Muse writes the extended items (Muse Spark, structured output).**
+   - For each extended item, Muse invents a new Ugandan situation in UNEB style: named people, realistic numbers, one to three linked calculation parts and a closing "Advise …" decision.
+   - Each calculation part must be data in the outcome's own skill schema (for example hire purchase: cash price, deposit %, instalments), sent as the JSON schema of the response. Muse never writes an answer.
+   - SomaPath calculates every answer and worked solution, checks that every number the answer uses is in the story, works out the right decision from the threshold Muse chose (refusing anything within 10% of it), and writes the assessment guide. It refuses method hints, gendered job titles and directions between real towns.
+   - A refused item keeps the prepared, checked item and is labelled; accepted items carry a "Written by Muse" badge.
+   - Live tests: a solar-fridge hire-purchase item in Kitgum (8.6 s), and two grouped-data items (maize harvests in Mubende, journey times in Arua; 12 s). All answers recalculated by hand were correct.
 
 1. **Start from a past paper (Muse Spark, vision and structured output).**
    - The teacher photographs or uploads an exam page they are allowed to use.
@@ -78,6 +85,6 @@ The core design choice is that Muse does the work of language and vision, while 
 
 1. Open SomaPath and choose Senior 2.
 2. In "Start from a past paper", upload the NCDC sample page. Muse lists the questions and their outcomes. Click "Practise this outcome" on the domain-and-range question.
-3. Type the local context ("near Lake Bunyonyi …") and generate. Show the stories set by Lake Bunyonyi, the checked answers, the Venn and number-line diagrams, and the "Prepared wording" labels if any.
+3. Type the local context ("near Lake Bunyonyi …") and generate. Show the extended items marked "Written by Muse": a new story, linked parts and an "Advise …" decision, with answers calculated by SomaPath (switch on "Show answers and scoring"). Show the guided stories set by Lake Bunyonyi and the diagrams.
 4. Click "Check wording with Muse". Apply one suggestion.
 5. Export the student workbook and the answer key, and show the worked solutions and proposed marks.

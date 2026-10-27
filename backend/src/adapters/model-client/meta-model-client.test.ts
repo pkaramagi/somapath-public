@@ -11,7 +11,7 @@ const config = loadConfig({ MODEL_PROVIDER: 'meta', MODEL_API_KEY: 'test-key-nev
 const context: PracticeContext = {
   objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-E', objectiveText: 'exact verified outcome', countryCode: 'UG',
   curriculumId: 'ug-lower-secondary-mathematics-2019', gradeOrAgeBand: 'Senior 1', subject: 'Mathematics',
-  topic: 'Working with Integers', audience: 'teacher', sections: { guided: 1, short: 1, extended: 1, integration: false },
+  topic: 'Working with Integers', audience: 'teacher', sections: { guided: 1, short: 1, extended: 0, integration: true },
   difficulty: 'easy', language: 'en', promptVersion: 'test',
 };
 const input: WorkbookGenerationInput = { ...context, preparedDraft: buildPreparedDraft(context) };
@@ -47,9 +47,9 @@ describe('Meta workbook adapter', () => {
     for (const rule of ['simple English', 'limited English', 'keep the setting, events, reason', 'Keep the question', 'profit or a loss', 'Never invent curriculum', 'Do not tell the learner which method']) expect(prompt).toContain(rule);
     const guided = input.preparedDraft.activities.find((activity) => activity.section === 'guided');
     const short = input.preparedDraft.activities.find((activity) => activity.section === 'short');
-    const extended = input.preparedDraft.activities.find((activity) => activity.section === 'extended');
+    const integration = input.preparedDraft.activities.find((activity) => activity.section === 'integration');
     expect(prompt).toContain(JSON.stringify(guided?.questions[0]?.prompt).slice(1, -1));
-    expect(prompt).toContain(JSON.stringify(extended?.situation).slice(1, -1));
+    expect(prompt).toContain(JSON.stringify(integration?.situation).slice(1, -1));
     expect(prompt).not.toContain(JSON.stringify(short?.questions[0]?.prompt).slice(1, -1));
     expect(buildPracticeSchema(input).safeParse({ passages: [] }).success).toBe(false);
   });

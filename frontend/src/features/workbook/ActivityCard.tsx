@@ -44,7 +44,7 @@ function Answer({ question, activity }: { question: Question; activity: Activity
 
 /** Shown on a passage the AI did not reword because its version broke a rule. */
 function PreparedLabel() {
-  return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version changed a fact, so the checked wording was kept.</small></span>;
+  return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
 function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean }) {
@@ -109,7 +109,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
         {titled && <p className="activity-title">{activity.title}</p>}
       </div>
       <div className="activity-status">
-        {edited ? <Badge kind="edited">Edited</Badge> : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
+        {edited ? <Badge kind="edited">Edited</Badge> : workbook.museItems?.includes(activity.id) ? <Badge kind="draft">Written by Muse</Badge> : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
         {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
@@ -128,6 +128,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
           </div> : activity.situation && <div className="situation"><MathText text={activity.situation} /></div>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
+          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.</p>}
           {activity.section === 'extended' && <p className="task-label"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
             {showAnswers && activity.questions[0] && <div className="answer-block"><p className="answer-line"><strong>Expected solution outline</strong></p><div className="working"><MathText text={explainAnswer(activity.questions[0])} /></div></div>}
