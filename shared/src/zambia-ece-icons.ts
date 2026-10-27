@@ -16,7 +16,7 @@ interface ZambiaEceIcon {
   article: 'a' | 'an';
   plural: string;
   category: ZambiaEceIconCategory;
-  /** Whether Muse may choose it as the thing children count. Off for drawings still awaiting a better version. */
+  /** Whether Muse may choose it as the thing children count. */
   countable: boolean;
   shapes: readonly ZambiaEceIconShape[];
 }
@@ -86,38 +86,37 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 27 54 L 27 60 M 35 54 L 35 60'),
     dot(44, 21, 1.8),
   ] },
-  'goat-outline': { label: 'goat', article: 'a', plural: 'goats', category: 'animal', countable: false, shapes: [
-    path('M 8 30 C 8 25 12 23 16 23 L 36 23 C 40 23 42 25 42 30 L 42 39 C 42 43 40 45 36 45 L 16 45 C 12 45 8 43 8 39 Z'),
-    path('M 14 45 L 14 58 M 20 45 L 20 58 M 31 45 L 31 58 M 37 45 L 37 58'),
-    path('M 40 24 L 46 15 C 48 12 53 12 55 15 L 61 27 C 62 30 59 32 56 30 L 50 22'),
-    path('M 48 13 C 45 6 40 4 36 7'),
-    path('M 46 18 L 39 18'),
-    path('M 59 30 L 60 37 L 56 32'),
-    path('M 8 27 L 4 21'),
-    dot(53, 18, 1.8),
+  'goat-outline': { label: 'goat', article: 'a', plural: 'goats', category: 'animal', countable: true, shapes: [
+    path('M 10 32 C 10 25 15 23 22 23 L 38 23 C 43 23 45 27 44 32 C 43 39 39 42 33 42 L 19 42 C 13 42 10 38 10 32 Z'),
+    path('M 16 41 L 15 58 M 21 42 L 21 58 M 32 42 L 32 58 M 38 40 L 39 58'),
+    path('M 41 25 C 43 19 46 15 50 14 C 54 13 56 16 57 19 L 61 28 C 62 31 59 33 56 31 L 51 27 C 48 27 45 28 43 30'),
+    path('M 49 14 C 47 8 43 5 38 6 C 42 7 45 10 46 15'),
+    path('M 51 18 L 44 20 L 50 21'),
+    path('M 58 31 L 58 38 L 55 32'),
+    path('M 11 28 L 8 21 L 12 23'),
+    dot(53, 19, 1.8),
   ] },
-  'cow-outline': { label: 'cow', article: 'a', plural: 'cows', category: 'animal', countable: false, shapes: [
-    path('M 6 27 C 6 21 10 19 16 19 L 38 19 C 43 19 45 22 45 27 L 45 40 C 45 44 42 46 38 46 L 13 46 C 8 46 6 43 6 39 Z'),
-    path('M 12 46 L 12 59 M 19 46 L 19 59 M 33 46 L 33 59 M 40 46 L 40 59'),
-    path('M 46 15 C 46 11 49 9 53 9 C 57 9 60 11 60 15 L 59 29 C 59 33 56 35 53 35 C 50 35 47 33 47 29 Z'),
-    { kind: 'ellipse', cx: 53, cy: 30, rx: 6, ry: 4 },
-    path('M 48 11 C 45 6 42 6 41 8 M 58 11 C 61 6 63 6 63 8'),
-    { kind: 'ellipse', cx: 20, cy: 29, rx: 6, ry: 4 },
-    { kind: 'ellipse', cx: 33, cy: 37, rx: 5, ry: 4 },
-    path('M 6 25 L 2 35'),
-    dot(50, 18, 1.8),
-    dot(56, 18, 1.8),
+  'cow-outline': { label: 'cow', article: 'a', plural: 'cows', category: 'animal', countable: true, shapes: [
+    path('M 6 28 C 6 21 11 18 18 18 L 40 18 C 46 18 48 22 47 29 C 46 38 43 44 36 44 L 15 44 C 9 44 6 38 6 28 Z'),
+    path('M 12 43 L 12 59 M 18 44 L 18 59 M 35 44 L 35 59 M 41 42 L 41 59'),
+    path('M 26 44 C 26 49 32 49 32 44'),
+    path('M 45 22 C 47 16 51 14 55 15 C 59 16 60 19 60 22 L 61 30 C 61 34 58 36 54 35 L 50 33 C 48 31 47 28 46 26'),
+    { kind: 'ellipse', cx: 57, cy: 31, rx: 4.5, ry: 3.5 },
+    path('M 50 16 C 48 10 44 8 41 9 M 56 15 C 57 9 61 8 63 10'),
+    path('M 48 19 L 42 17 L 47 22'),
+    { kind: 'ellipse', cx: 20, cy: 28, rx: 6, ry: 4.5 },
+    { kind: 'ellipse', cx: 34, cy: 35, rx: 5, ry: 4 },
+    path('M 6 26 C 2 31 2 38 4 42 M 2 42 L 6 42'),
+    dot(53, 21, 1.8),
   ] },
-  'dog-outline': { label: 'dog', article: 'a', plural: 'dogs', category: 'animal', countable: false, shapes: [
-    path('M 8 31 C 8 26 12 24 16 24 L 36 24 C 40 24 42 27 42 31 L 42 39 C 42 43 39 45 35 45 L 15 45 C 11 45 8 42 8 38 Z'),
-    path('M 13 45 L 13 58 M 20 45 L 20 58 M 31 45 L 31 58 M 38 45 L 38 58'),
-    { kind: 'circle', cx: 48, cy: 20, r: 9 },
-    path('M 55 15 L 61 17 C 62 21 60 24 55 24'),
-    path('M 42 13 C 37 17 38 26 43 28 C 45 23 45 17 42 13 Z'),
-    path('M 39 24 L 43 28'),
-    path('M 8 29 C 3 25 3 18 6 14'),
-    dot(50, 18, 1.8),
-    dot(61, 18, 1.6),
+  'dog-outline': { label: 'dog', article: 'a', plural: 'dogs', category: 'animal', countable: true, shapes: [
+    path('M 9 33 C 9 27 14 25 20 25 L 36 25 C 41 25 43 28 42 33 C 41 39 38 42 33 42 L 17 42 C 12 42 9 38 9 33 Z'),
+    path('M 15 42 L 14 57 M 20 42 L 20 57 M 31 42 L 31 57 M 37 41 L 38 57'),
+    path('M 39 27 C 40 19 45 14 51 14 C 55 14 57 17 57 20 L 62 23 C 63 26 61 28 58 28 L 52 29 C 48 30 45 31 42 32'),
+    path('M 47 15 C 42 17 41 25 44 28 C 47 25 49 19 47 15 Z'),
+    path('M 9 30 C 4 27 3 20 6 15'),
+    dot(53, 19, 1.8),
+    dot(61, 23, 1.7),
   ] },
   'cat-outline': { label: 'cat', article: 'a', plural: 'cats', category: 'animal', countable: true, shapes: [
     { kind: 'ellipse', cx: 30, cy: 44, rx: 15, ry: 14 },
@@ -242,6 +241,11 @@ export const ZAMBIA_ECE_NUMERAL_TRACES = {
   3: { path: 'M 15 16 C 26 7 44 10 47 22 C 49 30 41 35 31 36 C 41 36 49 42 48 51 C 46 64 28 68 15 58', start: { x: 15, y: 16 } },
   4: { path: 'M 43 9 L 13 45 L 52 45 L 43 45 L 43 64', start: { x: 43, y: 9 } },
   5: { path: 'M 49 11 L 20 11 L 17 34 C 29 28 47 31 49 46 C 51 62 30 69 14 58', start: { x: 49, y: 11 } },
+  6: { path: 'M 44 12 C 30 8 16 20 16 40 C 16 56 24 63 33 63 C 43 63 48 56 48 48 C 48 39 41 34 33 34 C 25 34 18 39 16 46', start: { x: 44, y: 12 } },
+  7: { path: 'M 14 11 L 50 11 L 26 63', start: { x: 14, y: 11 } },
+  8: { path: 'M 32 9 C 24 9 17 14 17 21 C 17 28 24 32 32 36 C 41 40 49 45 49 52 C 49 59 42 64 32 64 C 22 64 15 59 15 52 C 15 45 23 40 32 36 C 40 32 47 28 47 21 C 47 14 40 9 32 9', start: { x: 32, y: 9 } },
+  9: { path: 'M 47 24 C 47 15 41 10 33 10 C 24 10 17 16 17 24 C 17 32 24 37 32 37 C 40 37 47 32 47 24 L 47 40 C 47 54 40 63 22 63', start: { x: 47, y: 24 } },
+  10: { path: 'M 6 22 L 15 12 L 15 63 M 40 11 C 30 11 25 22 25 37 C 25 52 30 63 40 63 C 50 63 55 52 55 37 C 55 22 50 11 40 11 Z', start: { x: 6, y: 22 } },
 } as const;
 
 export type ZambiaEceTraceNumeral = keyof typeof ZAMBIA_ECE_NUMERAL_TRACES;

@@ -77,6 +77,8 @@ const styles = StyleSheet.create({
   plainChoice: { width: 58, height: 36, alignItems: 'center', justifyContent: 'center' },
   choiceText: { fontSize: 30, fontFamily: 'Helvetica-Bold' },
   tokenText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
+  smallChoice: { width: 40, height: 40, borderWidth: 1.5, borderColor: INK, borderRadius: 20, alignItems: 'center', justifyContent: 'center' },
+  smallTokenText: { fontSize: 18, fontFamily: 'Helvetica-Bold' },
   traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', minHeight: 155, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 8 },
   numeralModel: { fontSize: 54, fontFamily: 'Helvetica-Bold', width: 48, textAlign: 'center' },
   table: { borderWidth: 0.7, borderColor: INK, marginTop: 7 },
@@ -123,8 +125,8 @@ const SCENE_ROOF_SCALLOPS = Array.from({ length: 10 }, (_, index) => `Q ${131 + 
 export function MarketScene({ iconKey, count, width }: { iconKey: ZambiaEceObjectIconKey; count: number; width: number }) {
   const ink = { fill: 'none', stroke: INK, strokeWidth: 2.4, strokeLinecap: 'round', strokeLinejoin: 'round' } as const;
   const placed = (x: number, y: number, size: number) => `translate(${x} ${y}) scale(${size / 64})`;
-  const objectSize = 36;
-  const spacing = 33;
+  const objectSize = 34;
+  const spacing = 32;
   return <Svg width={width} height={width * 0.65} viewBox="0 0 400 260" aria-label={`market stall with ${count} ${ZAMBIA_ECE_OBJECT_ICONS[iconKey].plural}`}>
     <Path d="M 6 236 L 394 236" {...ink} />
     <IconShapes iconKey="sun-outline" transform={placed(322, 6, 64)} strokeWidth={2.4 * 64 / 64} />
@@ -134,9 +136,9 @@ export function MarketScene({ iconKey, count, width }: { iconKey: ZambiaEceObjec
     <Path d="M 145 100 L 145 236 M 365 100 L 365 236" {...ink} />
     <Path d="M 134 176 L 376 176 L 376 188 L 134 188 Z" {...ink} />
     <Path d="M 152 188 L 152 236 M 358 188 L 358 236" {...ink} />
-    <IconShapes iconKey="basket-outline" transform={placed(150, 122, 54)} strokeWidth={2.4 * 64 / 54} />
+    <IconShapes iconKey="basket-outline" transform={placed(150, 128, 46)} strokeWidth={2.4 * 64 / 46} />
     {Array.from({ length: count }, (_, index) => <IconShapes key={index} iconKey={iconKey}
-      transform={placed(208 + index * spacing, 176 - objectSize, objectSize)} strokeWidth={2.4 * 64 / objectSize} />)}
+      transform={placed(200 + index * spacing, 176 - objectSize, objectSize)} strokeWidth={2.4 * 64 / objectSize} />)}
   </Svg>;
 }
 
@@ -216,11 +218,20 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
   </Page>;
 }
 
+/** Up to five pictures in one row; larger groups in rows of five, like a ten-frame, so each stays countable. */
+function PictureGroup({ iconKey, count }: { iconKey: ZambiaEceObjectIconKey; count: number }) {
+  const rows = Array.from({ length: Math.ceil(count / 5) }, (_, row) => Math.min(5, count - row * 5));
+  const size = rows.length > 1 ? 58 : LEARNER_OBJECT_ICON_SIZE;
+  return <View style={[styles.pictureGroup, { height: rows.length * size + 4, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }]}>
+    {rows.map((length, row) => <View key={row} style={{ flexDirection: 'row' }}>{Array.from({ length }, (_, index) => <ObjectIcon key={index} iconKey={iconKey} size={size} />)}</View>)}
+  </View>;
+}
+
 function CountBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }> }) {
   return <View style={styles.band}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
     {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
-      <View style={styles.pictureGroup}>{Array.from({ length: group.shownCount }, (_, index) => <ObjectIcon key={index} iconKey={group.iconKey} />)}</View>
+      <PictureGroup iconKey={group.iconKey} count={group.shownCount} />
       <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
     </View>)}
   </View>;
@@ -277,6 +288,8 @@ export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInp
 
 export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   const parent = pack.parentTakeHome;
+  const range = pack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle')?.writtenNumeralRange ?? { min: 1, max: 5 };
+  const strip = Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index);
   return <Page size="A4" style={styles.page}>
     <QuietFooter pack={pack} label="Parent take-home activity" />
     <Text style={styles.eyebrow}>A simple activity to do together</Text>
@@ -292,7 +305,7 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     </View>}
     <View style={{ alignItems: 'center', marginVertical: parent.colouring ? 6 : 24 }}>
       <Text style={styles.smallHeading}>Numeral strip</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>{[1, 2, 3, 4, 5].map((numeral) => <View key={numeral} style={styles.choice}><Text style={styles.tokenText}>{numeral}</Text></View>)}</View>
+      <View style={{ flexDirection: 'row', gap: strip.length > 5 ? 5 : 10 }}>{strip.map((numeral) => <View key={numeral} style={strip.length > 5 ? styles.smallChoice : styles.choice}><Text style={strip.length > 5 ? styles.smallTokenText : styles.tokenText}>{numeral}</Text></View>)}</View>
     </View>
     <Text style={styles.heading}>Feedback</Text><Text>{printable(parent.feedbackPrompt)}</Text><View style={styles.feedbackLine} /><View style={styles.feedbackLine} />
     <View style={styles.paperFields}>{parent.paperFields.map((field) => <Text key={field} style={styles.paperField}>{field}: </Text>)}</View>

@@ -6,8 +6,8 @@ import {
 } from '@somapath/shared';
 import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
 import { acceptZambiaEceMuseResponse, keepWholePreparedZambiaEcePack } from '../adapters/model-client/zambia-ece-authoring.ts';
-import { buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
-import { ZAMBIA_ECE_STARTER_RECORD } from '../content/zambia-ece/bank.ts';
+import { ZAMBIA_ECE_IMPLEMENTED_IDS, buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
+import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { AppError } from '../errors.ts';
 
 interface Logger {
@@ -40,9 +40,10 @@ export async function generateZambiaEcePack(
   competenceId: string,
   deps: Dependencies,
 ): Promise<{ pack: ZambiaEcePack; demoLabel?: typeof ZAMBIA_ECE_DEMO_LABEL }> {
-  if (competenceId !== ZAMBIA_ECE_STARTER_RECORD.id) throw new AppError('NOT_FOUND', 'Choose an available Zambia ECE competence.');
-  const preparedPack = buildPreparedZambiaEcePack();
-  const input = { catalogue: ZAMBIA_ECE_STARTER_RECORD, preparedPack };
+  const catalogue = findZambiaEceRecord(competenceId);
+  if (!catalogue || !ZAMBIA_ECE_IMPLEMENTED_IDS.includes(competenceId)) throw new AppError('NOT_FOUND', 'Choose an available Zambia ECE competence.');
+  const preparedPack = buildPreparedZambiaEcePack(competenceId);
+  const input = { catalogue, preparedPack };
   let draft;
   try {
     draft = await deps.modelClient.generateZambiaEcePack(input);

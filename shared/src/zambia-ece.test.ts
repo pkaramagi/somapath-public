@@ -164,7 +164,7 @@ describe('Zambia ECE deterministic checks', () => {
   it.each([
     ['a count above the picture limit', { iconKey: 'orange-outline', count: 6 }, 'RANGE_INVALID'],
     ['an object the pack does not count', { iconKey: 'mango-outline', count: 3 }, 'SCENE_MISMATCH'],
-    ['a picture not approved for counting', { iconKey: 'goat-outline', count: 3 }, 'ICON_UNKNOWN'],
+    ['a picture not approved for counting', { iconKey: 'sun-outline', count: 3 }, 'ICON_UNKNOWN'],
   ] as const)('reports a colouring scene with %s', (_case, colouring, code) => {
     const pack = validPack();
     const raw = { ...pack, parentTakeHome: { ...pack.parentTakeHome, colouring } } as unknown as ZambiaEcePack;
@@ -203,9 +203,8 @@ describe('Zambia ECE picture library', () => {
     }
   });
 
-  it('offers at least twenty countable pictures and holds back drawings awaiting review', () => {
+  it('offers at least twenty countable pictures and never the sun', () => {
     expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS.length).toBeGreaterThanOrEqual(20);
-    expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS).not.toContain('goat-outline');
     expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS).not.toContain('sun-outline');
   });
 });

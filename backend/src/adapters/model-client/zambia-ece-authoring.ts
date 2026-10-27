@@ -12,7 +12,7 @@ import type { ZambiaEceGenerationInput } from './model-client.ts';
 
 export const ZAMBIA_ECE_APPROVED_PLACES = ['Chipata', 'Mongu', 'Kasama', 'Livingstone', 'Solwezi'] as const;
 
-/** Draft only: the owner will review this mixed-region fictional-name allow-list before broader use. */
+/** Fictional names approved by the user on 2026-10-27. */
 export const ZAMBIA_ECE_FICTIONAL_NAMES = [
   'Bwalya', 'Bupe', 'Chanda', 'Chileshe', 'Chipo', 'Chisomo', 'Kondwani', 'Likando', 'Luyando', 'Mapalo',
   'Misozi', 'Monde', 'Mulenga', 'Musonda', 'Mutinta', 'Mwansa', 'Mweemba', 'Namukolo', 'Tandi', 'Thandiwe',
@@ -128,7 +128,16 @@ const AMERICAN_SPELLING = /\b(color|favorite|center|organize|organized|recognize
 const URL_OR_HTML = /https?:\/\/|www\.|<\/?[a-z][^>]*>/i;
 const PERSONAL_DATA = /\b(?:tell|give|write|share|say)\b[^.!?]{0,45}\b(?:your|child(?:'s)?)\s+(?:name|(?:home )?address|phone|telephone|birthday|date of birth|school|family detail)/i;
 const UNSAFE = /\b(?:swallow|put .{0,20}in (?:your|the) mouth|sharp (?:knife|blade|object)|cross the road|play (?:in|near) (?:the )?(?:road|river|pond|water)|light (?:a )?fire|touch (?:the )?(?:fire|flame|hot stove))\b/i;
-const METHOD_HINT = /\b(?:the (?:right|correct) answer is|the answer is|circle (?:number|numeral)?\s*(?:[0-9]|one|two|three|four|five)|choose (?:[0-9]|one|two|three|four|five)|there are (?:[0-9]|one|two|three|four|five))\b/i;
+const COUNT_WORD = String.raw`(?:\d+|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty)`;
+const METHOD_HINT = new RegExp(String.raw`\b(?:the (?:right|correct) answer is|the answer is|circle (?:number|numeral)?\s*${COUNT_WORD}|choose ${COUNT_WORD}|there are ${COUNT_WORD})\b`, 'i');
+
+function numberWord(value: number): string {
+  return [...NUMBER_WORDS].find(([, number]) => number === value)?.[0] ?? String(value);
+}
+
+function capitalise(text: string): string {
+  return text.charAt(0).toLocaleUpperCase('en') + text.slice(1);
+}
 
 function containsTerm(text: string, term: string): boolean {
   return text.toLocaleLowerCase('en').includes(term.toLocaleLowerCase('en'));
@@ -195,12 +204,12 @@ function teacherPreparation(iconKey: ZambiaEceObjectIconKey): string[] {
   ];
 }
 
-function teacherSteps(iconKey: ZambiaEceObjectIconKey): string[] {
+function teacherSteps(iconKey: ZambiaEceObjectIconKey, maxPicture: number): string[] {
   const { article, label } = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
   return [
     `I do: remind learners that each counter stands in for ${article} ${label}. Show one group, touch each counter once while counting, and place the matching numeral card beside it.`,
     'We do: count a new group together and invite learners to choose its card.',
-    'You do with objects: give a learner a group of up to five safe objects and ask for the matching card.',
+    `You do with objects: give a learner a group of up to ${numberWord(maxPicture)} safe objects and ask for the matching card.`,
     'You do on paper: read each picture-sheet action aloud. Do not point to the correct choice.',
     "Observe the learner's counting and tracing. Record one level per indicator on the separate checklist.",
   ];
@@ -345,11 +354,11 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
     ...(acceptedScene ? {
       title: `Counting ${objects} in ${response.scene.place}`,
       materials: [
-        { text: `Five clean, large counters to stand in for ${objects}`, quantity: 5 },
+        { text: `${capitalise(numberWord(input.catalogue.limits.picture.max))} clean, large counters to stand in for ${objects}`, quantity: input.catalogue.limits.picture.max },
         ...input.preparedPack.teacherCard.materials.slice(1),
       ],
       preparation: teacherPreparation(response.scene.objectIconKey),
-      steps: teacherSteps(response.scene.objectIconKey),
+      steps: teacherSteps(response.scene.objectIconKey, input.catalogue.limits.picture.max),
       safetyNotes: ['Use counters too large to swallow. Keep all loose counters under adult supervision.'],
     } : {}),
     readAloud,

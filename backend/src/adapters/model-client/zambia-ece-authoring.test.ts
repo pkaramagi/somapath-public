@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { checkZambiaEcePack } from '@somapath/shared';
 import { loadConfig } from '../../config.ts';
 import { buildPreparedZambiaEcePack } from '../../content/zambia-ece/builder.ts';
-import { ZAMBIA_ECE_STARTER_RECORD } from '../../content/zambia-ece/bank.ts';
+import { ZAMBIA_ECE_STARTER_RECORD, findZambiaEceRecord } from '../../content/zambia-ece/bank.ts';
 import { generateZambiaEcePack } from '../../services/generate-zambia-ece-pack.ts';
 import { createMetaModelClient } from './meta-model-client.ts';
 import { createMockModelClient } from './mock-model-client.ts';
@@ -64,13 +64,30 @@ describe('Zambia ECE Muse response contract and checks', () => {
     expect(checkZambiaEcePack(result.pack, ZAMBIA_ECE_STARTER_RECORD)).toEqual([]);
   });
 
+  it('checks a Reception scene against the Reception limits', () => {
+    const reception: ZambiaEceGenerationInput = { catalogue: findZambiaEceRecord('zm-ece-2024-pms-b-0.2.1.2.1')!, preparedPack: buildPreparedZambiaEcePack('zm-ece-2024-pms-b-0.2.1.2.1') };
+    const groups = (first: number) => [{ shownCount: first, choices: [first, 3, 4] }, { shownCount: 9, choices: [9, 7, 10] }, { shownCount: 7, choices: [6, 10, 7] }];
+    const raw = (first: number) => ({ ...response(), scene: { ...(response().scene as object), countGroups: groups(first) },
+      prompts: [
+        { slotId: 'prompt-count-aloud', text: 'Let us count aloud with Mwansa from one to twenty.' },
+        { slotId: 'prompt-touch', text: 'Touch each mango once. How many mangoes can you see?' },
+        { slotId: 'prompt-circle', text: 'Circle the numeral that matches the group.' },
+        { slotId: 'prompt-trace', text: 'Trace each numeral slowly from the start dot.' },
+      ] });
+    const accepted = acceptZambiaEceMuseResponse(reception, raw(10));
+    expect(accepted.rejectedScene).toBe(false);
+    expect(accepted.rejectedTextSlots).toEqual([]);
+    expect(accepted.pack.teacherCard.materials[0]?.text).toBe('Ten clean, large counters to stand in for mangoes');
+    expect(acceptZambiaEceMuseResponse(reception, raw(11)).pack.scene.statusLabel).toContain('outside the catalogue limits');
+  });
+
   it('colours the scene object Muse chose on the parent page', () => {
     const result = acceptZambiaEceMuseResponse(input, response());
     expect(result.pack.parentTakeHome.colouring).toEqual({ iconKey: 'mango-outline', count: 3 });
   });
 
   it('offers Muse only pictures approved for counting', () => {
-    const raw = scene({ objectIconKey: 'goat-outline' });
+    const raw = scene({ objectIconKey: 'sun-outline' });
     expect(buildZambiaEceMuseResponseSchema(input).safeParse(raw).success).toBe(false);
   });
 
