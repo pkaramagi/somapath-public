@@ -4,7 +4,7 @@ import { ModelProviderSchema } from './workbook.ts';
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
-export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v1' as const;
+export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v2' as const;
 
 export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number']);
 export type ZambiaEceTaskKind = z.infer<typeof ZambiaEceTaskKindSchema>;

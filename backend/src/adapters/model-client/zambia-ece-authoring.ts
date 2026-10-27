@@ -24,7 +24,7 @@ const NameSchema = z.enum(ZAMBIA_ECE_FICTIONAL_NAMES);
 
 const CountGroupSchema = z.strictObject({
   shownCount: z.int(),
-  choices: z.array(z.int()).min(2).max(4),
+  choices: z.array(z.int()).length(3),
 });
 
 const MatchPairSchema = z.strictObject({
@@ -50,11 +50,32 @@ export function buildZambiaEceMuseResponseSchema(input: ZambiaEceGenerationInput
   });
 }
 
+/** What each spoken prompt must do. Muse writes the wording; code checks the job is still done. */
+const PROMPT_SLOT_JOBS: Record<string, { job: string; check: (text: string, oral: { min: number; max: number }) => boolean }> = {
+  'prompt-count-aloud': {
+    job: 'Invite the class to count aloud together across the whole oral range.',
+    check: (text, oral) => containsTerm(text, 'count') && mentionsNumber(text, oral.min) && mentionsNumber(text, oral.max),
+  },
+  'prompt-touch': {
+    job: 'Ask learners to touch each pictured object once and ask how many they can see.',
+    check: (text) => containsTerm(text, 'touch') && containsTerm(text, 'how many'),
+  },
+  'prompt-circle': {
+    job: 'Ask learners to circle the numeral that matches the group. Do not ask them to circle a group or compare sizes.',
+    check: (text) => containsTerm(text, 'circle') && (containsTerm(text, 'numeral') || containsTerm(text, 'number')) && !/\b(?:big|bigger|biggest|small|smaller|smallest|more|most|fewer|less)\b/i.test(text),
+  },
+  'prompt-trace': {
+    job: 'Ask learners to trace each numeral on the sheet from its start dot. Do not name only one numeral.',
+    check: (text) => containsTerm(text, 'trace') && /\beach (?:numeral|number)\b/i.test(text),
+  },
+};
+
 export const ZAMBIA_ECE_MUSE_SYSTEM_PROMPT = [
   'You write one read-aloud scene for a Zambia early-childhood teacher activity pack.',
   'Write in British English for children aged 3–4. Use short sentences, familiar words and one idea at a time.',
   'Return only the requested JSON. Use only supplied places, fictional names, object icon keys, prompt slot IDs and integer quantities.',
-  'The story must use the selected place, every selected name and the selected object. The spoken prompts must fit the same scene.',
+  'The story must use the selected place, every selected name and the selected object, and show the characters counting. The spoken prompts must fit the same scene.',
+  'Each spoken prompt has a job, given in promptJobs. Keep that job; you may only make the wording warmer and fit the scene.',
   'Make no claims about real people or businesses. Do not ask for personal information.',
   'Do not include URLs, HTML, unsafe handling, method hints, answers, marks or scores.',
   'Never write a competence, standard, curriculum code, checklist indicator or pack ID.',
@@ -80,6 +101,8 @@ export function buildZambiaEceMuseMessages(input: ZambiaEceGenerationInput) {
         countGroupCount: countTask.groups.length,
         traceNumerals: input.preparedPack.learnerSheet.tasks.flatMap((task) => task.kind === 'trace-number' ? task.numerals : []),
         promptSlotIds: input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId),
+        promptJobs: Object.fromEntries(input.preparedPack.teacherCard.spokenPrompts.map((prompt) => [prompt.slotId, PROMPT_SLOT_JOBS[prompt.slotId]?.job ?? 'Keep the prepared purpose of this prompt.'])),
+        choicesPerGroup: 3,
       },
       tokenRules: {
         storyNumberTokens: [],
@@ -108,6 +131,11 @@ const METHOD_HINT = /\b(?:the (?:right|correct) answer is|the answer is|circle (
 
 function containsTerm(text: string, term: string): boolean {
   return text.toLocaleLowerCase('en').includes(term.toLocaleLowerCase('en'));
+}
+
+function mentionsNumber(text: string, value: number): boolean {
+  const words = text.toLocaleLowerCase('en').match(/\b[a-z]+\b|\b\d+\b/g) ?? [];
+  return words.some((word) => word === String(value) || NUMBER_WORDS.get(word) === value);
 }
 
 function textRule(text: string, allowedNumbers: ReadonlySet<number>, numberFailure: string): string | null {
@@ -278,7 +306,8 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
   const effectiveObjects = effectiveIcon.plural;
   const storyBindingRule = !containsTerm(response.story, effectiveResponse.place)
     || effectiveResponse.characters.some((name) => !containsTerm(response.story, name))
-    || !containsTerm(response.story, effectiveObject) ? 'it did not use the checked place, names and object' : null;
+    || !containsTerm(response.story, effectiveObject) ? 'it did not use the checked place, names and object'
+    : !containsTerm(response.story, 'count') ? 'it did not show the characters counting' : null;
   const storyReason = textRule(response.story, new Set<number>(), 'it used a number in the read-aloud story') ?? storyBindingRule;
   const rejectedTextSlots: string[] = [];
   const readAloud = storyReason ? (rejectedTextSlots.push('story'), rejectedText('story', fallback.story, storyReason)) : {
@@ -287,8 +316,10 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
   const responsePrompts = new Map(response.prompts.map((prompt) => [prompt.slotId, prompt.text]));
   const spokenPrompts = input.preparedPack.teacherCard.spokenPrompts.map((preparedPrompt) => {
     const text = responsePrompts.get(preparedPrompt.slotId)!;
-    const needsObject = preparedPrompt.slotId !== 'prompt-trace';
+    const needsObject = preparedPrompt.slotId === 'prompt-touch' || preparedPrompt.slotId === 'prompt-circle';
+    const job = PROMPT_SLOT_JOBS[preparedPrompt.slotId];
     const reason = textRule(text, promptNumberTokens, 'it used a number outside the oral-range endpoint tokens')
+      ?? (job && !job.check(text, input.catalogue.limits.oral) ? 'it changed what this prompt asks learners to do' : null)
       ?? (needsObject && !containsTerm(text, effectiveObject) && !containsTerm(text, effectiveObjects)
       ? 'it did not use the checked object' : null);
     if (reason) {

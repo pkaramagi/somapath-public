@@ -176,7 +176,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
     async generateZambiaEcePack(input, options) {
       const { raw, durationMs } = await completeJson({
         messages: buildZambiaEceMuseMessages(input),
-        schemaName: 'zambia_ece_scene_v1',
+        schemaName: 'zambia_ece_scene_v2',
         schema: buildZambiaEceMuseResponseSchema(input),
         maxTokens: 1800,
         reasoning: 'minimal',

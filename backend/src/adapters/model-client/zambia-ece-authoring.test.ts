@@ -74,6 +74,35 @@ describe('Zambia ECE Muse response contract and checks', () => {
     expect(result.pack.scene.statusLabel).toContain(reason);
   });
 
+  // Wording from the first live Muse run (2026-10-27) that passed the earlier checks but changed the task.
+  it.each([
+    ['prompt-circle', 'Look at the mangoes with Mwansa and circle the big group!'],
+    ['prompt-touch', 'Touch each mango with a soft finger and smile at Mwansa!'],
+    ['prompt-trace', 'Trace 1 in the air with me, then trace 1 on the page!'],
+    ['prompt-count-aloud', 'Mwansa counts the mangoes with us.'],
+  ] as const)('keeps prepared wording when %s no longer does its job', (slotId, text) => {
+    const result = acceptZambiaEceMuseResponse(input, prompt(slotId, text));
+    const spoken = result.pack.teacherCard.spokenPrompts.find((candidate) => candidate.slotId === slotId);
+    expect(result.rejectedTextSlots).toEqual([slotId]);
+    expect(spoken?.statusLabel).toContain('it changed what this prompt asks learners to do');
+  });
+
+  it('accepts a count-aloud prompt that does not name the object', () => {
+    const result = acceptZambiaEceMuseResponse(input, prompt('prompt-count-aloud', 'Let us count aloud with Mwansa from one to ten.'));
+    expect(result.rejectedTextSlots).toEqual([]);
+  });
+
+  it('keeps the prepared story when it does not show counting', () => {
+    const result = acceptZambiaEceMuseResponse(input, story('Mwansa and Luyando are in Mongu. They sit near a basket of mangoes. They laugh and sing a soft song.'));
+    expect(result.rejectedTextSlots).toEqual(['story']);
+    expect(result.pack.teacherCard.readAloud.statusLabel).toContain('did not show the characters counting');
+  });
+
+  it('rejects a scene with fewer than three numeral choices per group', () => {
+    const raw = scene({ countGroups: [{ shownCount: 3, choices: [3, 5] }, { shownCount: 2, choices: [2, 4] }, { shownCount: 4, choices: [4, 1] }] });
+    expect(buildZambiaEceMuseResponseSchema(input).safeParse(raw).success).toBe(false);
+  });
+
   it.each([
     ['unknown icon', scene({ objectIconKey: 'banana-photo' })],
     ['unknown name', scene({ characters: ['Real Person'] })],
@@ -170,7 +199,7 @@ describe('Zambia ECE provider and recovery', () => {
     expect(result).toMatchObject({ provider: 'meta', raw: response(), meta: { demo: false } });
     const request = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
     expect(request).toMatchObject({ reasoning_effort: 'minimal', max_completion_tokens: 1800 });
-    expect(request.response_format).toMatchObject({ json_schema: { name: 'zambia_ece_scene_v1' } });
+    expect(request.response_format).toMatchObject({ json_schema: { name: 'zambia_ece_scene_v2' } });
   });
 
   it('rejects malformed JSON without a retry', async () => {

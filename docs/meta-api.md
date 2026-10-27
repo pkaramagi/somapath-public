@@ -83,13 +83,6 @@ Running total: about 17 live calls.
 
 Running total: about 23 live calls.
 
-## Zambia ECE scene authoring (Stage 3b)
-
-Zambia ECE uses a separate `zambia_ece_scene_v1` structured-output call for the single implemented competence `0.1.1.2.1`. The request contains only the catalogue competence, catalogue limits, the prepared task kinds and counts, fixed prompt slot IDs, and reviewed allow-lists for places, fictional names and SVG icon keys. It does not send the expected standard, source pages, full syllabus activities, checklist indicators, IDs, credentials or child data.
-
-Muse proposes the scene, read-aloud story and spoken prompts. The response schema rejects unknown fields. Code then checks all counts and choices against the catalogue, enforces the task-load limit and allow-lists, and screens every text slot for unapproved number tokens, answer hints, personal-data requests, unsafe instructions, URLs, HTML and a small American-spelling list. The complete assembled pack passes the shared deterministic pack checker before it is returned. No response is repaired and no retry is made automatically. A refused component keeps prepared wording with a plain visible reason; malformed or transport-failed calls keep the complete prepared pack under Meta—not demo—provenance.
-
-The call uses minimal reasoning and a maximum of 1,800 completion tokens, further bounded by the server-wide configured ceiling. Offline tests use fake transports. A live smoke test remains for the owner and must be limited to one reviewed request.
 | 2026-10-27 | English item writing, first live run (prompt `workbook_sections_v13`): S2 reported speech, 4 short items and 1 writing task, one request | 1 | HTTP 200 in 7.4 s; all 5 items accepted by the checks. Correct back-shift and accepted variants; British spelling ("behaviour"). One source sentence capitalised "The" after a quotation — a slip the structural checks cannot catch, so keys stay teacher-reviewed. |
 | 2026-10-27 | Transcribing 4 English scans (UNEB UCE English Paper 1 2025; S1–S3 holiday packages 2026) | 4 | All HTTP 200, 14–26 s each. Spot check of UNEB 2025 page 2 (Item 1, a situational summary of about 120 words) matched the scan word for word. |
 
@@ -100,4 +93,14 @@ Running total: about 29 live calls.
 | 2026-10-27 | Reliability batch: 9 generations (6 maths, 3 English), 2 sections guided, 3 short, 1 extended | 15 | All HTTP 200 in 6.5–19 s; no checked errors in any draft. English 3 of 3 fully written by Muse and accepted (punctuation, application letter, summary). Maths: Muse items accepted for S1 fractions, S2 similar figures and S4 linear programming; refused (prepared item kept, labelled) for S3 simultaneous equations and S3 income tax ("a part uses a number the situation does not give") and S3 sine/cosine rule ("data the studio cannot calculate"). Story rewording kept one passage ("changed a unit"). |
 | 2026-10-27 | Retest of two refused skills after prompt rules for digits and valid triangles (prompt v14) | 4 | Sine/cosine rule refused again (data not calculable). Simultaneous equations: the item reply broke its contract and failed the whole draft (HTTP 422). Fixed: an unusable item reply now keeps every prepared item, labelled, so the draft still arrives; refusals now record the calculator's reason. |
 
-Running total: about 48 live calls of the approved ~50.
+| 2026-10-27 | Zambia ECE activity pack, first live run (`zambia_ece_scene_v1`): Nursery 0.1.1.2.1 Recognise numbers, AI mode, one request | 1 | HTTP 200 in about 6 s. Scene accepted: Chipata, Bwalya and Bupe, oranges, groups of 3, 2 and 4; all four PDFs rendered and every count checked by hand. The story had no numbers but did not show counting. One prompt was refused and labelled. Three prompts passed the checks but changed the task ("circle the big group", a touch prompt without "how many", tracing only 1), and each group had two choices. Fixed offline: each spoken prompt now has a stated job that code checks, the story must show counting, and each group has exactly three choices. Not yet re-run live. |
+
+Running total: about 49 live calls of the approved ~50.
+
+## Zambia ECE scene authoring (Stage 3b)
+
+Zambia ECE uses a separate `zambia_ece_scene_v2` structured-output call for the single implemented competence `0.1.1.2.1`. The request contains only the catalogue competence, catalogue limits, the prepared task kinds and counts, fixed prompt slot IDs, and reviewed allow-lists for places, fictional names and SVG icon keys. It does not send the expected standard, source pages, full syllabus activities, checklist indicators, IDs, credentials or child data.
+
+Muse proposes the scene, read-aloud story and spoken prompts. The response schema rejects unknown fields. Code then checks all counts and choices against the catalogue, enforces the task-load limit and allow-lists, checks that the story shows counting and that each spoken prompt still does its stated job (count aloud across the oral range; touch and ask how many; circle the matching numeral; trace each numeral), and screens every text slot for unapproved number tokens, answer hints, personal-data requests, unsafe instructions, URLs, HTML and a small American-spelling list. The complete assembled pack passes the shared deterministic pack checker before it is returned. No response is repaired and no retry is made automatically. A refused component keeps prepared wording with a plain visible reason; malformed or transport-failed calls keep the complete prepared pack under Meta—not demo—provenance.
+
+The call uses minimal reasoning and a maximum of 1,800 completion tokens, further bounded by the server-wide configured ceiling. Offline tests use fake transports. The first live run is recorded in the call log above. Any further live check must be one reviewed request within the approved budget.
