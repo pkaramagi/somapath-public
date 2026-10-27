@@ -21,6 +21,12 @@ function decimalAmount(build: Build, low: number, high: number): Rational {
 }
 const text = (value: Rational, decimal: boolean) => decimal ? decimalText(value) ?? fractionText(value) : fractionText(value);
 const compare = (a: Rational, b: Rational) => a.numerator * b.denominator - b.numerator * a.denominator;
+/** A round limit clearly above or below `value` (by a tenth of it, and at least 2), so a decision never rests on rounding. */
+function clearTarget(value: number, above: boolean, step = 1): number {
+  const gap = Math.max(2, Math.ceil(Math.abs(value) / 10));
+  const below = Math.floor((value - gap) / step) * step;
+  return above || below < Math.max(step, 2) ? Math.ceil((value + gap) / step) * step : below;
+}
 
 function rationalOperands(build: Build, operation: Operation, decimal: boolean): [Rational, Rational] {
   const amount = (low: number, high: number) => decimal ? decimalAmount(build, low, high) : properFraction(build);
@@ -185,12 +191,15 @@ function extended(build: Build): ExtendedItem {
         const sold = ratio(morning.numerator * afternoon.denominator + afternoon.numerator * morning.denominator, morning.denominator * afternoon.denominator);
         const stock = ratio(remaining.numerator * sold.denominator + sold.numerator * remaining.denominator, remaining.denominator * sold.denominator);
         const [stockText, morningText, afternoonText, packetText] = [stock, morning, afternoon, packet].map((value) => decimalText(value) ?? '');
-        return { title: `Selling sugar in ${place}`, facts: [stockText, morningText, afternoonText, packetText].map(Number),
-          situation: `${person.name} sells sugar at a shop in ${place}. At the start of the day ${person.he} has ${stockText} kilograms of sugar. ${he} sells ${morningText} kilograms in the morning and ${afternoonText} kilograms in the afternoon. In the evening, ${person.he} packs the sugar that is left into small packets. Each packet holds ${packetText} kilograms.`,
+        const order = clearTarget(packets, build.rng.chance(0.5));
+        return { title: `Selling sugar in ${place}`, facts: [...[stockText, morningText, afternoonText, packetText].map(Number), order],
+          situation: `${person.name} sells sugar at a shop in ${place}. At the start of the day ${person.he} has ${stockText} kilograms of sugar. ${he} sells ${morningText} kilograms in the morning and ${afternoonText} kilograms in the afternoon. In the evening, ${person.he} packs the sugar that is left into small packets. Each packet holds ${packetText} kilograms. A school canteen has ordered ${order} packets for tomorrow. ${person.name} must decide whether to buy more sugar tonight.`,
           parts: [
             { body: task({ skill: 'rational-calculation', left: morning, right: afternoon, operation: 'addition', format: 'decimal', unit: 'kilograms' }), prompt: 'How many kilograms of sugar are sold during the day?' },
             { body: task({ skill: 'rational-calculation', left: stock, right: sold, operation: 'subtraction', format: 'decimal', unit: 'kilograms' }), prompt: 'How many kilograms are left in the evening?' },
             { body: task({ skill: 'rational-calculation', left: remaining, right: packet, operation: 'division', format: 'decimal', unit: 'packets' }), prompt: 'How many packets can be filled with the sugar that is left?' },
+            { body: { kind: 'open', assessmentGuide: `Packets that can be filled (part (c)): ${packets}. Order: ${order} packets.\n${packets >= order ? `${packets} ≥ ${order}, so the order can be met, with ${packets - order} ${packets - order === 1 ? 'packet' : 'packets'} to spare. There is no need to buy more sugar.` : `${packets} < ${order}, so ${person.name} is ${order - packets} packets short. ${capitalise(person.he)} needs ${order - packets} × ${packetText} = ${decimalText(ratio((order - packets) * packet.numerator, packet.denominator))} kilograms more sugar.`}\nAward scores for using the answer to part (c), the comparison with the order and the advice.` },
+              prompt: `Should ${person.name} buy more sugar tonight to meet the canteen's order? Give a reason based on your calculations.` },
           ] };
       }
       let maize = properFraction(build); let beans = properFraction(build);
@@ -198,42 +207,55 @@ function extended(build: Build): ExtendedItem {
       if (compare(ratio(maize.numerator * beans.denominator + beans.numerator * maize.denominator, maize.denominator * beans.denominator), ratio(1, 1)) >= 0) { maize = ratio(1, 3); beans = ratio(1, 4); }
       const crops = ratio(maize.numerator * beans.denominator + beans.numerator * maize.denominator, maize.denominator * beans.denominator);
       const acres = maize.denominator * beans.denominator * build.rng.int(1, 2);
-      return { title: `Sharing land in ${place}`, facts: [maize.numerator, maize.denominator, beans.numerator, beans.denominator, acres],
-        situation: `${person.name} has ${acres} acres of land near ${place}. ${he} plants maize on ${fractionText(maize)} of the land and beans on ${fractionText(beans)} of the land. The rest of the land is left as grass for the cows.`,
+      const grass = acres * (crops.denominator - crops.numerator) / crops.denominator;
+      const need = clearTarget(grass, build.rng.chance(0.5));
+      return { title: `Sharing land in ${place}`, facts: [maize.numerator, maize.denominator, beans.numerator, beans.denominator, acres, need],
+        situation: `${person.name} has ${acres} acres of land near ${place}. ${he} plants maize on ${fractionText(maize)} of the land and beans on ${fractionText(beans)} of the land. The rest of the land is left as grass for the cows. The cows need at least ${need} acres of grass. ${person.name} must decide whether to rent more grazing land.`,
         parts: [
           { body: task({ skill: 'rational-calculation', left: maize, right: beans, operation: 'addition', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the land is planted with crops?' },
           { body: task({ skill: 'rational-calculation', left: ratio(1, 1), right: crops, operation: 'subtraction', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the land is left as grass?' },
           { body: task({ skill: 'rational-calculation', left: maize, right: ratio(acres, 1), operation: 'multiplication', format: 'fraction', unit: 'acres' }), prompt: 'How many acres are planted with maize?' },
+          { body: { kind: 'open', assessmentGuide: `Grass = ${fractionText(ratio(crops.denominator - crops.numerator, crops.denominator))} × ${acres} = ${grass} ${grass === 1 ? 'acre' : 'acres'}.\n${grass >= need ? `${grass} ≥ ${need}, so there is enough grass. There is no need to rent more land.` : `${grass} < ${need}, so the grass is ${need - grass} ${need - grass === 1 ? 'acre' : 'acres'} short. ${person.name} should rent more grazing land.`}\nAward scores for using the answer to part (b), the acres of grass, the comparison with ${need} and the advice.` },
+            prompt: `Should ${person.name} rent more grazing land for the cows? Give a reason based on your calculations.` },
         ] };
     }
     case 'fraction-percent': {
       const total = build.rng.pick([20, 25, 40, 50]);
-      const score = build.rng.int(Math.ceil(total * 0.4), total - 1);
-      const decimal = ratio(build.rng.int(30, 95), 100);
       const pass = build.rng.pick([40, 50, 60, 75]);
+      let score = build.rng.int(Math.ceil(total * 0.4), total - 1);
+      let decimal = ratio(build.rng.int(30, 95), 100);
+      // The better score is at least 5 points clear of the other score and of the pass mark, so the choice never rests on rounding.
+      const clear = () => { const [x, y] = [score * 100 / total, decimal.numerator * 100 / decimal.denominator]; return Math.abs(x - y) >= 5 && Math.abs(Math.max(x, y) - pass) >= 5; };
+      for (let attempt = 0; attempt < 40 && !clear(); attempt++) { score = build.rng.int(Math.ceil(total * 0.4), total - 1); decimal = ratio(build.rng.int(30, 95), 100); }
+      if (!clear()) { score = Math.round(total * 0.9); decimal = ratio(pass - 10, 100); }
       const other = build.cast.person();
       const first = score * 100 / total; const second = decimal.numerator * 100 / decimal.denominator;
+      const [best, bestScore] = first > second ? [person.name, first] : [other.name, second];
       return { title: `Test results in ${place}`, facts: [score, total, Number(decimalText(decimal)), pass],
-        situation: `Two S1 learners at a school in ${place} compare their mathematics test results. ${person.name} got ${score} out of ${total} marks. ${other.name}'s teacher wrote ${other.his} score as the decimal ${decimalText(decimal)}. The school's pass mark is ${pass}%.`,
+        situation: `Two S1 learners at a school in ${place} compare their mathematics test results. ${person.name} got ${score} out of ${total} marks. ${other.name}'s teacher wrote ${other.his} score as the decimal ${decimalText(decimal)}. The school's pass mark is ${pass}%. The school will send the learner with the better score to an inter-school mathematics contest, but only if that learner passed. The mathematics teacher must decide which learner to send.`,
         parts: [
           { body: task({ skill: 'fraction-percent', fraction: { numerator: score, denominator: total }, direction: 'fraction-to-percent' }), prompt: `Write ${person.name}'s score as a percentage.` },
           { body: task({ skill: 'fraction-percent', fraction: decimal, direction: 'decimal-to-percent' }), prompt: `Write ${other.name}'s score as a percentage.` },
           { body: task({ skill: 'fraction-percent', fraction: ratio(pass, 100), direction: 'percent-to-fraction' }), prompt: 'Write the pass mark as a fraction in its simplest form.' },
-          { body: { kind: 'open', assessmentGuide: `${person.name}: ${score}/${total} × 100 = ${decimalText(ratio(score * 100, total))}%. ${other.name}: ${decimalText(decimal)} × 100 = ${decimalText(ratio(decimal.numerator * 100, decimal.denominator))}%.\n${first === second ? 'They have the same score.' : `${first > second ? person.name : other.name} has the better score.`}\nPass mark ${pass}%: ${person.name} ${first >= pass ? 'passed' : 'did not pass'}; ${other.name} ${second >= pass ? 'passed' : 'did not pass'}.\nAward scores only when both scores are compared in the same form.` },
-            prompt: 'Who has the better score? Did each learner pass? Explain your answer.' },
+          { body: { kind: 'open', assessmentGuide: `${person.name}: ${score}/${total} × 100 = ${decimalText(ratio(score * 100, total))}%. ${other.name}: ${decimalText(decimal)} × 100 = ${decimalText(ratio(decimal.numerator * 100, decimal.denominator))}%.\n${best} has the better score.\n${bestScore >= pass ? `${decimalText(ratio(Math.round(bestScore * 100), 100))}% ≥ ${pass}%, so ${best} passed and should go to the contest.` : `${decimalText(ratio(Math.round(bestScore * 100), 100))}% < ${pass}%, so even the better score did not pass. The school should not send either learner.`}\nAward scores only when both scores are compared in the same form, and for a decision that follows the school's rule.` },
+            prompt: 'Which learner, if any, should the school send to the contest? Justify your answer.' },
         ] };
     }
     case 'percentage-amount': {
       const income = 20_000 * build.rng.int(5, 15 + build.level * 10);
       const food = build.rng.pick([30, 40, 50]); const fees = build.rng.pick([15, 20, 25]);
       const saved = 100 - food - fees;
-      return { title: `Planning a monthly income in ${place}`, facts: [income, food, fees],
-        situation: `${person.name} earns ${fmt(income)} shillings each month from a tailoring business in ${place}. ${he} makes a plan for the money. ${he} will spend ${food}% on food and ${fees}% on school fees. The rest will be saved in a village savings group.`,
+      const monthly = income * saved / 100; const months = build.rng.int(4, 8);
+      const machine = clearTarget(monthly * months, build.rng.chance(0.5), 50_000);
+      return { title: `Planning a monthly income in ${place}`, facts: [income, food, fees, machine, months],
+        situation: `${person.name} earns ${fmt(income)} shillings each month from a tailoring business in ${place}. ${he} makes a plan for the money. ${he} will spend ${food}% on food and ${fees}% on school fees. The rest will be saved in a village savings group. ${he} wants to buy a new sewing machine that costs ${fmt(machine)} shillings with ${person.his} savings from the next ${months} months. ${person.name} is not sure whether the plan will give enough money.`,
         parts: [
           { body: task({ skill: 'percentage-amount', amount: income, percent: food, unit: 'shillings' }), prompt: 'How much money is planned for food?' },
           { body: task({ skill: 'percentage-amount', amount: income, percent: fees, unit: 'shillings' }), prompt: 'How much money is planned for school fees?' },
-          { body: { kind: 'open', assessmentGuide: `Percentage saved = 100% − ${food}% − ${fees}% = ${saved}%.\nAmount saved = ${saved}/100 × ${fmt(income)} = ${fmt(income * saved / 100)} shillings.\nCheck: ${fmt(income * food / 100)} + ${fmt(income * fees / 100)} + ${fmt(income * saved / 100)} = ${fmt(income)} shillings.\nAccept subtracting parts (a) and (b) from the income.` },
-            prompt: 'What percentage of the income is saved, and how many shillings is that? Show how you checked your answer.' },
+          { body: { kind: 'open', assessmentGuide: `Percentage saved = 100% − ${food}% − ${fees}% = ${saved}%.\nAmount saved = ${saved}/100 × ${fmt(income)} = ${fmt(monthly)} shillings.\nCheck: ${fmt(income * food / 100)} + ${fmt(income * fees / 100)} + ${fmt(monthly)} = ${fmt(income)} shillings.\nAccept subtracting parts (a) and (b) from the income.` },
+            prompt: 'What percentage of the income is saved each month, and how many shillings is that?' },
+          { body: { kind: 'open', assessmentGuide: `Savings in ${months} months = ${fmt(monthly)} × ${months} = ${fmt(monthly * months)} shillings.\n${monthly * months >= machine ? `${fmt(monthly * months)} ≥ ${fmt(machine)}, so the plan gives enough money, with ${fmt(monthly * months - machine)} shillings left over.` : `${fmt(monthly * months)} < ${fmt(machine)}, so the plan is ${fmt(machine - monthly * months)} shillings short. ${person.name} should save more each month or wait longer.`}\nAward scores for the savings over ${months} months, the comparison with the price and the advice.` },
+            prompt: `Advise ${person.name} whether the plan will give enough money for the sewing machine in ${months} months. Support your advice with calculations.` },
         ] };
     }
     default: throw new Error(`No fractions builder for ${build.definition.skill ?? 'this skill'}.`);
@@ -255,52 +277,65 @@ function extendedAlt(build: Build): ExtendedItem {
         const drum = ratio(fuel.numerator * (trips + extra), fuel.denominator);
         const left = ratio(fuel.numerator * extra, fuel.denominator);
         const [fuelText, drumText] = [fuel, drum].map((value) => decimalText(value) ?? '');
-        return { title: `Petrol for a fishing boat in ${place}`, facts: [Number(fuelText), trips, Number(drumText)],
-          situation: `${person.name} is a fisherman with a small boat that has an engine. ${he} buys petrol for the engine at a fuel station in ${place}. Each fishing trip uses ${fuelText} litres of petrol. At the start of the week ${person.he} has ${drumText} litres of petrol in a drum. During the week ${person.he} makes ${trips} fishing trips.`,
+        const planned = clearTarget(extra, build.rng.chance(0.5));
+        return { title: `Petrol for a fishing boat in ${place}`, facts: [Number(fuelText), trips, Number(drumText), planned],
+          situation: `${person.name} is a fisher with a small boat that has an engine. ${he} buys petrol for the engine at a fuel station in ${place}. Each fishing trip uses ${fuelText} litres of petrol. At the start of the week ${person.he} has ${drumText} litres of petrol in a drum. During the week ${person.he} makes ${trips} fishing trips. Next week ${person.he} plans to make ${planned} trips before ${person.he} can go back to the fuel station. ${person.name} must decide whether to buy more petrol now.`,
           parts: [
             { body: task({ skill: 'rational-calculation', left: fuel, right: ratio(trips, 1), operation: 'multiplication', format: 'decimal', unit: 'litres' }), prompt: `How many litres of petrol are used in the ${trips} trips?` },
             { body: task({ skill: 'rational-calculation', left: drum, right: used, operation: 'subtraction', format: 'decimal', unit: 'litres' }), prompt: 'How many litres of petrol are left in the drum at the end of the week?' },
             { body: task({ skill: 'rational-calculation', left, right: fuel, operation: 'division', format: 'decimal', unit: 'number' }), prompt: 'How many more trips can be made with the petrol that is left?' },
+            { body: { kind: 'open', assessmentGuide: `Trips possible with the petrol left (part (c)): ${extra}. Trips planned: ${planned}.\n${extra >= planned ? `${extra} ≥ ${planned}, so the petrol is enough. There is no need to buy more now.` : `${extra} < ${planned}, so the petrol is enough for only ${extra} trips. ${person.name} needs ${planned - extra} × ${fuelText} = ${decimalText(ratio((planned - extra) * fuel.numerator, fuel.denominator))} litres more and should buy petrol now.`}\nAward scores for using the answer to part (c), the comparison with ${planned} and the advice.` },
+              prompt: `Should ${person.name} buy more petrol now? Give a reason based on your calculations.` },
           ] };
       }
       const given = properFraction(build);
       const harvest = given.denominator * build.rng.int(2, 6 + build.level * 4);
       const kept = harvest - harvest * given.numerator / given.denominator;
       const bottle = build.level === 0 ? ratio(1, 2) : build.rng.pick([ratio(1, 2), ratio(1, 4)]);
-      return { title: `Honey from the hives in ${place}`, facts: [harvest, given.numerator, given.denominator, bottle.numerator, bottle.denominator],
-        situation: `${person.name} keeps bees on a farm near ${place}. This season ${person.he} collects ${harvest} litres of honey from the hives. ${he} gives ${fractionText(given)} of the honey to the church for a harvest celebration. ${he} pours the rest into small bottles to sell at the market. Each bottle holds ${fractionText(bottle)} litre.`,
+      const bottles = kept * bottle.denominator / bottle.numerator;
+      const empty = clearTarget(bottles, build.rng.chance(0.5), 5);
+      return { title: `Honey from the hives in ${place}`, facts: [harvest, given.numerator, given.denominator, bottle.numerator, bottle.denominator, empty],
+        situation: `${person.name} keeps bees on a farm near ${place}. This season ${person.he} collects ${harvest} litres of honey from the hives. ${he} gives ${fractionText(given)} of the honey to the church for a harvest celebration. ${he} pours the rest into small bottles to sell at the market. Each bottle holds ${fractionText(bottle)} litre. ${he} has ${empty} empty bottles at home and must decide whether to buy more bottles before market day.`,
         parts: [
           { body: task({ skill: 'rational-calculation', left: ratio(1, 1), right: given, operation: 'subtraction', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the honey is left for selling?' },
           { body: task({ skill: 'rational-calculation', left: ratio(harvest, 1), right: given, operation: 'multiplication', format: 'fraction', unit: 'litres' }), prompt: 'How many litres of honey go to the church?' },
           { body: task({ skill: 'rational-calculation', left: ratio(kept, 1), right: bottle, operation: 'division', format: 'fraction', unit: 'bottles' }), prompt: 'How many bottles can be filled with the honey that is left?' },
+          { body: { kind: 'open', assessmentGuide: `Bottles needed (part (c)): ${bottles}. Empty bottles at home: ${empty}.\n${empty >= bottles ? `${empty} ≥ ${bottles}, so there are enough bottles, with ${empty - bottles} to spare. There is no need to buy more.` : `${empty} < ${bottles}, so ${person.name} should buy ${bottles - empty} more bottles.`}\nAward scores for using the answer to part (c), the comparison with ${empty} and the advice.` },
+            prompt: `Advise ${person.name} whether to buy more bottles before market day. Support your advice with calculations.` },
         ] };
     }
     case 'fraction-percent': {
       const total = build.rng.pick([20, 25, 40, 50]);
-      const done = build.rng.int(Math.ceil(total * 0.5), total - 1);
       const target = build.rng.pick([60, 80]);
       const needed = total * target / 100;
+      let done = build.rng.int(Math.ceil(total * 0.5), total - 1);
+      // At least two babies away from the target, so the decision never rests on one baby or on rounding.
+      for (let attempt = 0; attempt < 30 && Math.abs(done - needed) < 2; attempt++) done = build.rng.int(Math.ceil(total * 0.5), total - 1);
+      if (Math.abs(done - needed) < 2) done = needed - 2;
       const rate = done * 100 / total;
       return { title: `Measles vaccination in ${place}`, facts: [done, total, target],
-        situation: `${person.name} is a nurse at a health centre in ${place}. In March, ${total} babies were due for the measles vaccine. ${done} of them came and were vaccinated. The district health office has set a target of ${target}% for every health centre. The office computer only accepts rates written as decimals.`,
+        situation: `${person.name} is a nurse at a health centre in ${place}. In March, ${total} babies were due for the measles vaccine. ${done} of them came and were vaccinated. The district health office has set a target of ${target}% for every health centre. The office computer only accepts rates written as decimals. A health centre below the target must hold an extra vaccination day in April, and ${person.name} must decide whether to plan one.`,
         parts: [
           { body: task({ skill: 'fraction-percent', fraction: { numerator: done, denominator: total }, direction: 'fraction-to-percent' }), prompt: 'What percentage of the babies due were vaccinated in March?' },
           { body: task({ skill: 'fraction-percent', fraction: ratio(target, 100), direction: 'percent-to-decimal' }), prompt: 'Write the district target as a decimal for the office computer.' },
-          { body: { kind: 'open', assessmentGuide: `Rate: ${done}/${total} × 100 = ${decimalText(ratio(done * 100, total))}%.\nTarget: ${target}% of ${total} = ${target}/100 × ${total} = ${needed} babies.\n${rate >= target ? `The health centre met the target, with ${done - needed} ${done - needed === 1 ? 'baby' : 'babies'} above the ${needed} needed.` : `The health centre did not meet the target. It needed ${needed - done} more ${needed - done === 1 ? 'baby' : 'babies'} vaccinated.`}\nAward scores for comparing the rate and the target in the same form and a clear conclusion in the story.` },
-          prompt: 'Did the health centre meet the district target? Explain your answer using the number of babies.' },
+          { body: { kind: 'open', assessmentGuide: `Rate: ${done}/${total} × 100 = ${decimalText(ratio(done * 100, total))}%.\nTarget: ${target}% of ${total} = ${target}/100 × ${total} = ${needed} babies.\n${rate >= target ? `The health centre met the target, with ${done - needed} ${done - needed === 1 ? 'baby' : 'babies'} above the ${needed} needed. No extra vaccination day is needed.` : `The health centre did not meet the target. It needed ${needed - done} more ${needed - done === 1 ? 'baby' : 'babies'} vaccinated, so ${person.name} should plan an extra vaccination day.`}\nAward scores for comparing the rate and the target in the same form and a clear decision in the story.` },
+          prompt: `Should ${person.name} plan an extra vaccination day in April? Justify your answer using the number of babies.` },
       ] };
     }
     case 'percentage-amount': {
       const last = 200 * build.rng.int(5, 15 + build.level * 10);
       const rise = build.rng.pick([10, 20, 25, 50]); const sell = build.rng.pick([10, 20, 50]);
       const increase = last * rise / 100; const harvest = last + increase; const sold = harvest * sell / 100;
-      return { title: `A coffee cooperative in ${place}`, facts: [last, rise, sell],
-        situation: `${person.name} is the chairperson of a coffee farmers' cooperative in ${place}. Last season the members harvested ${fmt(last)} kilograms of coffee. This season, after the members planted new coffee trees, the harvest is ${rise}% bigger than last season. The cooperative sells ${sell}% of this season's harvest to an exporter. The rest stays in the cooperative store.`,
+      const capacity = clearTarget(harvest - sold, build.rng.chance(0.5), 500);
+      return { title: `A coffee cooperative in ${place}`, facts: [last, rise, sell, capacity],
+        situation: `${person.name} is the chairperson of a coffee farmers' cooperative in ${place}. Last season the members harvested ${fmt(last)} kilograms of coffee. This season, after the members planted new coffee trees, the harvest is ${rise}% bigger than last season. The cooperative sells ${sell}% of this season's harvest to an exporter. The rest stays in the cooperative store, which holds at most ${fmt(capacity)} kilograms. ${person.name} must decide whether to hire extra storage.`,
         parts: [
           { body: task({ skill: 'percentage-amount', amount: last, percent: rise, unit: 'kilograms' }), prompt: 'By how many kilograms did the harvest grow this season?' },
           { body: task({ skill: 'percentage-amount', amount: harvest, percent: sell, unit: 'kilograms' }), prompt: 'How many kilograms of coffee are sold to the exporter this season?' },
           { body: { kind: 'open', assessmentGuide: `Increase = ${rise}/100 × ${fmt(last)} = ${fmt(increase)} kilograms.\nThis season = ${fmt(last)} + ${fmt(increase)} = ${fmt(harvest)} kilograms.\nSold = ${sell}/100 × ${fmt(harvest)} = ${fmt(sold)} kilograms.\nIn the store = ${fmt(harvest)} − ${fmt(sold)} = ${fmt(harvest - sold)} kilograms (or ${100 - sell}% of ${fmt(harvest)}).\nAward scores for the new harvest, the amount sold and the amount kept, with units.` },
           prompt: 'How many kilograms of coffee stay in the cooperative store? Show your working.' },
+          { body: { kind: 'open', assessmentGuide: `Coffee kept (part (c)): ${fmt(harvest - sold)} kilograms. Store space: ${fmt(capacity)} kilograms.\n${harvest - sold <= capacity ? `${fmt(harvest - sold)} ≤ ${fmt(capacity)}, so the store has room, with ${fmt(capacity - harvest + sold)} kilograms to spare. No extra storage is needed.` : `${fmt(harvest - sold)} > ${fmt(capacity)}, so ${fmt(harvest - sold - capacity)} kilograms will not fit. ${person.name} should hire extra storage.`}\nAward scores for using the answer to part (c), the comparison with ${fmt(capacity)} and the advice.` },
+            prompt: `Should ${person.name} hire extra storage for the coffee? Give a reason based on your calculations.` },
       ] };
     }
     default: throw new Error(`No fractions builder for ${build.definition.skill ?? 'this skill'}.`);

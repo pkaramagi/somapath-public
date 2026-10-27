@@ -22,7 +22,7 @@ const money = (value: number) => `${value.toLocaleString('en-UG')} shillings`;
 
 export function businessCaseStory(study: BusinessCaseStudy): string {
   const v = study.values;
-  return `${study.person} is a bean trader with a shop in ${study.place}. The trader buys ${v.bags} bags of beans at ${money(v.buyingPrice)} per bag. Transport for all the bags costs ${money(v.transport)}. The trader plans to sell every bag at ${money(v.plannedPrice)}. A buyer offers ${money(v.offer)} for all the bags. The trader wants a profit of at least ${v.minimumPercent}% of the total cost.`;
+  return `${study.person} is a bean trader with a shop in ${study.place}. The trader buys ${v.bags} bags of beans at ${money(v.buyingPrice)} per bag. Transport for all the bags costs ${money(v.transport)}. The trader plans to sell every bag at ${money(v.plannedPrice)}. A buyer offers ${money(v.offer)} for all the bags. The trader wants a profit of at least ${v.minimumPercent}% of the total cost and must decide whether to accept the offer.`;
 }
 
 export function businessCasePrompt(part: BusinessCaseTask['part']): string {
