@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { practiceDefinition, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
@@ -8,6 +8,20 @@ import type { Studio } from './useWorkbookStudio.ts';
 
 export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void }) {
   const [showAnswers, setShowAnswers] = useState(false);
+  const bar = useRef<HTMLDivElement>(null);
+  const hasReview = studio.review !== null;
+  // The action bar is fixed to the bottom of the screen. Scroll padding of the same height keeps a focused
+  // control (and anything scrolled to with a link) above the bar instead of hidden behind it.
+  useEffect(() => {
+    const element = bar.current;
+    if (!element) return;
+    const root = document.documentElement;
+    const update = () => { root.style.scrollPaddingBottom = `${Math.ceil(element.getBoundingClientRect().height) + 16}px`; };
+    update();
+    const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
+    observer?.observe(element);
+    return () => { observer?.disconnect(); root.style.scrollPaddingBottom = ''; };
+  }, [hasReview]);
   const review = studio.review;
   if (!review) return null;
   const { workbook } = review;
@@ -18,7 +32,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
 
   return <div className="review-step">
     <div className="step-heading">
-      <h1>Review and edit</h1>
+      <h1 id="step-title" tabIndex={-1}>Review and edit</h1>
       <p>Read every item before printing. The studio checked the maths; you check the wording and that it suits your class.</p>
     </div>
 
@@ -31,13 +45,13 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
           <span>Show answers and scoring</span>
         </label>
-        <nav aria-label="Sections in this draft" className="section-links">
+        <nav aria-label="Sections in this draft" className="section-links" id="section-links" tabIndex={-1}>
           <ul>{workbook.activities.map((activity) => {
             const count = studio.errors.filter((issue) => issue.activityId === activity.id).length;
             return <li key={activity.id}><a href={`#${activity.id}`}>{sectionHeading(workbook.activities, activity.id)}</a>{count > 0 && <span className="issue-count"> ({count} to fix)</span>}</li>;
           })}</ul>
         </nav>
-        <WordingReview workbook={workbook} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
+        <WordingReview workbook={workbook} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
         <p className="field-help">{practiceDefinition(workbook.objectiveId)?.label} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
       </aside>
 
@@ -62,11 +76,14 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
       </div>
     </div>
 
-    <div className="sticky-bar">
+    <div className="sticky-bar" ref={bar}>
       <p role="status">{errorCount > 0
         ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
         : <>Maths checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
-      <button className="button primary" onClick={onContinue}>Continue to export</button>
+      <div className="sticky-actions">
+        <a className="jump-sections" href="#section-links">Sections</a>
+        <button className="button primary" onClick={onContinue}>Continue to export</button>
+      </div>
     </div>
   </div>;
 }

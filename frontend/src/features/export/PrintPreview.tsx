@@ -20,5 +20,11 @@ export function PrintPreview({ workbook, kind }: { workbook: Workbook; kind: Exp
   }, [workbook, kind]);
   if (preview.status === 'loading') return <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing the A4 preview…</p>;
   if (preview.status === 'error') return <p className="message message-error" role="alert">{preview.message}</p>;
-  return <iframe className="pdf-frame" title={kind === 'student' ? 'Student workbook preview' : 'Answer key preview'} src={preview.url} />;
+  const name = kind === 'student' ? 'student workbook' : 'answer key';
+  // A whole A4 page in a phone-width frame is too small to read, so small screens get a link to open the
+  // PDF full size (with pinch zoom) instead of the embedded frame.
+  return <>
+    <p className="pdf-open"><a href={preview.url} target="_blank" rel="noopener">Open the {name} PDF in a new tab</a><small className="narrow-only">The page is too small to read here on a phone. Open it to read at full size.</small></p>
+    <iframe className="pdf-frame" title={kind === 'student' ? 'Student workbook preview' : 'Answer key preview'} src={preview.url} />
+  </>;
 }

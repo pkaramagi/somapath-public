@@ -20,7 +20,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
 
   return <div className="export-step">
     <div className="step-heading">
-      <h1>Export</h1>
+      <h1 id="step-title" tabIndex={-1}>Export</h1>
       <p>You get two separate A4 PDFs. The student workbook never contains answers.</p>
     </div>
 
@@ -53,12 +53,15 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
           {(['student', 'answer-key'] as const).map((kind) => <div key={kind} className="download-row">
             <div><strong>{KIND_LABELS[kind]}</strong><small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : 'Full working, proposed scores and the integration rubric.'}</small></div>
             <div className="button-row">
-              <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind}>{preview === kind ? 'Hide preview' : 'Preview'}</button>
-              <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null || status?.state === 'working'} aria-describedby={blocked ? 'download-blocked' : undefined} onClick={() => void studio.download(kind)}>
-                <Icon name="download" />Download
+              <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind}>{preview === kind ? 'Hide preview' : 'Preview'}<span className="visually-hidden"> {preview === kind ? 'of the' : 'the'} {KIND_LABELS[kind].toLowerCase()}</span></button>
+              {/* The button stays enabled while a PDF is prepared, so keyboard focus is not lost; repeat clicks are ignored. */}
+              <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null} aria-disabled={status?.state === 'working' ? true : undefined}
+                aria-describedby={blocked ? 'download-blocked' : `download-status-${kind}`} onClick={() => { if (status?.state !== 'working') void studio.download(kind); }}>
+                <Icon name="download" />Download<span className="visually-hidden"> the {KIND_LABELS[kind].toLowerCase()}</span>
               </button>
             </div>
-            {status?.kind === kind && <p className={`message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}`} role="status">{status.message}</p>}
+            {/* Always present, so screen readers announce each change in the download status. */}
+            <p id={`download-status-${kind}`} role="status" className={status?.kind === kind ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'visually-hidden'}>{status?.kind === kind ? status.message : ''}</p>
           </div>)}
         </div>
         {blocked && <p id="download-blocked" className="field-help">{blocked}</p>}

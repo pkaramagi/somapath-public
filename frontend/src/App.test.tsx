@@ -102,28 +102,28 @@ describe('Review step', () => {
   it('edits with Save and Cancel, marks the section as edited and can restore the original', async () => {
     await openDraft();
     const guided = card('guided');
-    fireEvent.click(within(guided).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(guided).getAllByRole('button', { name: /^Edit Section/ })[0] as HTMLElement);
     fireEvent.change(within(guided).getByLabelText('Instructions'), { target: { value: 'Discarded wording.' } });
     fireEvent.click(within(guided).getByRole('button', { name: 'Cancel' }));
     expect(within(card('guided')).queryByText('Discarded wording.')).toBeNull();
-    fireEvent.click(within(card('guided')).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(card('guided')).getAllByRole('button', { name: /^Edit Section/ })[0] as HTMLElement);
     fireEvent.change(within(card('guided')).getByLabelText('Instructions'), { target: { value: 'Read carefully.' } });
     fireEvent.click(within(card('guided')).getByRole('button', { name: 'Save changes' }));
     expect(within(card('guided')).getByText('Edited')).toBeTruthy();
     expect(within(card('guided')).getByText('Read carefully.')).toBeTruthy();
-    fireEvent.click(within(card('guided')).getByRole('button', { name: 'Restore original' }));
+    fireEvent.click(within(card('guided')).getByRole('button', { name: /^Restore original/ }));
     expect(within(card('guided')).getByText('Read each story.')).toBeTruthy();
   });
 
   it('flags a wrong edited answer without fixing it and blocks export with a reason', async () => {
     await openDraft();
-    fireEvent.click(within(card('short')).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(card('short')).getAllByRole('button', { name: /^Edit Section/ })[0] as HTMLElement);
     fireEvent.change(within(card('short')).getAllByLabelText(/Expected answer/)[0] as HTMLElement, { target: { value: '40' } });
     fireEvent.click(within(card('short')).getByRole('button', { name: 'Save changes' }));
     expect(await within(card('short')).findByText(/The answer should be 39/)).toBeTruthy();
     expect(screen.getByText(/1 item needs fixing/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    expect(screen.getAllByRole('button', { name: 'Download' }).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
+    expect(screen.getAllByRole('button', { name: /^Download the/ }).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
     expect(screen.getByText('Fix 1 item in Review first.')).toBeTruthy();
   });
 
@@ -133,10 +133,10 @@ describe('Review step', () => {
     const extended = replacement.activities.find((activity) => activity.id === 'extended-1');
     if (!extended) throw new Error('Missing extended item.');
     vi.mocked(api.generateDraft).mockResolvedValueOnce(generated({ ...replacement, activities: [{ ...extended, title: 'A new situation' }] }));
-    fireEvent.click(within(card('extended-1')).getByRole('button', { name: 'New version' }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^New version/ }));
     expect(await within(card('extended-1')).findByText('A new situation')).toBeTruthy();
     expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).toMatchObject({ focus: 'extended-1', sections: { guided: 2, short: 2, extended: 1, integration: false } });
-    fireEvent.click(within(card('extended-1')).getByRole('button', { name: 'Undo new version' }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });
 
@@ -157,7 +157,7 @@ describe('Review step', () => {
 
   it('asks in the page, not with a browser prompt, before replacing an edited draft', async () => {
     await openDraft();
-    fireEvent.click(within(card('guided')).getByRole('button', { name: 'Edit' }));
+    fireEvent.click(within(card('guided')).getAllByRole('button', { name: /^Edit Section/ })[0] as HTMLElement);
     fireEvent.change(within(card('guided')).getByLabelText('Instructions'), { target: { value: 'My wording.' } });
     fireEvent.click(within(card('guided')).getByRole('button', { name: 'Save changes' }));
     fireEvent.click(screen.getByRole('button', { name: /Choose/ }));
@@ -172,7 +172,7 @@ describe('Export step', () => {
   it('requires the notes and the review sign-off, then downloads two separate PDFs', async () => {
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    const [student, key] = screen.getAllByRole('button', { name: 'Download' }) as HTMLButtonElement[];
+    const [student, key] = screen.getAllByRole('button', { name: /^Download the/ }) as HTMLButtonElement[];
     expect(student?.disabled).toBe(true);
     expect(screen.getByText('Confirm that you have read the notes above.')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('I have read these notes'));
@@ -201,7 +201,7 @@ describe('Muse features', () => {
     expect(await screen.findByText(/Change a base-five count to base ten/)).toBeTruthy();
     expect(screen.getByText(/No matching outcome with practice ready yet/)).toBeTruthy();
     expect(vi.mocked(api.analysePaper).mock.calls[0]?.[0]).toMatchObject({ file: { name: 'mock-exam.jpg', mediaType: 'image/jpeg' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Practise this outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Practise this outcome/ }));
     expect((screen.getByRole('radio', { name: /Convert between bases/ }) as HTMLInputElement).checked).toBe(true);
   });
 
@@ -209,11 +209,107 @@ describe('Muse features', () => {
     vi.mocked(api.reviewWording).mockResolvedValue({ provider: 'meta', demo: false, durationMs: 900, issues: [
       { passageId: 'guided::guided-q1', type: 'unclear', quote: 'counts 33 (base 5) bags of coffee', suggestion: 'records 33 (base 5) bags of coffee at the store', explanation: 'Says where the count happens.' },
     ] });
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'meta', promptVersion: 'test' });
     await openDraft();
-    fireEvent.click(screen.getByRole('button', { name: 'Check wording with Muse' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Check wording with Muse' }));
     expect(await screen.findByText('Says where the count happens.')).toBeTruthy();
     expect(card('guided').textContent).toContain('counts 33 (base 5) bags of coffee');
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Apply/ }));
     await waitFor(() => expect(card('guided').textContent).toContain('records 33 (base 5) bags of coffee at the store'));
+  });
+});
+
+describe('Focus and accessible names', () => {
+  it('explains unavailable steps to keyboard users and focuses the Review heading after Generate', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    const reviewStep = screen.getByRole('button', { name: /Review/ });
+    expect(reviewStep.getAttribute('aria-disabled')).toBe('true');
+    expect(document.getElementById(reviewStep.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/Generate a draft first/);
+    fireEvent.click(reviewStep);
+    expect(screen.getByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
+    fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));
+    const heading = await screen.findByRole('heading', { name: 'Review and edit' });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    expect(screen.queryByText(/No AI service is used/)).toBeNull();
+    expect(screen.getByText(/Muse features .* need AI mode/)).toBeTruthy();
+  });
+
+  it('focuses the first editor field, returns focus to Edit after Cancel and Save, and names repeated controls', async () => {
+    await openDraft();
+    const editName = 'Edit Section B: Short-response items';
+    fireEvent.click(within(card('short')).getAllByRole('button', { name: editName })[0] as HTMLElement);
+    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getByLabelText('Instructions')));
+    fireEvent.click(within(card('short')).getByRole('button', { name: 'Cancel' }));
+    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getAllByRole('button', { name: editName })[0]));
+    fireEvent.click(within(card('short')).getAllByRole('button', { name: editName })[1] as HTMLElement);
+    fireEvent.click(await within(card('short')).findByRole('button', { name: 'Save changes' }));
+    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getAllByRole('button', { name: editName })[1]));
+    expect(within(card('short')).getByRole('button', { name: 'New version of Section B: Short-response items' })).toBeTruthy();
+    expect(card('short').querySelector('summary')?.textContent).toBe('Copy Section B: Short-response items, question 1');
+  });
+
+  it('moves focus to the section heading after a new version and after Undo', async () => {
+    await openDraft();
+    const replacement = makeWorkbook();
+    const extended = replacement.activities.find((activity) => activity.id === 'extended-1');
+    if (!extended) throw new Error('Missing extended item.');
+    vi.mocked(api.generateDraft).mockResolvedValueOnce(generated({ ...replacement, activities: [{ ...extended, title: 'A new situation' }] }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^New version/ }));
+    await within(card('extended-1')).findByText('A new situation');
+    const heading = within(card('extended-1')).getByRole('heading', { level: 2 });
+    await waitFor(() => expect(document.activeElement).toBe(heading));
+    heading.blur();
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
+    await waitFor(() => expect(document.activeElement).toBe(within(card('extended-1')).getByRole('heading', { level: 2 })));
+  });
+
+  it('focuses the Export heading and keeps focus on Download while announcing its status', async () => {
+    await openDraft();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Export' })));
+    fireEvent.click(screen.getByLabelText('I have read these notes'));
+    fireEvent.click(screen.getByLabelText(/I have reviewed this workbook/));
+    const download = screen.getByRole('button', { name: 'Download the student workbook' });
+    download.focus();
+    fireEvent.click(download);
+    expect(await screen.findByText('Student workbook downloaded.')).toBeTruthy();
+    expect(document.activeElement).toBe(download);
+    expect(download.getAttribute('aria-describedby')).toBe('download-status-student');
+  });
+
+  it('moves focus to the chosen outcome after a past-paper match, and offers a skip past the topics', async () => {
+    vi.mocked(api.analysePaper).mockResolvedValue({ provider: 'mock', demo: true, durationMs: 0, items: [
+      { label: '3(b)', summary: 'Change a base-five count to base ten.', outcomeId: 'UG-LS-MATH-2019-S1-T1-NB-002', confidence: 'high', reason: 'A base conversion.' },
+    ] });
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    await screen.findByText(/the file you choose is not sent to Muse/);
+    fireEvent.click(screen.getByRole('link', { name: 'Skip to learning outcomes' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '2. Learning outcome' }));
+    fireEvent.click(screen.getByRole('button', { name: /Algebra 1/ }));
+    fireEvent.click(screen.getByText('Start from a past paper'));
+    const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Practise this outcome for Senior 1/ }));
+    const radio = screen.getByRole('radio', { name: /Convert between bases/ });
+    await waitFor(() => expect(document.activeElement).toBe(radio));
+  });
+
+  it('labels the demo wording check honestly and focuses its results', async () => {
+    vi.mocked(api.reviewWording).mockResolvedValue({ provider: 'mock', demo: true, durationMs: 0, issues: [] });
+    await openDraft();
+    fireEvent.click(screen.getByRole('button', { name: 'Run the demo wording check' }));
+    const results = await screen.findByRole('heading', { name: 'Wording check results' });
+    await waitFor(() => expect(document.activeElement).toBe(results));
+  });
+
+  it('describes S1 to S4 mathematics in About, with coverage counted from the catalogue', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    const about = document.querySelector('dialog') as HTMLDialogElement;
+    expect(about.textContent).toMatch(/Senior 1 to Senior 4/);
+    expect(about.textContent).toMatch(/NCDC has not reviewed or approved it/);
+    expect(about.querySelectorAll('.about-coverage li').length).toBeGreaterThan(0);
   });
 });

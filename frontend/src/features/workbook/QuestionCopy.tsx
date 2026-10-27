@@ -4,8 +4,10 @@ import { copyQuestionContent, type Question, type Section } from '@somapath/shar
 type CopyOptions = { format: 'plain' | 'latex'; includeWorking: boolean };
 
 /** One small menu per question. Copies the checked source text, never the rendered glyphs. */
-export function QuestionCopy({ question, showWorking, section, label, context }: {
+export function QuestionCopy({ question, showWorking, section, label, context, name }: {
   question: Question; showWorking: boolean; section?: Section; label?: string; context?: string;
+  /** Which question this menu copies, for screen readers, e.g. "Section B: Short-response items, question 2". */
+  name?: string;
 }) {
   const [feedback, setFeedback] = useState<{ question: Question; includeWorking: boolean; notice: string; manual: string } | null>(null);
   const visible = feedback?.question === question && (!feedback.includeWorking || showWorking) ? feedback : null;
@@ -18,7 +20,7 @@ export function QuestionCopy({ question, showWorking, section, label, context }:
     } catch { setFeedback({ question, includeWorking, manual: content, notice: 'Copying is blocked here. Select the text below and copy it.' }); }
   };
   return <div className="copy-controls">
-    <details className="menu"><summary>Copy</summary><div className="menu-items">
+    <details className="menu"><summary>Copy{name && <span className="visually-hidden"> {name}</span>}</summary><div className="menu-items">
       <button onClick={() => void copy({ format: 'plain', includeWorking: false })}>Question as text</button>
       <button onClick={() => void copy({ format: 'latex', includeWorking: false })}>Question as LaTeX</button>
       {showWorking && <><button onClick={() => void copy({ format: 'plain', includeWorking: true })}>With full working, as text</button>
