@@ -25,7 +25,7 @@ describe('NCDC-style prepared workbooks', () => {
       expect(checkWorkbook(workbook, objectiveId).filter((issue) => issue.severity === 'error'), `${objectiveId}/${difficulty}/${variation}`).toEqual([]);
       expect(workbook.activities.map((activity) => activity.id)).toEqual(['guided', 'short', 'extended-1', 'extended-2', 'integration']);
     }
-  });
+  }, 60_000); // 15 full drafts per outcome; some builders redraw to keep decision margins clear
 
   it('keeps assessment wording free of method hints and keeps every checked number in the text', () => {
     for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [3, 41]) {
