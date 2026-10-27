@@ -1,5 +1,4 @@
 import {
-  ZAMBIA_ECE_EXPECTED_STANDARD,
   type ZambiaEceCatalogueRecord,
   type ZambiaEcePack,
   type ZambiaEceTask,
@@ -11,7 +10,7 @@ export type ZambiaEceCheckCode =
   | 'COUNT_MISMATCH'
   | 'CHOICES_INVALID'
   | 'MATCH_INVALID'
-  | 'NURSERY_OVERLOAD'
+  | 'TASK_LOAD_EXCEEDED'
   | 'ICON_UNKNOWN'
   | 'LEARNER_TEXT_INVALID'
   | 'STANDARD_CHANGED'
@@ -32,29 +31,37 @@ function issue(code: ZambiaEceCheckCode, path: string, message: string): ZambiaE
   return { code, path, message };
 }
 
-export function checkNurseryOralNumber(value: number, path = 'oralRange'): ZambiaEceCheckIssue[] {
-  return value >= 1 && value <= 10 ? [] : [issue('RANGE_INVALID', path, 'Nursery oral numbers must stay within 1–10.')];
+export function checkNumberWithinRange(
+  value: number,
+  range: { min: number; max: number },
+  label: string,
+  path = 'number',
+): ZambiaEceCheckIssue[] {
+  return value >= range.min && value <= range.max
+    ? []
+    : [issue('RANGE_INVALID', path, `${label} must stay within ${range.min}–${range.max}.`)];
 }
 
-export function checkNurseryPictureNumber(value: number, path = 'number'): ZambiaEceCheckIssue[] {
-  return value >= 1 && value <= 5 ? [] : [issue('RANGE_INVALID', path, 'Nursery picture counts and written numerals must stay within 1–5.')];
-}
-
-function checkCountTask(task: Extract<ZambiaEceTask, { kind: 'count-and-circle' }>, scene: ZambiaEcePack['scene'], path: string): ZambiaEceCheckIssue[] {
+function checkCountTask(
+  task: Extract<ZambiaEceTask, { kind: 'count-and-circle' }>,
+  scene: ZambiaEcePack['scene'],
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
   const issues = [
-    ...checkNurseryOralNumber(task.oralRange.min, `${path}.oralRange.min`),
-    ...checkNurseryOralNumber(task.oralRange.max, `${path}.oralRange.max`),
-    ...checkNurseryPictureNumber(task.writtenNumeralRange.min, `${path}.writtenNumeralRange.min`),
-    ...checkNurseryPictureNumber(task.writtenNumeralRange.max, `${path}.writtenNumeralRange.max`),
+    ...checkNumberWithinRange(task.oralRange.min, limits.oral, 'Oral numbers', `${path}.oralRange.min`),
+    ...checkNumberWithinRange(task.oralRange.max, limits.oral, 'Oral numbers', `${path}.oralRange.max`),
+    ...checkNumberWithinRange(task.writtenNumeralRange.min, limits.written, 'Written numerals', `${path}.writtenNumeralRange.min`),
+    ...checkNumberWithinRange(task.writtenNumeralRange.max, limits.written, 'Written numerals', `${path}.writtenNumeralRange.max`),
   ];
   if (task.oralRange.min > task.oralRange.max || task.writtenNumeralRange.min > task.writtenNumeralRange.max) {
     issues.push(issue('RANGE_INVALID', path, 'A range minimum cannot exceed its maximum.'));
   }
   task.groups.forEach((group, index) => {
     const groupPath = `${path}.groups.${index}`;
-    issues.push(...checkNurseryPictureNumber(group.shownCount, `${groupPath}.shownCount`));
-    issues.push(...checkNurseryPictureNumber(group.correctNumeral, `${groupPath}.correctNumeral`));
-    group.choices.forEach((choice, choiceIndex) => issues.push(...checkNurseryPictureNumber(choice, `${groupPath}.choices.${choiceIndex}`)));
+    issues.push(...checkNumberWithinRange(group.shownCount, limits.picture, 'Picture counts', `${groupPath}.shownCount`));
+    issues.push(...checkNumberWithinRange(group.correctNumeral, limits.written, 'Written numerals', `${groupPath}.correctNumeral`));
+    group.choices.forEach((choice, choiceIndex) => issues.push(...checkNumberWithinRange(choice, limits.written, 'Written numerals', `${groupPath}.choices.${choiceIndex}`)));
     if (!isZambiaEceObjectIconKey(group.iconKey)) issues.push(issue('ICON_UNKNOWN', `${groupPath}.iconKey`, 'The object icon is not in the reviewed registry.'));
     if (group.shownCount !== group.correctNumeral) issues.push(issue('COUNT_MISMATCH', groupPath, 'The drawn object count must equal the correct numeral.'));
     if (new Set(group.choices).size !== group.choices.length) issues.push(issue('CHOICES_INVALID', `${groupPath}.choices`, 'Choices must be distinct.'));
@@ -67,14 +74,19 @@ function checkCountTask(task: Extract<ZambiaEceTask, { kind: 'count-and-circle' 
   return issues;
 }
 
-function checkMatchTask(task: Extract<ZambiaEceTask, { kind: 'match-left-to-right' }>, scene: ZambiaEcePack['scene'], path: string): ZambiaEceCheckIssue[] {
+function checkMatchTask(
+  task: Extract<ZambiaEceTask, { kind: 'match-left-to-right' }>,
+  scene: ZambiaEcePack['scene'],
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
   const issues: ZambiaEceCheckIssue[] = [];
   const pairIds = task.pairs.map((pair) => pair.pairId);
   const rightOrder = task.rightOrder;
   task.pairs.forEach((pair, index) => {
     const pairPath = `${path}.pairs.${index}`;
-    issues.push(...checkNurseryPictureNumber(pair.left.numeral, `${pairPath}.left.numeral`));
-    issues.push(...checkNurseryPictureNumber(pair.right.shownCount, `${pairPath}.right.shownCount`));
+    issues.push(...checkNumberWithinRange(pair.left.numeral, limits.written, 'Written numerals', `${pairPath}.left.numeral`));
+    issues.push(...checkNumberWithinRange(pair.right.shownCount, limits.picture, 'Picture counts', `${pairPath}.right.shownCount`));
     if (!isZambiaEceObjectIconKey(pair.right.iconKey)) issues.push(issue('ICON_UNKNOWN', `${pairPath}.right.iconKey`, 'The object icon is not in the reviewed registry.'));
     if (pair.left.numeral !== pair.right.shownCount) issues.push(issue('MATCH_INVALID', pairPath, 'Each numeral must pair with the same number of objects.'));
     const scenePair = scene.matchPairs.find((candidate) => candidate.pairId === pair.pairId);
@@ -90,11 +102,39 @@ function checkMatchTask(task: Extract<ZambiaEceTask, { kind: 'match-left-to-righ
   return issues;
 }
 
-function checkTraceTask(task: Extract<ZambiaEceTask, { kind: 'trace-number' }>, path: string): ZambiaEceCheckIssue[] {
+function checkTraceTask(
+  task: Extract<ZambiaEceTask, { kind: 'trace-number' }>,
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
   return task.numerals.flatMap((numeral, index) => [
-    ...checkNurseryPictureNumber(numeral, `${path}.numerals.${index}`),
+    ...checkNumberWithinRange(numeral, limits.written, 'Written numerals', `${path}.numerals.${index}`),
     ...(isZambiaEceTraceNumeral(numeral) ? [] : [issue('ICON_UNKNOWN', `${path}.numerals.${index}`, 'The numeral trace is not in the reviewed registry.')]),
   ]);
+}
+
+function sameNumbers(left: readonly number[], right: readonly number[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function contextIssues(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
+  const context = pack.context;
+  const matches = pack.competenceId === catalogue.id
+    && pack.countryCode === catalogue.countryCode
+    && context.section === catalogue.section
+    && context.level === catalogue.level
+    && context.ageBand === catalogue.ageBand
+    && context.learningArea === catalogue.learningArea
+    && context.topicCode === catalogue.topic.code
+    && context.topicName === catalogue.topic.exactName
+    && context.subTopicCode === catalogue.subTopic.code
+    && context.subTopicName === catalogue.subTopic.exactName
+    && context.printedCode === catalogue.printedCode
+    && context.exactCompetence === catalogue.exactCompetence
+    && context.sourceTitle === catalogue.source.title
+    && context.sourceYear === catalogue.source.year
+    && sameNumbers(context.sourcePrintedPages, catalogue.source.printedPages);
+  return matches ? [] : [issue('CATALOGUE_MISMATCH', 'pack.context', 'The pack context must match every field in its catalogue record.')];
 }
 
 function taskResponses(task: ZambiaEceTask): number {
@@ -116,23 +156,22 @@ function forbiddenFieldIssues(value: unknown, path = 'pack'): ZambiaEceCheckIssu
 }
 
 export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
-  const issues: ZambiaEceCheckIssue[] = [];
-  if (pack.competenceId !== catalogue.id || pack.context.printedCode !== catalogue.printedCode || pack.context.exactCompetence !== catalogue.exactCompetence) {
-    issues.push(issue('CATALOGUE_MISMATCH', 'pack.context', 'The pack must retain its catalogue competence identity and wording.'));
-  }
-  if (pack.context.exactExpectedStandard !== catalogue.exactExpectedStandard || pack.observationChecklist.exactExpectedStandard !== catalogue.exactExpectedStandard || catalogue.exactExpectedStandard !== ZAMBIA_ECE_EXPECTED_STANDARD) {
+  const issues: ZambiaEceCheckIssue[] = contextIssues(pack, catalogue);
+  if (pack.context.exactExpectedStandard !== catalogue.exactExpectedStandard || pack.observationChecklist.exactExpectedStandard !== catalogue.exactExpectedStandard) {
     issues.push(issue('STANDARD_CHANGED', 'pack.observationChecklist.exactExpectedStandard', 'The syllabus expected standard must be present and unchanged.'));
   }
   const responses = pack.learnerSheet.tasks.reduce((total, task) => total + taskResponses(task), 0);
-  if (pack.learnerSheet.tasks.length > 2 || responses > 6) issues.push(issue('NURSERY_OVERLOAD', 'pack.learnerSheet.tasks', 'A Nursery sheet may contain at most two task bands and six learner responses.'));
+  if (pack.learnerSheet.tasks.length > catalogue.limits.maxTaskBands || responses > catalogue.limits.maxResponses) {
+    issues.push(issue('TASK_LOAD_EXCEEDED', 'pack.learnerSheet.tasks', `This competence permits at most ${catalogue.limits.maxTaskBands} task bands and ${catalogue.limits.maxResponses} learner responses.`));
+  }
   pack.learnerSheet.tasks.forEach((task, index) => {
     const path = `pack.learnerSheet.tasks.${index}`;
     if (!catalogue.allowedTaskKinds.includes(task.kind)) issues.push(issue('CATALOGUE_MISMATCH', `${path}.kind`, 'This task type is not allowed for the selected competence.'));
     if (task.actionWords.some((word) => !APPROVED_ACTION_WORDS.has(word))) issues.push(issue('LEARNER_TEXT_INVALID', `${path}.actionWords`, 'Learner-sheet words must come from the approved action list.'));
     switch (task.kind) {
-      case 'count-and-circle': issues.push(...checkCountTask(task, pack.scene, path)); break;
-      case 'match-left-to-right': issues.push(...checkMatchTask(task, pack.scene, path)); break;
-      case 'trace-number': issues.push(...checkTraceTask(task, path)); break;
+      case 'count-and-circle': issues.push(...checkCountTask(task, pack.scene, catalogue.limits, path)); break;
+      case 'match-left-to-right': issues.push(...checkMatchTask(task, pack.scene, catalogue.limits, path)); break;
+      case 'trace-number': issues.push(...checkTraceTask(task, catalogue.limits, path)); break;
       default: { const exhaustive: never = task; return exhaustive; }
     }
   });

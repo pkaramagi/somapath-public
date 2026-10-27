@@ -12,7 +12,7 @@ import { loadConfig } from './config.ts';
 import { loadJsonCurriculumRepository } from './adapters/curriculum/json-curriculum-repository.ts';
 import { createMockModelClient } from './adapters/model-client/mock-model-client.ts';
 import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
-import { createZambiaEcePdfRenderer } from './adapters/pdf/zambia-ece-document.tsx';
+import { createZambiaEcePdfRenderer, ZAMBIA_ECE_LEARNER_MEASUREMENTS } from './adapters/pdf/zambia-ece-document.tsx';
 
 const apps: ReturnType<typeof buildApp>[] = [];
 const parts = ['teacher-card', 'learner-sheet', 'observation-checklist', 'parent-take-home'] as const satisfies readonly ZambiaEcePart[];
@@ -60,6 +60,12 @@ async function pdfText(buffer: Buffer): Promise<{ text: string; pages: number; s
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
 describe('Zambia ECE Stage 3a API', () => {
+  it('keeps learner objects and trace boxes at the reviewed physical size', () => {
+    expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.orangeBodyMm).toBeGreaterThanOrEqual(20);
+    expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.traceBoxWidthMm).toBeGreaterThan(30);
+    expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.traceBoxHeightMm).toBeGreaterThan(38);
+  });
+
   it('returns the one prepared, checked mock pack with visible demo provenance', async () => {
     const app = await createApp();
     const curricula = await app.inject({ url: '/api/curricula?country=ZM' });
@@ -120,8 +126,7 @@ describe('Zambia ECE Stage 3a API', () => {
     const { text } = await pdfText(response.rawPayload);
     expect(text).toContain('Count');
     expect(text).toContain('Trace');
-    const words = text.match(/[A-Za-z]+/g)?.map((word) => word.toLowerCase()) ?? [];
-    expect(new Set(words)).toEqual(new Set(['count', 'circle', 'trace']));
+    expect(text).toContain(`${pack.id} | Learner picture sheet`);
     for (const forbidden of [pack.teacherCard.readAloud.text, pack.context.exactExpectedStandard, 'Observation checklist', 'What to say', pack.demoLabel]) {
       expect(text).not.toContain(forbidden);
     }

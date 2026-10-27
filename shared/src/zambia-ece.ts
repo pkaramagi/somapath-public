@@ -2,7 +2,6 @@ import { z } from 'zod';
 import { ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_NUMERAL_TRACES } from './zambia-ece-icons.ts';
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
-export const ZAMBIA_ECE_EXPECTED_STANDARD = 'Numbers 1-10 recognised correctly' as const;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
 
 export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number']);
@@ -30,6 +29,9 @@ const TeacherTextCorrectionSchema = z.strictObject({
   reason: z.literal('spelling-or-obvious-print-error'),
 });
 
+export const ZambiaEceNumberRangeSchema = z.strictObject({ min: z.int().min(0).max(100), max: z.int().min(0).max(100) })
+  .refine((range) => range.min <= range.max, { message: 'Range minimum cannot exceed its maximum.', path: ['max'] });
+
 export const ZambiaEceCatalogueRecordSchema = z.strictObject({
   id: z.string().regex(/^zm-ece-2024-(eng|pms)-(a|b)-0\.[12]\.\d+\.\d+\.\d+$/),
   curriculumId: z.literal('zm-ece-2024'),
@@ -50,11 +52,18 @@ export const ZambiaEceCatalogueRecordSchema = z.strictObject({
   source: SourceReferenceSchema,
   teacherTextCorrections: z.array(TeacherTextCorrectionSchema).max(20),
   allowedTaskKinds: z.array(ZambiaEceTaskKindSchema).min(1).max(3),
+  limits: z.strictObject({
+    oral: ZambiaEceNumberRangeSchema,
+    picture: ZambiaEceNumberRangeSchema,
+    written: ZambiaEceNumberRangeSchema,
+    maxTaskBands: z.int().min(1).max(10),
+    maxResponses: z.int().min(1).max(40),
+  }),
   coverageNotes: z.array(z.string().min(1).max(500)).max(10),
 });
 export type ZambiaEceCatalogueRecord = z.infer<typeof ZambiaEceCatalogueRecordSchema>;
 
-const RangeSchema = z.strictObject({ min: z.int(), max: z.int() });
+const RangeSchema = z.strictObject({ min: z.int().min(0).max(100), max: z.int().min(0).max(100) });
 const ActionWordSchema = z.enum(['Count', 'Circle', 'Match', 'Trace']);
 const SceneGroupSchema = z.strictObject({
   id: z.string().min(1).max(60),
@@ -161,20 +170,20 @@ export const ZambiaEcePackSchema = z.strictObject({
   demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL),
   scene: ZambiaEceSceneSchema,
   context: z.strictObject({
-    section: z.literal('A'),
-    level: z.literal('Nursery'),
-    ageBand: z.literal('3–4 years'),
-    learningArea: z.literal('Pre-Mathematics and Science'),
-    topicCode: z.literal('0.1.1'),
-    topicName: z.literal('EXPLORING MY WORLD'),
-    subTopicCode: z.literal('0.1.1.2'),
-    subTopicName: z.literal('Numbering things'),
-    printedCode: z.literal('0.1.1.2.1'),
-    exactCompetence: z.literal('Recognise numbers.'),
-    exactExpectedStandard: z.literal(ZAMBIA_ECE_EXPECTED_STANDARD),
-    sourceTitle: z.literal('Early Childhood Education Syllabi'),
-    sourceYear: z.literal(2024),
-    sourcePrintedPages: z.tuple([z.literal(31), z.literal(32)]),
+    section: z.enum(['A', 'B']),
+    level: z.enum(['Nursery', 'Reception']),
+    ageBand: z.enum(['3–4 years', '4–5 years']),
+    learningArea: z.enum(['English Language', 'Pre-Mathematics and Science']),
+    topicCode: z.string().min(1).max(30),
+    topicName: z.string().min(1).max(160),
+    subTopicCode: z.string().min(1).max(30),
+    subTopicName: z.string().min(1).max(160),
+    printedCode: z.string().min(1).max(30),
+    exactCompetence: z.string().min(1).max(500),
+    exactExpectedStandard: z.string().min(1).max(500),
+    sourceTitle: z.string().min(1).max(200),
+    sourceYear: z.int().min(1900).max(2100),
+    sourcePrintedPages: z.array(z.int().positive()).min(1).max(5),
   }),
   focus: z.strictObject({ facet: PrintableTextSchema, limitations: z.array(PrintableTextSchema).min(1).max(5) }),
   teacherCard: z.strictObject({
@@ -190,11 +199,11 @@ export const ZambiaEcePackSchema = z.strictObject({
     competenceLink: PrintableTextSchema,
   }),
   learnerSheet: z.strictObject({
-    tasks: z.array(ZambiaEceTaskSchema).min(1).max(2),
+    tasks: z.array(ZambiaEceTaskSchema).min(1).max(10),
     lowInk: z.literal(true),
   }),
   observationChecklist: z.strictObject({
-    exactExpectedStandard: z.literal(ZAMBIA_ECE_EXPECTED_STANDARD),
+    exactExpectedStandard: z.string().min(1).max(500),
     levels: z.tuple([z.literal('not-yet'), z.literal('with-help'), z.literal('independently')]),
     indicators: z.array(z.strictObject({
       key: z.string().min(1).max(80),

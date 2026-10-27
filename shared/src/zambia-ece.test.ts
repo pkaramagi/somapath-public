@@ -2,8 +2,7 @@ import { describe, expect, it } from 'vitest';
 import {
   ZambiaEceCatalogueRecordSchema,
   ZambiaEcePackSchema,
-  checkNurseryOralNumber,
-  checkNurseryPictureNumber,
+  checkNumberWithinRange,
   checkZambiaEcePack,
   type ZambiaEceCatalogueRecord,
   type ZambiaEcePack,
@@ -16,7 +15,9 @@ const catalogue = ZambiaEceCatalogueRecordSchema.parse({
   canonicalCode: '0.1.1.2.1', printedCode: '0.1.1.2.1', exactCompetence: 'Recognise numbers.',
   exactLearningActivities: ['Counting orally numbers 1 - 10'], exactExpectedStandard: 'Numbers 1-10 recognised correctly',
   source: { title: 'Early Childhood Education Syllabi', year: 2024, physicalPages: [38, 39], printedPages: [31, 32], verification: 'checked-against-rendered-page' },
-  teacherTextCorrections: [], allowedTaskKinds: ['count-and-circle', 'match-left-to-right', 'trace-number'], coverageNotes: [],
+  teacherTextCorrections: [], allowedTaskKinds: ['count-and-circle', 'match-left-to-right', 'trace-number'],
+  limits: { oral: { min: 1, max: 10 }, picture: { min: 1, max: 5 }, written: { min: 1, max: 5 }, maxTaskBands: 2, maxResponses: 6 },
+  coverageNotes: [],
 });
 
 function validPack(): ZambiaEcePack {
@@ -68,12 +69,12 @@ describe('Zambia ECE schemas', () => {
 });
 
 describe('Zambia ECE deterministic checks', () => {
-  it.each([[0, false], [1, true], [5, true], [6, false]] as const)('checks Nursery picture/written boundary %s', (value, valid) => {
-    expect(checkNurseryPictureNumber(value).length === 0).toBe(valid);
+  it.each([[0, false], [1, true], [5, true], [6, false]] as const)('checks the catalogue picture boundary %s', (value, valid) => {
+    expect(checkNumberWithinRange(value, catalogue.limits.picture, 'Picture counts').length === 0).toBe(valid);
   });
 
-  it.each([[10, true], [11, false]] as const)('checks Nursery oral boundary %s', (value, valid) => {
-    expect(checkNurseryOralNumber(value).length === 0).toBe(valid);
+  it.each([[10, true], [11, false]] as const)('checks the catalogue oral boundary %s', (value, valid) => {
+    expect(checkNumberWithinRange(value, catalogue.limits.oral, 'Oral numbers').length === 0).toBe(valid);
   });
 
   it('reports count mismatch, duplicate choices and a missing correct choice without changing the pack', () => {
@@ -113,7 +114,17 @@ describe('Zambia ECE deterministic checks', () => {
     const trace = pack.learnerSheet.tasks[1];
     if (!trace || trace.kind !== 'trace-number') throw new Error('Expected trace fixture.');
     trace.repetitions = 2;
-    expect(codes(pack)).toContain('NURSERY_OVERLOAD');
+    expect(codes(pack)).toContain('TASK_LOAD_EXCEEDED');
+  });
+
+  it('takes number and task-load limits from the selected catalogue record', () => {
+    const pack = validPack();
+    expect(codes(pack)).not.toEqual(expect.arrayContaining(['RANGE_INVALID', 'TASK_LOAD_EXCEEDED']));
+    const stricterRecord: ZambiaEceCatalogueRecord = {
+      ...catalogue,
+      limits: { ...catalogue.limits, picture: { min: 1, max: 3 }, maxResponses: 4 },
+    };
+    expect(codes(pack, stricterRecord)).toEqual(expect.arrayContaining(['RANGE_INVALID', 'TASK_LOAD_EXCEEDED']));
   });
 
   it('reports an unknown icon even if untrusted data bypasses structural parsing', () => {
@@ -128,6 +139,12 @@ describe('Zambia ECE deterministic checks', () => {
     const pack = validPack() as unknown as { observationChecklist: { exactExpectedStandard: string } };
     pack.observationChecklist.exactExpectedStandard = 'Numbers recognised';
     expect(checkZambiaEcePack(pack as unknown as ZambiaEcePack, catalogue).map((item) => item.code)).toContain('STANDARD_CHANGED');
+  });
+
+  it('requires every displayed context field to match the catalogue record', () => {
+    const pack = validPack();
+    pack.context.topicName = 'Invented topic';
+    expect(codes(pack)).toContain('CATALOGUE_MISMATCH');
   });
 
   it('rejects answer, mark and score fields rather than treating them as ECE assessment', () => {

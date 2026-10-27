@@ -36,9 +36,20 @@ const MUTED = '#52616B';
 const ACCENT = '#1F6B57';
 const PALE = '#EDF5F1';
 const BORDER = '#87949B';
+const POINTS_PER_MM = 72 / 25.4;
+const LEARNER_OBJECT_ICON_SIZE = 84;
+const TRACE_GLYPH_WIDTH = 92;
+const TRACE_GLYPH_HEIGHT = 112;
+
+export const ZAMBIA_ECE_LEARNER_MEASUREMENTS = {
+  orangeBodyMm: (44 / 64 * LEARNER_OBJECT_ICON_SIZE) / POINTS_PER_MM,
+  traceBoxWidthMm: (62 / 64 * TRACE_GLYPH_WIDTH) / POINTS_PER_MM,
+  traceBoxHeightMm: (70 / 72 * TRACE_GLYPH_HEIGHT) / POINTS_PER_MM,
+} as const;
 
 const styles = StyleSheet.create({
   page: { padding: 34, paddingBottom: 48, fontFamily: 'Helvetica', fontSize: 9.5, lineHeight: 1.35, color: INK },
+  learnerPage: { padding: 32, paddingBottom: 46, fontFamily: 'Helvetica', color: INK },
   pageLandscape: { padding: 28, paddingBottom: 42, fontFamily: 'Helvetica', fontSize: 8.5, lineHeight: 1.25, color: INK },
   eyebrow: { fontSize: 8, color: ACCENT, fontFamily: 'Helvetica-Bold', marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.6 },
   title: { fontSize: 20, lineHeight: 1.15, fontFamily: 'Helvetica-Bold', marginBottom: 7 },
@@ -55,15 +66,17 @@ const styles = StyleSheet.create({
   story: { borderWidth: 0.8, borderColor: ACCENT, backgroundColor: PALE, borderRadius: 4, padding: 8, marginTop: 5 },
   provenance: { fontSize: 7.5, color: MUTED, marginTop: 3 },
   footer: { position: 'absolute', bottom: 18, left: 34, right: 34, borderTopWidth: 0.7, borderTopColor: BORDER, paddingTop: 4, fontSize: 7.2, color: MUTED },
-  band: { borderWidth: 1, borderColor: INK, borderRadius: 6, padding: 9, marginTop: 8 },
-  bandTitle: { fontSize: 15, fontFamily: 'Helvetica-Bold', marginBottom: 5 },
-  countRow: { flexDirection: 'row', alignItems: 'center', minHeight: 58, borderTopWidth: 0.6, borderTopColor: BORDER, paddingVertical: 5 },
-  pictureGroup: { flex: 1, flexDirection: 'row', alignItems: 'center', gap: 3 },
-  choices: { width: 164, flexDirection: 'row', justifyContent: 'space-between' },
+  band: { borderWidth: 1, borderColor: INK, borderRadius: 6, padding: 12, marginBottom: 12 },
+  bandTitle: { fontSize: 20, fontFamily: 'Helvetica-Bold', marginBottom: 5 },
+  countRow: { alignItems: 'center', justifyContent: 'center', minHeight: 132, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 7 },
+  pictureGroup: { height: 86, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
+  choices: { width: 330, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   choice: { width: 45, height: 45, borderWidth: 1.5, borderColor: INK, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  choiceText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
-  traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 82, borderTopWidth: 0.6, borderTopColor: BORDER, paddingVertical: 4 },
-  numeralModel: { fontSize: 42, fontFamily: 'Helvetica-Bold', width: 60, textAlign: 'center' },
+  plainChoice: { width: 80, height: 50, alignItems: 'center', justifyContent: 'center' },
+  choiceText: { fontSize: 30, fontFamily: 'Helvetica-Bold' },
+  tokenText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
+  traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', minHeight: 155, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 8 },
+  numeralModel: { fontSize: 54, fontFamily: 'Helvetica-Bold', width: 48, textAlign: 'center' },
   table: { borderWidth: 0.7, borderColor: INK, marginTop: 7 },
   tableRow: { flexDirection: 'row', minHeight: 24, borderTopWidth: 0.5, borderTopColor: BORDER },
   tableHead: { flexDirection: 'row', minHeight: 42, backgroundColor: PALE },
@@ -86,11 +99,11 @@ function BulletList({ items, numbered = false }: { items: readonly string[]; num
   </View>)}</View>;
 }
 
-function ObjectIcon({ iconKey, size = 34 }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
+function ObjectIcon({ iconKey, size = LEARNER_OBJECT_ICON_SIZE }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
   const common = { fill: 'none', stroke: INK, strokeWidth: 3 } as const;
   return <Svg width={size} height={size} viewBox="0 0 64 64" aria-label={iconKey}>
     {iconKey === 'orange-outline' && <G>
-      <Circle cx={32} cy={36} r={20} {...common} />
+      <Circle cx={32} cy={36} r={22} {...common} />
       <Path d="M 31 16 C 31 9 35 6 40 4" {...common} />
       <Path d="M 39 8 C 48 5 53 10 50 16 C 44 17 40 14 39 8 Z" {...common} />
     </G>}
@@ -117,9 +130,9 @@ function ObjectIcon({ iconKey, size = 34 }: { iconKey: ZambiaEceObjectIconKey; s
 
 function TraceGlyph({ numeral }: { numeral: number }) {
   const glyph = ZAMBIA_ECE_NUMERAL_TRACES[numeral as ZambiaEceTraceNumeral];
-  return <Svg width={86} height={76} viewBox="0 0 64 72">
+  return <Svg width={TRACE_GLYPH_WIDTH} height={TRACE_GLYPH_HEIGHT} viewBox="0 0 64 72">
     <Rect x={1} y={1} width={62} height={70} rx={4} fill="none" stroke={BORDER} strokeWidth={1.5} />
-    <Path d={glyph.path} fill="none" stroke={INK} strokeWidth={2} strokeDasharray="4 4" strokeLinecap="round" strokeLinejoin="round" />
+    <Path d={glyph.path} fill="none" stroke={INK} strokeWidth={2.2} strokeDasharray="2 2" strokeLinecap="round" strokeLinejoin="round" />
     <Circle cx={glyph.start.x} cy={glyph.start.y} r={3.2} fill={ACCENT} />
   </Svg>;
 }
@@ -135,10 +148,14 @@ function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
   return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text></View>;
 }
 
+function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
+  return <View fixed style={styles.footer}><Text>{pack.id} | Learner picture sheet</Text></View>;
+}
+
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
   return <Page size="A4" style={styles.page}>
     <TeacherFooter pack={pack} reviewed={reviewed} />
-    <Text style={styles.eyebrow}>Zambia ECE | Section A | Nursery, {printable(pack.context.ageBand)}</Text>
+    <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={styles.title}>{printable(pack.teacherCard.title)}</Text>
     <Text style={styles.subtitle}>{pack.context.learningArea} | {pack.context.topicCode} {pack.context.topicName} | {pack.context.subTopicCode} {pack.context.subTopicName}</Text>
     <View style={styles.source}>
@@ -169,7 +186,7 @@ function CountBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['task
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
     {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
       <View style={styles.pictureGroup}>{Array.from({ length: group.shownCount }, (_, index) => <ObjectIcon key={index} iconKey={group.iconKey} />)}</View>
-      <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.choice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
+      <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
     </View>)}
   </View>;
 }
@@ -186,7 +203,8 @@ function TraceBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['task
 }
 
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
-  return <Page size="A4" style={styles.page}>
+  return <Page size="A4" style={styles.learnerPage}>
+    <LearnerFooter pack={pack} />
     {pack.learnerSheet.tasks.map((task) => {
       if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} />;
       if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
@@ -198,7 +216,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
 export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" orientation="landscape" style={styles.pageLandscape}>
     <QuietFooter pack={pack} label="Observation checklist" />
-    <Text style={styles.eyebrow}>Zambia ECE | Section A | Nursery, {printable(pack.context.ageBand)}</Text>
+    <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={[styles.title, { fontSize: 17 }]}>Observation checklist: {pack.context.exactCompetence}</Text>
     <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.observationChecklist.exactExpectedStandard}</Text>
     <Text style={{ marginTop: 3, color: MUTED }}>{printable(pack.observationChecklist.limitation)}</Text>
@@ -234,7 +252,7 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     <View style={[styles.box, { backgroundColor: PALE }]}><Text style={styles.smallHeading}>Stay safe</Text><Text>{printable(parent.safetyNote)}</Text></View>
     <View style={{ alignItems: 'center', marginVertical: 24 }}>
       <Text style={styles.smallHeading}>Numeral strip</Text>
-      <View style={{ flexDirection: 'row', gap: 10 }}>{[1, 2, 3, 4, 5].map((numeral) => <View key={numeral} style={styles.choice}><Text style={styles.choiceText}>{numeral}</Text></View>)}</View>
+      <View style={{ flexDirection: 'row', gap: 10 }}>{[1, 2, 3, 4, 5].map((numeral) => <View key={numeral} style={styles.choice}><Text style={styles.tokenText}>{numeral}</Text></View>)}</View>
     </View>
     <Text style={styles.heading}>Feedback</Text><Text>{printable(parent.feedbackPrompt)}</Text><View style={styles.feedbackLine} /><View style={styles.feedbackLine} />
     <View style={styles.paperFields}>{parent.paperFields.map((field) => <Text key={field} style={styles.paperField}>{field}: </Text>)}</View>

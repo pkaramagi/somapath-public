@@ -45,6 +45,13 @@
       "match-left-to-right",
       "trace-number"
     ],
+    "limits": {
+      "oral": { "min": 1, "max": 10 },
+      "picture": { "min": 1, "max": 5 },
+      "written": { "min": 1, "max": 5 },
+      "maxTaskBands": 2,
+      "maxResponses": 6
+    },
     "coverageNotes": [
       "This starter pack samples oral counting 1–10 and picture and written numeral work 1–5; one observation does not demonstrate every part of the expected standard."
     ]
