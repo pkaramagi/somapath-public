@@ -5,6 +5,7 @@ import { S2_INTEGRATION } from './s2-integration.ts';
 import { s3xAlgebraIntegration } from './topics/s3x-algebra.ts';
 import { s34xMixedIntegration } from './topics/s34x-mixed.ts';
 import { s3bSkillIntegration, s3bTopicIntegration } from './topics/s3b-business.ts';
+import { s3cDataIntegration, s3cOutcomeIntegration } from './topics/s3c-data.ts';
 import type { S2TopicKey } from './s2-notes.ts';
 
 /**
@@ -147,7 +148,7 @@ const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
   },
 };
 
-const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraIntegration | keyof typeof s34xMixedIntegration | keyof typeof s3bTopicIntegration>, Builder> = {
+const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraIntegration | keyof typeof s34xMixedIntegration | keyof typeof s3bTopicIntegration | keyof typeof s3cDataIntegration>, Builder> = {
   'number-bases': (build) => {
     const place = build.cast.place(); const officer = build.cast.person();
     const sizes = Array.from({ length: 6 }, () => build.rng.int(3, 12));
@@ -326,9 +327,11 @@ const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraI
   },
 };
 
-const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION, ...s3xAlgebraIntegration, ...s34xMixedIntegration, ...s3bTopicIntegration };
+const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION, ...s3xAlgebraIntegration, ...s34xMixedIntegration, ...s3bTopicIntegration, ...s3cDataIntegration };
 
 export function buildIntegration(build: Build): IntegrationItem {
+  const outcome = s3cOutcomeIntegration[/-T\d-(.+)$/.exec(build.objectiveId)?.[1] ?? ''];
+  if (outcome) return outcome(build);
   const key = integrationKey(build);
   return key in SKILL_BUILDERS ? SKILL_BUILDERS[key as keyof typeof SKILL_BUILDERS](build) : BUILDERS[build.definition.topicId](build);
 }

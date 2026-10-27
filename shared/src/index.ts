@@ -11,6 +11,7 @@ export * from './s2-tasks.ts';
 export * from './s2b-tasks.ts';
 export * from './s34-tasks.ts';
 export * from './s3b-tasks.ts';
+export * from './s3c-tasks.ts';
 export * from './muse.ts';
 export * from './math-diagrams.ts';
 export * from './math-notation.ts';

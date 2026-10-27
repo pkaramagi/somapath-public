@@ -115,12 +115,12 @@ describe('NCDC-style prepared workbooks', () => {
   });
 
   it('covers all mapped topics and keeps partial coverage explicit', () => {
-    // S1: all 14 topics; S2: all 13 topics; S3: 6 of 13; S4: 2 of 5 (proof of breadth).
-    expect(new Set(Object.values(PRACTICE_DEFINITIONS).map((definition) => definition.topicId)).size).toBe(14 + 13 + 8);
-    expect(PRACTICE_TOPIC_KEYS.length).toBe(14 + 13 + 8);
+    // S1: all 14 topics; S2: all 13 topics; S3: 8 of 13; S4: 3 of 5 (proof of breadth).
+    expect(new Set(Object.values(PRACTICE_DEFINITIONS).map((definition) => definition.topicId)).size).toBe(14 + 13 + 11);
+    expect(PRACTICE_TOPIC_KEYS.length).toBe(14 + 13 + 11);
     expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => id.includes('-S1-'))).toHaveLength(31);
     expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => id.includes('-S2-'))).toHaveLength(57);
-    expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => /-S[34]-/.test(id))).toHaveLength(18);
+    expect(Object.keys(PRACTICE_DEFINITIONS).filter((id) => /-S[34]-/.test(id))).toHaveLength(24);
     for (const place of ['Fort Portal', 'Nebbi', 'Arua', 'Kalangala']) expect(UGANDA_PLACES).toContain(place);
     expect(new Set(FICTIONAL_NAMES).size).toBeGreaterThan(30);
   });

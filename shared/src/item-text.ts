@@ -6,6 +6,7 @@ import { s2ItemText, s2KeyNumbers } from './s2-tasks.ts';
 import { isS2BTask, s2bItemText, s2bKeyNumbers } from './s2b-tasks.ts';
 import { isS34Task, s34ItemText, s34KeyNumbers } from './s34-tasks.ts';
 import { isS3BTask, s3bItemText, s3bKeyNumbers } from './s3b-tasks.ts';
+import { isS3CTask, s3cItemText, s3cKeyNumbers } from './s3c-tasks.ts';
 
 /**
  * Exam-style wording for short-response items, built only from checked question data.
@@ -76,7 +77,7 @@ function mathTaskText(task: MathTask): string {
       : `Solve the equation ${task.coefficient}x ${signedTerm(task.constant)} = ${task.coefficient * task.value + task.constant}.`;
     case 'business': return businessText(task);
     case 'elapsed-time': return `A bus left at ${clockText(task.startMinutes)} and arrived at ${clockText(task.endMinutes)} ${task.nextDay ? 'the next day' : 'on the same day'}. How long did the journey take? Give your answer in minutes.`;
-    default: return isS3BTask(task) ? s3bItemText(task) : isS34Task(task) ? s34ItemText(task) : isS2BTask(task) ? s2bItemText(task) : s2ItemText(task);
+    default: return isS3CTask(task) ? s3cItemText(task) : isS3BTask(task) ? s3bItemText(task) : isS34Task(task) ? s34ItemText(task) : isS2BTask(task) ? s2bItemText(task) : s2ItemText(task);
   }
 }
 
@@ -134,7 +135,7 @@ export function keyNumbers(question: Question): number[] {
         case 'algebra': return [task.coefficient, Math.abs(task.constant), task.operation === 'evaluate' ? task.value : task.coefficient * task.value + task.constant];
         case 'business': return ['commission', 'discount', 'insurance', 'simple-interest'].includes(task.operation) ? [task.cost, task.rate] : task.operation === 'profit-percent' ? [task.cost, task.sellingPrice] : [task.cost, task.expenses, task.sellingPrice];
         case 'bearing': case 'elapsed-time': case 'business-case': return [];
-        default: return isS3BTask(task) ? s3bKeyNumbers(task) : isS34Task(task) ? s34KeyNumbers(task) : isS2BTask(task) ? s2bKeyNumbers(task) : s2KeyNumbers(task);
+        default: return isS3CTask(task) ? s3cKeyNumbers(task) : isS3BTask(task) ? s3bKeyNumbers(task) : isS34Task(task) ? s34KeyNumbers(task) : isS2BTask(task) ? s2bKeyNumbers(task) : s2KeyNumbers(task);
       }
     }
   }

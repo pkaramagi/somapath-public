@@ -1,5 +1,6 @@
 import { bearingDegrees, type MathTask, type OpenVisual } from './math-tasks.ts';
 import { s2Diagram } from './s2-diagrams.ts';
+import { s3cDiagram } from './s3c-diagrams.ts';
 
 export interface TeachingDiagram {
   label: string; width: number; height: number;
@@ -43,7 +44,7 @@ export function mathTaskDiagram(task: MathTask, showAnswer = false): TeachingDia
     diagram.circles.push({ x: 180 + Math.sin(radians) * 60, y: 90 - Math.cos(radians) * 60, radius: 3 });
     return diagram;
   }
-  return s2Diagram(task, showAnswer);
+  return s2Diagram(task, showAnswer) ?? s3cDiagram(task, showAnswer);
 }
 export function openTaskDiagram(visual: OpenVisual, showAnswer = false): TeachingDiagram {
   const diagram = empty(visual.kind === 'construction' ? 'Drawing space; an adult checks the construction.' : `Fictional counts in ${visual.unit}; the table gives the counts; draw the bars on these axes.`);

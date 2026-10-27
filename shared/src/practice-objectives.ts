@@ -6,7 +6,7 @@ import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time',
   'mappings', 'vectors', 'graphs', 'indices', 'inequalities', 'quadratics', 'similarity', 'circles', 'rotation', 'length-area', 'solids', 'surds', 'sets',
   'straight-lines', 'business-3', 'matrices', 'simultaneous', 'probability', 'composite-functions', 'three-d',
-  'ratio'] as const;
+  'ratio', 'statistics', 'trigonometry-2', 'linear-programming'] as const;
 export type TopicId = typeof PRACTICE_TOPIC_KEYS[number];
 export interface PracticeDefinition { kind: QuestionKind; label: string; topicId: TopicId; skill: MathTask['skill'] | null }
 function define<K extends QuestionKind>(kind: K, label: string, topicId: TopicId, skill: MathTask['skill'] | null = null) {
@@ -83,6 +83,12 @@ export const PRACTICE_DEFINITIONS = {
   'UG-LS-MATH-2019-S4-T1-FUNC-A': define('math-task', 'Use function notation', 'composite-functions', 'function-value'),
   'UG-LS-MATH-2019-S4-T1-FUNC-B': define('math-task', 'Work out composite functions', 'composite-functions', 'function-value'),
   'UG-LS-MATH-2019-S4-T2-PLANE-A': define('math-task', 'Find distances in three dimensions', 'three-d', 'distance-3d'),
+  'UG-LS-MATH-2019-S3-T1-DATA3-D': define('math-task', 'Make and use grouped frequency tables', 'statistics', 'grouped-frequency'),
+  'UG-LS-MATH-2019-S3-T1-DATA3-E': define('math-task', 'Estimate averages and spread from grouped data', 'statistics', 'grouped-measure'),
+  'UG-LS-MATH-2019-S3-T2-TRIG2-C': define('math-task', 'Use the sine and cosine rules', 'trigonometry-2', 'triangle-rule'),
+  'UG-LS-MATH-2019-S3-T3-PROB-G': define('math-task', 'Find probabilities with Venn diagrams', 'probability', 'venn-probability'),
+  'UG-LS-MATH-2019-S4-T1-LP-A': define('math-task', 'Form linear inequalities from situations', 'linear-programming', 'lp-inequality'),
+  'UG-LS-MATH-2019-S4-T1-LP-C': define('math-task', 'Find and interpret the optimum solution', 'linear-programming', 'lp-optimum'),
   'UG-LS-MATH-2019-S2-T1-MAP-A': define('math-task', 'Represent relations with arrow diagrams', 'mappings', 'relation-pairs'),
   'UG-LS-MATH-2019-S2-T1-VEC-A': define('math-task', 'Translate points with vectors', 'vectors', 'vector'),
   'UG-LS-MATH-2019-S2-T1-VEC-B': define('math-task', 'Tell scalars from vectors', 'vectors', 'quantity-type'),
