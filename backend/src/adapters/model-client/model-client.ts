@@ -1,4 +1,12 @@
-import type { AnalysePaperResponse, ModelProvider, ReviewWordingRequest, ReviewWordingResponse, WorkbookDraft } from '@somapath/shared';
+import type {
+  AnalysePaperResponse,
+  ModelProvider,
+  ReviewWordingRequest,
+  ReviewWordingResponse,
+  WorkbookDraft,
+  ZambiaEceCatalogueRecord,
+  ZambiaEcePack,
+} from '@somapath/shared';
 import type { AnalysePaperInput } from './muse-prompts.ts';
 import type { PracticeContext } from '../../content/types.ts';
 
@@ -25,9 +33,23 @@ export interface ModelDraft {
   meta: { model: string; durationMs: number; kept?: KeptPassage[]; authored?: string[] };
 }
 
+export interface ZambiaEceGenerationInput {
+  catalogue: ZambiaEceCatalogueRecord;
+  preparedPack: ZambiaEcePack;
+}
+
+export interface ZambiaEceModelDraft {
+  provider: ModelProvider;
+  /** Untrusted until the strict ECE response schema and semantic checks accept it. */
+  raw: unknown;
+  meta: { model: string; durationMs: number; demo: boolean };
+}
+
 export interface ModelClient {
   readonly provider: ModelProvider;
   generateWorkbookDraft(input: WorkbookGenerationInput, options?: { signal?: AbortSignal }): Promise<ModelDraft>;
+  /** Generates only the bounded Zambia ECE scene, story and spoken-prompt response. */
+  generateZambiaEcePack(input: ZambiaEceGenerationInput, options?: { signal?: AbortSignal }): Promise<ZambiaEceModelDraft>;
   /** Reads a teacher's exam page and maps each question to a verified outcome. The page is not stored. */
   analysePaper(input: AnalysePaperInput, options?: { signal?: AbortSignal }): Promise<AnalysePaperResponse>;
   /** Suggests clearer wording for teaching passages; suggestions are verified and never applied automatically. */

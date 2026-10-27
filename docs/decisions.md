@@ -246,5 +246,35 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Muse-written guides for open English questions** are marked "not checked"; the note on Muse items says SomaPath checks structure, not that a key is complete.
 - **Writing tasks say "You may invent names and details"**, so no learner has to disclose personal or family information.
 - **British English** is required in every Muse prompt (Uganda uses British English).
+
+## 2026-10-27: Zambia ECE (Stage 1 decisions)
+
+- **Scope.** Zambia ECE covers Section A and Section B for two learning areas only: **1.1 English Language** within Pre-Literacy and Language, and **2.1 Pre-Mathematics and Science**. Zambian Languages and Creative and Technology Studies are deferred.
+- **Language.** Materials will be English first.
+- **Audience.** The teacher is the main user. Each pack will also have a parent take-home activity because the syllabus asks for parental feedback.
+- **PROPOSED Stage 2 format — not approved.** The pack would be an activity pack, not a Uganda-style workbook: a teacher activity card with materials, steps, what to say and a read-aloud story; a learner picture sheet for counting, circling, tracing, matching and colouring with almost no text; a separate observation checklist built from the expected standard with no marks; and a parent take-home page.
+- **Separation from Uganda.** Zambia remains a separate curriculum. Nothing from this Stage 1 extraction goes into the application catalogue.
+- **Stage boundary.** Stage 1 is source extraction and rendered-PDF verification only. Format design, catalogue modelling and implementation wait for review.
+
+## 2026-10-27: Zambia ECE (Stage 1 review decisions)
+
+Stage 1 was reviewed against rendered PDF pages (printed pages 1, 11, 31, 32, 34, 57, 63, 75 and 78, among others) and accepted. The user decided:
+
+- **Age labels.** Section A is **3–4 years (Nursery)** and Section B is **4–5 years (Reception)**. Three introductions agree on this; the Section A heading on printed page 1 ("SECTION A: 4 - 5 YEARS") is treated as a printing error. The app shows these labels; the source record keeps the printed heading and the discrepancy note.
+- **Duplicated rows.** Printed page 34 repeats the two Section A rows on page 33 (`0.1.2.1.1`, `0.1.3.1.1`). This is a printing duplicate; each competence is counted once.
+- **Malformed codes.** The printed Section B English codes `02.3.3.1` and `02.9.6.1` are shown to teachers as printed, but app identifiers use the corrected forms `0.2.3.3.1` and `0.2.9.6.1`.
+- **Spelling.** Teacher-facing text uses **corrected spelling in British English** (for example "batter system" → "barter system", "livings things" → "living things", "colored" → "coloured", "min computers" → "mini computers"). Corrections change spelling only, never meaning, number ranges or codes. The Stage 1 source records keep the printed wording, and each correction must be listed beside the original so a reviewer can trace it.
+- **Still open.** Listening and Speaking rows marked "Markdown only, not checked" must be fully checked against the PDF before they are used in a pack.
+
+## 2026-10-27: Zambia ECE (Stage 2 review decisions)
+
+The Stage 2 design (`docs/curriculum/ZAMBIA-ECE-PACK-DESIGN.md`) was reviewed and approved with these amendments:
+
+- **Muse writes the scene, code checks it.** As with Uganda extended items, Muse proposes the pack scene as structured data: setting, objects chosen from the reviewed icon allow-list, counts, groups and match pairs, within the competence's limits. Code checks every value (range, allow-list, one-to-one matching, count equality) before rendering. A refused scene keeps the prepared scene and is labelled. Muse still writes the read-aloud story and spoken prompts. It never writes competences, standards, codes, checklist indicators or IDs.
+- **Lighter Nursery sheets.** A Section A (3–4 years) learner sheet has at most two task bands and about six learner responses. Reception keeps the design limits.
+- **Currency registry.** Record the Heritage Series (launched 31 March 2025: coins 5n, 10n, 50n, K1, K2, K5; K10 banknote) and the earlier notes that remain legal tender, such as the old K2 and K5 notes, with source and check date.
+- **Catalogue registration.** `zm-ece-2024` is registered in `backend/data/curriculum/curricula.json` alongside its new catalogue file.
+- **Open questions answered.** Four separate downloads (no ZIP yet); 12-learner landscape checklist; checklist indicators locked; parent page keeps the feedback line and the paper-only initial/date line; schematic money icons until permission for official images; the agent drafts name/picture/object allow-lists for user review; Muse provenance appears on the teacher card and in the app, not on the parent page.
+- **Syllabus wording — provisional.** For the hackathon demo, teacher cards and checklists show the exact competence and expected standard with a source reference (title, 2024, printed page). The syllabus is marked all rights reserved; permission must be settled before any public release. This decision is provisional.
 - **Demo / AI switch.** The top bar has a "Demo | AI (Muse)" switch for new drafts, past-paper reading and the wording check. The server keeps its configured mode as the default and also offers the other one: demo always, AI only when a key is set (the health check lists `availableProviders`). The choice is remembered in the browser. A new version of one section always uses its draft's own mode, so a draft never mixes the two. Asking for AI mode without a key gives a clear error, never a silent switch to demo.
 - **English answers are full sentences.** Every proposed English answer, prepared or written by Muse, must be a full, correctly punctuated, grammatical sentence; code refuses fragments (no capital or end mark, under four words, no verb, an unfinished ending, unclosed quotation marks). Learner instructions and scoring say a short or unfinished sentence scores nothing, as in Ugandan marking. English items copy as plain text only; LaTeX copy is for mathematics.

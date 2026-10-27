@@ -8,6 +8,7 @@ import { useCurriculum } from './features/curriculum/useCurriculum.ts';
 import { ReviewStep } from './features/workbook/ReviewStep.tsx';
 import { useWorkbookStudio } from './features/workbook/useWorkbookStudio.ts';
 import { ExportStep } from './features/export/ExportStep.tsx';
+import { ZambiaEceStudio } from './features/zambia-ece/ZambiaEceStudio.tsx';
 
 /** Mathematics practice coverage by class, counted from the catalogue so the About text cannot drift. */
 function mathsCoverage(catalogue: CurriculumCatalogue) {
@@ -22,7 +23,7 @@ function mathsCoverage(catalogue: CurriculumCatalogue) {
   }).filter((row) => row.outcomes > 0);
 }
 
-export default function App() {
+function UgandaStudio() {
   const { confirm, element: confirmDialog } = useConfirm();
   const studio = useWorkbookStudio(confirm);
   const { catalogue, retry } = useCurriculum();
@@ -45,8 +46,7 @@ export default function App() {
   const coverage = ready ? mathsCoverage(ready) : [];
 
   return <>
-    <a className="skip-link" href="#main">Skip to the workbook</a>
-    <ContextBar grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar country="Uganda" grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',
@@ -75,5 +75,18 @@ export default function App() {
       <div className="dialog-actions"><button className="button primary" onClick={() => about.current?.close()}>Close</button></div>
     </dialog>
     {confirmDialog}
+  </>;
+}
+
+export default function App() {
+  const [country, setCountry] = useState<'UG' | 'ZM'>('UG');
+  return <>
+    <a className="skip-link" href="#main">Skip to the studio</a>
+    <div className="country-choice" role="group" aria-label="Country">
+      <span>Country</span>
+      <button className={`country-option${country === 'UG' ? ' selected' : ''}`} aria-pressed={country === 'UG'} onClick={() => setCountry('UG')}>Uganda</button>
+      <button className={`country-option${country === 'ZM' ? ' selected' : ''}`} aria-pressed={country === 'ZM'} onClick={() => setCountry('ZM')}>Zambia</button>
+    </div>
+    {country === 'UG' ? <UgandaStudio /> : <ZambiaEceStudio />}
   </>;
 }

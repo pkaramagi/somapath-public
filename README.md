@@ -62,6 +62,8 @@ Restart the backend. The key stays on the server and is never logged. Live calls
 
 There is no database: the curriculum is versioned JSON in the repository, drafts are saved in the teacher's browser, and no learner data is collected.
 
+Choose **Zambia** above the studio to use the separate ECE activity-pack flow. The current Nursery starter pack covers `0.1.1.2.1 Recognise numbers.` Teachers may edit its title, story, spoken prompts and parent wording, then preview and download four separate A4 files: teacher card, learner picture sheet, observation checklist and parent take-home page. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
+
 ```powershell
 npm run check     # typecheck, lint, tests and production build
 ```

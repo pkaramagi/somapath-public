@@ -2,6 +2,7 @@
   "extends": "../tsconfig.base.json",
   "compilerOptions": {
     "module": "nodenext",
+    "resolveJsonModule": true,
     "lib": ["es2023"],
     "types": ["node"],
     "jsx": "react-jsx"

@@ -1,0 +1,295 @@
+import {
+  Circle,
+  Document,
+  G,
+  Line,
+  Page,
+  Path,
+  Rect,
+  StyleSheet,
+  Svg,
+  Text,
+  View,
+  renderToBuffer,
+} from '@react-pdf/renderer';
+import * as React from 'react';
+import {
+  ZAMBIA_ECE_NUMERAL_TRACES,
+  type ZambiaEceObjectIconKey,
+  type ZambiaEcePack,
+  type ZambiaEcePart,
+  type ZambiaEceTraceNumeral,
+} from '@somapath/shared';
+
+export interface ZambiaEcePdfInput {
+  pack: ZambiaEcePack;
+  part: ZambiaEcePart;
+  reviewed: boolean;
+}
+
+export interface ZambiaEcePdfRenderer {
+  render(input: ZambiaEcePdfInput): Promise<Buffer>;
+}
+
+const INK = '#17212B';
+const MUTED = '#52616B';
+const ACCENT = '#1F6B57';
+const PALE = '#EDF5F1';
+const BORDER = '#87949B';
+const POINTS_PER_MM = 72 / 25.4;
+const LEARNER_OBJECT_ICON_SIZE = 84;
+const TRACE_GLYPH_WIDTH = 92;
+const TRACE_GLYPH_HEIGHT = 112;
+
+export const ZAMBIA_ECE_LEARNER_MEASUREMENTS = {
+  orangeBodyMm: (44 / 64 * LEARNER_OBJECT_ICON_SIZE) / POINTS_PER_MM,
+  traceBoxWidthMm: (62 / 64 * TRACE_GLYPH_WIDTH) / POINTS_PER_MM,
+  traceBoxHeightMm: (70 / 72 * TRACE_GLYPH_HEIGHT) / POINTS_PER_MM,
+} as const;
+
+const styles = StyleSheet.create({
+  page: { padding: 34, paddingBottom: 48, fontFamily: 'Helvetica', fontSize: 9.5, lineHeight: 1.35, color: INK },
+  learnerPage: { padding: 32, paddingBottom: 46, fontFamily: 'Helvetica', color: INK },
+  pageLandscape: { padding: 28, paddingBottom: 42, fontFamily: 'Helvetica', fontSize: 8.5, lineHeight: 1.25, color: INK },
+  eyebrow: { fontSize: 8, color: ACCENT, fontFamily: 'Helvetica-Bold', marginBottom: 3, textTransform: 'uppercase', letterSpacing: 0.6 },
+  title: { fontSize: 20, lineHeight: 1.15, fontFamily: 'Helvetica-Bold', marginBottom: 7 },
+  subtitle: { fontSize: 10, color: MUTED, marginBottom: 10 },
+  heading: { fontSize: 12, lineHeight: 1.2, fontFamily: 'Helvetica-Bold', marginTop: 8, marginBottom: 4, color: ACCENT },
+  smallHeading: { fontSize: 9.5, fontFamily: 'Helvetica-Bold', marginTop: 5, marginBottom: 2 },
+  source: { backgroundColor: PALE, borderLeftWidth: 3, borderLeftColor: ACCENT, padding: 7, marginBottom: 8, fontSize: 8.5 },
+  twoColumns: { flexDirection: 'row', gap: 12 },
+  column: { flex: 1 },
+  listItem: { flexDirection: 'row', marginBottom: 2 },
+  listBullet: { width: 13, fontFamily: 'Helvetica-Bold' },
+  listText: { flex: 1 },
+  box: { borderWidth: 0.8, borderColor: BORDER, borderRadius: 4, padding: 7, marginTop: 6 },
+  story: { borderWidth: 0.8, borderColor: ACCENT, backgroundColor: PALE, borderRadius: 4, padding: 8, marginTop: 5 },
+  provenance: { fontSize: 7.5, color: MUTED, marginTop: 3 },
+  footer: { position: 'absolute', bottom: 18, left: 34, right: 34, borderTopWidth: 0.7, borderTopColor: BORDER, paddingTop: 4, fontSize: 7.2, color: MUTED },
+  band: { borderWidth: 1, borderColor: INK, borderRadius: 6, padding: 12, marginBottom: 12 },
+  bandTitle: { fontSize: 20, fontFamily: 'Helvetica-Bold', marginBottom: 5 },
+  countRow: { flexDirection: 'row', alignItems: 'center', minHeight: 132, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 7 },
+  pictureGroup: { flex: 1, height: 86, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  choices: { width: 72, minHeight: 116, borderLeftWidth: 1, borderLeftColor: BORDER, paddingLeft: 8, alignItems: 'center', justifyContent: 'space-around' },
+  choice: { width: 45, height: 45, borderWidth: 1.5, borderColor: INK, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
+  plainChoice: { width: 58, height: 36, alignItems: 'center', justifyContent: 'center' },
+  choiceText: { fontSize: 30, fontFamily: 'Helvetica-Bold' },
+  tokenText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
+  traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', minHeight: 155, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 8 },
+  numeralModel: { fontSize: 54, fontFamily: 'Helvetica-Bold', width: 48, textAlign: 'center' },
+  table: { borderWidth: 0.7, borderColor: INK, marginTop: 7 },
+  tableRow: { flexDirection: 'row', minHeight: 24, borderTopWidth: 0.5, borderTopColor: BORDER },
+  tableHead: { flexDirection: 'row', minHeight: 42, backgroundColor: PALE },
+  learnerCell: { width: 95, borderRightWidth: 0.5, borderRightColor: BORDER, padding: 4 },
+  indicatorCell: { flex: 1, borderRightWidth: 0.5, borderRightColor: BORDER, padding: 4, textAlign: 'center' },
+  notesCell: { width: 100, padding: 4 },
+  checkLevel: { fontSize: 7.5, color: MUTED, textAlign: 'center', paddingTop: 4 },
+  feedbackLine: { height: 32, borderBottomWidth: 0.8, borderBottomColor: INK, marginBottom: 7 },
+  paperFields: { flexDirection: 'row', gap: 18, marginTop: 14 },
+  paperField: { flex: 1, borderBottomWidth: 0.8, borderBottomColor: INK, paddingBottom: 3 },
+});
+
+function printable(text: string): string {
+  return text.replace(/[−‑–—]/g, '-').replace(/…/g, '...');
+}
+
+function BulletList({ items, numbered = false }: { items: readonly string[]; numbered?: boolean }) {
+  return <View>{items.map((item, index) => <View key={`${index}-${item}`} style={styles.listItem} wrap={false}>
+    <Text style={styles.listBullet}>{numbered ? `${index + 1}.` : '•'}</Text><Text style={styles.listText}>{printable(item)}</Text>
+  </View>)}</View>;
+}
+
+function ObjectIcon({ iconKey, size = LEARNER_OBJECT_ICON_SIZE }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
+  const common = { fill: 'none', stroke: INK, strokeWidth: 3 } as const;
+  return <Svg width={size} height={size} viewBox="0 0 64 64" aria-label={iconKey}>
+    {iconKey === 'orange-outline' && <G>
+      <Circle cx={32} cy={36} r={22} {...common} />
+      <Path d="M 31 16 C 31 9 35 6 40 4" {...common} />
+      <Path d="M 39 8 C 48 5 53 10 50 16 C 44 17 40 14 39 8 Z" {...common} />
+    </G>}
+    {iconKey === 'mango-outline' && <G>
+      <Path d="M 38 9 C 55 18 52 45 32 56 C 13 61 6 42 14 26 C 20 14 29 9 38 9 Z" {...common} />
+      <Path d="M 37 10 C 39 5 44 4 48 5" {...common} />
+    </G>}
+    {iconKey === 'bottle-top-outline' && <G>
+      <Circle cx={32} cy={32} r={23} {...common} />
+      <Circle cx={32} cy={32} r={16} {...common} />
+      {Array.from({ length: 8 }, (_, index) => {
+        const angle = index * Math.PI / 4; const x1 = 32 + Math.cos(angle) * 23; const y1 = 32 + Math.sin(angle) * 23;
+        const x2 = 32 + Math.cos(angle) * 27; const y2 = 32 + Math.sin(angle) * 27;
+        return <Line key={index} x1={x1} y1={y1} x2={x2} y2={y2} stroke={INK} strokeWidth={3} />;
+      })}
+    </G>}
+    {iconKey === 'cup-outline' && <G>
+      <Path d="M 15 16 L 18 53 L 44 53 L 47 16 Z" {...common} />
+      <Path d="M 47 23 C 61 21 61 43 46 42" {...common} />
+      <Line x1={12} y1={57} x2={51} y2={57} stroke={INK} strokeWidth={3} />
+    </G>}
+  </Svg>;
+}
+
+function TraceGlyph({ numeral }: { numeral: number }) {
+  const glyph = ZAMBIA_ECE_NUMERAL_TRACES[numeral as ZambiaEceTraceNumeral];
+  return <Svg width={TRACE_GLYPH_WIDTH} height={TRACE_GLYPH_HEIGHT} viewBox="0 0 64 72">
+    <Rect x={1} y={1} width={62} height={70} rx={4} fill="none" stroke={BORDER} strokeWidth={1.5} />
+    <Path d={glyph.path} fill="none" stroke={INK} strokeWidth={2.2} strokeDasharray="2 2" strokeLinecap="round" strokeLinejoin="round" />
+    <Circle cx={glyph.start.x} cy={glyph.start.y} r={3.2} fill={ACCENT} />
+  </Svg>;
+}
+
+function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
+  const authoredText = [pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts];
+  const allMuse = pack.scene.origin === 'muse' && authoredText.every((text) => text.origin === 'muse');
+  const anyMuse = pack.scene.origin === 'muse' || authoredText.some((text) => text.origin === 'muse');
+  const reason = pack.scene.rejectedMuseReason ?? authoredText.find((text) => text.rejectedMuseReason)?.rejectedMuseReason;
+  const originLabel = pack.provider === 'mock' ? 'Demo content'
+    : allMuse ? 'Scene and wording by Muse'
+      : anyMuse ? `Mixed Muse and prepared content${reason ? `: ${reason}` : ''}`
+        : `Prepared content — Muse not used${reason ? `: ${reason}` : ''}`;
+  return <View fixed style={styles.footer}>
+    <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'].join(' | ')}</Text>
+    <Text>{printable(originLabel)} | Not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
+  </View>;
+}
+
+function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
+  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text></View>;
+}
+
+function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
+  return <View fixed style={styles.footer}><Text>{pack.id} | Learner picture sheet</Text></View>;
+}
+
+export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
+  const promptLabels = [...new Set(pack.teacherCard.spokenPrompts.map((prompt) => prompt.statusLabel))];
+  const promptGroups = promptLabels.map((label) => ({
+    label,
+    numbers: pack.teacherCard.spokenPrompts.flatMap((prompt, index) => prompt.statusLabel === label ? [index + 1] : []),
+  }));
+  return <Page size="A4" style={styles.page}>
+    <TeacherFooter pack={pack} reviewed={reviewed} />
+    <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
+    <Text style={styles.title}>{printable(pack.teacherCard.title)}</Text>
+    <Text style={styles.subtitle}>{pack.context.learningArea} | {pack.context.topicCode} {pack.context.topicName} | {pack.context.subTopicCode} {pack.context.subTopicName}</Text>
+    <Text style={styles.provenance}>Scene: {printable(pack.scene.statusLabel)}</Text>
+    <View style={styles.source}>
+      <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Specific competence {pack.context.printedCode}: </Text>{pack.context.exactCompetence}</Text>
+      <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.context.exactExpectedStandard}</Text>
+      <Text>Source: {pack.context.sourceTitle} ({pack.context.sourceYear}), printed pages {pack.context.sourcePrintedPages.join('-')}</Text>
+      <Text style={{ marginTop: 3 }}>{printable(pack.focus.limitations.join(' '))}</Text>
+    </View>
+    <Text style={styles.smallHeading}>Purpose</Text><Text>{printable(pack.teacherCard.purpose)}</Text>
+    <View style={styles.twoColumns}>
+      <View style={styles.column}><Text style={styles.heading}>Materials</Text><BulletList items={pack.teacherCard.materials.map((item) => item.text)} />
+        <Text style={styles.heading}>Preparation</Text><BulletList items={pack.teacherCard.preparation} numbered />
+        <Text style={styles.heading}>Safety and access</Text><BulletList items={[...pack.teacherCard.safetyNotes, ...pack.teacherCard.accessibilityAlternatives]} />
+      </View>
+      <View style={styles.column}><Text style={styles.heading}>Steps</Text><BulletList items={pack.teacherCard.steps} numbered /></View>
+    </View>
+    <View style={styles.story} wrap={false}>
+      <Text style={styles.smallHeading}>Read aloud</Text><Text>{printable(pack.teacherCard.readAloud.text)}</Text>
+      <Text style={styles.provenance}>{printable(pack.teacherCard.readAloud.statusLabel)}</Text>
+    </View>
+    <Text style={styles.heading}>What to say</Text>
+    <BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
+    {promptLabels.length === 1
+      ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
+      : <View>{promptGroups.map((group) => <Text key={group.label} style={styles.provenance}>Spoken {group.numbers.length === 1 ? 'prompt' : 'prompts'} {group.numbers.join(', ')}: {printable(group.label)}</Text>)}</View>}
+    <View style={styles.box} wrap={false}><Text style={styles.smallHeading}>How this links to the competence</Text><Text>{printable(pack.teacherCard.competenceLink)}</Text></View>
+  </Page>;
+}
+
+function CountBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
+      <View style={styles.pictureGroup}>{Array.from({ length: group.shownCount }, (_, index) => <ObjectIcon key={index} iconKey={group.iconKey} />)}</View>
+      <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
+    </View>)}
+  </View>;
+}
+
+function TraceBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'trace-number' }> }) {
+  return <View style={styles.band}>
+    <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
+    <View style={styles.traceRow} wrap={false}>
+      {task.numerals.map((numeral) => <View key={numeral} style={{ flexDirection: 'row', alignItems: 'center' }}>
+        <Text style={styles.numeralModel}>{numeral}</Text><TraceGlyph numeral={numeral} />
+      </View>)}
+    </View>
+  </View>;
+}
+
+export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
+  return <Page size="A4" style={styles.learnerPage}>
+    <LearnerFooter pack={pack} />
+    {pack.learnerSheet.tasks.map((task) => {
+      if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} />;
+      if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
+      return null;
+    })}
+  </Page>;
+}
+
+export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
+  return <Page size="A4" orientation="landscape" style={styles.pageLandscape}>
+    <QuietFooter pack={pack} label="Observation checklist" />
+    <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
+    <Text style={[styles.title, { fontSize: 17 }]}>Observation checklist: {pack.context.exactCompetence}</Text>
+    <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.observationChecklist.exactExpectedStandard}</Text>
+    <Text style={{ marginTop: 3, color: MUTED }}>{printable(pack.observationChecklist.limitation)}</Text>
+    <View style={[styles.box, { flexDirection: 'row', justifyContent: 'space-between' }]}>
+      <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>SomaPath proposed observation levels (not syllabus wording): </Text>N = Not yet | H = With help | I = Independently</Text>
+      <Text>Date: ____________________</Text>
+    </View>
+    <View style={styles.table}>
+      <View style={styles.tableHead}>
+        <Text style={styles.learnerCell}>Learner</Text>
+        {pack.observationChecklist.indicators.map((indicator) => <Text key={indicator.key} style={styles.indicatorCell}>{printable(indicator.text)}</Text>)}
+        <Text style={styles.notesCell}>Notes</Text>
+      </View>
+      {Array.from({ length: pack.observationChecklist.learnerRows }, (_, index) => <View key={index} style={styles.tableRow}>
+        <Text style={styles.learnerCell}>{index + 1}. </Text>
+        {pack.observationChecklist.indicators.map((indicator) => <Text key={indicator.key} style={styles.indicatorCell}><Text style={styles.checkLevel}>N   H   I</Text></Text>)}
+        <Text style={styles.notesCell}> </Text>
+      </View>)}
+    </View>
+    <Text style={{ marginTop: 5, fontSize: 7.5 }}>Source: {pack.context.sourceTitle} ({pack.context.sourceYear}), printed pages {pack.context.sourcePrintedPages.join('-')} | Competence {pack.context.printedCode}</Text>
+  </Page>;
+}
+
+export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
+  const parent = pack.parentTakeHome;
+  return <Page size="A4" style={styles.page}>
+    <QuietFooter pack={pack} label="Parent take-home activity" />
+    <Text style={styles.eyebrow}>A simple activity to do together</Text>
+    <Text style={styles.title}>{printable(parent.title)}</Text>
+    <Text style={[styles.subtitle, { fontSize: 11 }]}>{printable(parent.purpose)}</Text>
+    <View style={[styles.box, { marginTop: 8 }]}><Text style={styles.heading}>You need</Text><BulletList items={parent.materials} /></View>
+    <Text style={styles.heading}>Try this</Text><BulletList items={parent.steps} numbered />
+    <View style={[styles.box, { backgroundColor: PALE }]}><Text style={styles.smallHeading}>Stay safe</Text><Text>{printable(parent.safetyNote)}</Text></View>
+    <View style={{ alignItems: 'center', marginVertical: 24 }}>
+      <Text style={styles.smallHeading}>Numeral strip</Text>
+      <View style={{ flexDirection: 'row', gap: 10 }}>{[1, 2, 3, 4, 5].map((numeral) => <View key={numeral} style={styles.choice}><Text style={styles.tokenText}>{numeral}</Text></View>)}</View>
+    </View>
+    <Text style={styles.heading}>Feedback</Text><Text>{printable(parent.feedbackPrompt)}</Text><View style={styles.feedbackLine} /><View style={styles.feedbackLine} />
+    <View style={styles.paperFields}>{parent.paperFields.map((field) => <Text key={field} style={styles.paperField}>{field}: </Text>)}</View>
+  </Page>;
+}
+
+function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.ComponentProps<typeof Document>> {
+  const title = `${input.pack.teacherCard.title} - ${input.part}`;
+  return <Document title={title} author="SomaPath">
+    {input.part === 'teacher-card' && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
+    {input.part === 'learner-sheet' && <ZambiaEceLearnerSheetPage pack={input.pack} />}
+    {input.part === 'observation-checklist' && <ZambiaEceObservationChecklistPage pack={input.pack} />}
+    {input.part === 'parent-take-home' && <ZambiaEceParentTakeHomePage pack={input.pack} />}
+  </Document>;
+}
+
+export function createZambiaEcePdfRenderer(): ZambiaEcePdfRenderer {
+  return { render: async (input) => {
+    void React.version; // tsx's standalone runtime needs React in scope for this TSX module.
+    return renderToBuffer(ZambiaEceDocument(input));
+  } };
+}

@@ -4,15 +4,16 @@ import { periodTimeText, type ModelProvider } from '@somapath/shared';
  * The one bold element: where the teacher is in the curriculum, and the drafting mode. The switch
  * sets the mode for new drafts; AI mode is offered only when the server has a key.
  */
-export function ContextBar({ grade, subject, topic, periods, outcome, mode, available, onMode, onAbout }: {
+export function ContextBar({ country, grade, subject, topic, periods, outcome, mode, available, onMode, onAbout }: {
+  country: 'Uganda' | 'Zambia';
   grade: string | null; subject: string | null; topic: string | null; periods: number | null; outcome: string | null;
-  mode: ModelProvider | null; available: readonly ModelProvider[]; onMode: (mode: ModelProvider) => void; onAbout: () => void;
+  mode: ModelProvider | null; available: readonly ModelProvider[]; onMode: (mode: ModelProvider) => void; onAbout?: () => void;
 }) {
   const aiOffered = available.includes('meta');
   return <header className="context-bar">
     <div className="context-brand"><img src="/favicon-64.png" alt="" width={28} height={28} /><span>SomaPath</span></div>
     <p className="context-path">
-      <span>Uganda</span><span>{grade ?? 'Lower secondary'} {subject ?? ''}</span>
+      <span>{country}</span><span>{grade ?? (country === 'Uganda' ? 'Lower secondary' : 'Early childhood')} {subject ?? ''}</span>
       {topic && <span>{topic}{periods ? ` (${periodTimeText(periods)})` : ''}</span>}
       {outcome && <span className="context-outcome">{outcome}</span>}
     </p>
@@ -23,7 +24,7 @@ export function ContextBar({ grade, subject, topic, periods, outcome, mode, avai
           aria-describedby={aiOffered ? undefined : 'ai-mode-reason'} onClick={() => onMode('meta')}>AI (Muse)</button>
         {!aiOffered && <span id="ai-mode-reason" className="visually-hidden">AI mode needs a Meta API key on the server.</span>}
       </div>}
-      <button className="button quiet on-dark" onClick={onAbout}>About</button>
+      {onAbout && <button className="button quiet on-dark" onClick={onAbout}>About</button>}
     </div>
   </header>;
 }

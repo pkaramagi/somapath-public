@@ -11,6 +11,13 @@ export function createMockModelClient(): ModelClient {
         meta: { model: 'prepared-sections-v5', durationMs: 0 },
       };
     },
+    async generateZambiaEcePack() {
+      return {
+        provider: 'mock',
+        raw: null,
+        meta: { model: 'prepared-zambia-ece-v1', durationMs: 0, demo: true },
+      };
+    },
     // Demo mode cannot read the page: it returns a clearly labelled example mapping.
     async analysePaper(input) {
       const pick = (fragment: string) => input.candidates.find((candidate) => candidate.id.includes(fragment))?.id ?? null;

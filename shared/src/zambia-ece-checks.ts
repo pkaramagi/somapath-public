@@ -1,0 +1,201 @@
+import {
+  type ZambiaEceCatalogueRecord,
+  type ZambiaEcePack,
+  type ZambiaEceTask,
+} from './zambia-ece.ts';
+import { isZambiaEceObjectIconKey, isZambiaEceTraceNumeral } from './zambia-ece-icons.ts';
+
+export type ZambiaEceCheckCode =
+  | 'RANGE_INVALID'
+  | 'COUNT_MISMATCH'
+  | 'CHOICES_INVALID'
+  | 'MATCH_INVALID'
+  | 'TASK_LOAD_EXCEEDED'
+  | 'ICON_UNKNOWN'
+  | 'LEARNER_TEXT_INVALID'
+  | 'STANDARD_CHANGED'
+  | 'FORBIDDEN_FIELD'
+  | 'SCENE_MISMATCH'
+  | 'PROVENANCE_INVALID'
+  | 'CATALOGUE_MISMATCH'
+  | 'TEACHER_TEXT_INVALID';
+
+export interface ZambiaEceCheckIssue {
+  code: ZambiaEceCheckCode;
+  path: string;
+  message: string;
+}
+
+const APPROVED_ACTION_WORDS = new Set(['Count', 'Circle', 'Match', 'Trace']);
+const FORBIDDEN_FIELD = /^(answer|answers|answerKey|expectedAnswer|mark|marks|score|scores|totalMarks)$/i;
+
+function issue(code: ZambiaEceCheckCode, path: string, message: string): ZambiaEceCheckIssue {
+  return { code, path, message };
+}
+
+export function checkNumberWithinRange(
+  value: number,
+  range: { min: number; max: number },
+  label: string,
+  path = 'number',
+): ZambiaEceCheckIssue[] {
+  return value >= range.min && value <= range.max
+    ? []
+    : [issue('RANGE_INVALID', path, `${label} must stay within ${range.min}–${range.max}.`)];
+}
+
+function checkCountTask(
+  task: Extract<ZambiaEceTask, { kind: 'count-and-circle' }>,
+  scene: ZambiaEcePack['scene'],
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
+  const issues = [
+    ...checkNumberWithinRange(task.oralRange.min, limits.oral, 'Oral numbers', `${path}.oralRange.min`),
+    ...checkNumberWithinRange(task.oralRange.max, limits.oral, 'Oral numbers', `${path}.oralRange.max`),
+    ...checkNumberWithinRange(task.writtenNumeralRange.min, limits.written, 'Written numerals', `${path}.writtenNumeralRange.min`),
+    ...checkNumberWithinRange(task.writtenNumeralRange.max, limits.written, 'Written numerals', `${path}.writtenNumeralRange.max`),
+  ];
+  if (task.oralRange.min > task.oralRange.max || task.writtenNumeralRange.min > task.writtenNumeralRange.max) {
+    issues.push(issue('RANGE_INVALID', path, 'A range minimum cannot exceed its maximum.'));
+  }
+  task.groups.forEach((group, index) => {
+    const groupPath = `${path}.groups.${index}`;
+    issues.push(...checkNumberWithinRange(group.shownCount, limits.picture, 'Picture counts', `${groupPath}.shownCount`));
+    issues.push(...checkNumberWithinRange(group.correctNumeral, limits.written, 'Written numerals', `${groupPath}.correctNumeral`));
+    group.choices.forEach((choice, choiceIndex) => issues.push(...checkNumberWithinRange(choice, limits.written, 'Written numerals', `${groupPath}.choices.${choiceIndex}`)));
+    if (!isZambiaEceObjectIconKey(group.iconKey)) issues.push(issue('ICON_UNKNOWN', `${groupPath}.iconKey`, 'The object icon is not in the reviewed registry.'));
+    if (group.shownCount !== group.correctNumeral) issues.push(issue('COUNT_MISMATCH', groupPath, 'The drawn object count must equal the correct numeral.'));
+    if (new Set(group.choices).size !== group.choices.length) issues.push(issue('CHOICES_INVALID', `${groupPath}.choices`, 'Choices must be distinct.'));
+    if (group.choices.filter((choice) => choice === group.correctNumeral).length !== 1) issues.push(issue('CHOICES_INVALID', `${groupPath}.choices`, 'The correct numeral must appear exactly once.'));
+    const sceneGroup = scene.groups.find((candidate) => candidate.id === group.sceneGroupId);
+    if (!sceneGroup || sceneGroup.iconKey !== group.iconKey || sceneGroup.shownCount !== group.shownCount) {
+      issues.push(issue('SCENE_MISMATCH', groupPath, 'The checked task group must match its structured scene group.'));
+    }
+  });
+  return issues;
+}
+
+function checkMatchTask(
+  task: Extract<ZambiaEceTask, { kind: 'match-left-to-right' }>,
+  scene: ZambiaEcePack['scene'],
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
+  const issues: ZambiaEceCheckIssue[] = [];
+  const pairIds = task.pairs.map((pair) => pair.pairId);
+  const rightOrder = task.rightOrder;
+  task.pairs.forEach((pair, index) => {
+    const pairPath = `${path}.pairs.${index}`;
+    issues.push(...checkNumberWithinRange(pair.left.numeral, limits.written, 'Written numerals', `${pairPath}.left.numeral`));
+    issues.push(...checkNumberWithinRange(pair.right.shownCount, limits.picture, 'Picture counts', `${pairPath}.right.shownCount`));
+    if (!isZambiaEceObjectIconKey(pair.right.iconKey)) issues.push(issue('ICON_UNKNOWN', `${pairPath}.right.iconKey`, 'The object icon is not in the reviewed registry.'));
+    if (pair.left.numeral !== pair.right.shownCount) issues.push(issue('MATCH_INVALID', pairPath, 'Each numeral must pair with the same number of objects.'));
+    const scenePair = scene.matchPairs.find((candidate) => candidate.pairId === pair.pairId);
+    if (!scenePair || scenePair.numeral !== pair.left.numeral || scenePair.iconKey !== pair.right.iconKey || scenePair.shownCount !== pair.right.shownCount) {
+      issues.push(issue('SCENE_MISMATCH', pairPath, 'The checked match pair must match its structured scene pair.'));
+    }
+  });
+  if (new Set(pairIds).size !== pairIds.length || new Set(rightOrder).size !== rightOrder.length || rightOrder.length !== pairIds.length || pairIds.some((id) => !rightOrder.includes(id))) {
+    issues.push(issue('MATCH_INVALID', `${path}.rightOrder`, 'Matching must be one-to-one and include every pair once.'));
+  } else if (rightOrder.every((id, index) => id === pairIds[index])) {
+    issues.push(issue('MATCH_INVALID', `${path}.rightOrder`, 'The right-side order must be shuffled.'));
+  }
+  return issues;
+}
+
+function checkTraceTask(
+  task: Extract<ZambiaEceTask, { kind: 'trace-number' }>,
+  limits: ZambiaEceCatalogueRecord['limits'],
+  path: string,
+): ZambiaEceCheckIssue[] {
+  return task.numerals.flatMap((numeral, index) => [
+    ...checkNumberWithinRange(numeral, limits.written, 'Written numerals', `${path}.numerals.${index}`),
+    ...(isZambiaEceTraceNumeral(numeral) ? [] : [issue('ICON_UNKNOWN', `${path}.numerals.${index}`, 'The numeral trace is not in the reviewed registry.')]),
+  ]);
+}
+
+function sameNumbers(left: readonly number[], right: readonly number[]): boolean {
+  return left.length === right.length && left.every((value, index) => value === right[index]);
+}
+
+function contextIssues(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
+  const context = pack.context;
+  const matches = pack.competenceId === catalogue.id
+    && pack.countryCode === catalogue.countryCode
+    && context.section === catalogue.section
+    && context.level === catalogue.level
+    && context.ageBand === catalogue.ageBand
+    && context.learningArea === catalogue.learningArea
+    && context.topicCode === catalogue.topic.code
+    && context.topicName === catalogue.topic.exactName
+    && context.subTopicCode === catalogue.subTopic.code
+    && context.subTopicName === catalogue.subTopic.exactName
+    && context.printedCode === catalogue.printedCode
+    && context.exactCompetence === catalogue.exactCompetence
+    && context.sourceTitle === catalogue.source.title
+    && context.sourceYear === catalogue.source.year
+    && sameNumbers(context.sourcePrintedPages, catalogue.source.printedPages);
+  return matches ? [] : [issue('CATALOGUE_MISMATCH', 'pack.context', 'The pack context must match every field in its catalogue record.')];
+}
+
+function taskResponses(task: ZambiaEceTask): number {
+  switch (task.kind) {
+    case 'count-and-circle': return task.groups.length;
+    case 'match-left-to-right': return task.pairs.length;
+    case 'trace-number': return task.numerals.length * task.repetitions;
+    default: { const exhaustive: never = task; return exhaustive; }
+  }
+}
+
+function forbiddenFieldIssues(value: unknown, path = 'pack'): ZambiaEceCheckIssue[] {
+  if (Array.isArray(value)) return value.flatMap((item, index) => forbiddenFieldIssues(item, `${path}.${index}`));
+  if (typeof value !== 'object' || value === null) return [];
+  return Object.entries(value).flatMap(([key, child]) => [
+    ...(FORBIDDEN_FIELD.test(key) ? [issue('FORBIDDEN_FIELD', `${path}.${key}`, 'ECE packs cannot contain answer, mark or score fields.')] : []),
+    ...forbiddenFieldIssues(child, `${path}.${key}`),
+  ]);
+}
+
+export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
+  const issues: ZambiaEceCheckIssue[] = contextIssues(pack, catalogue);
+  if ((pack.provider === 'mock') !== (pack.demoLabel !== undefined)) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.demoLabel', 'Only mock packs carry the demo-content label.'));
+  }
+  if ((pack.scene.origin === 'rejected-with-reason') !== (pack.scene.rejectedMuseReason !== undefined)) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.scene', 'A rejected scene must carry one plain rejection reason, and accepted scenes must not.'));
+  }
+  for (const [index, text] of [pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts].entries()) {
+    if ((text.origin === 'rejected-with-reason') !== (text.rejectedMuseReason !== undefined)) {
+      issues.push(issue('PROVENANCE_INVALID', `pack.teacherCard.authoredText.${index}`, 'Rejected wording must carry one plain rejection reason, and accepted wording must not.'));
+    }
+  }
+  if (pack.context.exactExpectedStandard !== catalogue.exactExpectedStandard || pack.observationChecklist.exactExpectedStandard !== catalogue.exactExpectedStandard) {
+    issues.push(issue('STANDARD_CHANGED', 'pack.observationChecklist.exactExpectedStandard', 'The syllabus expected standard must be present and unchanged.'));
+  }
+  const responses = pack.learnerSheet.tasks.reduce((total, task) => total + taskResponses(task), 0);
+  if (pack.learnerSheet.tasks.length > catalogue.limits.maxTaskBands || responses > catalogue.limits.maxResponses) {
+    issues.push(issue('TASK_LOAD_EXCEEDED', 'pack.learnerSheet.tasks', `This competence permits at most ${catalogue.limits.maxTaskBands} task bands and ${catalogue.limits.maxResponses} learner responses.`));
+  }
+  pack.learnerSheet.tasks.forEach((task, index) => {
+    const path = `pack.learnerSheet.tasks.${index}`;
+    if (!catalogue.allowedTaskKinds.includes(task.kind)) issues.push(issue('CATALOGUE_MISMATCH', `${path}.kind`, 'This task type is not allowed for the selected competence.'));
+    if (task.actionWords.some((word) => !APPROVED_ACTION_WORDS.has(word))) issues.push(issue('LEARNER_TEXT_INVALID', `${path}.actionWords`, 'Learner-sheet words must come from the approved action list.'));
+    switch (task.kind) {
+      case 'count-and-circle': issues.push(...checkCountTask(task, pack.scene, catalogue.limits, path)); break;
+      case 'match-left-to-right': issues.push(...checkMatchTask(task, pack.scene, catalogue.limits, path)); break;
+      case 'trace-number': issues.push(...checkTraceTask(task, catalogue.limits, path)); break;
+      default: { const exhaustive: never = task; return exhaustive; }
+    }
+  });
+  pack.scene.objects.forEach((iconKey, index) => {
+    if (!isZambiaEceObjectIconKey(iconKey)) issues.push(issue('ICON_UNKNOWN', `pack.scene.objects.${index}`, 'The scene object is not in the reviewed registry.'));
+  });
+  for (const indicator of pack.observationChecklist.indicators) {
+    if (indicator.derivedFromTaskIds.some((id) => !pack.learnerSheet.tasks.some((task) => task.id === id))) {
+      issues.push(issue('CATALOGUE_MISMATCH', `pack.observationChecklist.indicators.${indicator.key}`, 'Checklist indicators must refer to tasks in this pack.'));
+    }
+  }
+  issues.push(...forbiddenFieldIssues(pack));
+  return issues;
+}
