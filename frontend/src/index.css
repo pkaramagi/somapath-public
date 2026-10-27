@@ -6,7 +6,7 @@
 
 /* Printing the screen is not the export path; the PDFs are. Keep a clean fallback. */
 @media print {
-  .context-bar, .step-nav, .sticky-bar, .activity-actions, .copy-controls, .review-side, .skip-link { display: none !important; }
+  .context-bar, .step-nav, .sticky-bar, .activity-actions, .activity-edit-top, .copy-controls, .review-side, .skip-link { display: none !important; }
   body { background: #FFFFFF; }
   .activity-card { border: 0; padding: 0; }
 }

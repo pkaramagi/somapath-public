@@ -112,6 +112,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
         {edited ? <Badge kind="edited">Edited</Badge> : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
+        {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
+        {!editing && <button className="button secondary activity-edit-top" aria-label="Edit this section" disabled={busy || regenerating.active} onClick={() => setEditing(true)}><Icon name="edit" />Edit</button>}
       </div>
     </header>
 
