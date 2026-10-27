@@ -17,8 +17,17 @@ For every one of the 354 outcomes give: ID, class, topic, the item type it fits,
 - `not printable` only when no printed task can serve it.
 Priority: **high** if the supplied papers examine this skill often, **medium** if sometimes, **low** otherwise. Add a short table of counts per type and class, and say how you judged priority.
 
-**Part 2: content for 20 outcomes.**
-Choose the 20 highest-priority outcomes that fit an **existing** type and do not have practice yet, spread across S1–S4. For each:
+**Part 1 is done** (`docs/curriculum/ENGLISH-COVERAGE.md` is merged). Use its map; do not redo it.
+
+**Part 2: content for 12 outcomes, written by hand.** A first attempt was rejected because it generated content with code: one template for every outcome, passages padded by repeating the same sentences, the same questions for every passage, and texts that were not about their outcome's topic. The tests now refuse all of that. In particular:
+- `bank.ts` is plain data: no functions, arrow functions, loops, `.map` or `.repeat`. Write every item out in full.
+- No sentence is repeated inside a passage; no passage, short passage or question set appears twice anywhere.
+- Every passage, sentence and task is about its own outcome's topic and skill (a patriotism text is about patriotism; a passive-voice item practises the passive).
+
+Choose 12 high-priority outcomes from `ENGLISH-COVERAGE.md` that have no practice yet, with this mix: **6 transform** (grammar outcomes; each item's `structure` is the form being practised), **3 functional**, **2 comprehension**, **1 summary**, spread across S1–S4. Fewer, excellent outcomes are better than many weak ones.
+
+**Part 2 (original wording, still applies): content for each chosen outcome.**
+For each chosen outcome:
 1. Add an entry to `ENGLISH_PRACTICE` in `shared/src/english.ts` with the right kind, a short teacher-facing label, the class, and a focus list (for `transform`, the structures every answer must contain, such as "had", "if", "was … by").
 2. Add a bank to `ENGLISH_BANK` in `backend/src/content/english/bank.ts`, with the same counts and quality as the existing banks of that kind (for example 14+ transform items and 3+ writing tasks; 12+ short passages and 3+ reading passages; 8+ format questions and 3+ writing tasks). Include `notes` (explanation, 4–6 key words, 3–6 steps, 2–4 mistakes, 3–5 summary lines).
 
@@ -31,6 +40,6 @@ Choose the 20 highest-priority outcomes that fit an **existing** type and do not
 
 **Files you may change:** `shared/src/english.ts` (only `ENGLISH_PRACTICE` entries), `backend/src/content/english/bank.ts`, `docs/curriculum/ENGLISH-COVERAGE.md`.
 
-**Done means:** `npx vitest run src/content/english` (in `backend`) passes with no skips; `npm run check` passes at the repo root; `node --import tsx scripts/sample-draft.ts <objective-id> 2` reads naturally for several of your outcomes. Commit on your branch and report in under 200 words: the counts per type, the 20 outcomes you built, and anything you are unsure of.
+**Done means:** `npx vitest run src/content/english` (in `backend`) passes with no skips; `npm run check` passes at the repo root; `node --import tsx scripts/sample-draft.ts <objective-id> 2` reads naturally for several of your outcomes. Commit on your branch and report in under 200 words: the counts per type, the 12 outcomes you built, and anything you are unsure of.
 
 **Reader:** the lead developer, who reviews and merges your work.
