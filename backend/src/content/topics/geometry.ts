@@ -208,4 +208,92 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
-export const geometryBuilder: TopicBuilder = { guided, extended };
+/** A second extended scenario per skill, so two extended items never share a setting. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'coordinate-point': {
+      if (build.definition.topicId === 'reflection') {
+        let sun = gridPoint(build);
+        while (sun[0] === sun[1]) sun = gridPoint(build);
+        const [x, y] = sun;
+        const second = build.level === 0 ? 'reflect-x' : 'reflect-diagonal';
+        return { title: `A wall painting at a health centre in ${place}`, facts: [...sun.map(Math.abs), 1],
+          situation: `${person.name} is painting a picture on the wall of the children’s ward at a health centre in ${place}. ${capitalise(person.he)} draws the picture on a grid first. Each square on the grid stands for 1 metre of wall. A yellow sun is painted at P ${point(sun)}. The nurses want the picture to look balanced, so ${person.name} will paint more suns as mirror images of P.`,
+          parts: [
+            { body: task({ skill: 'coordinate-point', point: sun, operation: 'reflect-y' }), prompt: 'A second sun is the image of P after a reflection in the y-axis. Write down its coordinates.' },
+            { body: task({ skill: 'coordinate-point', point: sun, operation: second }), prompt: `A third sun is the image of P after a reflection in ${MIRRORS[second]}. Write down its coordinates.` },
+            { body: { kind: 'open', assessmentGuide: `P ${point(sun)} is ${Math.abs(x)} ${Math.abs(x) === 1 ? 'unit' : 'units'} from the y-axis.\nIts image (${-x}, ${y}) is also ${Math.abs(x)} ${Math.abs(x) === 1 ? 'unit' : 'units'} from the y-axis, on the other side.\nDistance apart = ${Math.abs(x)} + ${Math.abs(x)} = ${2 * Math.abs(x)} units = ${2 * Math.abs(x)} metres.\nThe y-coordinate (${y}) does not change, so the two suns are at the same height.\nAward marks for the equal distances, the total distance in metres and the reason about height.` },
+              prompt: 'How far apart, in metres, are the first sun and the second sun on the wall? Explain why they are at the same height.' },
+          ] };
+      }
+      const borehole = gridPoint(build);
+      let dip = gridPoint(build);
+      while (dip[0] === borehole[0] && dip[1] === borehole[1]) dip = gridPoint(build);
+      const [bx, by] = dip;
+      return { title: `A farm map near ${place}`, facts: [...dip.map(Math.abs), 5],
+        situation: `${person.name} keeps cattle on a farm near ${place}. ${capitalise(person.he)} draws a map of the farm on a grid so that workers can find things. Each square on the grid is 5 metres. The borehole is marked P on the grid in part (a). A new cattle dip will be built at the point ${point(dip)}. The farm fence runs along the y-axis.`,
+        parts: [
+          { body: task({ skill: 'coordinate-point', point: borehole, operation: 'read' }), prompt: 'Write down the coordinates of the borehole, P.' },
+          { body: task({ skill: 'coordinate-point', point: dip, operation: 'plot' }), prompt: 'On the grid in part (b), plot the cattle dip. Label it P.' },
+          { body: { kind: 'open', assessmentGuide: `Cattle dip ${point(dip)}. The fence is the y-axis, where x = 0.\nA pipe straight across to the fence keeps the same y-coordinate, so it meets the fence at (0, ${by}).\nLength: the dip is ${Math.abs(bx)} ${Math.abs(bx) === 1 ? 'square' : 'squares'} from the y-axis. ${Math.abs(bx)} × 5 = ${Math.abs(bx) * 5} metres.\nAward marks for the meeting point and the length in metres.` },
+            prompt: 'A water pipe will run straight across from the cattle dip to the fence, meeting the fence at a right angle. Write down the point where the pipe meets the fence. How long is the pipe, in metres?' },
+        ] };
+    }
+    case 'bearing': {
+      const school = build.rng.pick(DIRECTIONS);
+      let clinic = build.rng.pick(DIRECTIONS);
+      while (clinic === school) clinic = build.rng.pick(DIRECTIONS);
+      const from = bearingDegrees(school); const to = bearingDegrees(clinic);
+      const turn = (to - from + 360) % 360;
+      const three = (value: number) => `${String(value).padStart(3, '0')}°`;
+      return { title: `Water pipes from a hill tank in ${place}`, facts: [],
+        situation: `${person.name} is an engineer bringing clean water to a village near ${place}. A large water tank stands on a hill. From the tank, one pipe will go to the primary school, which is to the ${DIRECTION_NAMES[school]}. Another pipe will go to the health centre, which is to the ${DIRECTION_NAMES[clinic]}. ${BEARING}`,
+        parts: [
+          { body: task({ skill: 'bearing', direction: school }), prompt: 'Find the bearing of the primary school from the tank.' },
+          { body: task({ skill: 'bearing', direction: clinic }), prompt: 'Find the bearing of the health centre from the tank.' },
+          { body: { kind: 'open', assessmentGuide: `School: ${three(from)}. Health centre: ${three(to)}.\n${to > from ? `Turning clockwise: ${to}° − ${from}° = ${turn}°.` : `Turning clockwise past north: (360° − ${from}°) + ${to}° = ${360 - from}° + ${to}° = ${turn}°.`}\nThe engineer turns through ${turn}°.\nAward marks for both bearings, the clockwise calculation and the final angle.` },
+            prompt: `At the tank, ${person.name} faces the school. ${capitalise(person.he)} turns clockwise until ${person.he} faces the health centre. Through what angle does ${person.he} turn? Show your working.` },
+        ] };
+    }
+    case 'missing-angle': {
+      const ground = build.rng.int(11, 16) * 5 + (build.level === 2 ? build.rng.int(1, 4) : 0);
+      let top = build.rng.int(3, 7) * 5 + (build.level === 2 ? build.rng.int(1, 4) : 0);
+      if (top === 90 - ground) top += 5;
+      let [c, d] = triangleAngles(build);
+      if (c === 90 && d === ground) [c, d] = [50, 60];
+      return { title: `Painting a church in ${place}`, facts: [90, ground, top, c, d],
+        situation: `${person.name} is painting the walls of a church in ${place}. ${capitalise(person.he)} leans a ladder against a wall. The wall stands at 90° to the flat ground, so the ladder, the wall and the ground make a triangle. The ladder makes an angle of ${ground}° with the ground. Later, ${person.he} moves the ladder so that the angle between the ladder and the wall is ${top}°. The church also orders a triangular banner. Two angles of the banner are ${c}° and ${d}°.`,
+        parts: [
+          { body: task({ skill: 'missing-angle', first: 90, second: ground }), prompt: 'Find the angle between the ladder and the wall in the first position.' },
+          { body: { kind: 'open', assessmentGuide: `The three angles of the triangle add up to 180°.\nAngle with the ground = 180° − 90° − ${top}° = ${90 - top}°.\nCheck: 90° + ${top}° + ${90 - top}° = 180°.\nAward marks for using 90° at the wall, the subtraction and the check.` },
+            prompt: 'After the ladder is moved, what angle does it make with the ground? Show your working.' },
+          { body: task({ skill: 'missing-angle', first: c, second: d }), prompt: 'Find the third angle of the banner.' },
+        ] };
+    }
+    case 'line-equation': {
+      const first = linePoints(build); let second = linePoints(build);
+      const wantParallel = build.rng.chance(0.5);
+      for (let attempt = 0; attempt < 40; attempt++) {
+        const same = second.slope === first.slope && second.intercept === first.intercept;
+        if (!same && (second.slope === first.slope) === wantParallel) break;
+        second = linePoints(build);
+      }
+      if (second.slope === first.slope && second.intercept === first.intercept) second = { first: [-1, -1], second: [2, 5], slope: 2, intercept: 1 };
+      const parallel = first.slope === second.slope;
+      const gradient = (line: typeof first) => `(${line.second[1]} − (${line.first[1]})) ÷ (${line.second[0]} − (${line.first[0]})) = ${line.second[1] - line.first[1]} ÷ ${line.second[0] - line.first[0]} = ${line.slope}`;
+      const facts = [...first.first, ...first.second, ...second.first, ...second.second].map(Math.abs);
+      return { title: `Irrigation channels on a farm near ${place}`, facts,
+        situation: `${person.name} grows tomatoes and onions on a farm near ${place}. ${capitalise(person.he)} plans two straight irrigation channels to carry water from a stream. The farm is drawn on a grid. The tomato channel runs from E ${point(first.first)} to F ${point(first.second)}. The onion channel runs from G ${point(second.first)} to H ${point(second.second)}. The channels must never meet, or the water will flood one garden.`,
+        parts: [
+          { body: task({ skill: 'line-equation', first: first.first, second: first.second }), prompt: 'Find the equation of the tomato channel.' },
+          { body: task({ skill: 'line-equation', first: second.first, second: second.second }), prompt: 'Find the equation of the onion channel.' },
+          { body: { kind: 'open', assessmentGuide: `Tomato channel: gradient = ${gradient(first)}; ${linearEquationText(first.slope, first.intercept)}.\nOnion channel: gradient = ${gradient(second)}; ${linearEquationText(second.slope, second.intercept)}.\n${parallel ? `The gradients are equal and the lines cross the y-axis at different points, so the channels are parallel. If they are extended, they never meet.` : `The gradients are different (${first.slope} and ${second.slope}), so the lines are not parallel. If they are extended far enough, they will meet.`}\nAward marks for both gradients, the comparison and the conclusion.` },
+            prompt: 'Are the two channels parallel? Could they meet if they were made longer? Explain using the gradients.' },
+        ] };
+    }
+    default: throw new Error(`No geometry builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const geometryBuilder: TopicBuilder = { guided, extended, extendedAlt };

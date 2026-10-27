@@ -100,10 +100,12 @@ function arithmeticParts(text: string): MathPart[] {
 
 export function mathTextParts(text: string): MathPart[] {
   const parts: MathPart[] = []; let start = 0;
-  for (const match of text.matchAll(/\b([0-9A-F]+|____) \(base (ten|\d{1,2})\)/g)) {
+  // Base numerals such as "121 (base 5)" and column vectors written "(3 over −2)".
+  for (const match of text.matchAll(/\b([0-9A-F]+|____) \(base (ten|\d{1,2})\)|\(([−-]?\d+|____) over ([−-]?\d+|____)\)/g)) {
     parts.push(...arithmeticParts(text.slice(start, match.index)));
-    const digits = match[1] === '____' ? '\\rule{2em}{0.04em}' : match[1];
-    parts.push({ kind: 'math', plain: match[0], latex: `${digits}_{${match[2] === 'ten' ? '10' : match[2]}}` });
+    const blank = (value: string) => value === '____' ? '\\rule{1em}{0.04em}' : value.replace('−', '-');
+    if (match[3] !== undefined && match[4] !== undefined) parts.push({ kind: 'math', plain: match[0], latex: `\\begin{pmatrix} ${blank(match[3])} \\\\ ${blank(match[4])} \\end{pmatrix}` });
+    else parts.push({ kind: 'math', plain: match[0], latex: `${match[1] === '____' ? '\\rule{2em}{0.04em}' : match[1]}_{${match[2] === 'ten' ? '10' : match[2]}}` });
     start = match.index + match[0].length;
   }
   parts.push(...arithmeticParts(text.slice(start)));

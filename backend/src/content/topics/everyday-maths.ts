@@ -280,4 +280,63 @@ function extended(build: Build): ExtendedItem {
     ] };
 }
 
-export const everydayMathsBuilder: TopicBuilder = { guided, extended, shortPrompt };
+/** A second extended scenario for each case, with a different setting and angle from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place('Kampala');
+  const he = capitalise(person.he);
+  if (build.definition.skill === 'elapsed-time') {
+    const day = timeTask(build, false); const night = timeTask(build, true);
+    const dayLength = day.endMinutes - day.startMinutes; const nightLength = night.endMinutes + 1440 - night.startMinutes;
+    const total = dayLength + nightLength;
+    const times = [day.startMinutes, day.endMinutes, night.startMinutes, night.endMinutes];
+    return { title: `Duty shifts at a health centre in ${place}`, facts: times.flatMap((minutes) => [Math.floor(minutes / 60), minutes % 60]),
+      situation: `${person.name} is a nurse at a health centre in ${place}. The centre keeps a duty roster so that patients are always cared for. On Tuesday, ${person.name} works a day shift from ${clockText(day.startMinutes)} to ${clockText(day.endMinutes)}. On Friday, ${person.he} works a night shift. It starts at ${clockText(night.startMinutes)} and ends at ${clockText(night.endMinutes)} the next morning. All times use the 24-hour clock.`,
+      parts: [
+        { body: task(day), prompt: 'How long is the Tuesday day shift? Give your answer in minutes.' },
+        { body: task(night), prompt: 'How long is the Friday night shift? Give your answer in minutes.' },
+        { body: { kind: 'open', assessmentGuide: `Day shift: ${dayLength} minutes.\nNight shift: ${nightLength} minutes.\nTotal = ${dayLength} + ${nightLength} = ${total} minutes.\n${total} ÷ 60 = ${Math.floor(total / 60)} remainder ${total % 60}, so the total is ${Math.floor(total / 60)} h ${total % 60} min.\nAward marks for the total in minutes and the correct change to hours and minutes.` },
+          prompt: `For how long is ${person.name} on duty on the two days altogether? Give your answer in hours and minutes.` },
+      ] };
+  }
+  if (build.objectiveId.endsWith('BUS-B')) {
+    const machine = businessTask(build, 'profit-percent'); const radio = businessTask(build, 'profit-percent', true);
+    const gain = machine.sellingPrice - machine.cost; const lost = radio.cost - radio.sellingPrice; const net = gain - lost;
+    return { title: `Second-hand goods at a weekend market in ${place}`, facts: [machine.cost, machine.sellingPrice, radio.cost, radio.sellingPrice],
+      situation: `${person.name} buys and sells second-hand goods at a weekend market in ${place}. Last month ${person.he} bought an old sewing machine for ${money(machine.cost)}. ${he} cleaned and oiled it, and a tailor bought it for ${money(machine.sellingPrice)}. ${he} also bought a radio for ${money(radio.cost)}. The radio had a weak speaker, so ${person.he} sold it for only ${money(radio.sellingPrice)}.`,
+      parts: [
+        { body: task(machine), prompt: 'Find the percentage profit on the sewing machine.' },
+        { body: task(radio), prompt: 'Find the percentage loss on the radio.' },
+        { body: { kind: 'open', assessmentGuide: `Profit on the sewing machine = ${fmt(machine.sellingPrice)} − ${fmt(machine.cost)} = ${money(gain)}.\nLoss on the radio = ${fmt(radio.cost)} − ${fmt(radio.sellingPrice)} = ${money(lost)}.\n${net === 0 ? `The profit and the loss are equal, so ${person.name} neither gained nor lost overall.` : `Overall ${net > 0 ? 'gain' : 'loss'} = ${fmt(Math.max(gain, lost))} − ${fmt(Math.min(gain, lost))} = ${money(Math.abs(net))}.`}\nAward marks for the profit and loss in shillings and a correct overall conclusion.` },
+          prompt: `Did ${person.name} gain or lose money on the two items together? By how many shillings?` },
+      ] };
+  }
+  if (build.objectiveId.endsWith('BUS-C')) {
+    const motorcycle = amount(build, 400_000, [700_000, 900_000, 1_000_000][build.level] ?? 900_000, 50_000);
+    const fuel = amount(build, 100_000, 300_000, 50_000);
+    const firstRate = build.rng.pick([10, 12, 15]); const secondRate = build.rng.pick([5, 6, 8]);
+    const firstYears = build.rng.int(2, 3); const secondYears = 1;
+    const firstInterest = motorcycle * firstRate * firstYears / 100; const secondInterest = fuel * secondRate * secondYears / 100;
+    const repay = motorcycle + firstInterest + fuel + secondInterest;
+    return { title: `Loans for a boda boda business in ${place}`, facts: [motorcycle, firstRate, firstYears, fuel, secondRate, secondYears],
+      situation: `${person.name} wants to start a boda boda business in ${place}. A microfinance company lends ${person.him} ${money(motorcycle)} to buy a used motorcycle. It charges simple interest at ${firstRate}% per annum, and the loan lasts ${years(firstYears)}. ${he} also borrows ${money(fuel)} from ${person.his} village savings group for fuel and a helmet. The group charges simple interest at ${secondRate}% per annum for ${years(secondYears)}.`,
+      parts: [
+        { body: task({ skill: 'business', operation: 'simple-interest', cost: motorcycle, expenses: 0, sellingPrice: 0, rate: firstRate, years: firstYears }), prompt: 'Find the interest on the motorcycle loan.' },
+        { body: task({ skill: 'business', operation: 'simple-interest', cost: fuel, expenses: 0, sellingPrice: 0, rate: secondRate, years: secondYears }), prompt: 'Find the interest on the loan from the savings group.' },
+        { body: { kind: 'open', assessmentGuide: `Motorcycle loan: ${fmt(motorcycle)} × ${firstRate} × ${firstYears} ÷ 100 = ${money(firstInterest)}. Amount = ${fmt(motorcycle)} + ${fmt(firstInterest)} = ${money(motorcycle + firstInterest)}.\nSavings group loan: ${fmt(fuel)} × ${secondRate} × ${secondYears} ÷ 100 = ${money(secondInterest)}. Amount = ${fmt(fuel)} + ${fmt(secondInterest)} = ${money(fuel + secondInterest)}.\nTotal to pay back = ${fmt(motorcycle + firstInterest)} + ${fmt(fuel + secondInterest)} = ${money(repay)}.\nAward marks for each amount and the correct total, including the money borrowed.` },
+          prompt: `How much must ${person.name} pay back altogether on both loans, including the money borrowed?` },
+      ] };
+  }
+  const chairs = businessTask(build, 'loss');
+  const stock = amount(build, 300_000, 1_000_000, 50_000); const rate = build.rng.pick([2, 4, 5]);
+  const loss = chairs.cost + chairs.expenses - chairs.sellingPrice; const premium = stock * rate / 100;
+  return { title: `A carpentry workshop in ${place}`, facts: [chairs.cost, chairs.expenses, chairs.sellingPrice, stock, rate],
+    situation: `${person.name} makes wooden chairs at a carpentry workshop in ${place}. This month ${person.he} buys timber for ${money(chairs.cost)} and spends ${money(chairs.expenses)} on nails and varnish. Rain leaks through the roof and stains the chairs, so ${person.he} sells them all for only ${money(chairs.sellingPrice)}. An insurance company offers to cover the workshop and its stock, valued at ${money(stock)}, for a premium of ${rate}% of the value each year.`,
+    parts: [
+      { body: task(chairs), prompt: 'Find the loss on the chairs.' },
+      { body: task({ skill: 'business', operation: 'insurance', cost: stock, expenses: 0, sellingPrice: 0, rate, years: 1 }), prompt: 'Find the yearly insurance premium.' },
+      { body: { kind: 'open', assessmentGuide: `Loss on the chairs = ${fmt(chairs.cost)} + ${fmt(chairs.expenses)} − ${fmt(chairs.sellingPrice)} = ${money(loss)}.\nPremium = ${fmt(stock)} × ${rate} ÷ 100 = ${money(premium)}.\n${premium === loss ? 'The premium equals the loss.' : `The premium is ${money(Math.abs(premium - loss))} ${premium < loss ? 'less' : 'more'} than the loss.`} A good answer gives advice based on this comparison, for example that insurance protects against larger losses in future.\nAward marks for both amounts, the difference and a reasoned recommendation.` },
+        prompt: `Compare the premium with the loss on the chairs. Should ${person.name} buy the insurance? Give a reason.` },
+    ] };
+}
+
+export const everydayMathsBuilder: TopicBuilder = { guided, extended, extendedAlt, shortPrompt };

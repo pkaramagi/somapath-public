@@ -260,7 +260,101 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
+const signed = (value: number) => value < 0 ? `−${-value}` : String(value);
+
+/** A second extended scenario per skill, so a workbook with two extended items never repeats a setting. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  switch (build.definition.skill) {
+    case 'number-words': {
+      const savings = bigNumber(build); let loans = bigNumber(build);
+      if (loans === savings) loans += 1000;
+      const total = savings + loans;
+      return { title: `A SACCO annual meeting in ${place}`, facts: [savings],
+        situation: `${person.name} is the secretary of a savings and credit cooperative (SACCO) in ${place}. At the annual general meeting, members read a printed summary of the year. It shows that members saved ${fmt(savings)} shillings. The chairperson reads out loud that the SACCO lent ${numberWords(loans)} shillings to members for small businesses.`,
+        parts: [
+          { body: task({ skill: 'number-words', value: loans, direction: 'to-digits', unit: 'shillings' }), prompt: 'Write the amount lent to members in figures.' },
+          { body: task({ skill: 'number-words', value: savings, direction: 'to-words', unit: 'shillings' }), prompt: 'Write the amount saved by members in words, as it should appear on the notice board.' },
+          { body: { kind: 'open', assessmentGuide: `Savings: ${fmt(savings)} shillings. Loans: ${fmt(loans)} shillings.\nTotal = ${fmt(savings)} + ${fmt(loans)} = ${fmt(total)} shillings.\nIn words: ${numberWords(total)} shillings.\nAward marks for lining up the place values, the correct total with units, and the total written in words.` },
+            prompt: 'Find the total amount of money saved and lent in the year. Write your answer in figures and in words.' },
+        ] };
+    }
+    case 'number-property': {
+      const sets = build.objectiveId.endsWith('INT-B');
+      const values = new Set<number>();
+      while (values.size < 3) values.add(propertyValue(build, sets));
+      const [a, b, c] = [...values] as [number, number, number];
+      if (sets) {
+        const teams = ['Red', 'Blue', 'Green'] as const;
+        const highest = Math.max(a, b, c); const lowest = Math.min(a, b, c);
+        return { title: `A schools football league in ${place}`, facts: [a, b, c],
+          situation: `${person.name} is the games teacher who keeps the table for an inter-house football league at a school in ${place}. The goal difference of a team is the goals it scored minus the goals scored against it. ${NUMBER_GROUPS} After the last match, ${teams[0]} House has a goal difference of ${signed(a)}, ${teams[1]} House has ${signed(b)} and ${teams[2]} House has ${signed(c)}.`,
+          parts: [
+            { body: task({ skill: 'number-property', value: a, property: 'whole' }), prompt: `Is the goal difference of ${teams[0]} House a whole number? Give a reason.` },
+            { body: task({ skill: 'number-property', value: b, property: 'integer' }), prompt: `Is the goal difference of ${teams[1]} House an integer? Give a reason.` },
+            { body: task({ skill: 'number-property', value: c, property: 'natural' }), prompt: `Is the goal difference of ${teams[2]} House a natural number? Give a reason.` },
+            { body: { kind: 'open', assessmentGuide: `Goal differences: ${signed(a)}, ${signed(b)} and ${signed(c)}.\nHighest: ${signed(highest)}. Lowest: ${signed(lowest)}.\nGap = ${signed(highest)} − (${signed(lowest)}) = ${highest - lowest} goals.\nOn a number line, count the steps from ${signed(lowest)} to ${signed(highest)}.\nAward marks for choosing the highest and lowest values and for the correct gap.` },
+              prompt: 'How many goals apart are the highest and the lowest goal differences? Show your working on a number line.' },
+          ] };
+      }
+      const patients = [person, build.cast.person(), build.cast.person()];
+      const tickets = [a, b, c].map((value, index) => ({ value, name: patients[index]?.name ?? '' }));
+      const list = (group: { value: number; name: string }[]) => group.length ? group.map(({ value, name }) => `${name} (${value})`).join(', ') : 'nobody';
+      return { title: `Queue tickets at a health centre in ${place}`, facts: [a, b, c],
+        situation: `On a busy clinic day at a health centre in ${place}, every patient takes a queue ticket. ${patients[0]?.name} gets ticket ${a}, ${patients[1]?.name} gets ticket ${b} and ${patients[2]?.name} gets ticket ${c}. ${NUMBER_KINDS} The nurse in charge sends patients with odd ticket numbers to the left room and patients with even ticket numbers to the right room, so that both rooms stay busy.`,
+        parts: [
+          { body: task({ skill: 'number-property', value: a, property: 'odd' }), prompt: `Is ${patients[0]?.name}'s ticket number odd? Give a reason.` },
+          { body: task({ skill: 'number-property', value: b, property: 'composite' }), prompt: `Is ${patients[1]?.name}'s ticket number composite? Give a reason.` },
+          { body: task({ skill: 'number-property', value: c, property: 'prime' }), prompt: `Is ${patients[2]?.name}'s ticket number prime? Give a reason.` },
+          { body: { kind: 'open', assessmentGuide: `Even numbers divide exactly by 2; odd numbers do not.\nLeft room (odd tickets): ${list(tickets.filter(({ value }) => value % 2 === 1))}.\nRight room (even tickets): ${list(tickets.filter(({ value }) => value % 2 === 0))}.\nAward marks for testing each ticket number for division by 2 and for naming the correct room for each patient.` },
+            prompt: 'Which room does each patient go to? Explain how you decided.' },
+        ] };
+    }
+    case 'prime-factors': {
+      const [a, b] = factorPair(build);
+      const hcf = greatestCommonFactor(a, b);
+      return { title: `Medicine boxes at a health centre in ${place}`, facts: [a, b],
+        situation: `${person.name} is the store keeper at a health centre in ${place}. ${he} has ${a} bottles of cough syrup and ${b} packets of oral rehydration salts. ${he} wants to pack all of them into identical boxes for village health workers. Every box must hold the same mix of items, and nothing may be left in the store.`,
+        parts: [
+          { body: task({ skill: 'prime-factors', value: a }), prompt: 'Write the number of bottles of cough syrup as a product of prime factors.' },
+          { body: task({ skill: 'prime-factors', value: b }), prompt: 'Write the number of packets of oral rehydration salts as a product of prime factors.' },
+          { body: { kind: 'open', assessmentGuide: `Multiply the prime factors that are common to both answers: HCF = ${hcf}.\nThe greatest number of identical boxes is ${hcf}.\nEach box holds ${a} ÷ ${hcf} = ${a / hcf} bottles of cough syrup and ${b} ÷ ${hcf} = ${b / hcf} packets of oral rehydration salts.\nAward marks for using the common prime factors from parts (a) and (b), the number of boxes and the contents of one box.` },
+            prompt: 'Use your answers to find the greatest number of identical boxes that can be packed. What will each box contain?' },
+        ] };
+    }
+    case 'common-factor': {
+      const [a, b] = intervalPair(build);
+      const hcf = greatestCommonFactor(a, b); const lcm = a * b / hcf;
+      const times = Math.floor(360 / lcm); const spare = 360 % lcm;
+      return { title: `Adverts on a radio station in ${place}`, facts: [a, b, 2, 8],
+        situation: `${person.name} plans the afternoon programme at a community radio station in ${place}. An advert for a farmers' SACCO plays every ${a} minutes. A health message about malaria plays every ${b} minutes. Both play together at 2:00 p.m., and the programme ends at 8:00 p.m. ${he} also has ${a} minutes of recorded music and ${b} minutes of recorded interviews to cut into short clips, all of the same length, with no time left over.`,
+        parts: [
+          { body: task({ skill: 'common-factor', values: [a, b], operation: 'lcm', unit: 'minutes' }), prompt: 'After how many minutes will the advert and the health message next play together?' },
+          { body: { kind: 'open', assessmentGuide: `They play together every ${lcm} minutes (the LCM of ${a} and ${b}).\nFrom 2:00 p.m. to 8:00 p.m. is 6 hours = 6 × 60 = 360 minutes.\n360 ÷ ${lcm} = ${times}${spare ? ` remainder ${spare}` : ''}.\nAfter 2:00 p.m., they play together ${times} more time${times === 1 ? '' : 's'} before the programme ends.\nAward marks for the LCM, changing hours to minutes and the correct count.` },
+            prompt: 'After 2:00 p.m., how many more times will the two play together before the programme ends? Show your working.' },
+          { body: task({ skill: 'common-factor', values: [a, b], operation: 'hcf', unit: 'minutes' }), prompt: 'What is the longest possible length of each clip?' },
+        ] };
+    }
+    case 'divisibility': {
+      const divisors = build.rng.pick([[3, 9], [2, 4], [5, 10], [3, 6]] as const);
+      const value = divisors[1] * build.rng.int([12, 40, 150][build.level] ?? 40, [60, 200, 900][build.level] ?? 200) + build.rng.pick([0, divisors[0]]);
+      const full = Math.floor(value / divisors[1]); const left = value % divisors[1];
+      const more = left === 0 ? 0 : divisors[1] - left;
+      return { title: `A youth sports day in ${place}`, facts: [value, divisors[0], divisors[1]],
+        situation: `${person.name} is organising a sports day for youth groups in ${place}. ${fmt(value)} young people have registered. For the relay race, they must stand in teams of exactly ${divisors[0]}. For the tug of war, they must stand in teams of exactly ${divisors[1]}. Every person must be in a full team for each game.`,
+        parts: [
+          { body: task({ skill: 'divisibility', value, divisor: divisors[1] }), prompt: `Without dividing, decide whether everyone can be put in tug-of-war teams of ${divisors[1]}. Give a reason.` },
+          { body: task({ skill: 'divisibility', value, divisor: divisors[0] }), prompt: `Without dividing, decide whether everyone can be put in relay teams of ${divisors[0]}. Give a reason.` },
+          { body: { kind: 'open', assessmentGuide: `${fmt(value)} ÷ ${divisors[1]} = ${fmt(full)} remainder ${left}.\n${left === 0 ? `Everyone fits into ${fmt(full)} full tug-of-war teams, so no more people are needed.` : `${fmt(full)} teams are full and ${left} ${left === 1 ? 'person is' : 'people are'} left over. ${divisors[1]} − ${left} = ${more} more ${more === 1 ? 'person is' : 'people are'} needed to make one more full team.`}\nAward marks for the division, the remainder and the number of extra people needed.` },
+            prompt: `How many more people, if any, must register so that everyone is in a full tug-of-war team of ${divisors[1]}? Show your working.` },
+        ] };
+    }
+    default: throw new Error(`No number builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
 export const numbersBuilder: TopicBuilder = {
-  guided, extended,
+  guided, extended, extendedAlt,
   shortBody: (body) => body.kind === 'math-task' && body.task.skill === 'common-factor' ? { ...body, task: { ...body.task, unit: 'number' } } : body,
 };

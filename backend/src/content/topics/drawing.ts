@@ -129,4 +129,37 @@ function extended(build: Build): ExtendedItem {
     ] };
 }
 
-export const drawingBuilder: TopicBuilder = { guided, extended, shortPrompt };
+/** A second extended scenario for each case, with a different setting and angle from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.topicId === 'constructions') {
+    const width = build.rng.int(3, 6); const length = width + build.rng.int(4, 6); const crossing = build.rng.int(2, length - 2);
+    const edges: OpenVisual = { kind: 'construction', construction: 'parallel', lengthCm: length, offsetCm: width };
+    const path: OpenVisual = { kind: 'construction', construction: 'perpendicular', lengthCm: length, offsetCm: crossing };
+    return { title: `A road plan for the town council in ${place}`, facts: [length, width, crossing],
+      situation: `The town council in ${place} plans a new road beside the market. ${person.name}, a surveyor, draws the plan. On the plan, each edge of the road is a straight line ${length} cm long. The two edges must be parallel and ${width} cm apart. A footpath for pedestrians must cross the road at a right angle, at a point ${crossing} cm from A.`,
+      parts: [
+        { body: { kind: 'open', visual: edges, assessmentGuide: PARALLEL_GUIDE.replace('at the stated distance', `${width} cm`) }, prompt: 'Draw the two edges of the road. Label them AB and CD.' },
+        { body: { kind: 'open', visual: path, assessmentGuide: `EF meets AB at a point ${crossing} cm from A. ${PERPENDICULAR_GUIDE}` }, prompt: 'Draw the footpath EF across the road, perpendicular to AB. Mark the right angle.' },
+        { body: { kind: 'open', assessmentGuide: `The footpath is perpendicular to both edges, so it is the shortest way across. On the plan it is ${width} cm long, the same as the distance between AB and CD. Any sloping path across the road is longer.\nAward marks for stating that the perpendicular path is the shortest and for giving its length on the plan as ${width} cm.` },
+          prompt: `Why is a footpath at a right angle the shortest way across the road? How long is the footpath on the plan?` },
+      ] };
+  }
+  const days = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday'].slice(0, 4 + (build.level > 0 ? 1 : 0));
+  const rows = chartRows(build, days);
+  const counts = rows.map((row) => row.count);
+  const most = Math.max(...counts); const least = Math.min(...counts); const total = counts.reduce((sum, count) => sum + count, 0);
+  const named = (value: number) => rows.filter((row) => row.count === value).map((row) => row.label).join(' and ');
+  const visual: OpenVisual = { kind: 'data-chart', unit: 'litres', category: 'Day', countLabel: 'Litres bought', title: 'litres of petrol bought each day by a boda boda rider', rows };
+  return { title: `Petrol for a boda boda in ${place}`, facts: counts,
+    situation: `${person.name} rides a boda boda in ${place}. To plan ${person.his} spending on fuel, ${person.he} writes down how many litres of petrol ${person.he} buys each day from Monday to ${days[days.length - 1]}:${rows.map((row) => `${row.label} ${quantityText(row.count, 'litres')}`).join(', ')}.`,
+    parts: [
+      { body: { kind: 'open', visual, assessmentGuide: chartGuide(rows, 'litres') }, prompt: 'Draw a bar chart to show the litres of petrol bought each day.' },
+      { body: { kind: 'open', assessmentGuide: `Most petrol: ${named(most)}, with ${quantityText(most, 'litres')}. Least petrol: ${named(least)}, with ${quantityText(least, 'litres')}.\nDifference = ${most} − ${least} = ${quantityText(most - least, 'litres')}.\nAward marks for reading the highest and lowest bars correctly and for the difference.` },
+        prompt: `On which day did ${person.name} buy the most petrol, and on which day the least? How many more litres were bought on the busiest day?` },
+      { body: { kind: 'open', assessmentGuide: `Total = ${counts.join(' + ')} = ${quantityText(total, 'litres')}.\nAward marks for adding all the days correctly and giving the unit.` },
+        prompt: 'How many litres of petrol did the rider buy altogether in these days?' },
+    ] };
+}
+
+export const drawingBuilder: TopicBuilder = { guided, extended, extendedAlt, shortPrompt };

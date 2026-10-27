@@ -209,4 +209,73 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
-export const numberBasesBuilder: TopicBuilder = { guided, extended };
+/** A second extended scenario per kind, so a workbook with two extended items never repeats a setting. */
+function extendedAlt(build: Build): ExtendedItem {
+  const kind = build.definition.kind as BaseKind;
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  const base = pickBase(build);
+  const word = BASE_WORDS[base] ?? String(base);
+  const numeric = (digits: string) => /^\d+$/.test(digits) ? [Number(digits)] : [];
+  switch (kind) {
+    case 'base-abacus': {
+      const first = abacusBody(build, base); let second = abacusBody(build, base);
+      for (let attempt = 0; attempt < 10 && JSON.stringify(second) === JSON.stringify(first); attempt++) second = abacusBody(build, base);
+      const digits = (body: QuestionBody) => body.kind === 'base-abacus' ? body.columns.join('') : '';
+      const [a, b] = [readBaseNumber(digits(first), base) ?? 0, readBaseNumber(digits(second), base) ?? 0];
+      return { title: `Boats at a landing site near ${place}`, facts: [base],
+        situation: `${person.name} is the chairperson of a fishing group at a landing site near ${place}. ${he} counts the fishing boats that come back to shore, once in the morning and once in the evening. For a mathematics club project, ${person.he} records each count on an abacus set for base ${base}, so a rod can hold at most ${base - 1} beads. The morning abacus is shown in part (a). The evening abacus is shown in part (b).`,
+        parts: [
+          { body: first, prompt: `Write down the number of boats counted in the morning, in base ${base}.` },
+          { body: second, prompt: `Write down the number of boats counted in the evening, in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `Morning: ${based(digits(first), base)} = ${placeValueSteps(digits(first), base)} = ${a} boats.\nEvening: ${based(digits(second), base)} = ${placeValueSteps(digits(second), base)} = ${b} boats.\nTotal = ${a} + ${b} = ${a + b} boats in base ten.\nAward marks for changing each count to base ten and for the correct total with units.` },
+            prompt: 'The landing site officer needs the total number of boat landings for the day in base ten. Find this total. Show your working.' },
+        ] };
+    }
+    case 'base-conversion': {
+      const first = pickValue(build, base); let second = pickValue(build, base);
+      if (second === first) second += 3;
+      const firstDigits = writeBaseNumber(first, base);
+      const total = first + second;
+      return { title: `Boda boda trips in ${place}`, facts: [...numeric(firstDigits), base, second],
+        situation: `Two boda boda riders belong to a riders' savings group in ${place}. For a mathematics club project, the group's treasurer, ${person.name}, keeps the trip book in base ${base} (base ${word}). The book shows that the first rider made ${based(firstDigits, base)} trips last month. The second rider says that ${person.his} own phone shows ${second} trips, counted in base ten.`,
+        parts: [
+          { body: conversionBody(base, first, true), prompt: 'How many trips did the first rider make? Give your answer in base ten.' },
+          { body: conversionBody(base, second, false), prompt: `Write the second rider's trips as they should appear in the trip book, in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `First rider: ${based(firstDigits, base)} = ${placeValueSteps(firstDigits, base)} = ${first} trips.\nSecond rider: ${second} trips.\nTotal = ${first} + ${second} = ${total} trips in base ten.\nIn base ${base}: ${total} = ${based(writeBaseNumber(total, base), base)}.\nAward marks for adding only when both counts are in the same base, and for the total in both bases.` },
+            prompt: `Find the total number of trips made by the two riders. Give your answer in base ten and in base ${base}.` },
+        ] };
+    }
+    case 'base-arithmetic': {
+      const small = () => build.rng.int(2, Math.max(2, Math.min(base - 1, 4 + build.level)));
+      const crates = small(); const schools = small();
+      const cap = Math.min(base ** 5 - 1, Math.floor((base ** 6 - 1) / crates), [60, 300, 1500][build.level] ?? 300);
+      const perShare = build.rng.int(base + 1, Math.max(base + 1, Math.floor(cap / schools)));
+      const perCrate = perShare * schools; const total = perCrate * crates; const each = total / schools;
+      const [crateDigits, cratesDigits, schoolsDigits, totalDigits] = [perCrate, crates, schools, total].map((value) => writeBaseNumber(value, base)) as [string, string, string, string];
+      return { title: `Liquid soap for schools in ${place}`, facts: [...numeric(crateDigits), ...numeric(cratesDigits), ...numeric(schoolsDigits), base],
+        situation: `A women's group in ${place} makes liquid soap and sells it to schools. For a mathematics club project, the group's record keeper, ${person.name}, writes every count in base ${base} (base ${word}). One carton holds ${based(crateDigits, base)} bottles of soap. On delivery day the group fills ${based(cratesDigits, base)} cartons. All the bottles are shared equally among ${based(schoolsDigits, base)} schools.`,
+        parts: [
+          { body: { kind: 'base-arithmetic', base, operation: 'multiplication', left: crateDigits, right: cratesDigits }, prompt: `How many bottles of soap are packed altogether? Give your answer in base ${base}.` },
+          { body: { kind: 'base-arithmetic', base, operation: 'division', left: totalDigits, right: schoolsDigits }, prompt: `How many bottles does each school receive? Give your answer in base ${base}.` },
+          { body: { kind: 'open', assessmentGuide: `In base ten: one carton ${perCrate}, cartons ${crates}, schools ${schools}.\nTotal: ${perCrate} × ${crates} = ${total} = ${based(totalDigits, base)}.\nEach school: ${total} ÷ ${schools} = ${each} = ${based(writeBaseNumber(each, base), base)}.\nThe check agrees with parts (a) and (b). Award marks for correct conversions and a clear comparison.` },
+            prompt: 'Check your answers to parts (a) and (b) by changing all the numbers to base ten.' },
+        ] };
+    }
+    case 'base-place-value': {
+      const { value, digits, positions: places } = placeValueNumber(build, base);
+      const positions = [places[0] ?? 1, places.at(-1) ?? 2];
+      const next = base ** digits.length;
+      return { title: `A visitor counter at a science fair in ${place}`, facts: [...numeric(digits), base],
+        situation: `At a district science fair in ${place}, ${person.name}'s team builds an electronic counter for visitors. The counter shows numbers in base ${base} (base ${word}). At lunch time the display reads ${based(digits, base)}. The display has room for only ${digits.length} digits, so the team wants to know how soon it will be full.`,
+        parts: [
+          ...positions.map((position) => ({ body: { kind: 'base-place-value', base, digits, position } as QuestionBody,
+            prompt: `How many visitors, in base ten, does ${digitName(digits, position)} on the display stand for?` })),
+          { body: { kind: 'open', assessmentGuide: `${based(digits, base)} = ${placeValueSteps(digits, base)} = ${value} visitors in base ten.\nThe smallest number with ${digits.length + 1} digits in base ${base} is ${based(`1${'0'.repeat(digits.length)}`, base)} = ${base}^${digits.length} = ${next}.\nMore visitors before the display needs another digit: ${next} − ${value} = ${next - value}.\nAward marks for the base-ten value of the display, the value of the next place and the correct difference.` },
+            prompt: 'How many more visitors must come before the counter needs one more digit? Give your answer in base ten and show your working.' },
+        ] };
+    }
+  }
+}
+
+export const numberBasesBuilder: TopicBuilder = { guided, extended, extendedAlt };

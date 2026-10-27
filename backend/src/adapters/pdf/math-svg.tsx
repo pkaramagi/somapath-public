@@ -80,7 +80,7 @@ function PdfMathPart({ part, math, size }: { part: MathPart; math: PdfMath; size
 /** Only fractions, powers and base subscripts need typesetting; other lines read better as plain text. */
 function needsTypesetting(parts: readonly MathPart[]): boolean {
   // Helvetica has no √, ∪, ∩, ≤, ≥ or π, so lines using them are typeset too.
-  return parts.some((part) => part.kind === 'math' && /\\frac|\^|_\{|\\sqrt|\\cup|\\cap|\\le|\\ge|\\lt|\\gt|\\pi|'/.test(part.latex));
+  return parts.some((part) => part.kind === 'math' && /\\begin|\\frac|\^|_\{|\\sqrt|\\cup|\\cap|\\le|\\ge|\\lt|\\gt|\\pi|'/.test(part.latex));
 }
 
 export function PdfMathText({ text, math, size = 11 }: { text: string; math: PdfMath; size?: number }) {

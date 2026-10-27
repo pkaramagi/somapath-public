@@ -240,7 +240,74 @@ function extended(build: Build): ExtendedItem {
   }
 }
 
+/** A second scenario per outcome, with a different setting and angle from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  switch (build.definition.skill) {
+    case 'rational-calculation': {
+      if (build.objectiveId.endsWith('FPD-D')) {
+        let fuel = decimalAmount(build, 1, 3);
+        for (let attempt = 0; attempt < 30 && fuel.denominator === 1; attempt++) fuel = decimalAmount(build, 1, 3);
+        if (fuel.denominator === 1) fuel = ratio(3, 2);
+        const trips = build.rng.int(3, 6 + build.level * 2); const extra = build.rng.int(2, 5);
+        const used = ratio(fuel.numerator * trips, fuel.denominator);
+        const drum = ratio(fuel.numerator * (trips + extra), fuel.denominator);
+        const left = ratio(fuel.numerator * extra, fuel.denominator);
+        const [fuelText, drumText] = [fuel, drum].map((value) => decimalText(value) ?? '');
+        return { title: `Petrol for a fishing boat in ${place}`, facts: [Number(fuelText), trips, Number(drumText)],
+          situation: `${person.name} is a fisherman with a small boat that has an engine. ${he} buys petrol for the engine at a fuel station in ${place}. Each fishing trip uses ${fuelText} litres of petrol. At the start of the week ${person.he} has ${drumText} litres of petrol in a drum. During the week ${person.he} makes ${trips} fishing trips.`,
+          parts: [
+            { body: task({ skill: 'rational-calculation', left: fuel, right: ratio(trips, 1), operation: 'multiplication', format: 'decimal', unit: 'litres' }), prompt: `How many litres of petrol are used in the ${trips} trips?` },
+            { body: task({ skill: 'rational-calculation', left: drum, right: used, operation: 'subtraction', format: 'decimal', unit: 'litres' }), prompt: 'How many litres of petrol are left in the drum at the end of the week?' },
+            { body: task({ skill: 'rational-calculation', left, right: fuel, operation: 'division', format: 'decimal', unit: 'number' }), prompt: 'How many more trips can be made with the petrol that is left?' },
+          ] };
+      }
+      const given = properFraction(build);
+      const harvest = given.denominator * build.rng.int(2, 6 + build.level * 4);
+      const kept = harvest - harvest * given.numerator / given.denominator;
+      const bottle = build.level === 0 ? ratio(1, 2) : build.rng.pick([ratio(1, 2), ratio(1, 4)]);
+      return { title: `Honey from the hives in ${place}`, facts: [harvest, given.numerator, given.denominator, bottle.numerator, bottle.denominator],
+        situation: `${person.name} keeps bees on a farm near ${place}. This season ${person.he} collects ${harvest} litres of honey from the hives. ${he} gives ${fractionText(given)} of the honey to the church for a harvest celebration. ${he} pours the rest into small bottles to sell at the market. Each bottle holds ${fractionText(bottle)} litre.`,
+        parts: [
+          { body: task({ skill: 'rational-calculation', left: ratio(1, 1), right: given, operation: 'subtraction', format: 'fraction', unit: 'number' }), prompt: 'What fraction of the honey is left for selling?' },
+          { body: task({ skill: 'rational-calculation', left: ratio(harvest, 1), right: given, operation: 'multiplication', format: 'fraction', unit: 'litres' }), prompt: 'How many litres of honey go to the church?' },
+          { body: task({ skill: 'rational-calculation', left: ratio(kept, 1), right: bottle, operation: 'division', format: 'fraction', unit: 'bottles' }), prompt: 'How many bottles can be filled with the honey that is left?' },
+        ] };
+    }
+    case 'fraction-percent': {
+      const total = build.rng.pick([20, 25, 40, 50]);
+      const done = build.rng.int(Math.ceil(total * 0.5), total - 1);
+      const target = build.rng.pick([60, 80]);
+      const needed = total * target / 100;
+      const rate = done * 100 / total;
+      return { title: `Measles vaccination in ${place}`, facts: [done, total, target],
+        situation: `${person.name} is a nurse at a health centre in ${place}. In March, ${total} babies were due for the measles vaccine. ${done} of them came and were vaccinated. The district health office has set a target of ${target}% for every health centre. The office computer only accepts rates written as decimals.`,
+        parts: [
+          { body: task({ skill: 'fraction-percent', fraction: { numerator: done, denominator: total }, direction: 'fraction-to-percent' }), prompt: 'What percentage of the babies due were vaccinated in March?' },
+          { body: task({ skill: 'fraction-percent', fraction: ratio(target, 100), direction: 'percent-to-decimal' }), prompt: 'Write the district target as a decimal for the office computer.' },
+          { body: { kind: 'open', assessmentGuide: `Rate: ${done}/${total} × 100 = ${decimalText(ratio(done * 100, total))}%.\nTarget: ${target}% of ${total} = ${target}/100 × ${total} = ${needed} babies.\n${rate >= target ? `The health centre met the target, with ${done - needed} ${done - needed === 1 ? 'baby' : 'babies'} above the ${needed} needed.` : `The health centre did not meet the target. It needed ${needed - done} more ${needed - done === 1 ? 'baby' : 'babies'} vaccinated.`}\nAward marks for comparing the rate and the target in the same form and a clear conclusion in the story.` },
+          prompt: 'Did the health centre meet the district target? Explain your answer using the number of babies.' },
+      ] };
+    }
+    case 'percentage-amount': {
+      const last = 200 * build.rng.int(5, 15 + build.level * 10);
+      const rise = build.rng.pick([10, 20, 25, 50]); const sell = build.rng.pick([10, 20, 50]);
+      const increase = last * rise / 100; const harvest = last + increase; const sold = harvest * sell / 100;
+      return { title: `A coffee cooperative in ${place}`, facts: [last, rise, sell],
+        situation: `${person.name} is the chairperson of a coffee farmers' cooperative in ${place}. Last season the members harvested ${fmt(last)} kilograms of coffee. This season, after the members planted new coffee trees, the harvest is ${rise}% bigger than last season. The cooperative sells ${sell}% of this season's harvest to an exporter. The rest stays in the cooperative store.`,
+        parts: [
+          { body: task({ skill: 'percentage-amount', amount: last, percent: rise, unit: 'kilograms' }), prompt: 'By how many kilograms did the harvest grow this season?' },
+          { body: task({ skill: 'percentage-amount', amount: harvest, percent: sell, unit: 'kilograms' }), prompt: 'How many kilograms of coffee are sold to the exporter this season?' },
+          { body: { kind: 'open', assessmentGuide: `Increase = ${rise}/100 × ${fmt(last)} = ${fmt(increase)} kilograms.\nThis season = ${fmt(last)} + ${fmt(increase)} = ${fmt(harvest)} kilograms.\nSold = ${sell}/100 × ${fmt(harvest)} = ${fmt(sold)} kilograms.\nIn the store = ${fmt(harvest)} − ${fmt(sold)} = ${fmt(harvest - sold)} kilograms (or ${100 - sell}% of ${fmt(harvest)}).\nAward marks for the new harvest, the amount sold and the amount kept, with units.` },
+          prompt: 'How many kilograms of coffee stay in the cooperative store? Show your working.' },
+      ] };
+    }
+    default: throw new Error(`No fractions builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
 export const fractionsBuilder: TopicBuilder = {
-  guided, extended,
+  guided, extended, extendedAlt,
   shortBody: (body) => body.kind === 'math-task' && body.task.skill === 'rational-calculation' ? { ...body, task: { ...body.task, unit: 'number' } } : body,
 };

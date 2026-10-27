@@ -113,7 +113,57 @@ function extended(build: Build): ExtendedItem {
     ] };
 }
 
+/** A second extended scenario per outcome, so two extended items never share a setting. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  if (build.definition.skill === 'sequence-term') {
+    const { first, step } = sequenceValues(build);
+    const near = build.rng.int(5, 10); const far = near + build.rng.int(6, 14);
+    const target = first + (build.rng.int(far + 2, far + 8) - 1) * step + build.rng.int(0, step - 1);
+    const whole = Math.floor((target - first) / step); const week = whole + 2;
+    return { title: `Coffee seedlings near ${place}`, facts: [first, first + step, first + 2 * step, near, far, target],
+      situation: `${person.name} is a coffee farmer near ${place}. ${capitalise(person.he)} plants new coffee seedlings every week. In week 1 ${person.he} plants ${first} seedlings, in week 2 ${person.he} plants ${first + step} seedlings and in week 3 ${person.he} plants ${first + 2 * step} seedlings. The pattern continues in the same way. A farmers’ group wants to know how many seedlings ${person.he} will plant in week ${near} and in week ${far}. ${person.name} will need a second worker in the first week that ${person.he} plants more than ${target} seedlings.`,
+      parts: [
+        { body: task({ skill: 'sequence-term', first, step, position: near, unit: 'seedlings' }), prompt: `How many seedlings will ${person.name} plant in week ${near}?` },
+        { body: task({ skill: 'sequence-term', first, step, position: far, unit: 'seedlings' }), prompt: `How many seedlings will ${person.name} plant in week ${far}?` },
+        { body: { kind: 'open', assessmentGuide: `Week n has ${first} + (n − 1) × ${step} seedlings.\n${target} − ${first} = ${target - first}. ${target - first} ÷ ${step} = ${whole}${(target - first) % step ? ` remainder ${(target - first) % step}` : ''}.\nWeek ${whole + 1}: ${first} + ${whole} × ${step} = ${first + whole * step} seedlings, which is not more than ${target}.\nWeek ${week}: ${first} + ${whole + 1} × ${step} = ${first + (whole + 1) * step} seedlings, which is more than ${target}.\nThe second worker is needed in week ${week}.\nAward marks for the rule, checking the weeks on both sides of ${target} and the conclusion.` },
+          prompt: `In which week will ${person.name} first need a second worker? Explain your answer.` },
+      ] };
+  }
+  if (build.objectiveId.endsWith('ALG-D')) {
+    const perTable = build.rng.int(6, 10); const top = build.rng.int(2, 6);
+    const small = build.rng.int(4, 9); const large = small + build.rng.int(4, 10);
+    const chairs = perTable * build.rng.int(large + 2, large + 8) + top + build.rng.int(1, perTable - 1);
+    const most = Math.floor((chairs - top) / perTable);
+    return { title: `A wedding reception in ${place}`, facts: [perTable, top, small, large, chairs],
+      situation: `${person.name} runs a hall in ${place} that is hired for weddings. Guests sit at round tables, with ${perTable} chairs at each table. There are also ${top} chairs at the high table for the bride, the groom and their families. So the number of chairs needed for x round tables is ${perTable}x + ${top}. On Saturday a small wedding uses ${small} round tables. On Sunday a larger wedding uses ${large} round tables. The hall owns ${chairs} chairs in total.`,
+      parts: [
+        { body: task({ skill: 'algebra', coefficient: perTable, constant: top, value: small, operation: 'evaluate', unit: 'number' }), prompt: 'How many chairs are needed for the small wedding on Saturday?' },
+        { body: task({ skill: 'algebra', coefficient: perTable, constant: top, value: large, operation: 'evaluate', unit: 'number' }), prompt: 'How many chairs are needed for the larger wedding on Sunday?' },
+        { body: { kind: 'open', assessmentGuide: `The chairs needed must not be more than ${chairs}.\n${perTable}x + ${top} ≤ ${chairs}, so ${perTable}x ≤ ${chairs} − ${top} = ${chairs - top}.\n${chairs - top} ÷ ${perTable} = ${most} remainder ${(chairs - top) % perTable}.\nCheck: x = ${most} gives ${perTable} × ${most} + ${top} = ${perTable * most + top} chairs (enough). x = ${most + 1} gives ${perTable * (most + 1) + top} chairs (too many).\nThe greatest number of round tables is ${most}.\nAward marks for substitution, the division, the check on both sides and a whole-number answer.` },
+          prompt: 'What is the greatest number of round tables the hall can set with the chairs it owns? Show your working.' },
+      ] };
+  }
+  const monday = algebraValues(build); let tuesday = algebraValues(build);
+  if (tuesday.coefficient === monday.coefficient && tuesday.value === monday.value) tuesday = { ...tuesday, coefficient: tuesday.coefficient + 1 };
+  const mondayTotal = monday.coefficient * monday.value + monday.constant; const tuesdayTotal = tuesday.coefficient * tuesday.value + tuesday.constant;
+  const lower = Math.min(monday.value, tuesday.value); const higher = Math.max(monday.value, tuesday.value);
+  const least = lower === higher ? lower : build.rng.int(lower + 1, higher);
+  const catchText = (constant: number, boxes: number, size: string) => constant < 0
+    ? `${person.he} fills ${boxes} ${size} cool boxes, then takes ${Math.abs(constant)} kilograms out of the boxes to feed the crew, leaving`
+    : `${person.he} fills ${boxes} ${size} cool boxes and puts ${constant} more kilograms in a basket, making`;
+  const meets = (value: number) => value >= least ? `${value} ≥ ${least}, so these boxes can be sold to the trader.` : `${value} < ${least}, so these boxes cannot be sold to the trader.`;
+  return { title: `Fish catches at a landing site in ${place}`, facts: [monday.coefficient, Math.abs(monday.constant), mondayTotal, tuesday.coefficient, Math.abs(tuesday.constant), tuesdayTotal, least],
+    situation: `${person.name} catches fish from a boat at a landing site near ${place}. ${capitalise(person.he)} packs the fish in cool boxes. All the cool boxes of one colour hold the same mass of fish. On Monday ${catchText(monday.constant, monday.coefficient, 'blue')} ${mondayTotal} kilograms of fish altogether. On Tuesday ${catchText(tuesday.constant, tuesday.coefficient, 'green')} ${tuesdayTotal} kilograms of fish altogether. A trader from the town buys only the boxes that held at least ${least} kilograms each when they were filled.`,
+    parts: [
+      { body: task({ skill: 'algebra', ...monday, operation: 'solve', unit: 'kilograms' }), prompt: 'Form an equation and solve it to find the mass of fish in one blue cool box.' },
+      { body: task({ skill: 'algebra', ...tuesday, operation: 'solve', unit: 'kilograms' }), prompt: 'Form an equation and solve it to find the mass of fish in one green cool box.' },
+      { body: { kind: 'open', assessmentGuide: `Blue box: ${monday.coefficient}x ${signed(monday.constant)} = ${mondayTotal}, so x = ${monday.value} kilograms. Check: ${monday.coefficient} × ${monday.value} ${signed(monday.constant)} = ${mondayTotal}.\n${meets(monday.value)}\nGreen box: ${tuesday.coefficient}x ${signed(tuesday.constant)} = ${tuesdayTotal}, so x = ${tuesday.value} kilograms. Check: ${tuesday.coefficient} × ${tuesday.value} ${signed(tuesday.constant)} = ${tuesdayTotal}.\n${meets(tuesday.value)}\nAward marks for each check by substitution and a correct decision for each colour of box.` },
+        prompt: 'Which boxes can the trader buy: the blue boxes, the green boxes or both? Check your answers by substituting them into your equations.' },
+    ] };
+}
+
 export const algebraBuilder: TopicBuilder = {
-  guided, extended,
+  guided, extended, extendedAlt,
   shortBody: (body) => body.kind === 'math-task' && (body.task.skill === 'algebra' || body.task.skill === 'sequence-term') ? { ...body, task: { ...body.task, unit: 'number' } } : body,
 };

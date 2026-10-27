@@ -52,6 +52,8 @@ export interface IntegrationItem {
 export interface TopicBuilder {
   guided(build: Build, index: number): GuidedItem;
   extended(build: Build): ExtendedItem;
+  /** A second, different scenario, used for the second extended item so a workbook never repeats a setting. */
+  extendedAlt?(build: Build): ExtendedItem;
   /** Short items reuse guided data; some tasks drop story units so the exam item reads naturally. */
   shortBody?(body: QuestionBody): QuestionBody;
   /**

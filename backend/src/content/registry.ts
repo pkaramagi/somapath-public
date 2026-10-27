@@ -103,11 +103,29 @@ function distinctQuestions(count: number, make: (index: number) => { question: Q
   return questions;
 }
 
-function guidedQuestions(builder: TopicBuilder, build: Build, count: number, unique: ReturnType<typeof createUniqueness>): Question[] {
-  return distinctQuestions(count, (index) => {
+/** A sentence that asks the learner to do something; these always stay, even when repeated. */
+const ASK = /\?$|^(?:find|write|solve|work out|calculate|simplify|express|list|how|what|which|change|convert|copy|draw|use|state|expand|factorise|rotate|plot|is|are|give|decide|round|estimate|name|show)\b/i;
+/**
+ * Explanations are given once per draft. A sentence already said in the worked example or an
+ * earlier story (word for word) is dropped from later stories, so definitions do not repeat.
+ */
+export function trimRepeatedSentences(stories: readonly string[]): string[] {
+  const seen = new Set<string>();
+  return stories.map((story) => {
+    const sentences = story.split(/(?<=[.?!])\s+(?=[A-Z(])/);
+    const kept = sentences.filter((sentence) => (ASK.test(sentence.trim()) && !/to help you.$/.test(sentence.trim())) || !seen.has(sentence.trim()));
+    for (const sentence of sentences) seen.add(sentence.trim());
+    return kept.join(' ');
+  });
+}
+
+function guidedQuestions(builder: TopicBuilder, build: Build, count: number, unique: ReturnType<typeof createUniqueness>, example: string): Question[] {
+  const questions = distinctQuestions(count, (index) => {
     const item = builder.guided(build, index);
     return { question: complete(item.body, `guided-q${index + 1}`, item.story), key: item.body };
   }, unique);
+  const trimmed = trimRepeatedSentences([example, ...questions.map((question) => question.prompt)]).slice(1);
+  return questions.map((question, index) => ({ ...question, prompt: trimmed[index] ?? question.prompt }));
 }
 
 function shortQuestions(builder: TopicBuilder, build: Build, count: number, unique: ReturnType<typeof createUniqueness>): Question[] {
@@ -122,7 +140,7 @@ function shortQuestions(builder: TopicBuilder, build: Build, count: number, uniq
 function extendedActivity(builder: TopicBuilder, build: Build, index: number): Activity {
   const id = `extended-${index + 1}`;
   for (let attempt = 0; attempt < MAX_ATTEMPTS; attempt++) {
-    const item = builder.extended(build);
+    const item = index % 2 === 1 && builder.extendedAlt ? builder.extendedAlt(build) : builder.extended(build);
     const questions = item.parts.map((part, partIndex) => complete(part.body, `${id}-${String.fromCharCode(97 + partIndex)}`, part.prompt));
     const unique = createUniqueness();
     if (questions.some(isTrivialQuestion) || !item.parts.every((part) => part.body.kind === 'open' || unique.claim(part.body))) continue;
@@ -157,7 +175,7 @@ export function buildPreparedDraft(context: PracticeContext): WorkbookDraft {
   unique.claim(exampleItem.body);
   const example = complete(exampleItem.body, 'worked-example-q', exampleItem.story);
   const activities: Activity[] = [];
-  if (sections.guided) activities.push({ id: 'guided', section: 'guided', title: `${definition.label}: guided practice`, instructions: SECTION_INSTRUCTIONS.guided, questions: guidedQuestions(builder, build, sections.guided, unique) });
+  if (sections.guided) activities.push({ id: 'guided', section: 'guided', title: `${definition.label}: guided practice`, instructions: SECTION_INSTRUCTIONS.guided, questions: guidedQuestions(builder, build, sections.guided, unique, exampleItem.story) });
   if (sections.short) activities.push({ id: 'short', section: 'short', title: 'Short-response items', instructions: SECTION_INSTRUCTIONS.short, questions: shortQuestions(builder, build, sections.short, unique) });
   for (let index = 0; index < sections.extended; index++) activities.push(extendedActivity(builder, build, index));
   if (sections.integration) activities.push(integrationActivity(build));

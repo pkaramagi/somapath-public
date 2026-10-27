@@ -197,7 +197,51 @@ function extended(build: Build): ExtendedItem {
     ] };
 }
 
+/** A second scenario per outcome, with a different setting and angle from `extended`. */
+function extendedAlt(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  const he = capitalise(person.he);
+  if (build.definition.kind === 'integer-expression') {
+    const owed = build.rng.int(20, 40 + build.level * 20); const pay = build.rng.int(3, 6 + build.level * 2); const weeks = build.rng.int(2, 4 + build.level);
+    const borrow = build.rng.int(2, 5 + build.level); const sick = build.rng.int(2, 3);
+    const first: QuestionBody = { kind: 'integer-expression', values: [-owed, pay, weeks], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'thousands-of-shillings' };
+    const afterPaying = expressionAnswer(first);
+    const second: QuestionBody = { kind: 'integer-expression', values: [afterPaying, -borrow, sick], operations: ['addition', 'multiplication'], grouping: 'precedence', answerUnit: 'thousands-of-shillings' };
+    const final = expressionAnswer(second);
+    const meaning = (value: number) => value < 0 ? `${person.name} still owes ${fmt(-value * 1000)} shillings` : value === 0 ? `${person.name} owes nothing` : `${person.name} has ${fmt(value * 1000)} shillings saved with the SACCO`;
+    return { title: `A boda boda loan in ${place}`, facts: [owed * 1000, pay * 1000, weeks, borrow * 1000, sick],
+      situation: `${person.name} is a boda boda rider in ${place}. ${he} took a loan from a SACCO to buy a motorcycle. In the SACCO record, money owed is negative and money saved is positive. At the start, ${person.name} owes ${fmt(owed * 1000)} shillings. ${he} pays back ${fmt(pay * 1000)} shillings every week for ${weeks} weeks. After that, ${person.he} falls sick and cannot ride. ${he} borrows ${fmt(borrow * 1000)} shillings more every week for ${sick} weeks to buy food. Work in thousands of shillings.`,
+      parts: [
+        { body: first, prompt: `Find ${person.name}'s balance after the ${weeks} weeks of payments.` },
+        { body: second, prompt: `Find ${person.name}'s balance at the end of the ${sick} weeks of sickness.` },
+        { body: { kind: 'open', assessmentGuide: `Part (a): −${owed} + ${pay} × ${weeks} = −${owed} + ${pay * weeks} = ${afterPaying} thousand shillings.\nPart (b): ${afterPaying} + (−${borrow}) × ${sick} = ${afterPaying} + (${-borrow * sick}) = ${final} thousand shillings.\nMeaning: ${meaning(final)}.\nAward marks for the correct signs for paying and borrowing, multiplying before adding, and a clear meaning of the final balance.` },
+          prompt: 'What does the sign of the final balance tell the SACCO about the loan? Explain using the story.' },
+      ] };
+  }
+  if (build.objectiveId.endsWith('INT-D')) {
+    const early = build.cast.person(); const late = build.cast.person();
+    const deposit = magnitude(build, 'money-held'); const owed = magnitude(build, 'money-owed') + 1500;
+    return { title: `A hardware shop credit book in ${place}`, facts: [deposit, owed],
+      situation: `${person.name} runs a hardware shop in ${place}. ${he} keeps a credit book for customers. Money a customer has paid in advance is positive. Money a customer still owes the shop is negative. ${early.name} paid ${fmt(deposit)} shillings in advance for bags of cement that will arrive next week. ${late.name} took iron sheets home and still owes the shop ${fmt(owed)} shillings.`,
+      parts: [
+        { body: { kind: 'signed-integer', magnitude: deposit, situation: 'money-held' }, prompt: `Write ${early.name}'s balance in the credit book as a signed number.` },
+        { body: { kind: 'signed-integer', magnitude: owed, situation: 'money-owed' }, prompt: `Write ${late.name}'s balance in the credit book as a signed number.` },
+        { body: { kind: 'open', assessmentGuide: `${early.name}: +${deposit}. ${late.name}: −${owed}.\nDifference = ${deposit} − (−${owed}) = ${deposit} + ${owed} = ${fmt(deposit + owed)} shillings.\nAccept counting on a number line from −${owed} to +${deposit}.\nAward marks for both signed balances, subtracting a negative number correctly and the answer in shillings.` },
+          prompt: `How many shillings apart are the two balances? Show your working.` },
+      ] };
+  }
+  const cold = build.rng.int(2, 8 + build.level * 4); const warm = build.rng.int(1, 6 + build.level * 2);
+  return { title: `A vaccine freezer in ${place}`, facts: [cold, warm],
+    situation: `${person.name} is a nurse at a health centre in ${place}. Polio vaccine is kept in a freezer. Temperatures above zero are positive and temperatures below zero are negative. On Monday morning the freezer shows ${cold}°C below zero. In the afternoon there is a long power cut. By evening the freezer shows ${warm}°C above zero, so ${person.name} moves the vaccine to a cool box.`,
+    parts: [
+      { body: { kind: 'signed-integer', magnitude: cold, situation: 'temperature-below-zero' }, prompt: 'Write the morning temperature as a signed number.' },
+      { body: { kind: 'signed-integer', magnitude: warm, situation: 'temperature-above-zero' }, prompt: 'Write the evening temperature as a signed number.' },
+      { body: { kind: 'open', assessmentGuide: `Morning: −${cold}°C. Evening: +${warm}°C.\nRise = ${warm} − (−${cold}) = ${warm} + ${cold} = ${warm + cold}°C.\nAccept counting up a thermometer from −${cold} to +${warm}.\nAward marks for both signed temperatures, the subtraction and the answer in °C.` },
+        prompt: 'By how many degrees did the temperature rise during the power cut? Show your working.' },
+    ] };
+}
+
 export const integersBuilder: TopicBuilder = {
-  guided, extended,
+  guided, extended, extendedAlt,
   shortBody: (body) => body.kind === 'integer-expression' ? { ...body, answerUnit: 'number' } : body,
 };
