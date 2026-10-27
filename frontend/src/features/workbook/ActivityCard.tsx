@@ -83,6 +83,10 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   return <form ref={form} className="editor" aria-label={`Edit ${heading}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
     {titled && <label className="field-label">Title<input value={draft.title} maxLength={WORKBOOK_LIMITS.maxTitleLength} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>}
     <label className="field-label">Instructions<textarea value={draft.instructions} maxLength={WORKBOOK_LIMITS.maxInstructionLength} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} /></label>
+    {draft.passage && <label className="field-label">Passage
+      <textarea rows={10} value={draft.passage.text} maxLength={4500} onChange={(event) => draft.passage && setDraft({ ...draft, passage: { ...draft.passage, text: event.target.value } })} />
+      <small>The questions quote this passage. If you change it, check that every answer and quoted piece of evidence still matches.</small>
+    </label>}
     {draft.situation !== undefined && <label className="field-label">{activity.section === 'integration' ? 'Scenario' : 'Situation'}
       <textarea rows={5} value={draft.situation} maxLength={WORKBOOK_LIMITS.maxSituationLength} onChange={(event) => setDraft({ ...draft, situation: event.target.value })} />
       {activity.facts?.length ? <small>Keep these numbers; the answers depend on them: {activity.facts.join(', ')}.</small> : null}
@@ -165,6 +169,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
           </div> : activity.situation && <div className="situation"><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
+          {activity.passage && <section className="passage" aria-label={`Passage: ${activity.passage.title}`}><h3>{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
           {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{workbook.objectiveId.startsWith('UG-LS-ENG-')
             ? 'Muse wrote these items. SomaPath checked their structure (for example, a punctuation answer keeps every word and a rewrite uses the required structure). It cannot prove an answer key is complete: check the keys before marking.'

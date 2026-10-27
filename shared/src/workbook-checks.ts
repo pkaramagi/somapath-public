@@ -32,8 +32,10 @@ function checkSection(activity: Activity, objectiveId: string, issue: Report) {
     if (!activity.situation) structure('An extended item needs one situation that all its parts use.');
     if (activity.integration) structure('Only a Situation of Integration has support, resources and a rubric.');
     // An English writing task is one extended response; maths extended items have linked parts.
+    // An English reading passage has up to six questions.
     const minParts = isEnglishObjective(objectiveId) ? 1 : WORKBOOK_LIMITS.minExtendedParts;
-    if (activity.questions.length < minParts || activity.questions.length > WORKBOOK_LIMITS.maxExtendedParts) structure(`An extended item needs ${WORKBOOK_LIMITS.minExtendedParts} to ${WORKBOOK_LIMITS.maxExtendedParts} linked parts.`);
+    const maxParts = isEnglishObjective(objectiveId) ? 6 : WORKBOOK_LIMITS.maxExtendedParts;
+    if (activity.questions.length < minParts || activity.questions.length > maxParts) structure(`An extended item needs ${minParts} to ${maxParts} linked parts.`);
     if (activity.questions.every((question) => question.kind === 'open') && isClosedOutcome(objectiveId)) structure('An extended item needs at least one part with a checked answer.');
   }
   if (section === 'integration') {

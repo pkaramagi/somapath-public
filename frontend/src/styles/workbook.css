@@ -165,3 +165,6 @@
 .data-table { border-collapse: collapse; margin: var(--space-2) 0; font-size: var(--text-sm); background: var(--surface); max-width: 100%; display: block; overflow-x: auto; }
 .data-table caption { text-align: left; font-weight: 700; margin-bottom: var(--space-1); }
 .data-table th, .data-table td { border: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: left; }
+.passage { border-left: 3px solid var(--line); padding: var(--space-2) var(--space-3); margin: var(--space-3) 0; background: var(--surface); line-height: 1.6; }
+.passage h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); text-align: center; }
+.passage p { margin: 0 0 var(--space-2); }

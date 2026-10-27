@@ -115,6 +115,8 @@ export const ActivitySchema = z.strictObject({
   instructions: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxInstructionLength),
   /** Extended items and Situations of Integration: the one situation every part depends on. */
   situation: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxSituationLength).optional(),
+  /** English reading items: an original passage the parts refer to (longer than a situation). */
+  passage: z.strictObject({ title: z.string().trim().min(1).max(120), text: z.string().trim().min(1).max(4500) }).optional(),
   /** Server-set numbers that the checked parts depend on. Each must stay in the situation. */
   facts: z.array(z.number()).max(20).optional(),
   integration: IntegrationSchema.optional(),

@@ -149,6 +149,10 @@ export function ActivitySection({ workbook, activity, kind, MathContent }: { wor
   return <View>
     <View wrap={false} minPresenceAhead={180}>{head}</View>
     {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
+    {activity.passage && <View style={{ marginVertical: 6 }}>
+      <Text style={[styles.label, { textAlign: 'center', marginBottom: 4 }]}>{printable(activity.passage.title)}</Text>
+      {activity.passage.text.split(/\n+/).map((paragraph, index) => <Text key={index} style={{ marginBottom: 6, lineHeight: 1.45 }}>{printable(paragraph)}</Text>)}
+    </View>}
     {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
     {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} />)}
     {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} />}
