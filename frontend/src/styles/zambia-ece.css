@@ -9,36 +9,89 @@
   border-radius: var(--radius-control); background: var(--surface); cursor: pointer; font-weight: 600;
 }
 .country-option.selected { color: var(--on-action); background: var(--action); border-color: var(--action); }
-.zambia-ece .class-option { min-height: 64px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; }
+.zambia-ece .class-option { min-height: 64px; min-width: 150px; display: flex; flex-direction: column; justify-content: center; align-items: flex-start; font-size: var(--text-md); }
 .zambia-ece .class-option.selected, .zambia-ece .class-option.selected small { color: var(--on-action); }
+.zambia-ece .panel ul, .zambia-ece .panel ol { padding-left: var(--space-5); margin: var(--space-1) 0 var(--space-3); }
+.zambia-ece .panel li { margin-bottom: var(--space-1); }
+
+/* Choose: one card per activity, then what you get and what you need. */
+.activity-cards { display: grid; gap: var(--space-3); }
+.activity-card {
+  display: flex; gap: var(--space-4); align-items: center; min-height: 88px; padding: var(--space-3) var(--space-4);
+  border: 1.5px solid var(--line-soft); border-radius: var(--radius-card); background: var(--surface); cursor: pointer;
+}
+.activity-card:hover { border-color: var(--action); }
+.activity-card.selected { border: 2.5px solid var(--action); background: var(--action-tint); }
+.activity-card:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.activity-pictures { display: flex; flex-shrink: 0; gap: var(--space-1); color: var(--ink); }
+.activity-pictures:empty { display: none; }
+.activity-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.activity-text strong { font-size: var(--text-md); }
+.activity-text small { color: var(--ink-muted); }
+.activity-text .activity-area { font-size: var(--text-sm); }
 .zambia-choice-details { display: grid; gap: var(--space-3); }
+.pack-summary { display: grid; gap: var(--space-4); }
+.pack-summary h3 { margin: 0 0 var(--space-2); font-size: var(--text-md); }
+.pack-pages strong { margin-right: var(--space-1); }
+.syllabus-details { border-top: 1px solid var(--line-soft); padding-top: var(--space-3); }
+.syllabus-details > summary, .sheet-words > summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 600; color: var(--action); }
+.syllabus-details[open] { display: grid; gap: var(--space-3); }
+.syllabus-details .provenance { margin: 0; }
 .detail-list { display: grid; gap: var(--space-2); margin: 0; }
 .detail-list > div { display: grid; grid-template-columns: minmax(100px, 140px) minmax(0, 1fr); gap: var(--space-2); }
 .detail-list dt { color: var(--ink-muted); font-weight: 600; }
 .detail-list dd { margin: 0; }
-.zambia-locked { display: grid; gap: var(--space-3); }
-.zambia-locked .provenance { margin: 0; }
-.zambia-review-panels { display: grid; gap: var(--space-4); }
+
+/* Review: the four printed pages in print order. */
+.pack-cards { display: grid; gap: var(--space-4); }
+.pack-card { display: grid; gap: var(--space-3); min-width: 0; }
+.pack-card-head { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-3); }
+.pack-card-head > div:first-child { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.pack-card-head h2 { display: flex; align-items: center; gap: var(--space-2); margin: 0; }
+.pack-number {
+  display: inline-grid; place-items: center; width: 32px; height: 32px; border-radius: 50%;
+  background: var(--action); color: var(--on-action); font-size: var(--text-base);
+}
+.pack-read h3.pack-title { margin: 0 0 var(--space-1); font-size: var(--text-lg); }
+.pack-read h4 { margin: var(--space-4) 0 var(--space-1); font-size: var(--text-base); }
+.pack-read p { margin: var(--space-1) 0; }
+.pack-columns { display: grid; gap: 0 var(--space-5); }
+.read-aloud {
+  margin: var(--space-1) 0; padding: var(--space-3) var(--space-4); border-left: 6px solid var(--action);
+  background: var(--action-tint); border-radius: 0 var(--radius-control) var(--radius-control) 0; font-size: var(--text-md); line-height: 1.6;
+}
+.pack-card-editor { display: grid; gap: var(--space-1); }
 .zambia-edit-field { display: grid; gap: var(--space-2); padding: var(--space-3) 0; border-top: 1px solid var(--line-soft); }
-.zambia-edit-field:first-of-type { border-top: 0; }
-.edit-field-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2); }
-.edit-field-head label { font-weight: 700; }
-.zambia-edit-field .button.quiet { justify-self: start; }
-.accessible-summary { background: var(--paper); border-radius: var(--radius-control); padding: var(--space-3); margin-bottom: var(--space-4); }
-.accessible-summary ul, .zambia-ece .panel ul { padding-left: var(--space-5); }
-.zambia-review-signoff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); }
+.zambia-edit-field:first-child { border-top: 0; }
+.zambia-edit-field label { font-weight: 700; }
+.pack-page-toggle { justify-self: start; }
+.sheet-words { background: var(--paper); border-radius: var(--radius-control); padding: 0 var(--space-3); }
+.sheet-words[open] { padding-bottom: var(--space-2); }
+.zambia-review-signoff { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-3); margin-top: var(--space-4); }
 .zambia-review-signoff .field-help, .zambia-review-signoff .message { flex-basis: 100%; }
-.zambia-export-grid { display: grid; gap: var(--space-4); }
-.zambia-export-card { min-width: 0; }
-.zambia-part-preview { margin-top: var(--space-4); }
+
+/* PDF pages drawn as pictures. */
+.zambia-print-preview { display: grid; gap: var(--space-2); }
+.pdf-page-stack { display: grid; gap: var(--space-3); max-width: 640px; }
+.pdf-page { width: 100%; height: auto; border: 1px solid var(--line-soft); border-radius: 4px; background: #FFFFFF; box-shadow: 0 1px 3px rgb(27 36 51 / 12%); }
+.pdf-open { margin: 0; }
+
+/* Export: one main download, the four pages below. */
 .ece-export-checks { display: grid; gap: var(--space-1); }
+.zambia-download { display: grid; gap: var(--space-3); justify-items: start; }
+.download-whole { min-height: 56px; padding: var(--space-2) var(--space-5); font-size: var(--text-md); }
+.download-parts { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+
 @media (min-width: 820px) {
-  .zambia-review-panels, .zambia-export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  .pack-summary, .pack-columns { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 @media (max-width: 480px) {
   .country-choice { padding: var(--space-1) var(--space-3); }
   .country-option { flex: 1; padding: 0 var(--space-2); }
+  .zambia-ece .class-option { flex: 1; min-width: 0; }
   .detail-list > div { grid-template-columns: 1fr; gap: 0; }
+  .activity-card { align-items: flex-start; padding: var(--space-3); gap: var(--space-3); }
   .zambia-review-signoff { align-items: stretch; }
-  .zambia-review-signoff .button { width: 100%; }
+  .zambia-review-signoff .button, .download-whole, .download-parts .button, .zambia-ece .generate-panel .button { width: 100%; }
+  .zambia-download { justify-items: stretch; }
 }

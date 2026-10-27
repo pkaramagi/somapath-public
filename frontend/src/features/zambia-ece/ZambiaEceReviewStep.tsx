@@ -1,32 +1,36 @@
-import { useState } from 'react';
-import { ZAMBIA_ECE_OBJECT_ICONS, type ZambiaEcePack } from '@somapath/shared';
-import { Badge } from '../../components/Badge.tsx';
-import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
+import { useState, type ReactNode } from 'react';
+import { ZAMBIA_ECE_OBJECT_ICONS, type ZambiaEcePack, type ZambiaEcePart } from '@somapath/shared';
+import { Badge, type BadgeKind } from '../../components/Badge.tsx';
+import { Icon } from '../../components/Icon.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
+import { PACK_PAGES } from './pack-pages.ts';
 
 type AuthoredText = ZambiaEcePack['teacherCard']['readAloud'];
+type Status = { kind: BadgeKind; label: string };
 
-function FieldStatus({ edited, label }: { edited: boolean; label: string }) {
-  return edited ? <Badge kind="edited">Edited by you</Badge> : <Badge kind={label.startsWith('Demo') ? 'demo' : 'draft'}>{label}</Badge>;
-}
-
-function TextField({ id, label, value, edited, status, multiline = true, onChange, onRestore }: {
-  id: string; label: string; value: string; edited: boolean; status: string; multiline?: boolean;
-  onChange: (value: string) => void; onRestore: () => void;
-}) {
-  return <div className="zambia-edit-field">
-    <div className="edit-field-head"><label htmlFor={id}>{label}</label><FieldStatus edited={edited} label={status} /></div>
-    {multiline ? <textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} /> : <input id={id} type="text" value={value} onChange={(event) => onChange(event.target.value)} />}
-    <button className="button quiet" disabled={!edited} onClick={onRestore}>Restore prepared wording<span className="visually-hidden"> for {label.toLowerCase()}</span></button>
-    {!edited && <small>Restore is unavailable because this wording has not been edited.</small>}
-  </div>;
-}
+const LEVEL_NAMES = 'Not yet · With help · Independently';
 
 function asTeacherText(value: AuthoredText, text: string): AuthoredText {
   return { ...value, text, origin: 'teacher', statusLabel: 'Edited by you', rejectedMuseReason: undefined };
+}
+
+function TextField({ id, label, value, multiline = true, onChange }: { id: string; label: string; value: string; multiline?: boolean; onChange: (value: string) => void }) {
+  return <div className="zambia-edit-field">
+    <label htmlFor={id}>{label}</label>
+    {multiline ? <textarea id={id} value={value} onChange={(event) => onChange(event.target.value)} /> : <input id={id} type="text" value={value} onChange={(event) => onChange(event.target.value)} />}
+  </div>;
+}
+
+function authoredStatus(texts: AuthoredText[], edited: boolean): Status {
+  if (edited) return { kind: 'edited', label: 'Edited by you' };
+  if (texts.some((text) => text.origin === 'rejected-with-reason')) return { kind: 'warn', label: "Prepared wording kept: Muse's version failed a check" };
+  if (texts.some((text) => text.origin === 'muse')) return { kind: 'draft', label: 'Written by Muse' };
+  // The page-level notice already says "Demo"; other prepared labels (such as "Muse does not write this activity yet") are kept.
+  const note = texts.find((text) => !text.statusLabel.startsWith('Demo'))?.statusLabel;
+  return { kind: 'draft', label: note ?? 'Prepared' };
 }
 
 function learnerSummary(pack: ZambiaEcePack) {
@@ -46,14 +50,40 @@ function learnerSummary(pack: ZambiaEcePack) {
   });
 }
 
+/** One printed page: readable content, one status, one Edit button, and the printed page on request. */
+function PackCard({ pack, part, number, status, editing, canEdit, canUndo, onEdit, onUndo, editor, children, showPage = false }: {
+  pack: ZambiaEcePack; part: ZambiaEcePart; number: number; status: Status; editing: boolean; canEdit: boolean; canUndo: boolean;
+  onEdit: (editing: boolean) => void; onUndo: () => void; editor?: ReactNode; children: ReactNode; showPage?: boolean;
+}) {
+  const page = PACK_PAGES.find((item) => item.part === part)!;
+  const [pageShown, setPageShown] = useState(showPage);
+  const headingId = `pack-${part}-heading`;
+  return <section className="panel pack-card" aria-labelledby={headingId}>
+    <header className="pack-card-head">
+      <div><h2 id={headingId}><span className="pack-number" aria-hidden="true">{number}</span>{page.name}</h2><Badge kind={status.kind}>{status.label}</Badge></div>
+      <div className="button-row">
+        {canEdit && <button className={`button ${editing ? 'primary' : 'secondary'}`} aria-expanded={editing} onClick={() => onEdit(!editing)}>
+          <Icon name={editing ? 'check' : 'edit'} />{editing ? 'Done' : 'Edit'}<span className="visually-hidden"> {page.name.toLowerCase()}</span></button>}
+        {canUndo && <button className="button quiet" onClick={onUndo}><Icon name="undo" />Undo my changes<span className="visually-hidden"> to the {page.name.toLowerCase()}</span></button>}
+      </div>
+    </header>
+    {editing && editor ? <div className="pack-card-editor">{editor}<p className="field-help">Your changes are kept as you type. Counts, pictures and syllabus wording cannot be edited.</p></div> : children}
+    {!showPage && <button className="button quiet pack-page-toggle" aria-expanded={pageShown} onClick={() => setPageShown(!pageShown)}>
+      <Icon name="printer" />{pageShown ? 'Hide the printed page' : 'See the printed page'}<span className="visually-hidden">: {page.name.toLowerCase()}</span></button>}
+    {pageShown && <ZambiaEcePdfPreview pack={pack} part={part} />}
+  </section>;
+}
+
 export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
-  draft: ZambiaEceDraft; onUpdate: (pack: ZambiaEcePack, key: string, edited: boolean) => void; onSign: (signed: boolean) => void; onContinue: () => void;
+  draft: ZambiaEceDraft; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onContinue: () => void;
 }) {
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
+  const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
   const { pack, original, editedKeys } = draft;
-  const edited = (key: string) => editedKeys.includes(key);
-  const change = (key: string, next: ZambiaEcePack) => { setCheckState({ busy: false, message: null }); onUpdate(next, key, true); };
-  const restore = (key: string, next: ZambiaEcePack) => { setCheckState({ busy: false, message: null }); onUpdate(next, key, false); };
+  const teacherKeys = editedKeys.filter((key) => key === 'title' || key === 'story' || key.startsWith('prompt-'));
+  const parentKeys = editedKeys.filter((key) => key.startsWith('parent-'));
+  const change = (key: string, next: ZambiaEcePack) => { setCheckState({ busy: false, message: null }); onUpdate(next, [...new Set([...editedKeys, key])]); };
+  const undo = (keys: string[], next: ZambiaEcePack) => { setCheckState({ busy: false, message: null }); setEditing(null); onUpdate(next, editedKeys.filter((key) => !keys.includes(key))); };
   const continueToExport = async () => {
     if (!draft.reviewSigned) return;
     const controller = new AbortController(); setCheckState({ busy: true, message: null });
@@ -63,68 +93,79 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
       setCheckState({ busy: false, message: null }); onContinue();
     } catch (error) { const friendly = describeError(error); setCheckState({ busy: false, message: `${friendly.title}. ${friendly.detail}` }); }
   };
-  const textStatus = pack.demoLabel ?? 'Prepared wording';
+  const card = pack.teacherCard;
+  const parent = pack.parentTakeHome;
+  const sceneStatus: Status = pack.scene.origin === 'rejected-with-reason' ? { kind: 'warn', label: "Prepared pictures kept: Muse's scene failed a check" }
+    : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
+
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read every part. Counts, task data and syllabus wording are locked; your wording remains editable.</p></div>
-    {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">Your edit cleared the review sign-off. Read the changed wording and sign off again.</p>}
-    <section className="panel zambia-locked" aria-labelledby="locked-heading">
-      <h2 id="locked-heading">Checked syllabus and task data</h2>
-      <ProvenanceBlock kind="official" label="Specific competence and code"><p>{pack.context.printedCode} {pack.context.exactCompetence}</p></ProvenanceBlock>
-      <ProvenanceBlock kind="official" label="Expected standard — exact syllabus wording" source={<span>{pack.context.sourceTitle} ({pack.context.sourceYear}), printed pages {pack.context.sourcePrintedPages.join('–')}</span>}><p>{pack.context.exactExpectedStandard}</p></ProvenanceBlock>
-      <p><strong>Age:</strong> {pack.context.level}, Section {pack.context.section}, {pack.context.ageBand}</p>
-      <p><strong>Scene:</strong> {pack.scene.setting.place}; {pack.scene.characters.map((character) => character.name).join(' and ')}; {pack.scene.objects.map((item) => item.replace('-outline', '').replaceAll('-', ' ')).join(', ')}. <FieldStatus edited={false} label={pack.scene.statusLabel} /></p>
-    </section>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read the four pages in the order they print. Use Edit to change the wording on a page.</p></div>
+    {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
 
-    <div className="zambia-review-panels">
-      <section className="panel" aria-labelledby="teacher-card-heading">
-        <h2 id="teacher-card-heading">Teacher card</h2>
-        <TextField id="ece-title" label="Title" value={pack.teacherCard.title} edited={edited('title')} status={textStatus} multiline={false}
-          onChange={(title) => change('title', { ...pack, teacherCard: { ...pack.teacherCard, title } })}
-          onRestore={() => restore('title', { ...pack, teacherCard: { ...pack.teacherCard, title: original.teacherCard.title } })} />
-        <TextField id="ece-story" label="Read-aloud story" value={pack.teacherCard.readAloud.text} edited={edited('story')} status={pack.teacherCard.readAloud.statusLabel}
-          onChange={(text) => change('story', { ...pack, teacherCard: { ...pack.teacherCard, readAloud: asTeacherText(pack.teacherCard.readAloud, text) } })}
-          onRestore={() => restore('story', { ...pack, teacherCard: { ...pack.teacherCard, readAloud: original.teacherCard.readAloud } })} />
-        {pack.teacherCard.spokenPrompts.map((prompt, index) => <TextField key={prompt.slotId} id={`ece-prompt-${index}`} label={`Spoken prompt ${index + 1}`} value={prompt.text} edited={edited(`prompt-${index}`)} status={prompt.statusLabel}
-          onChange={(text) => change(`prompt-${index}`, { ...pack, teacherCard: { ...pack.teacherCard, spokenPrompts: pack.teacherCard.spokenPrompts.map((item, itemIndex) => itemIndex === index ? asTeacherText(item, text) : item) } })}
-          onRestore={() => restore(`prompt-${index}`, { ...pack, teacherCard: { ...pack.teacherCard, spokenPrompts: pack.teacherCard.spokenPrompts.map((item, itemIndex) => itemIndex === index ? original.teacherCard.spokenPrompts[index] ?? item : item) } })} />)}
-      </section>
+    <div className="pack-cards">
+      <PackCard pack={pack} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
+        editing={editing === 'teacher-card'} canEdit canUndo={teacherKeys.length > 0} onEdit={(open) => setEditing(open ? 'teacher-card' : null)}
+        onUndo={() => undo(teacherKeys, { ...pack, teacherCard: { ...card, title: original.teacherCard.title, readAloud: original.teacherCard.readAloud, spokenPrompts: original.teacherCard.spokenPrompts } })}
+        editor={<>
+          <TextField id="ece-title" label="Title" value={card.title} multiline={false} onChange={(title) => change('title', { ...pack, teacherCard: { ...card, title } })} />
+          <TextField id="ece-story" label="Story to read aloud" value={card.readAloud.text} onChange={(text) => change('story', { ...pack, teacherCard: { ...card, readAloud: asTeacherText(card.readAloud, text) } })} />
+          {card.spokenPrompts.map((prompt, index) => <TextField key={prompt.slotId} id={`ece-prompt-${index}`} label={`Question to ask ${index + 1}`} value={prompt.text}
+            onChange={(text) => change(`prompt-${index}`, { ...pack, teacherCard: { ...card, spokenPrompts: card.spokenPrompts.map((item, itemIndex) => itemIndex === index ? asTeacherText(item, text) : item) } })} />)}
+        </>}>
+        <div className="pack-read">
+          <h3 className="pack-title">{card.title}</h3>
+          <p>{card.purpose}</p>
+          <div className="pack-columns">
+            <div><h4>What you need</h4><ul>{card.materials.map((item) => <li key={item.text}>{item.text}</li>)}</ul></div>
+            <div><h4>Get ready</h4><ul>{card.preparation.map((item) => <li key={item}>{item}</li>)}</ul></div>
+          </div>
+          <h4>How to run it</h4><ol>{card.steps.map((item) => <li key={item}>{item}</li>)}</ol>
+          <h4>Story to read aloud</h4><blockquote className="read-aloud">{card.readAloud.text}</blockquote>
+          <h4>Questions to ask</h4><ol>{card.spokenPrompts.map((item) => <li key={item.slotId}>{item.text}</li>)}</ol>
+          <div className="pack-columns">
+            <div><h4>Keep children safe</h4><ul>{card.safetyNotes.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div><h4>If a child needs another way</h4><ul>{card.accessibilityAlternatives.map((item) => <li key={item}>{item}</li>)}</ul></div>
+          </div>
+        </div>
+      </PackCard>
 
-      <section className="panel" aria-labelledby="learner-sheet-heading">
-        <h2 id="learner-sheet-heading">Learner sheet</h2>
-        <p className="field-help">Counts and picture tasks are checked by the server and cannot be edited in this stage.</p>
-        <div className="accessible-summary" aria-labelledby="sheet-summary-heading"><h3 id="sheet-summary-heading">Text summary of the sheet</h3><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></div>
-        <ZambiaEcePdfPreview pack={pack} part="learner-sheet" />
-      </section>
+      <PackCard pack={pack} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
+        <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
+        <details className="sheet-words"><summary>Describe the sheet in words</summary><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></details>
+      </PackCard>
 
-      <section className="panel" aria-labelledby="observation-heading">
-        <h2 id="observation-heading">Observation checklist</h2>
-        <p><strong>Expected standard:</strong> {pack.observationChecklist.exactExpectedStandard}</p>
-        <p><strong>Levels:</strong> Not yet · With help · Independently <Badge kind="warn">SomaPath proposal</Badge></p>
-        <ul>{pack.observationChecklist.indicators.map((indicator) => <li key={indicator.key}>{indicator.text}</li>)}</ul>
-        <p className="field-help">The standard, levels and indicators are read-only.</p>
-      </section>
+      <PackCard pack={pack} part="observation-checklist" number={3} status={{ kind: 'official', label: 'From the syllabus; cannot be edited' }} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined}>
+        <div className="pack-read">
+          <p><strong>Expected standard:</strong> {pack.observationChecklist.exactExpectedStandard}</p>
+          <h4>What to look for</h4><ul>{pack.observationChecklist.indicators.map((indicator) => <li key={indicator.key}>{indicator.text}</li>)}</ul>
+          <p><strong>Tick one:</strong> {LEVEL_NAMES}. <span className="field-help">These levels are a SomaPath suggestion, not marks.</span></p>
+        </div>
+      </PackCard>
 
-      <section className="panel" aria-labelledby="parent-heading">
-        <h2 id="parent-heading">Parent take-home</h2>
-        <TextField id="ece-parent-title" label="Parent page title" value={pack.parentTakeHome.title} edited={edited('parent-title')} status={textStatus} multiline={false}
-          onChange={(title) => change('parent-title', { ...pack, parentTakeHome: { ...pack.parentTakeHome, title } })}
-          onRestore={() => restore('parent-title', { ...pack, parentTakeHome: { ...pack.parentTakeHome, title: original.parentTakeHome.title } })} />
-        <TextField id="ece-parent-purpose" label="Parent activity introduction" value={pack.parentTakeHome.purpose} edited={edited('parent-purpose')} status={textStatus}
-          onChange={(purpose) => change('parent-purpose', { ...pack, parentTakeHome: { ...pack.parentTakeHome, purpose } })}
-          onRestore={() => restore('parent-purpose', { ...pack, parentTakeHome: { ...pack.parentTakeHome, purpose: original.parentTakeHome.purpose } })} />
-        {pack.parentTakeHome.steps.map((step, index) => <TextField key={index} id={`ece-parent-step-${index}`} label={`Home activity step ${index + 1}`} value={step} edited={edited(`parent-step-${index}`)} status={textStatus}
-          onChange={(value) => change(`parent-step-${index}`, { ...pack, parentTakeHome: { ...pack.parentTakeHome, steps: pack.parentTakeHome.steps.map((item, itemIndex) => itemIndex === index ? value : item) } })}
-          onRestore={() => restore(`parent-step-${index}`, { ...pack, parentTakeHome: { ...pack.parentTakeHome, steps: pack.parentTakeHome.steps.map((item, itemIndex) => itemIndex === index ? original.parentTakeHome.steps[index] ?? item : item) } })} />)}
-        <TextField id="ece-parent-safety" label="Safety note" value={pack.parentTakeHome.safetyNote} edited={edited('parent-safety')} status={textStatus}
-          onChange={(safetyNote) => change('parent-safety', { ...pack, parentTakeHome: { ...pack.parentTakeHome, safetyNote } })}
-          onRestore={() => restore('parent-safety', { ...pack, parentTakeHome: { ...pack.parentTakeHome, safetyNote: original.parentTakeHome.safetyNote } })} />
-      </section>
+      <PackCard pack={pack} part="parent-take-home" number={4} status={authoredStatus([], parentKeys.length > 0)}
+        editing={editing === 'parent-take-home'} canEdit canUndo={parentKeys.length > 0} onEdit={(open) => setEditing(open ? 'parent-take-home' : null)}
+        onUndo={() => undo(parentKeys, { ...pack, parentTakeHome: { ...parent, title: original.parentTakeHome.title, purpose: original.parentTakeHome.purpose, steps: original.parentTakeHome.steps, safetyNote: original.parentTakeHome.safetyNote } })}
+        editor={<>
+          <TextField id="ece-parent-title" label="Page title" value={parent.title} multiline={false} onChange={(title) => change('parent-title', { ...pack, parentTakeHome: { ...parent, title } })} />
+          <TextField id="ece-parent-purpose" label="Introduction for parents" value={parent.purpose} onChange={(purpose) => change('parent-purpose', { ...pack, parentTakeHome: { ...parent, purpose } })} />
+          {parent.steps.map((step, index) => <TextField key={index} id={`ece-parent-step-${index}`} label={`Home step ${index + 1}`} value={step}
+            onChange={(value) => change(`parent-step-${index}`, { ...pack, parentTakeHome: { ...parent, steps: parent.steps.map((item, itemIndex) => itemIndex === index ? value : item) } })} />)}
+          <TextField id="ece-parent-safety" label="Safety note" value={parent.safetyNote} onChange={(safetyNote) => change('parent-safety', { ...pack, parentTakeHome: { ...parent, safetyNote } })} />
+        </>}>
+        <div className="pack-read">
+          <h3 className="pack-title">{parent.title}</h3>
+          <p>{parent.purpose}</p>
+          <h4>At home</h4><ol>{parent.steps.map((item) => <li key={item}>{item}</li>)}</ol>
+          <p><strong>Safety:</strong> {parent.safetyNote}</p>
+        </div>
+      </PackCard>
     </div>
+
     <section className="panel zambia-review-signoff">
-      <label className="check-field"><input type="checkbox" checked={draft.reviewSigned} onChange={(event) => onSign(event.target.checked)} /><span><strong>I have reviewed the wording and pictures.</strong><small>An edit clears this sign-off.</small></span></label>
-      <button className="button primary" disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking edits…' : 'Continue to export'}</button>
-      {!draft.reviewSigned && <p id="review-disabled-reason" className="field-help">Review and tick the sign-off before continuing.</p>}
-      {checkState.message && <p className="message message-error" role="alert">{checkState.message} Your edit has not been changed.</p>}
+      <label className="check-field"><input type="checkbox" checked={draft.reviewSigned} onChange={(event) => onSign(event.target.checked)} /><span><strong>I have read the pack and checked the pictures.</strong><small>If you change the wording, tick this again.</small></span></label>
+      <button className="button primary" disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to export'}</button>
+      {!draft.reviewSigned && <p id="review-disabled-reason" className="field-help">Tick the box when you have read the pack.</p>}
+      {checkState.message && <p className="message message-error" role="alert">{checkState.message} Your changes have been kept.</p>}
     </section>
   </div>;
 }

@@ -3,7 +3,7 @@ import {
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
   GenerateZambiaEcePackResponseSchema, ListZambiaEceCatalogueResponseSchema, CheckZambiaEcePackResponseSchema,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
-  type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart,
+  type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEceExportPart,
 } from '@somapath/shared';
 
 /** A failed request. `code` is null when the server could not be reached at all. */
@@ -117,6 +117,6 @@ export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePa
   return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part }, signal)));
 }
 
-export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal) {
+export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal) {
   return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true }, signal)));
 }

@@ -243,6 +243,22 @@ describe('Zambia ECE Stage 3b API', () => {
     expect(rendered.text).toContain('Spoken prompt 1: Edited by you');
   });
 
+  it('exports every prepared pack as one four-page PDF in print order and lists a preview for each', async () => {
+    const app = await createApp();
+    const catalogue = (await app.inject({ method: 'GET', url: '/api/zambia-ece/catalogue' })).json();
+    expect(new Set(catalogue.previews.map((item: { competenceId: string }) => item.competenceId))).toEqual(new Set(catalogue.competences.map((item: { id: string }) => item.id)));
+    for (const { id } of catalogue.competences as Array<{ id: string }>) {
+      const generated = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: id } });
+      const { pack } = GenerateZambiaEcePackResponseSchema.parse(generated.json());
+      const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'whole-pack', reviewed: true } });
+      expect(response.statusCode, response.body.slice(0, 160)).toBe(200);
+      expect(response.headers['content-disposition']).toContain(`${pack.competenceId}-whole-pack.pdf`);
+      const rendered = await pdfText(response.rawPayload);
+      expect(rendered.pages, id).toBe(4);
+      expect(rendered.sizes[2]!.width).toBeGreaterThan(rendered.sizes[2]!.height);
+    }
+  }, 60_000);
+
   it('keeps story, standard, checklist and teacher wording out of the learner-sheet PDF text', async () => {
     const app = await createApp();
     const pack = await preparedPack(app);

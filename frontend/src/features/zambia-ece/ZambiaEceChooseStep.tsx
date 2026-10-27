@@ -1,16 +1,22 @@
 import { useState } from 'react';
-import type { ModelProvider, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import type { ModelProvider, ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
+import { ObjectPicture } from './ObjectPicture.tsx';
+import { PACK_PAGES } from './pack-pages.ts';
 
-export function ZambiaEceChooseStep({ records, provider, onCreated }: { records: ZambiaEceCatalogueRecord[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void }) {
+export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: {
+  records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void;
+}) {
   const [section, setSection] = useState<'A' | 'B'>('A');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
   const available = records.filter((record) => record.section === section);
   const selected = available.find((record) => record.id === chosenId) ?? available[0];
+  const previewFor = (id: string) => previews.find((item) => item.competenceId === id);
+  const chosen = selected ? previewFor(selected.id) : undefined;
   const create = async () => {
     if (!selected || !provider || busy) return;
     const controller = new AbortController();
@@ -20,28 +26,45 @@ export function ZambiaEceChooseStep({ records, provider, onCreated }: { records:
     finally { setBusy(false); }
   };
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Choose the age group, then review the exact syllabus competence before creating the four-part pack.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick the class, then an activity. Each pack gives you four pages to print.</p></div>
     <section className="panel" aria-labelledby="section-heading">
-      <h2 id="section-heading">1. Section and age</h2>
-      <div className="class-picker" role="group" aria-label="Section and age">
-        <button className={`class-option${section === 'A' ? ' selected' : ''}`} aria-pressed={section === 'A'} onClick={() => { setSection('A'); setChosenId(null); }}><strong>Nursery</strong><small>Section A · 3–4 years</small></button>
-        <button className={`class-option${section === 'B' ? ' selected' : ''}`} aria-pressed={section === 'B'} onClick={() => { setSection('B'); setChosenId(null); }}><strong>Reception</strong><small>Section B · 4–5 years</small></button>
+      <h2 id="section-heading">1. Class</h2>
+      <div className="class-picker" role="group" aria-label="Class">
+        <button className={`class-option${section === 'A' ? ' selected' : ''}`} aria-pressed={section === 'A'} onClick={() => { setSection('A'); setChosenId(null); }}><strong>Nursery</strong><small>3–4 years</small></button>
+        <button className={`class-option${section === 'B' ? ' selected' : ''}`} aria-pressed={section === 'B'} onClick={() => { setSection('B'); setChosenId(null); }}><strong>Reception</strong><small>4–5 years</small></button>
       </div>
     </section>
-    {!selected ? <section className="panel"><h2>2. Available packs</h2><p className="message message-info">No packs yet for this section.</p></section> : <>
-      {available.length > 1 && <section className="panel" aria-labelledby="pack-choice-heading">
+    {!selected ? <section className="panel"><h2>2. Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
+      <section className="panel" aria-labelledby="pack-choice-heading">
         <h2 id="pack-choice-heading">2. Activity</h2>
-        <div className="zambia-pack-options" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => <label key={record.id} className={`check-field${record.id === selected.id ? ' selected' : ''}`}>
-          <input type="radio" name="zambia-competence" checked={record.id === selected.id} onChange={() => setChosenId(record.id)} />
-          <span><strong>{record.exactCompetence}</strong><small>{record.learningArea} · {record.canonicalCode}</small></span>
-        </label>)}</div>
-      </section>}
-      <section className="panel zambia-choice-details" aria-labelledby="competence-heading">
-        <h2 id="competence-heading">{available.length > 1 ? '3' : '2'}. Learning area, topic and competence</h2>
-        <dl className="detail-list"><div><dt>Learning area</dt><dd>{selected.learningArea}</dd></div><div><dt>Topic</dt><dd>{selected.topic.code} {selected.topic.exactName}</dd></div><div><dt>Sub-topic</dt><dd>{selected.subTopic.code} {selected.subTopic.exactName}</dd></div></dl>
-        <ProvenanceBlock kind="official" label="Specific competence — exact syllabus wording" source={<span>{selected.source.title} ({selected.source.year}), printed pages {selected.source.printedPages.join('–')}</span>}><p>{selected.canonicalCode} {selected.exactCompetence}</p></ProvenanceBlock>
-        <ProvenanceBlock kind="official" label="Expected standard — exact syllabus wording"><p>{selected.exactExpectedStandard}</p></ProvenanceBlock>
-        <p className="field-help">Only competences with an implemented, checked pack are shown.</p>
+        <div className="activity-cards" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
+          const preview = previewFor(record.id);
+          const isSelected = record.id === selected.id;
+          return <label key={record.id} className={`activity-card${isSelected ? ' selected' : ''}`}>
+            <input type="radio" className="visually-hidden" name="zambia-competence" checked={isSelected} onChange={() => setChosenId(record.id)} />
+            <span className="activity-pictures">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={40} />)}</span>
+            <span className="activity-text"><strong>{preview?.title ?? record.exactCompetence}</strong><small>{preview?.purpose ?? record.learningArea}</small><small className="activity-area">{record.learningArea}</small></span>
+          </label>;
+        })}</div>
+      </section>
+      <section className="panel zambia-choice-details" aria-labelledby="pack-contents-heading">
+        <h2 id="pack-contents-heading">3. What you get and what you need</h2>
+        <div className="pack-summary">
+          <div>
+            <h3>You will get 4 pages to print</h3>
+            <ol className="pack-pages">{PACK_PAGES.map((page) => <li key={page.part}><strong>{page.name}</strong> {page.help}</li>)}</ol>
+          </div>
+          {chosen && <div>
+            <h3>Collect before the lesson</h3>
+            <ul>{chosen.materials.map((item) => <li key={item}>{item}</li>)}</ul>
+          </div>}
+        </div>
+        <details className="syllabus-details">
+          <summary>Syllabus details</summary>
+          <dl className="detail-list"><div><dt>Learning area</dt><dd>{selected.learningArea}</dd></div><div><dt>Topic</dt><dd>{selected.topic.code} {selected.topic.exactName}</dd></div><div><dt>Sub-topic</dt><dd>{selected.subTopic.code} {selected.subTopic.exactName}</dd></div></dl>
+          <ProvenanceBlock kind="official" label="Specific competence — exact syllabus wording" source={<span>{selected.source.title} ({selected.source.year}), printed pages {selected.source.printedPages.join('–')}</span>}><p>{selected.canonicalCode} {selected.exactCompetence}</p></ProvenanceBlock>
+          <ProvenanceBlock kind="official" label="Expected standard — exact syllabus wording"><p>{selected.exactExpectedStandard}</p></ProvenanceBlock>
+        </details>
       </section>
       <section className="panel generate-panel" aria-live="polite">
         <button className="button primary" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>

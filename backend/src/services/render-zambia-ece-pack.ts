@@ -1,4 +1,4 @@
-import { checkZambiaEcePack, type ZambiaEceCheckIssue, type ZambiaEcePack, type ZambiaEcePart } from '@somapath/shared';
+import { checkZambiaEcePack, type ZambiaEceCheckIssue, type ZambiaEceExportPart, type ZambiaEcePack } from '@somapath/shared';
 import type { ZambiaEcePdfRenderer } from '../adapters/pdf/zambia-ece-document.tsx';
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { checkZambiaEceTeacherText } from '../content/zambia-ece/teacher-text-checks.ts';
@@ -12,7 +12,7 @@ export function checkZambiaEcePackForUi(pack: ZambiaEcePack): ZambiaEceCheckIssu
 
 export async function renderZambiaEcePack(
   pack: ZambiaEcePack,
-  options: { part: ZambiaEcePart; reviewed: boolean },
+  options: { part: ZambiaEceExportPart; reviewed: boolean },
   pdf: ZambiaEcePdfRenderer,
 ): Promise<Buffer> {
   const issues = checkZambiaEcePackForUi(pack);

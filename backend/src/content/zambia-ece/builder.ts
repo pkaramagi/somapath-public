@@ -3,6 +3,7 @@ import {
   ZAMBIA_ECE_DEMO_LABEL,
   ZAMBIA_ECE_PROMPT_VERSION,
   checkZambiaEcePack,
+  type ZambiaEceActivityPreview,
   type ZambiaEceCatalogueRecord,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
@@ -733,3 +734,15 @@ export function buildPreparedZambiaEcePack(competenceId: string = ZAMBIA_ECE_STA
   if (!record || !content) throw new Error(`No prepared Zambia ECE pack for ${competenceId}.`);
   return buildPack(record, content(record));
 }
+
+/** The plain name, purpose and materials of each prepared pack, shown before the teacher creates one. */
+export const ZAMBIA_ECE_PREVIEWS: readonly ZambiaEceActivityPreview[] = ZAMBIA_ECE_IMPLEMENTED_IDS.map((competenceId) => {
+  const { teacherCard, scene } = buildPreparedZambiaEcePack(competenceId);
+  return {
+    competenceId,
+    title: teacherCard.title,
+    purpose: teacherCard.purpose,
+    materials: teacherCard.materials.map((item) => item.text),
+    iconKeys: scene.objects.slice(0, 2),
+  };
+});

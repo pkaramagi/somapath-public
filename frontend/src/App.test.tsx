@@ -5,7 +5,7 @@ import App from './App.tsx';
 import * as api from './lib/api/index.ts';
 import { STORAGE_KEY } from './features/workbook/session.ts';
 import { fixtureCatalogue, makeWorkbook } from './features/workbook/workbook-fixture.test-data.ts';
-import { zambiaCatalogueFixture, zambiaPackFixture } from './features/zambia-ece/zambia-ece-fixture.test-data.ts';
+import { zambiaCatalogueFixture, zambiaPackFixture, zambiaPreviewFixture } from './features/zambia-ece/zambia-ece-fixture.test-data.ts';
 
 vi.mock('./lib/api/index.ts', async (importOriginal) => ({
   ...await importOriginal<typeof import('./lib/api/index.ts')>(),
@@ -37,7 +37,7 @@ beforeEach(() => {
   vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock'], promptVersion: 'test' });
   vi.mocked(api.generateDraft).mockResolvedValue(generated());
   vi.mocked(api.exportPdf).mockResolvedValue(new Blob(['%PDF-test'], { type: 'application/pdf' }));
-  vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture()] });
+  vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture()], previews: [zambiaPreviewFixture()] });
   vi.mocked(api.generateZambiaEcePack).mockResolvedValue({ pack: zambiaPackFixture(), demoLabel: 'Demo content — not from live Muse' });
   vi.mocked(api.checkZambiaEcePack).mockResolvedValue({ valid: true, issues: [] });
   vi.mocked(api.previewZambiaEcePdf).mockResolvedValue(new Blob(['%PDF-zambia-preview'], { type: 'application/pdf' }));
@@ -88,12 +88,13 @@ describe('Zambia ECE studio', () => {
   it('offers the Reception pack under Reception and creates it', async () => {
     const reception = { ...zambiaCatalogueFixture(), id: 'zm-ece-2024-pms-b-0.2.1.2.1', section: 'B' as const, level: 'Reception' as const, ageBand: '4–5 years' as const,
       canonicalCode: '0.2.1.2.1', printedCode: '0.2.1.2.1', exactExpectedStandard: 'Numbers 1-20 recognised correctly' };
-    vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture(), reception] });
+    vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture(), reception], previews: [zambiaPreviewFixture()] });
     vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack: zambiaPackFixture() });
     render(<App />);
     fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     fireEvent.click(screen.getByRole('button', { name: /Reception/ }));
+    fireEvent.click(screen.getByText('Syllabus details'));
     expect(screen.getByText('Numbers 1-20 recognised correctly')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
     await screen.findByRole('heading', { name: 'Review and edit' });
@@ -109,47 +110,54 @@ describe('Zambia ECE studio', () => {
     expect(screen.getAllByText('Demo content — not from live Muse').length).toBeGreaterThan(0);
   });
 
-  it('runs Zambia choose, create, review and four-file export', async () => {
+  it('shows what a pack contains before creating it', async () => {
+    render(<App />);
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await screen.findByRole('heading', { name: 'Choose an activity pack' });
+    expect(screen.getByText(zambiaPreviewFixture().title)).toBeTruthy();
+    expect(screen.getByText('You will get 4 pages to print')).toBeTruthy();
+    expect(screen.getByText(zambiaPreviewFixture().materials[0]!)).toBeTruthy();
+  });
+
+  it('runs Zambia choose, create, review and whole-pack export', async () => {
     await openZambiaPack();
-    expect(screen.getByRole('heading', { name: 'Learner sheet' })).toBeTruthy();
-    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    for (const name of ['Teacher card', 'Picture sheet', 'Checklist', 'Parent page']) expect(screen.getByRole('heading', { name: new RegExp(name) })).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
     expect(await screen.findByRole('heading', { name: 'Export' })).toBeTruthy();
-    for (const label of [
-      /read the safety and observation notes/,
-      /reviewed the story, prompts and pictures/,
-      /entered no private learner information/,
-      /pack practises only part of the competence/,
-    ]) fireEvent.click(screen.getByLabelText(label));
-    const downloads = screen.getAllByRole('button', { name: /^Download/ }) as HTMLButtonElement[];
-    expect(downloads).toHaveLength(4);
+    for (const label of [/private information/, /practises only part of the competence/]) fireEvent.click(screen.getByLabelText(label));
+    const downloads = screen.getAllByRole('button', { name: /Download the whole pack|^Teacher card|^Picture sheet|^Checklist|^Parent page/ }) as HTMLButtonElement[];
+    expect(downloads).toHaveLength(5);
     expect(downloads.every((button) => !button.disabled)).toBe(true);
-    for (const button of downloads) fireEvent.click(button);
-    await waitFor(() => expect(vi.mocked(api.exportZambiaEcePdf)).toHaveBeenCalledTimes(4));
+    fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));
+    await waitFor(() => expect(vi.mocked(api.exportZambiaEcePdf).mock.calls[0]?.[1]).toBe('whole-pack'));
   });
 
   it('labels an edit, clears sign-off and restores the prepared wording', async () => {
     await openZambiaPack();
-    const signOff = screen.getByLabelText(/I have reviewed the wording and pictures/) as HTMLInputElement;
+    const signOff = screen.getByLabelText(/I have read the pack and checked the pictures/) as HTMLInputElement;
     fireEvent.click(signOff);
-    const story = screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement;
+    expect(screen.queryByRole('button', { name: /Undo my changes/ })).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
+    const story = screen.getByLabelText('Story to read aloud') as HTMLTextAreaElement;
     fireEvent.change(story, { target: { value: 'Tandi counts safe fruit in Chipata.' } });
     expect(signOff.checked).toBe(false);
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
-    expect(screen.getByText(/edit cleared the review sign-off/i)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Restore prepared wording for read-aloud story/ }));
-    expect((screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toContain('fruit stall in Chipata');
+    expect(screen.getByText(/tick the sign-off at the bottom/i)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Undo my changes to the teacher card/ }));
+    expect(screen.getByText(/fruit stall in Chipata/)).toBeTruthy();
   });
 
   it('keeps a Zambia edit and its provenance after switching to Uganda and back', async () => {
     await openZambiaPack();
     const editedStory = 'Tandi counts mangoes safely in Chipata.';
-    fireEvent.change(screen.getByLabelText('Read-aloud story'), { target: { value: editedStory } });
+    fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
+    fireEvent.change(screen.getByLabelText('Story to read aloud'), { target: { value: editedStory } });
     fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
     await screen.findByRole('heading', { name: 'Review and edit' });
-    expect((screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toBe(editedStory);
+    expect(screen.getByText(editedStory)).toBeTruthy();
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
   });
 
@@ -167,26 +175,27 @@ describe('Zambia ECE studio', () => {
     vi.mocked(api.previewZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Preview unavailable', 'EXPORT_FAILED'));
     await openZambiaPack();
     const editedStory = 'Tandi counts oranges safely in Chipata.';
-    fireEvent.change(screen.getByLabelText('Read-aloud story'), { target: { value: editedStory } });
     expect(await screen.findByText(/Your edits are still here/)).toBeTruthy();
-    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
+    fireEvent.change(screen.getByLabelText('Story to read aloud'), { target: { value: editedStory } });
+    fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
     await screen.findByRole('heading', { name: 'Export' });
     for (const checkbox of screen.getAllByRole('checkbox')) fireEvent.click(checkbox);
     vi.mocked(api.exportZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Export unavailable', 'EXPORT_FAILED'));
-    fireEvent.click(screen.getAllByRole('button', { name: /^Download/ })[0] as HTMLElement);
-    expect(await screen.findByText(/Your edits are still here/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));
+    expect(await screen.findByText(/Your changes are still here/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: /Review/ }));
-    expect((await screen.findByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toBe(editedStory);
+    expect(await screen.findByText(editedStory)).toBeTruthy();
   });
 
-  it('explains why every download is disabled', async () => {
+  it('explains once why the downloads are disabled', async () => {
     await openZambiaPack();
-    fireEvent.click(screen.getByLabelText(/I have reviewed the wording and pictures/));
+    fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
     await screen.findByRole('heading', { name: 'Export' });
-    expect(screen.getAllByText('Tick all four checks before downloading.')).toHaveLength(4);
-    expect((screen.getAllByRole('button', { name: /^Download/ }) as HTMLButtonElement[]).every((button) => button.disabled)).toBe(true);
+    expect(screen.getAllByText('Tick both boxes above to download.')).toHaveLength(1);
+    expect((screen.getByRole('button', { name: /Download the whole pack/ }) as HTMLButtonElement).disabled).toBe(true);
   });
 });
 

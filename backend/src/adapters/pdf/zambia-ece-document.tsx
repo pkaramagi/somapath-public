@@ -21,13 +21,13 @@ import {
   type ZambiaEceIconShape,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
-  type ZambiaEcePart,
+  type ZambiaEceExportPart,
   type ZambiaEceTraceNumeral,
 } from '@somapath/shared';
 
 export interface ZambiaEcePdfInput {
   pack: ZambiaEcePack;
-  part: ZambiaEcePart;
+  part: ZambiaEceExportPart;
   reviewed: boolean;
 }
 
@@ -424,11 +424,12 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
 
 function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.ComponentProps<typeof Document>> {
   const title = `${input.pack.teacherCard.title} - ${input.part}`;
+  const shows = (part: ZambiaEceExportPart) => input.part === part || input.part === 'whole-pack';
   return <Document title={title} author="SomaPath">
-    {input.part === 'teacher-card' && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
-    {input.part === 'learner-sheet' && <ZambiaEceLearnerSheetPage pack={input.pack} />}
-    {input.part === 'observation-checklist' && <ZambiaEceObservationChecklistPage pack={input.pack} />}
-    {input.part === 'parent-take-home' && <ZambiaEceParentTakeHomePage pack={input.pack} />}
+    {shows('teacher-card') && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
+    {shows('learner-sheet') && <ZambiaEceLearnerSheetPage pack={input.pack} />}
+    {shows('observation-checklist') && <ZambiaEceObservationChecklistPage pack={input.pack} />}
+    {shows('parent-take-home') && <ZambiaEceParentTakeHomePage pack={input.pack} />}
   </Document>;
 }
 

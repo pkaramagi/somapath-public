@@ -303,8 +303,18 @@ export const GenerateZambiaEcePackResponseSchema = z.strictObject({
   pack: ZambiaEcePackSchema,
   demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL).optional(),
 });
+/** What a teacher sees before creating a pack: plain name, purpose and what to collect. Taken from the prepared pack. */
+export const ZambiaEceActivityPreviewSchema = z.strictObject({
+  competenceId: z.string().regex(/^zm-ece-2024-(eng|pms)-(a|b)-0\.[12]\.\d+\.\d+\.\d+$/),
+  title: PrintableTextSchema,
+  purpose: PrintableTextSchema,
+  materials: z.array(PrintableTextSchema).min(1).max(10),
+  iconKeys: z.array(ZambiaEceObjectIconKeySchema).max(3),
+});
+export type ZambiaEceActivityPreview = z.infer<typeof ZambiaEceActivityPreviewSchema>;
 export const ListZambiaEceCatalogueResponseSchema = z.strictObject({
   competences: z.array(ZambiaEceCatalogueRecordSchema),
+  previews: z.array(ZambiaEceActivityPreviewSchema),
 });
 export const CheckZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema });
 export const ZambiaEceUiCheckIssueSchema = z.strictObject({
@@ -317,8 +327,11 @@ export const CheckZambiaEcePackResponseSchema = z.strictObject({
   issues: z.array(ZambiaEceUiCheckIssueSchema),
 });
 export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema });
-export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, reviewed: z.literal(true) });
+/** A single part, or the whole pack as one PDF in print order. */
+export const ZambiaEceExportPartSchema = z.enum([...ZambiaEcePartSchema.options, 'whole-pack']);
+export type ZambiaEceExportPart = z.infer<typeof ZambiaEceExportPartSchema>;
+export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEceExportPartSchema, reviewed: z.literal(true) });
 
-export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEcePart): string {
+export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEceExportPart): string {
   return `${pack.competenceId}-${part}.pdf`;
 }

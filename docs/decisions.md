@@ -299,3 +299,12 @@ All eight starter competences now have a prepared, checked activity pack: Nurser
 - **Muse.** Muse writes the scene, story and spoken prompts for the two count-and-trace packs only. In AI mode the other six packs return their prepared content, labelled on every field "Muse does not write this activity yet". Extending Muse to them needs per-pack prompt jobs and checks.
 - **Spelling.** The printed "shorty lines" is recorded with the correction "short lines"; teacher-facing text uses the correction.
 - **Known gaps.** Letters on the sound sheet use Helvetica (two-storey "a"); a self-hosted Andika font with a single-storey "a" is still to do. The sound pictures and their spoken names need checking by a Zambian ECE teacher.
+
+## 2026-10-27: Zambia ECE screens redesigned for teachers
+
+Follows [docs/reviews/ZAMBIA-ECE-UX-REVIEW.md](reviews/ZAMBIA-ECE-UX-REVIEW.md).
+
+- **Choose.** One card per activity with its plain name, purpose and two checked object drawings. "You will get 4 pages to print" and "Collect before the lesson" show before the pack is created. Codes, competence and expected standard sit in a collapsed "Syllabus details". The catalogue response carries `previews` (title, purpose, materials, icon keys), taken from each prepared pack.
+- **Review.** The four pages are shown as cards in print order (Teacher card, Picture sheet, Checklist, Parent page), as readable text. Each card has one status line, and the teacher card and parent page each have one Edit button. "Undo my changes" appears only after an edit. One page-level demo notice replaces the per-field labels. The picture sheet is drawn on screen from the real PDF with pdf.js (loaded only when needed), so it matches the paper and works on phones. Other pages can be shown the same way on request.
+- **Export.** There are two checks (no private information; practises part of the competence) instead of four, because the review sign-off covers the rest. One main button, "Download the whole pack", gives a single four-page PDF in print order (`part: 'whole-pack'`); the four single-page downloads remain. One reason line explains why downloads are disabled.
+- **Icons.** Controls use Tabler icons. Object pictures use the same checked outline drawings as the printed sheet.

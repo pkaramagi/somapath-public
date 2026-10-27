@@ -1,4 +1,4 @@
-import type { ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import type { ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 
 export function zambiaCatalogueFixture(): ZambiaEceCatalogueRecord {
   return {
@@ -35,4 +35,8 @@ export function zambiaPackFixture(): ZambiaEcePack {
     observationChecklist: { exactExpectedStandard: 'Numbers 1-10 recognised correctly', levels: ['not-yet', 'with-help', 'independently'], indicators: [{ key: 'counts', text: 'Counts objects and chooses the numeral', derivedFromTaskIds: ['count'] }], learnerRows: 12, limitation: 'This is one observation.' },
     parentTakeHome: { title: 'Count at home', purpose: 'Count safe objects together.', materials: ['Safe large objects'], steps: ['Count the objects.', 'Point to the numeral.'], safetyNote: 'Stay with the child.', feedbackPrompt: 'I noticed that my child…', paperFields: ['Parent/caregiver initial', 'Date'] },
   };
+}
+
+export function zambiaPreviewFixture(): ZambiaEceActivityPreview {
+  return { competenceId: 'zm-ece-2024-pms-a-0.1.1.2.1', title: 'Counting fruit in Chipata', purpose: 'Count fruit.', materials: ['Five clean bottle tops'], iconKeys: ['orange-outline'] };
 }
