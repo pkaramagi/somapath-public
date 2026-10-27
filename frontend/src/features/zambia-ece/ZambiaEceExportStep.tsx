@@ -3,7 +3,7 @@ import { zambiaEcePackFilename, type ZambiaEcePart } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
-import type { ZambiaEceDraft } from './ZambiaEceStudio.tsx';
+import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
 
 const PARTS: Array<{ part: ZambiaEcePart; label: string; help: string }> = [

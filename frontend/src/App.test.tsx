@@ -100,6 +100,28 @@ describe('Zambia ECE studio', () => {
     expect((screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toContain('fruit stall in Chipata');
   });
 
+  it('keeps a Zambia edit and its provenance after switching to Uganda and back', async () => {
+    await openZambiaPack();
+    const editedStory = 'Tandi counts mangoes safely in Chipata.';
+    fireEvent.change(screen.getByLabelText('Read-aloud story'), { target: { value: editedStory } });
+    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
+    await screen.findByRole('heading', { name: 'Review and edit' });
+    expect((screen.getByLabelText('Read-aloud story') as HTMLTextAreaElement).value).toBe(editedStory);
+    expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
+  });
+
+  it('uses the reviewed icon plural in the learner-sheet summary', async () => {
+    const pack = zambiaPackFixture();
+    const countTask = pack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');
+    if (!countTask) throw new Error('Missing count task fixture.');
+    countTask.groups[0] = { ...countTask.groups[0]!, iconKey: 'mango-outline' };
+    vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack, demoLabel: 'Demo content — not from live Muse' });
+    await openZambiaPack();
+    expect(screen.getByText(/2 mangoes/)).toBeTruthy();
+  });
+
   it('keeps edits after failed preview and export', async () => {
     vi.mocked(api.previewZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Preview unavailable', 'EXPORT_FAILED'));
     await openZambiaPack();

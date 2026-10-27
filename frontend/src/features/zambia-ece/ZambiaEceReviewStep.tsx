@@ -1,10 +1,10 @@
 import { useState } from 'react';
-import type { ZambiaEcePack } from '@somapath/shared';
+import { ZAMBIA_ECE_OBJECT_ICONS, type ZambiaEcePack } from '@somapath/shared';
 import { Badge } from '../../components/Badge.tsx';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
-import type { ZambiaEceDraft } from './ZambiaEceStudio.tsx';
+import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
 
 type AuthoredText = ZambiaEcePack['teacherCard']['readAloud'];
@@ -31,7 +31,10 @@ function asTeacherText(value: AuthoredText, text: string): AuthoredText {
 
 function learnerSummary(pack: ZambiaEcePack) {
   return pack.learnerSheet.tasks.map((task) => {
-    if (task.kind === 'count-and-circle') return `Count and circle: ${task.groups.map((group) => `${group.shownCount} ${group.iconKey.replace('-outline', '').replaceAll('-', ' ')}${group.shownCount === 1 ? '' : 's'}`).join('; ')}. Choices are ${task.groups.map((group) => group.choices.join(', ')).join('; ')}.`;
+    if (task.kind === 'count-and-circle') return `Count and circle: ${task.groups.map((group) => {
+      const icon = ZAMBIA_ECE_OBJECT_ICONS[group.iconKey];
+      return `${group.shownCount} ${group.shownCount === 1 ? icon.label : icon.plural}`;
+    }).join('; ')}. Choices are ${task.groups.map((group) => group.choices.join(', ')).join('; ')}.`;
     if (task.kind === 'match-left-to-right') return `Match ${task.pairs.map((pair) => pair.left.numeral).join(', ')} to the same numbers of pictures.`;
     return `Trace the numerals ${task.numerals.join(', ')}.`;
   });

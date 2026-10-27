@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { Badge } from '../../components/Badge.tsx';
 import { StepNav, type Step } from '../../components/StepNav.tsx';
@@ -6,19 +6,14 @@ import { getHealth, listZambiaEceCatalogue } from '../../lib/api/index.ts';
 import { ZambiaEceChooseStep } from './ZambiaEceChooseStep.tsx';
 import { ZambiaEceReviewStep } from './ZambiaEceReviewStep.tsx';
 import { ZambiaEceExportStep } from './ZambiaEceExportStep.tsx';
-
-export interface ZambiaEceDraft {
-  pack: ZambiaEcePack;
-  original: ZambiaEcePack;
-  editedKeys: string[];
-  reviewSigned: boolean;
-}
+import { loadZambiaEceDraft, saveZambiaEceDraft, type ZambiaEceDraft } from './zambia-ece-session.ts';
 
 export function ZambiaEceStudio() {
-  const [step, setStep] = useState<Step>('choose');
+  const savedDraft = useMemo(loadZambiaEceDraft, []);
+  const [step, setStep] = useState<Step>(() => savedDraft ? 'review' : 'choose');
   const [catalogue, setCatalogue] = useState<{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; records: ZambiaEceCatalogueRecord[] }>({ status: 'loading' });
   const [provider, setProvider] = useState<'mock' | 'meta' | null>(null);
-  const [draft, setDraft] = useState<ZambiaEceDraft | null>(null);
+  const [draft, setDraft] = useState<ZambiaEceDraft | null>(savedDraft);
   const [attempt, setAttempt] = useState(0);
   const moved = useRef(false);
   useEffect(() => {
@@ -28,6 +23,7 @@ export function ZambiaEceStudio() {
     }).catch(() => { if (!controller.signal.aborted) setCatalogue({ status: 'error', message: 'The Zambia ECE catalogue could not be loaded. Check the connection and try again.' }); });
     return () => controller.abort();
   }, [attempt]);
+  useEffect(() => { saveZambiaEceDraft(draft); }, [draft]);
   useEffect(() => { if (moved.current) document.getElementById('step-title')?.focus(); }, [step]);
   const go = (next: Step) => { moved.current = true; setStep(next); window.scrollTo({ top: 0 }); };
   const setGenerated = (pack: ZambiaEcePack) => {
