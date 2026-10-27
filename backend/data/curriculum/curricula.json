@@ -9,5 +9,16 @@
     "effectiveStatus": "unknown",
     "sourceUrl": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
     "notes": "Supplied mainstream four-year syllabus, ISBN 978-9970-00-111-8. Initial catalogue covers 13 Senior 1 Term 1 outcomes from Number Bases and Working with Integers. Verified means wording and placement checked against the supplied PDF; current implementation status is not established. AEP is a separate programme."
+  },
+  {
+    "id": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "title": "English Syllabus (Lower Secondary Curriculum)",
+    "version": "2019",
+    "issuingBody": "National Curriculum Development Centre, Uganda",
+    "effectiveStatus": "unknown",
+    "sourceUrl": null,
+    "notes": "Supplied mainstream four-year English syllabus, copyright 2019. Every listed topic outcome was transcribed and checked against its rendered PDF page. The two AEP English bundles are separate Level 1 and 2 programmes and are not merged. Current implementation status is not established."
   }
 ]

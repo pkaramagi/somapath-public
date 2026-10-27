@@ -1,0 +1,1417 @@
+[
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-01-PERSONAL-LIFE-AND-FAMILY",
+    "contentKey": "personal-life-and-family",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "Personal life and family",
+    "detailedTitle": "PERSONAL LIFE AND FAMILY",
+    "order": 1,
+    "totalOutcomes": 6,
+    "plannedPeriods": 24,
+    "competency": {
+      "text": "The Learner narrates experiences, reads and responds to stories about personal and family life.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 21 (PDF p. 23), S1 topic 1, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 21 (PDF p. 23), S1 topic 1, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-02-FINDING-INFORMATION",
+    "contentKey": "finding-information",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-02-PUBLIC-EDUCATIONAL",
+    "title": "Finding information",
+    "detailedTitle": "FINDING INFORMATION",
+    "order": 2,
+    "totalOutcomes": 11,
+    "plannedPeriods": 26,
+    "competency": {
+      "text": "The learner finds the information they need, carries out surveys, interprets oral and recorded materials and reads including use of information from different sources for a variety of purposes.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 22 (PDF p. 24), S1 topic 2, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 22 (PDF p. 24), S1 topic 2, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Public Education",
+        "detailedValue": "PUBLIC/ EDUCATIONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 22 (PDF p. 24), S1 topic 2, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-03-FOOD",
+    "contentKey": "food",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-03-PERSONAL-PUBLIC",
+    "title": "Food",
+    "detailedTitle": "FOOD",
+    "order": 3,
+    "totalOutcomes": 9,
+    "plannedPeriods": 22,
+    "competency": {
+      "text": "The learner discusses the types of food grown in different parts of the country and how they can be prepared for consumption, and expresses personal likes and dislikes and appreciates mealtime etiquette.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 24 (PDF p. 26), S1 topic 3, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 24 (PDF p. 26), S1 topic 3, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-04-AT-THE-MARKET",
+    "contentKey": "at-the-market",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-04-PUBLIC-PERSONAL",
+    "title": "At the market",
+    "detailedTitle": "AT THE MARKET",
+    "order": 4,
+    "totalOutcomes": 13,
+    "plannedPeriods": 24,
+    "competency": {
+      "text": "The learner listens to recordings, holds conversations and writes about a visit made to the market, and uses the language in advertisements.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 26 (PDF p. 28), S1 topic 4, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 26 (PDF p. 28), S1 topic 4, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Public/Education",
+        "detailedValue": "PUBLIC/PERSONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 26 (PDF p. 28), S1 topic 4, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-05-CHILDREN-AT-WORK",
+    "contentKey": "children-at-work",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-05-PERSONAL-PUBLIC-EDUCATIONAL",
+    "title": "Children at Work",
+    "detailedTitle": "CHILDREN AT WORK",
+    "order": 5,
+    "totalOutcomes": 8,
+    "plannedPeriods": 24,
+    "competency": {
+      "text": "The learner discusses the types of work found in different areas and settings and different work experiences, and engage in a debate on a motion related to child labour.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 28 (PDF p. 30), S1 topic 5, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 28 (PDF p. 30), S1 topic 5, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Personal/Public/Education",
+        "detailedValue": "PERSONAL/ PUBLIC/ EDUCATIONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 28 (PDF p. 30), S1 topic 5, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-06-ENVIRONMENT-AND-POLLUTION",
+    "contentKey": "environment-and-pollution",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Environment and Pollution",
+    "detailedTitle": "ENVIRONMENT AND POLLUTION",
+    "order": 6,
+    "totalOutcomes": 9,
+    "plannedPeriods": 24,
+    "competency": {
+      "text": "The learner carries out research and talks about the environment and pollution, and suggests ways of reducing pollution.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 29 (PDF p. 31), S1 topic 6, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 29 (PDF p. 31), S1 topic 6, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-07-URBAN-AND-RURAL-LIFE",
+    "contentKey": "urban-and-rural-life",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-02-PUBLIC-EDUCATIONAL",
+    "title": "Urban and rural life",
+    "detailedTitle": "URBAN AND RURAL LIFE",
+    "order": 7,
+    "totalOutcomes": 13,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner listens to and reads factual texts for information to support their arguments in discussions/ debates and write creatively on the topic of urban and rural life.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 31 (PDF p. 33), S1 topic 7, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 31 (PDF p. 33), S1 topic 7, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-08-TRAVEL",
+    "contentKey": "travel",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Travel",
+    "detailedTitle": "TRAVEL",
+    "order": 8,
+    "totalOutcomes": 18,
+    "plannedPeriods": 29,
+    "competency": {
+      "text": "The learners reads and listens to information about travel and tourism carries out simulation exercises and role-plays related to travel.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 33 (PDF p. 35), S1 topic 8, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 33 (PDF p. 35), S1 topic 8, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S1-TOPIC-09-EXPERIENCE-OF-SECONDARY-SCHOOL",
+    "contentKey": "experience-of-secondary-school",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 1",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-07-PUBLIC-EDUCATIONAL",
+    "title": "Experience of secondary school",
+    "detailedTitle": "EXPERIENCE OF SECONDARY SCHOOL",
+    "order": 9,
+    "totalOutcomes": 7,
+    "plannedPeriods": 18,
+    "competency": {
+      "text": "The learner talks about personal experiences of primary education and the first year of secondary school as a new student.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 35 (PDF p. 37), S1 topic 9, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 35 (PDF p. 37), S1 topic 9, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Personal Educational",
+        "detailedValue": "PUBLIC /EDUCATIONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S1 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 35 (PDF p. 37), S1 topic 9, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-01-MODERN-COMMUNICATION-TECHNOLOGY",
+    "contentKey": "modern-communication-technology",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-02-PUBLIC-EDUCATIONAL",
+    "title": "Modern Communication Technology",
+    "detailedTitle": "MODERN COMMUNICATION TECHNOLOGY",
+    "order": 1,
+    "totalOutcomes": 17,
+    "plannedPeriods": 32,
+    "competency": {
+      "text": "The learner communicates using telephones and other electronic methods of communication and shares own experiences of modern technology.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 36 (PDF p. 38), S2 topic 1, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 36 (PDF p. 38), S2 topic 1, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-02-CELEBRATIONS",
+    "contentKey": "celebrations",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-08-PERSONAL-PUBLIC",
+    "title": "Celebrations",
+    "detailedTitle": "CELEBRATIONS",
+    "order": 2,
+    "totalOutcomes": 12,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner talks and writes about the different types of celebrations and writes plans, invitations and accounts.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 39 (PDF p. 41), S2 topic 2, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 39 (PDF p. 41), S2 topic 2, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-03-PARENTS-AND-CHILDREN",
+    "contentKey": "parents-and-children",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "Parents and Children",
+    "detailedTitle": "PARENTS AND CHILDREN",
+    "order": 3,
+    "totalOutcomes": 16,
+    "plannedPeriods": 21,
+    "competency": {
+      "text": "The learner understands parent-child relationships and discusses how to relate with own parents, and understands the language and body language of apology.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 41 (PDF p. 43), S2 topic 3, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 41 (PDF p. 43), S2 topic 3, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-04-ANTI-CORRUPTION",
+    "contentKey": "anti-corruption",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Anti-corruption",
+    "detailedTitle": "ANTI-CORRUPTION",
+    "order": 4,
+    "totalOutcomes": 12,
+    "plannedPeriods": 23,
+    "competency": {
+      "text": "The learner identifies different types of corruption and talks about its dangers.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 43 (PDF p. 45), S2 topic 4, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 43 (PDF p. 45), S2 topic 4, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-05-HUMAN-RIGHTS-GENDER-AND-RESPONSIBILITIES",
+    "contentKey": "human-rights-gender-and-responsibilities",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Human rights, gender and responsibilities",
+    "detailedTitle": "HUMAN RIGHTS, GENDER AND RESPONSIBILITIES",
+    "order": 5,
+    "totalOutcomes": 12,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner talks and writes about human rights and gender, listens to speeches and debate related topics.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 45 (PDF p. 47), S2 topic 5, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 45 (PDF p. 47), S2 topic 5, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-06-TOURISM-MAPS-AND-GIVING-DIRECTIONS",
+    "contentKey": "tourism-maps-and-giving-directions",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": null,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Tourism, Maps and Giving Directions",
+    "detailedTitle": "TOURISM, MAPS AND GIVING DIRECTIONS",
+    "order": 6,
+    "totalOutcomes": 14,
+    "plannedPeriods": 37,
+    "competency": {
+      "text": "The learner gives and follows directions to a given tourist site; research, read and talk about a visit; and understand the importance of tourism.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 47 (PDF p. 49), S2 topic 6, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 47 (PDF p. 49), S2 topic 6, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Tourism, Maps and Giving Directions; Tourism (continued)",
+        "detailedValue": "TOURISM, MAPS AND GIVING DIRECTIONS",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 47 (PDF p. 49), S2 topic 6, heading and competency"
+        }
+      },
+      {
+        "field": "periods",
+        "plannerValue": "37",
+        "detailedValue": "36",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 47 (PDF p. 49), S2 topic 6, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-07-LEISURE",
+    "contentKey": "leisure",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-09-PERSONAL-EDUCATIONAL",
+    "title": "Leisure",
+    "detailedTitle": "LEISURE",
+    "order": 7,
+    "totalOutcomes": 14,
+    "plannedPeriods": 27,
+    "competency": {
+      "text": "The learner reads and talks about leisure and discusses how to use their free time profitably.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 49 (PDF p. 51), S2 topic 7, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 49 (PDF p. 51), S2 topic 7, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S2-TOPIC-08-APPEARANCE-AND-GROOMING",
+    "contentKey": "appearance-and-grooming",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 2",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "Appearance and grooming",
+    "detailedTitle": "APPEARANCE AND GROOMING",
+    "order": 8,
+    "totalOutcomes": 13,
+    "plannedPeriods": 26,
+    "competency": {
+      "text": "The learner gives and follows directions to a given tourist site; research, read and talk about a visit; and understand the importance of tourism.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 51 (PDF p. 53), S2 topic 8, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 19 (PDF p. 21), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 51 (PDF p. 53), S2 topic 8, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-01-CHILDHOOD-MEMORIES",
+    "contentKey": "childhood-memories",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "Childhood memories",
+    "detailedTitle": "CHILDHOOD MEMORIES",
+    "order": 1,
+    "totalOutcomes": 6,
+    "plannedPeriods": 22,
+    "competency": {
+      "text": "The learner recalls, narrates and writes about their childhood memories using habitual past tense and link words.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 53 (PDF p. 55), S3 topic 1, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 53 (PDF p. 55), S3 topic 1, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-02-SCHOOL-CLUBS",
+    "contentKey": "school-clubs",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "School clubs",
+    "detailedTitle": "SCHOOL CLUBS",
+    "order": 2,
+    "totalOutcomes": 10,
+    "plannedPeriods": 22,
+    "competency": {
+      "text": "The learner names the clubs that can be formed in schools and discusses their importance, objectives and different roles, and writes about specific purposes in the business operation of clubs.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 55 (PDF p. 57), S3 topic 2, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 55 (PDF p. 57), S3 topic 2, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Educational",
+        "detailedValue": "PERSONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 55 (PDF p. 57), S3 topic 2, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-03-INTEGRITY",
+    "contentKey": "integrity",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-01-PERSONAL",
+    "title": "Integrity",
+    "detailedTitle": "INTEGRITY",
+    "order": 3,
+    "totalOutcomes": 8,
+    "plannedPeriods": 16,
+    "competency": {
+      "text": "The learner identifies behaviour that demonstrates honesty and integrity and appreciates the qualities for self.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 57 (PDF p. 59), S3 topic 3, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 57 (PDF p. 59), S3 topic 3, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-04-IDENTITY-CRISIS",
+    "contentKey": "identity-crisis",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-10-EDUCATIONAL",
+    "title": "Identity crisis",
+    "detailedTitle": "IDENTITY CRISIS",
+    "order": 4,
+    "totalOutcomes": 11,
+    "plannedPeriods": 18,
+    "competency": {
+      "text": "The learner develops self-esteem, and appreciates positively who he/she is based on cultural background and personal qualities and celebrates the personal uniqueness and that of others.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 59 (PDF p. 61), S3 topic 4, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 59 (PDF p. 61), S3 topic 4, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Personal",
+        "detailedValue": "EDUCATIONAL",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 59 (PDF p. 61), S3 topic 4, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-05-RELATIONSHIPS-AND-EMOTIONS",
+    "contentKey": "relationships-and-emotions",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-08-PERSONAL-PUBLIC",
+    "title": "Relationships and emotions",
+    "detailedTitle": "RELATIONSHIPS AND EMOTIONS",
+    "order": 5,
+    "totalOutcomes": 13,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner describes relationships with different people and understands/learns language to express their emotions.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 61 (PDF p. 63), S3 topic 5, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 61 (PDF p. 63), S3 topic 5, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-06-PATRIOTISM",
+    "contentKey": "patriotism",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": null,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Patriotism",
+    "detailedTitle": "PATRIOTISM",
+    "order": 6,
+    "totalOutcomes": 8,
+    "plannedPeriods": 30,
+    "competency": {
+      "text": "The learner defines the concept of patriotism; identifies, talks and reads about tenets of patriotism; appreciate their country and discusses how it can be developed/improved.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 63 (PDF p. 65), S3 topic 6, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 63 (PDF p. 65), S3 topic 6, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Patriotism; Patriotism (continued)",
+        "detailedValue": "PATRIOTISM",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 63 (PDF p. 65), S3 topic 6, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-07-FURTHER-EDUCATION",
+    "contentKey": "further-education",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-10-EDUCATIONAL",
+    "title": "Further Education",
+    "detailedTitle": "FURTHER EDUCATION",
+    "order": 7,
+    "totalOutcomes": 11,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner talks about the benefits of continuing their studies to higher levels of education, how to qualify for admission to courses in higher and further educational establishments and the entry-level requirements of different types of jobs.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 65 (PDF p. 67), S3 topic 7, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 65 (PDF p. 67), S3 topic 7, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S3-TOPIC-08-BANKING-MONEY",
+    "contentKey": "banking-and-money",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 3",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Banking and money",
+    "detailedTitle": "BANKING/MONEY",
+    "order": 8,
+    "totalOutcomes": 16,
+    "plannedPeriods": 20,
+    "competency": {
+      "text": "The learner acquires the language used in managing money and banking and handles different situations related to money and banking.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 67 (PDF p. 69), S3 topic 8, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 67 (PDF p. 69), S3 topic 8, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "theme",
+        "plannerValue": "Public/Occupational",
+        "detailedValue": "PUBLIC",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 67 (PDF p. 69), S3 topic 8, heading and competency"
+        }
+      },
+      {
+        "field": "title",
+        "plannerValue": "Banking and money",
+        "detailedValue": "BANKING/MONEY",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S3 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 67 (PDF p. 69), S3 topic 8, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-01-LEADERSHIP",
+    "contentKey": "leadership",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-11-PUBLIC-OCCUPATIONAL",
+    "title": "Leadership",
+    "detailedTitle": "LEADERSHIP",
+    "order": 1,
+    "totalOutcomes": 13,
+    "plannedPeriods": 20,
+    "competency": {
+      "text": "The learner participates freely in discussions about leadership in different settings.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 69 (PDF p. 71), S4 topic 1, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 69 (PDF p. 71), S4 topic 1, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-02-THE-MEDIA",
+    "contentKey": "the-media",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": 1,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "The media",
+    "detailedTitle": "THE MEDIA",
+    "order": 2,
+    "totalOutcomes": 13,
+    "plannedPeriods": 20,
+    "competency": {
+      "text": "The learner listens to broadcast news, talks, discusses, and reads printed media to extract information for writing materials for different media.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 71 (PDF p. 73), S4 topic 2, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 71 (PDF p. 73), S4 topic 2, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-03-CULTURE",
+    "contentKey": "culture",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": null,
+    "themeId": "UG-LS-ENG-2019-THEME-06-PUBLIC",
+    "title": "Culture",
+    "detailedTitle": "CULTURE",
+    "order": 3,
+    "totalOutcomes": 15,
+    "plannedPeriods": 30,
+    "competency": {
+      "text": "The learner identifies and appreciates their own culture and compares it with other cultures.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 73 (PDF p. 75), S4 topic 3, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 73 (PDF p. 75), S4 topic 3, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Culture; Culture (continued)",
+        "detailedValue": "CULTURE",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 73 (PDF p. 75), S4 topic 3, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-04-CHOOSING-A-CAREER",
+    "contentKey": "choosing-a-career",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-12-PERSONAL-OCCUPATIONAL",
+    "title": "Choosing a career",
+    "detailedTitle": "CHOOSING A CAREER",
+    "order": 4,
+    "totalOutcomes": 10,
+    "plannedPeriods": 30,
+    "competency": {
+      "text": "The learner participates freely in discussions about leadership in different settings.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 75 (PDF p. 77), S4 topic 4, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 75 (PDF p. 77), S4 topic 4, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-05-APPLYING-FOR-A-JOB",
+    "contentKey": "applying-for-a-job",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": 2,
+    "themeId": "UG-LS-ENG-2019-THEME-12-PERSONAL-OCCUPATIONAL",
+    "title": "Applying for a job",
+    "detailedTitle": "APPLYING FOR A JOB",
+    "order": 5,
+    "totalOutcomes": 10,
+    "plannedPeriods": 30,
+    "competency": {
+      "text": "The learner understands job requirements in advertisements, writes a letter to apply for a job and knows how to present oneself in a job interview.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 77 (PDF p. 79), S4 topic 5, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 77 (PDF p. 79), S4 topic 5, heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  },
+  {
+    "id": "UG-LS-ENG-2019-S4-TOPIC-06-GLOBALISATION",
+    "contentKey": "globalization",
+    "curriculumId": "ug-lower-secondary-english-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "subject": "English",
+    "gradeOrAgeBand": "Senior 4",
+    "term": 3,
+    "themeId": "UG-LS-ENG-2019-THEME-02-PUBLIC-EDUCATIONAL",
+    "title": "Globalization",
+    "detailedTitle": "GLOBALISATION",
+    "order": 6,
+    "totalOutcomes": 6,
+    "plannedPeriods": 25,
+    "competency": {
+      "text": "The learner understands and appreciates the concept of globalization and expresses opinions on texts of various kinds.",
+      "source": {
+        "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": null,
+        "pageOrSection": "p. 79 (PDF p. 81), S4 topic 6, heading and competency"
+      }
+    },
+    "source": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+    },
+    "detailedSource": {
+      "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": null,
+      "pageOrSection": "p. 79 (PDF p. 81), S4 topic 6, heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Globalization",
+        "detailedValue": "GLOBALISATION",
+        "plannerSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 20 (PDF p. 22), S4 programme planner"
+        },
+        "detailedSource": {
+          "title": "English Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": null,
+          "pageOrSection": "p. 79 (PDF p. 81), S4 topic 6, heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-27"
+    }
+  }
+]
