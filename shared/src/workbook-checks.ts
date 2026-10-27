@@ -6,6 +6,7 @@ import { calculateMathTask, describeMathTask, mathAnswerMatches, mathTaskAnswerT
 import type { ValidationIssue } from './validation.ts';
 import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 import { hasMethodHint, missingFacts } from './wording.ts';
+import { activityTables, questionTable, tableText } from './data-tables.ts';
 import { keyNumbers } from './item-text.ts';
 
 type Report = (code: ValidationIssue['code'], message: string, activityId: string | null, questionId: string | null, severity?: ValidationIssue['severity']) => void;
@@ -39,7 +40,8 @@ function checkSection(activity: Activity, objectiveId: string, issue: Report) {
     if (rubric.some((criterion, index) => criterion.code !== RUBRIC_CRITERIA[index] || criterion.marks !== RUBRIC_MARKS[criterion.code])) structure('The rubric needs criteria C1 to C4 worth 3, 3, 3 and 1 marks.');
   }
   if (activity.facts?.length && activity.situation) {
-    const missing = missingFacts(activity.situation, activity.facts);
+    // A table printed from the task data states its numbers too.
+    const missing = missingFacts([activity.situation, ...activityTables(activity).map(tableText)].join(' '), activity.facts);
     if (missing.length) issue('SITUATION_CHANGED', `The situation no longer contains ${missing.join(', ')}. The answers depend on ${missing.length === 1 ? 'this number' : 'these numbers'}. Restore ${missing.length === 1 ? 'it' : 'them'} or regenerate this item.`, activity.id, null);
   }
   if (section === 'short' || section === 'extended') {
@@ -49,7 +51,8 @@ function checkSection(activity: Activity, objectiveId: string, issue: Report) {
     }
   }
   if (section === 'short') for (const question of activity.questions) {
-    const missing = missingFacts(question.prompt, keyNumbers(question));
+    const data = questionTable(question);
+    const missing = missingFacts(data ? `${question.prompt} ${tableText(data)}` : question.prompt, keyNumbers(question));
     if (missing.length) issue('ITEM_TEXT_CHANGED', `The question text no longer contains ${missing.join(', ')}, which the checked answer uses. Restore the number or regenerate this item.`, activity.id, question.id);
   }
   const caseParts = activity.questions.flatMap((question) => question.kind === 'math-task' && question.task.skill === 'business-case' ? [question.task] : []);
@@ -175,12 +178,29 @@ export function explainAnswer(question: Question): string {
   }
 }
 
+const PROMPT_UNIT = /\bin (thousands? of shillings|shillings|km\/h|kilometres|kilograms|kg|metres|centimetres|cm|litres|hours|minutes|seconds|days|weeks|months|years)\b/i;
+const MONEY = /\b(?:money|cost|costs|price|fare|pay|pays|paid|budget|profit|shillings)\b/i;
+
+/**
+ * A bare number shown with the unit its question asks for ("the fare in thousands of shillings") and with
+ * thousands separators, as UNEB scoring guides expect. Display only: the checked answer is unchanged.
+ */
+function withPromptUnit(prompt: string, answer: string): string {
+  if (!/^-?\d+(?:\.\d+)?$/.test(answer)) return answer;
+  const value = Number(answer);
+  const shown = Number.isInteger(value) && Math.abs(value) >= 10_000 ? value.toLocaleString('en-UG') : answer;
+  const unit = PROMPT_UNIT.exec(prompt)?.[1]?.toLowerCase();
+  if (unit === 'shillings') return `Shs ${shown}`;
+  if (unit) return `${shown} ${unit.replace(/^thousands? of shillings$/, 'thousand shillings')}`;
+  return MONEY.test(prompt) && Math.abs(value) >= 100 ? `Shs ${shown}` : shown;
+}
+
 export function displayQuestionAnswer(question: Question): string {
   if (question.kind === 'open') return 'See assessment guidance';
   if (question.kind === 'base-conversion') return `${question.expectedAnswer} (base ${question.toBase})`;
   if (question.kind === 'base-place-value') return `${question.expectedAnswer} (base 10)`;
   if (question.kind === 'base-arithmetic' || question.kind === 'base-abacus') return `${question.expectedAnswer} (base ${question.base})`;
-  if (question.kind === 'math-task') return mathTaskAnswerText(question.task, question.expectedAnswer);
+  if (question.kind === 'math-task') return withPromptUnit(question.prompt, mathTaskAnswerText(question.task, question.expectedAnswer));
   if (question.kind === 'signed-integer') return `${question.expectedAnswer}${question.situation.startsWith('money') ? ' shillings' : question.situation.startsWith('temperature') ? '°C' : ' (floor number)'}`;
   return `${question.expectedAnswer}${integerAnswerUnit(question)}`;
 }

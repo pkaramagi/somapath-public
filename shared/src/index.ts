@@ -20,3 +20,4 @@ export * from './scoring.ts';
 export * from './wording.ts';
 export * from './item-text.ts';
 export * from './content-limits.ts';
+export * from './data-tables.ts';

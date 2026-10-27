@@ -1,7 +1,7 @@
 import { z } from 'zod';
 import {
   calculateMathTask, displayQuestionAnswer, hasMethodHint, isDecisionPart, isTrivialQuestion, keyNumbers, MathTaskSchema, missingFacts,
-  numbersInText, practiceDefinition, taskFitsOutcome, WORKBOOK_LIMITS,
+  numbersInText, practiceDefinition, questionTable, tableText, taskFitsOutcome, WORKBOOK_LIMITS,
   type Activity, type MathTask, type Question, type WorkbookDraft,
 } from '@somapath/shared';
 import type { WorkbookGenerationInput } from './model-client.ts';
@@ -62,6 +62,7 @@ const RULES = [
   'Real towns are settings only: never give a distance, bearing or direction between real places. Never present invented figures as real national facts. Never mention real organisations, armed groups or violence. No personal learner information.',
   'Write a new item: do not reuse the example\'s story, names or numbers; the example only shows valid task data. Vary names, places and settings across items.',
   'teacherContext, when given, describes where the learners live; set the situation in that world where it fits.',
+  'Tax bands and grouped frequency data are printed by the studio as a table under the situation, built from your task data. Refer to "the table" and do not list those bands or frequencies in the sentences.',
 ];
 
 export function buildAuthoringMessages(input: WorkbookGenerationInput) {
@@ -103,7 +104,8 @@ function acceptItem(item: Item, prepared: Activity, input: WorkbookGenerationInp
     if (!result.ok) return 'a part has data the studio cannot calculate';
     const question: Question = { id: `${prepared.id}-${String.fromCharCode(97 + index)}`, kind: 'math-task', prompt: part.prompt, task, expectedAnswer: result.answer };
     if (isTrivialQuestion(question)) return 'a part only restates its data';
-    if (missingFacts(`${item.situation} ${part.prompt}`, keyNumbers(question)).length) return 'a part uses a number the situation does not give';
+    const data = questionTable(question);
+    if (missingFacts(`${item.situation} ${part.prompt} ${data ? tableText(data) : ''}`, keyNumbers(question)).length) return 'a part uses a number the situation does not give';
     questions.push(question);
   }
   if (new Set(item.parts.map((part) => JSON.stringify(part.task))).size !== item.parts.length) return 'two parts ask the same calculation';

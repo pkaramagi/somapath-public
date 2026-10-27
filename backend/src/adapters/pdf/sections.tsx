@@ -1,8 +1,8 @@
 import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
-  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
-  type Activity, type ExportKind, type Question, type Workbook,
+  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  type Activity, type DataTable, type ExportKind, type Question, type Workbook,
 } from '@somapath/shared';
 import { printable, QuestionDiagram } from './diagrams.tsx';
 
@@ -38,6 +38,18 @@ export function activityMathTexts(activity: Activity, kind: ExportKind): string[
 
 function printedTask(question: Question): string {
   return question.kind === 'base-abacus' ? `Write the number shown in base ${question.base}: ______` : questionMathText(question);
+}
+
+/** Tax bands or frequency data, printed from the checked task data. */
+function DataTableBlock({ table }: { table: DataTable }) {
+  const width = table.header.length || Math.max(...table.rows.map((row) => row.length));
+  return <View style={{ marginVertical: 6 }} wrap={false}>
+    <Text style={styles.label}>{table.caption}</Text>
+    <View style={[styles.table, { width: Math.min(100, width * 18) + '%' }]}>
+      {table.header.length > 0 && <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}>{table.header.map((cell) => <Text key={cell} style={[styles.cell, styles.label]}>{printable(cell)}</Text>)}</View>}
+      {table.rows.map((row, index) => <View key={index} style={styles.tableRow}>{row.map((cell, column) => <Text key={column} style={styles.cell}>{printable(cell)}</Text>)}</View>)}
+    </View>
+  </View>;
 }
 
 function WritingLines({ count }: { count: number }) {
@@ -79,6 +91,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
         </View>
         {marks > 0 && <Text style={styles.marks}>({scoreText(marks)})</Text>}
       </View>
+      {activity.section !== 'extended' && questionTable(question) && <View style={{ marginLeft: 22 }}><DataTableBlock table={questionTable(question)!} /></View>}
       {question.kind !== 'open' && showsPrintedTask(activity.section) && activity.section === 'guided' && <View style={{ marginVertical: 6, marginLeft: 22 }}><MathContent size={13} text={printedTask(question)} /></View>}
       <View style={{ marginLeft: 22 }}><QuestionDiagram question={question} withAnswer={kind === 'answer-key'} /></View>
     </View>
@@ -133,7 +146,7 @@ export function ActivitySection({ workbook, activity, kind, MathContent }: { wor
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;
   return <View>
     <View wrap={false} minPresenceAhead={180}>{head}</View>
-    {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} /></View>}
+    {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
     {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
     {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} />)}
     {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} />}

@@ -160,3 +160,6 @@
 
 .local-context { display: grid; gap: var(--space-1); margin-top: var(--space-3); }
 .local-context input { min-height: 44px; padding: var(--space-2); border: 1px solid var(--line); border-radius: 6px; font: inherit; }
+.data-table { border-collapse: collapse; margin: var(--space-2) 0; font-size: var(--text-sm); background: var(--surface); max-width: 100%; display: block; overflow-x: auto; }
+.data-table caption { text-align: left; font-weight: 700; margin-bottom: var(--space-1); }
+.data-table th, .data-table td { border: 1px solid var(--line); padding: var(--space-1) var(--space-2); text-align: left; }

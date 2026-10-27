@@ -1,12 +1,13 @@
 import { useState } from 'react';
 import {
-  activityMarks, displayQuestionAnswer, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
   type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook,
 } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { Badge } from '../../components/Badge.tsx';
 import { MathText } from '../../components/MathText.tsx';
+import { DataTableView } from '../../components/DataTableView.tsx';
 import { QuestionView } from './QuestionView.tsx';
 import { QuestionCopy } from './QuestionCopy.tsx';
 import { copySelectedMath } from '../../lib/copy-maths.ts';
@@ -42,6 +43,12 @@ function Answer({ question, activity }: { question: Question; activity: Activity
   </div>;
 }
 
+/** Tax bands or frequency data printed from the question's checked task data. */
+function QuestionData({ question }: { question: Question }) {
+  const table = questionTable(question);
+  return table ? <DataTableView table={table} /> : null;
+}
+
 /** Shown on a passage the AI did not reword because its version broke a rule. */
 function PreparedLabel() {
   return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
@@ -53,7 +60,8 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
   return <li className="question" id={question.id}>
     <div className="question-head">
       <span className="question-label">{label}</span>
-      <div className="question-prompt">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}</div>
+      <div className="question-prompt">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}
+        {activity.section !== 'extended' && <QuestionData question={question} />}</div>
       {marks > 0 && <span className="marks">{scoreText(marks)}</span>}
     </div>
     <div className="question-body">
@@ -126,7 +134,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p><strong>Support:</strong> {activity.integration.support}</p>
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
-          </div> : activity.situation && <div className="situation"><MathText text={activity.situation} /></div>}
+          </div> : activity.situation && <div className="situation"><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
           {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.</p>}
           {activity.section === 'extended' && <p className="task-label"><strong>Task</strong></p>}

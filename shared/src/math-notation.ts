@@ -3,6 +3,7 @@ import type { Question } from './workbook.ts';
 import { mathTaskDiagram } from './math-diagrams.ts';
 import { quantityText } from './math-tasks.ts';
 import { scoringText } from './scoring.ts';
+import { questionTable, tableText } from './data-tables.ts';
 import type { Section } from './workbook.ts';
 
 export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
@@ -144,10 +145,13 @@ export function mathTextLatex(text: string): string {
 export function copyQuestionContent(question: Question, options: { format: 'plain' | 'latex'; includeWorking: boolean; context?: string; label?: string; section?: Section }): string {
   const hasDiagram = question.kind === 'base-abacus' || (question.kind === 'math-task' && mathTaskDiagram(question.task) !== null) || (question.kind === 'open' && !!question.visual);
   const table = question.kind === 'open' && question.visual?.kind === 'data-chart' ? `\nTable:\n${question.visual.rows.map((row) => `${row.label}: ${quantityText(row.count, question.visual?.kind === 'data-chart' ? question.visual.unit : 'number')}`).join('\n')}` : '';
+  const data = questionTable(question);
+  const dataTable = data ? `
+${tableText(data)}` : '';
   const diagram = hasDiagram ? '\n[Text copy does not include the diagram. Keep the diagram from the student PDF with this question.]' : '';
   const printed = question.kind !== 'open' && options.section !== undefined && showsPrintedTask(options.section);
   const scoring = options.section ? scoringText(question, options.section) : '';
-  const questionText = `${options.context ? `${options.context}\n\n` : ''}${options.label ? `${options.label} ` : ''}${printed || (!options.section && question.kind !== 'open') ? `${question.prompt}\n${questionMathText(question)}` : question.prompt}${table}${diagram}`;
+  const questionText = `${options.context ? `${options.context}\n\n` : ''}${options.label ? `${options.label} ` : ''}${printed || (!options.section && question.kind !== 'open') ? `${question.prompt}\n${questionMathText(question)}` : question.prompt}${dataTable}${table}${diagram}`;
   const content = options.includeWorking ? `${questionText}\n\n${question.kind === 'open' ? 'Assessment guidance' : `Answer: ${displayQuestionAnswer(question)}`}\n${explainAnswer(question)}${scoring ? `\n${scoring}` : ''}` : questionText;
   return options.format === 'plain' ? content : mathTextLatex(content);
 }
