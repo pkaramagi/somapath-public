@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
@@ -54,7 +54,7 @@ function PreparedLabel() {
   return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
-function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean }) {
+function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string }) {
   const marks = questionMarks(question, activity.section);
   const label = questionLabel(activity.section, index);
   return <li className="question" id={question.id}>
@@ -68,16 +68,19 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
       <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
       {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
       <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} label={label} {...(activity.situation ? { context: activity.situation } : {})} />
+      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
     </div>
   </li>;
 }
 
-function Editor({ activity, onSave, onCancel }: { activity: Activity; onSave: (activity: Activity) => void; onCancel: () => void }) {
+function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; heading: string; onSave: (activity: Activity) => void; onCancel: () => void }) {
   const [draft, setDraft] = useState(activity);
   const setQuestion = (id: string, change: (question: Question) => Question) => setDraft({ ...draft, questions: draft.questions.map((question) => question.id === id ? change(question) : question) });
   const titled = activity.section === 'extended' || activity.section === 'integration';
-  return <form className="editor" onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
+  const form = useRef<HTMLFormElement>(null);
+  // Opening the editor moves focus to its first field.
+  useEffect(() => { form.current?.querySelector<HTMLElement>('input, textarea')?.focus(); }, []);
+  return <form ref={form} className="editor" aria-label={`Edit ${heading}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
     {titled && <label className="field-label">Title<input value={draft.title} maxLength={WORKBOOK_LIMITS.maxTitleLength} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>}
     <label className="field-label">Instructions<textarea value={draft.instructions} maxLength={WORKBOOK_LIMITS.maxInstructionLength} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} /></label>
     {draft.situation !== undefined && <label className="field-label">{activity.section === 'integration' ? 'Scenario' : 'Situation'}
@@ -110,10 +113,37 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   const marks = activityMarks(activity);
   const errorCount = issues.filter((issue) => issue.severity === 'error').length;
   const titled = activity.section === 'extended' || activity.section === 'integration';
+  const heading = sectionHeading(workbook.activities, activity.id);
+  const name = titled && activity.section === 'extended' ? `${heading}, ${activity.title}` : heading;
+  // Where focus goes after the next render: back to the Edit button that opened the editor, or to the
+  // section heading when the control that was used disappears (Undo, Restore) or the content is replaced.
+  const focusNext = useRef<'edit-top' | 'edit-footer' | 'heading' | null>(null);
+  const openedFrom = useRef<'edit-top' | 'edit-footer'>('edit-footer');
+  const editTop = useRef<HTMLButtonElement>(null);
+  const editFooter = useRef<HTMLButtonElement>(null);
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  const wasRegenerating = useRef(false);
+  const working = regenerating.active && !regenerating.error;
+  const [announcement, setAnnouncement] = useState('');
+  useEffect(() => {
+    // The New version button is disabled while working, so focus waits on the heading; it stays there when the new version arrives.
+    if (wasRegenerating.current !== working) {
+      focusNext.current = 'heading';
+      const message = !working && !regenerating.error ? `The new version of ${name} is ready.` : '';
+      queueMicrotask(() => setAnnouncement(message));
+    }
+    wasRegenerating.current = working;
+    const target = focusNext.current;
+    if (!target) return;
+    focusNext.current = null;
+    (target === 'edit-top' ? editTop.current : target === 'edit-footer' ? editFooter.current : headingRef.current)?.focus();
+  });
+  const openEditor = (from: 'edit-top' | 'edit-footer') => { openedFrom.current = from; setEditing(true); };
+  const closeEditor = () => { focusNext.current = openedFrom.current; setEditing(false); };
   return <article className={`activity-card section-${activity.section}${edited ? ' is-edited' : ''}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
     <header className="activity-head">
       <div>
-        <h2 id={`${activity.id}-heading`}>{sectionHeading(workbook.activities, activity.id)}</h2>
+        <h2 id={`${activity.id}-heading`} ref={headingRef} tabIndex={-1}>{heading}</h2>
         {titled && <p className="activity-title">{activity.title}</p>}
       </div>
       <div className="activity-status">
@@ -121,12 +151,12 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
         {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
-        {!editing && <button className="button secondary activity-edit-top" aria-label="Edit this section" disabled={busy || regenerating.active} onClick={() => setEditing(true)}><Icon name="edit" />Edit</button>}
+        {!editing && <button ref={editTop} className="button secondary activity-edit-top" disabled={busy || regenerating.active} onClick={() => openEditor('edit-top')}><Icon name="edit" />Edit<span className="visually-hidden"> {name}</span></button>}
       </div>
     </header>
 
     {regenerating.active && !regenerating.error ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing a new version of this section. The current one stays until it is ready.</p>
-      : editing ? <Editor activity={activity} onCancel={() => setEditing(false)} onSave={(next) => { onSave(next); setEditing(false); }} />
+      : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { onSave(next); closeEditor(); }} />
         : <>
           <p className="instructions">{activity.instructions}</p>
           {activity.section === 'integration' && activity.integration ? <div className="situation integration">
@@ -146,22 +176,23 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} />)}</ol>}
+          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 
-    {regenerating.error && <div className="message message-error" role="alert"><p>{regenerating.error}</p><button className="button quiet" onClick={onDismissError}>Dismiss</button></div>}
+    {regenerating.error && <div className="message message-error" role="alert"><p>{regenerating.error}</p><button className="button quiet" onClick={() => { focusNext.current = 'heading'; onDismissError(); }}>Dismiss</button></div>}
+    <p className="visually-hidden" role="status">{announcement}</p>
     {comparing && original && <details open className="original"><summary>Original draft of this section</summary>
       {original.situation && <p>{original.situation}</p>}
       <ol>{original.questions.map((question) => <li key={question.id}>{question.prompt}{question.kind !== 'open' && <> (answer: {question.expectedAnswer})</>}</li>)}</ol>
     </details>}
 
     {!editing && <footer className="activity-actions">
-      <button className="button secondary" disabled={busy || regenerating.active} onClick={() => setEditing(true)}><Icon name="edit" />Edit</button>
-      <button className="button secondary" disabled={busy || (regenerating.active && !regenerating.error)} onClick={onRegenerate}><Icon name="refresh" />New version</button>
-      {canUndo && <button className="button quiet" onClick={onUndo}>Undo new version</button>}
-      {edited && original && <button className="button quiet" onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}</button>}
-      {edited && original && <button className="button quiet" onClick={onRevert}>Restore original</button>}
+      <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="visually-hidden"> {name}</span></button>
+      <button className="button secondary" disabled={busy || working} onClick={onRegenerate}><Icon name="refresh" />New version<span className="visually-hidden"> of {name}</span></button>
+      {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="visually-hidden"> of {name}</span></button>}
+      {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="visually-hidden"> of {name}</span></button>}
+      {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="visually-hidden"> of {name}</span></button>}
     </footer>}
   </article>;
 }

@@ -28,6 +28,11 @@ input[type='checkbox'], input[type='radio'] { width: 22px; height: 22px; margin:
 .visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .skip-link { position: absolute; left: var(--space-4); top: -48px; z-index: 20; background: var(--surface); padding: var(--space-2) var(--space-3); border-radius: var(--radius-control); }
 .skip-link:focus { top: var(--space-2); }
+/* Shown only when focused: lets keyboard users jump past a long list. */
+.skip-inline { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.skip-inline:focus { position: static; width: auto; height: auto; clip: auto; display: inline-block; margin: var(--space-2) 0; }
+/* Headings that receive focus after a step change or an action: outline only for keyboard focus. */
+[tabindex='-1']:focus:not(:focus-visible) { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }

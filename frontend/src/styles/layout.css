@@ -9,6 +9,7 @@
 .context-meta { margin-left: auto; }
 .wide-only { display: none; }
 @media (min-width: 700px) {
+  .narrow-only { display: none; }
   .context-path { flex: 1 1 320px; order: 0; }
   .context-meta { margin-left: 0; }
   .wide-only { display: inline; }
@@ -23,9 +24,10 @@
   display: flex; align-items: center; gap: var(--space-2); min-height: 48px; padding: 0 var(--space-3);
   background: none; border: 0; border-bottom: 3px solid transparent; color: var(--ink-muted); font-weight: 600; cursor: pointer; white-space: nowrap;
 }
-.step:hover:not(:disabled) { color: var(--ink); }
+.step:hover:not([aria-disabled='true']) { color: var(--ink); }
 .step-current { color: var(--action); border-bottom-color: var(--action); }
-.step:disabled { cursor: not-allowed; opacity: 0.6; }
+.step[aria-disabled='true'] { cursor: not-allowed; opacity: 0.6; }
+.step-nav-reason { max-width: var(--content-width); margin: 0 auto; padding: 0 var(--space-4) var(--space-2); font-size: var(--text-sm); color: var(--ink-muted); }
 .step-number { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font-size: var(--text-sm); }
 .step-current .step-number { background: var(--action); border-color: var(--action); color: var(--on-action); }
 
@@ -45,6 +47,13 @@
   padding: var(--space-3) var(--space-4); background: var(--surface); border-top: 1px solid var(--line);
 }
 .sticky-bar p { margin: 0; }
+.sticky-actions { display: flex; align-items: center; gap: var(--space-3); margin-left: auto; }
+/* On narrow screens the section list is far above; this link returns to it. */
+@media (min-width: 900px) { .jump-sections { display: none; } }
+@media (max-width: 699px) {
+  /* A compact bar covers less of a phone screen; scroll padding (set from its height) keeps focus above it. */
+  .sticky-bar { padding: var(--space-2) var(--space-3); gap: var(--space-1) var(--space-3); font-size: var(--text-sm); }
+}
 
 @media (min-width: 900px) {
   .page { padding-left: var(--space-5); padding-right: var(--space-5); }

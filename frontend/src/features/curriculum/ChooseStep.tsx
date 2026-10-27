@@ -5,6 +5,7 @@ import {
 } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { describeError } from '../../lib/errors.ts';
+import { focusSoon } from '../../lib/focus.ts';
 import { PaperUpload } from './PaperUpload.tsx';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
@@ -37,6 +38,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void;
 }) {
   const [search, setSearch] = useState('');
+  const [picked, setPicked] = useState('');
   const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isPracticeObjective(objective.id)), [catalogue.objectives]);
   const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
   const subjects = useMemo(() => [...new Set(practiceTopics.map((topic) => topic.subject))].sort(), [practiceTopics]);
@@ -73,7 +75,9 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
     if (!objective) return;
     setSubject(objective.subject); setGrade(objective.gradeOrAgeBand); setSearch(''); setTopicId(objective.topicId ?? '');
     studio.chooseObjective(objective.id);
-    document.getElementById('outcome-heading')?.scrollIntoView?.({ behavior: 'smooth' });
+    // Focus follows the choice, so the keyboard, screen reader and screen all agree on where the teacher is.
+    setPicked(`Chosen: ${objective.gradeOrAgeBand}, ${practiceLabel(objective.id) ?? objective.topic}.`);
+    focusSoon(() => document.querySelector<HTMLInputElement>('input[name="outcome"]:checked') ?? document.getElementById('outcome-heading'));
   };
 
   const chooseSubject = (next: string) => {
@@ -90,13 +94,14 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
   return <div className="choose-step">
     <div className="step-heading">
-      <h1>Choose what to practise</h1>
+      <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
       <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
     </div>
-    <PaperUpload catalogue={catalogue} onPick={pickOutcome} />
+    <PaperUpload catalogue={catalogue} onPick={pickOutcome} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} />
     {subjects.length > 1 && <div className="class-picker subject-picker" role="group" aria-label="Subject">
       {subjects.map((option) => <button key={option} className={`class-option${option === subject ? ' selected' : ''}`} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>{option}</button>)}
     </div>}
+    <p className="visually-hidden" role="status">{picked}</p>
     {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
       {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
     </div>}
@@ -106,6 +111,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
         <h2 id="topic-heading">1. Topic</h2>
         <label htmlFor="topic-search" className="field-label">Search topics and outcomes</label>
         <input id="topic-search" type="search" value={search} placeholder="For example: fractions, bearings, HCF" onChange={(event) => setSearch(event.target.value)} />
+        <a className="skip-inline" href="#outcome-heading" onClick={(event) => { event.preventDefault(); document.getElementById('outcome-heading')?.focus(); }}>Skip to learning outcomes</a>
         {visible.length === 0 && <p className="field-help">No topic matches “{search}”. Try a shorter word.</p>}
         {terms.map((term) => <div key={term ?? 'none'} className="term-group">
           <h3>{term === null ? 'Term not recorded' : `Term ${term}`}</h3>
@@ -124,7 +130,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
       <div className="choose-main">
         <section className="panel" aria-labelledby="outcome-heading">
-          <h2 id="outcome-heading">2. Learning outcome</h2>
+          <h2 id="outcome-heading" tabIndex={-1}>2. Learning outcome</h2>
           {topic && <p className="field-help">{topic.title}: {outcomes.length} of {topic.totalOutcomes} syllabus outcomes have practice ready. The others are not available yet.{topic.plannedPeriods ? ` The syllabus plans ${periodTimeText(topic.plannedPeriods)} for this topic, at ${PERIOD_MINUTES} minutes a period${topic.discrepancies.some((difference) => difference.field === 'periods') ? ' (the detailed syllabus page gives a different number)' : ''}.` : ''}</p>}
           <fieldset className="outcome-list">
             <legend className="visually-hidden">Learning outcome</legend>

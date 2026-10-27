@@ -109,6 +109,8 @@
 .download-row { display: grid; gap: var(--space-2); }
 .download-row > div:first-child { display: flex; flex-direction: column; }
 .pdf-frame { width: 100%; height: 75vh; border: 1px solid var(--line); border-radius: var(--radius-control); }
+.pdf-open { margin-bottom: var(--space-3); }
+@media (max-width: 699px) { .pdf-frame { display: none; } }
 .prepared-label { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; margin: var(--space-1) 0 var(--space-2); }
 .prepared-label small { margin: 0; }
 
