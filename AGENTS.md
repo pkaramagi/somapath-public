@@ -8,7 +8,7 @@ Flow: verified objective → AI-generated activities (Meta model, server-side) �
 Project decisions and outstanding questions are recorded in [docs/decisions.md](docs/decisions.md). Keep that record current when the user changes scope, teaching preferences or product behaviour.
 
 ## Current curriculum scope
-- Uganda starts with **lower secondary**: S1 and S2 mathematics are implemented; S3 and S4 mathematics are partly implemented; English has a first slice of 28 outcomes (`shared/src/english.ts`, `docs/curriculum/ENGLISH-COVERAGE.md`, `backend/src/content/english/`, `docs/curriculum/ENGLISH-*.md`). Primary is deferred while the user checks the curriculum materials. Uganda ECD is outside this starting scope.
+- Uganda starts with **lower secondary**: S1 and S2 mathematics are implemented; S3 and S4 mathematics are partly implemented; English has a first slice of 32 outcomes (`shared/src/english.ts`, `docs/curriculum/ENGLISH-COVERAGE.md`, `backend/src/content/english/`, `docs/curriculum/ENGLISH-*.md`). Primary is deferred while the user checks the curriculum materials. Uganda ECD is outside this starting scope.
 - Zambia source material remains separate, including the supplied early-childhood and O-level references. Source availability alone does not make content verified or implemented.
 - This scope decision supersedes the Uganda ECD / Primary 1–3 scope in older planning documents and skill examples. Keep their source-verification, validation, privacy and separate-export rules.
 - Use the exact subject, year/level labels and learning outcomes in the supplied syllabus. Do not assume early-maths activity types or answer checks cover lower-secondary subjects.
