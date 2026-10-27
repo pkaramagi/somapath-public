@@ -6,6 +6,7 @@ import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passa
 import { acceptEnglishItems, buildEnglishMessages, buildEnglishSchema, isEnglishInput } from './english-authoring.ts';
 import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
+import { buildZambiaEceMuseMessages, buildZambiaEceMuseResponseSchema } from './zambia-ece-authoring.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_RETRY_WAIT_MS = 10_000;
@@ -59,7 +60,7 @@ async function readCompletion(response: Response): Promise<unknown> {
 
 interface JsonRequest {
   messages: unknown[]; schemaName: string; schema: z.ZodType; maxTokens: number;
-  reasoning?: string; signal?: AbortSignal | undefined;
+  reasoning?: string; signal?: AbortSignal | undefined; maxRetries?: number;
 }
 
 /** Native fetch keeps the vendor transport small; schema and maths checks stay independent. */
@@ -93,7 +94,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
           await response.body?.cancel();
           const transient = [429, 500, 502, 503].includes(response.status);
           const waitMs = failure.retryAfterSeconds !== undefined ? failure.retryAfterSeconds * 1000 : 500 * 2 ** attempt + Math.floor(Math.random() * 250);
-          if (!transient || attempt >= config.maxRetries || waitMs > MAX_RETRY_WAIT_MS || Date.now() + waitMs >= started + config.timeoutMs) throw failure;
+          if (!transient || attempt >= (request.maxRetries ?? config.maxRetries) || waitMs > MAX_RETRY_WAIT_MS || Date.now() + waitMs >= started + config.timeoutMs) throw failure;
           await transport.wait(waitMs, signal);
           continue;
         }
@@ -157,6 +158,18 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       const kept = [...wording.kept, ...(authoring?.rejected ?? []).map((item) => ({ id: item.id, kind: 'extended-item', rule: item.rule }))];
       return { provider: 'meta', raw: { ...input.preparedDraft, activities },
         meta: { model: config.modelId, durationMs: Date.now() - started, kept, authored: [...(authoring?.activities.keys() ?? [])] } };
+    },
+    async generateZambiaEcePack(input, options) {
+      const { raw, durationMs } = await completeJson({
+        messages: buildZambiaEceMuseMessages(input),
+        schemaName: 'zambia_ece_scene_v1',
+        schema: buildZambiaEceMuseResponseSchema(input),
+        maxTokens: 1800,
+        reasoning: 'minimal',
+        maxRetries: 0,
+        signal: options?.signal,
+      });
+      return { provider: 'meta', raw, meta: { model: config.modelId, durationMs, demo: false } };
     },
     async analysePaper(input, options) {
       const { raw, durationMs } = await completeJson({ messages: paperMessages(input), schemaName: 'paper_outcomes', schema: paperSchema(input.candidates),

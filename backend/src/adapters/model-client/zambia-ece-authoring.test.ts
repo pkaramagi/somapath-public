@@ -1,0 +1,180 @@
+import { describe, expect, it, vi } from 'vitest';
+import { checkZambiaEcePack } from '@somapath/shared';
+import { loadConfig } from '../../config.ts';
+import { buildPreparedZambiaEcePack } from '../../content/zambia-ece/builder.ts';
+import { ZAMBIA_ECE_STARTER_RECORD } from '../../content/zambia-ece/bank.ts';
+import { generateZambiaEcePack } from '../../services/generate-zambia-ece-pack.ts';
+import { createMetaModelClient } from './meta-model-client.ts';
+import { createMockModelClient } from './mock-model-client.ts';
+import { ModelClientError, type ModelClient, type ZambiaEceGenerationInput } from './model-client.ts';
+import {
+  acceptZambiaEceMuseResponse,
+  buildZambiaEceMuseMessages,
+  buildZambiaEceMuseResponseSchema,
+} from './zambia-ece-authoring.ts';
+
+const input: ZambiaEceGenerationInput = { catalogue: ZAMBIA_ECE_STARTER_RECORD, preparedPack: buildPreparedZambiaEcePack() };
+
+function response(overrides: Record<string, unknown> = {}) {
+  return {
+    scene: {
+      place: 'Mongu',
+      characters: ['Mwansa', 'Luyando'],
+      objectIconKey: 'mango-outline',
+      countGroups: [
+        { shownCount: 1, choices: [1, 2, 3] },
+        { shownCount: 3, choices: [2, 3, 4] },
+        { shownCount: 5, choices: [4, 5, 1] },
+      ],
+    },
+    story: 'Mwansa and Luyando count mangoes in Mongu. They touch each mango once. They help every group match its numeral.',
+    prompts: [
+      { slotId: 'prompt-count-aloud', text: 'Mwansa counts the mangoes aloud with us.' },
+      { slotId: 'prompt-touch', text: 'Touch each mango once. How many mangoes can you see?' },
+      { slotId: 'prompt-circle', text: 'Circle the numeral that matches the mango group.' },
+      { slotId: 'prompt-trace', text: 'Trace each numeral slowly from the start dot.' },
+    ],
+    ...overrides,
+  };
+}
+
+function scene(overrides: Record<string, unknown>) {
+  return response({ scene: { ...(response().scene as object), ...overrides } });
+}
+
+function story(text: string) {
+  return response({ story: text });
+}
+
+describe('Zambia ECE Muse response contract and checks', () => {
+  it('accepts a checked scene and renders its exact scene counts into the pack', () => {
+    const result = acceptZambiaEceMuseResponse(input, response());
+    expect(result.rejectedScene).toBe(false);
+    expect(result.rejectedTextSlots).toEqual([]);
+    expect(result.pack.scene).toMatchObject({ origin: 'muse', setting: { place: 'Mongu' }, objects: ['mango-outline'] });
+    const task = result.pack.learnerSheet.tasks.find((candidate) => candidate.kind === 'count-and-circle');
+    expect(task?.groups.map((group) => [group.iconKey, group.shownCount])).toEqual([
+      ['mango-outline', 1], ['mango-outline', 3], ['mango-outline', 5],
+    ]);
+    expect(checkZambiaEcePack(result.pack, ZAMBIA_ECE_STARTER_RECORD)).toEqual([]);
+  });
+
+  it.each([
+    ['an out-of-range count', scene({ countGroups: [{ shownCount: 6, choices: [3, 4, 5] }, { shownCount: 3, choices: [2, 3, 4] }, { shownCount: 5, choices: [4, 5, 1] }] }), 'outside the catalogue limits'],
+    ['a missing correct numeral', scene({ countGroups: [{ shownCount: 4, choices: [1, 2, 3] }, { shownCount: 3, choices: [2, 3, 4] }, { shownCount: 5, choices: [4, 5, 1] }] }), 'did not appear exactly once'],
+    ['a duplicated correct numeral', scene({ countGroups: [{ shownCount: 4, choices: [3, 4, 4] }, { shownCount: 3, choices: [2, 3, 4] }, { shownCount: 5, choices: [4, 5, 1] }] }), 'not distinct'],
+  ] as const)('keeps the prepared scene for %s and labels the refusal', (_case, raw, reason) => {
+    const result = acceptZambiaEceMuseResponse(input, raw);
+    expect(result.pack.scene).toMatchObject({ origin: 'rejected-with-reason', setting: { place: 'Chipata' } });
+    expect(result.pack.scene.statusLabel).toContain(reason);
+  });
+
+  it.each([
+    ['unknown icon', scene({ objectIconKey: 'banana-photo' })],
+    ['unknown name', scene({ characters: ['Real Person'] })],
+    ['unknown place', scene({ place: 'Lusaka' })],
+    ['extra field', { ...response(), extra: true }],
+  ] as const)('rejects the whole response for %s', (_case, raw) => {
+    const result = acceptZambiaEceMuseResponse(input, raw);
+    expect(result.wholeResponseRejected).toBe(true);
+    expect(result.pack.scene.statusLabel).toContain('required structure');
+    expect(result.pack.teacherCard.readAloud.statusLabel).toContain('required structure');
+  });
+
+  it.each([
+    ['an unapproved number word', story('Mwansa and Luyando count seven mangoes in Mongu. They touch each mango once and look at its numeral.'), 'number word outside'],
+    ['an unsafe instruction', story('Mwansa and Luyando count mangoes in Mongu. Put each mango in your mouth, then look at its numeral.'), 'unsafe instruction'],
+    ['a personal-data request', story('Mwansa and Luyando count mangoes in Mongu. Tell me your home address before we look at each numeral.'), 'personal information'],
+    ['American spelling', story('Mwansa and Luyando count mangoes in Mongu. Color the center of each mango before looking at its numeral.'), 'American spelling'],
+    ['a method hint', story('Mwansa and Luyando count mangoes in Mongu. The correct answer is three. They look at each numeral.'), 'gave away an answer'],
+  ] as const)('keeps and labels only the prepared story for %s', (_case, raw, reason) => {
+    const result = acceptZambiaEceMuseResponse(input, raw);
+    expect(result.rejectedScene).toBe(false);
+    expect(result.rejectedTextSlots).toEqual(['story']);
+    expect(result.pack.teacherCard.readAloud).toMatchObject({ origin: 'rejected-with-reason' });
+    expect(result.pack.teacherCard.readAloud.statusLabel).toContain(reason);
+    expect(result.pack.teacherCard.spokenPrompts.every((prompt) => prompt.origin === 'muse')).toBe(true);
+  });
+
+  it('uses a strict response shape with only the requested fields', () => {
+    expect(buildZambiaEceMuseResponseSchema(input).safeParse(response()).success).toBe(true);
+    expect(buildZambiaEceMuseResponseSchema(input).safeParse({ ...response(), answer: 3 }).success).toBe(false);
+  });
+
+  it('rejects duplicate or missing prompt slots as one malformed response', () => {
+    const raw = response();
+    const prompts = raw.prompts as Array<{ slotId: string; text: string }>;
+    prompts[3] = { ...prompts[0]! };
+    const result = acceptZambiaEceMuseResponse(input, raw);
+    expect(result.wholeResponseRejected).toBe(true);
+    expect(result.pack.scene.statusLabel).toContain('every prompt slot exactly once');
+  });
+
+  it('builds the prompt from the one catalogue record without the expected standard or full activities', () => {
+    const messages = buildZambiaEceMuseMessages(input);
+    const prompt = JSON.stringify(messages);
+    expect(prompt).toContain(ZAMBIA_ECE_STARTER_RECORD.exactCompetence);
+    expect(prompt).toContain('maxTaskBands');
+    expect(prompt).not.toContain(ZAMBIA_ECE_STARTER_RECORD.exactExpectedStandard);
+    expect(prompt).not.toContain(ZAMBIA_ECE_STARTER_RECORD.exactLearningActivities[0]);
+  });
+});
+
+function completion(content: string | null, finishReason = 'stop') {
+  return new Response(JSON.stringify({ choices: [{ finish_reason: finishReason, message: { content } }] }));
+}
+
+describe('Zambia ECE provider and recovery', () => {
+  const config = loadConfig({ MODEL_PROVIDER: 'meta', MODEL_API_KEY: 'test-key-never-live', MODEL_MAX_RETRIES: '2' }).model;
+
+  it('requests the dedicated bounded ECE contract through a fake Meta transport', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(completion(JSON.stringify(response())));
+    const result = await createMetaModelClient(config, { fetch }).generateZambiaEcePack(input);
+    expect(result).toMatchObject({ provider: 'meta', raw: response(), meta: { demo: false } });
+    const request = JSON.parse(String(fetch.mock.calls[0]?.[1]?.body)) as Record<string, unknown>;
+    expect(request).toMatchObject({ reasoning_effort: 'minimal', max_completion_tokens: 1800 });
+    expect(request.response_format).toMatchObject({ json_schema: { name: 'zambia_ece_scene_v1' } });
+  });
+
+  it('rejects malformed JSON without a retry', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(completion('{'));
+    await expect(createMetaModelClient(config, { fetch }).generateZambiaEcePack(input)).rejects.toMatchObject({ kind: 'malformed' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('does not automatically retry a transient ECE request', async () => {
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(new Response('', { status: 429 }));
+    await expect(createMetaModelClient(config, { fetch }).generateZambiaEcePack(input)).rejects.toMatchObject({ kind: 'rate_limited' });
+    expect(fetch).toHaveBeenCalledTimes(1);
+  });
+
+  it('keeps the whole prepared pack on transport failure with no model text', async () => {
+    const client: ModelClient = {
+      ...createMockModelClient(),
+      provider: 'meta',
+      async generateZambiaEcePack() { throw new ModelClientError('unavailable', 'private generated content'); },
+    };
+    const result = await generateZambiaEcePack(ZAMBIA_ECE_STARTER_RECORD.id, { modelClient: client });
+    expect(result.pack.provider).toBe('meta');
+    expect(result.pack.scene.statusLabel).toContain('Muse was unavailable');
+    expect(JSON.stringify(result)).not.toContain('private generated content');
+  });
+
+  it('logs only counts, slot IDs and status metadata, never prompts or generated text', async () => {
+    const generatedStory = response().story as string;
+    const logs: unknown[] = [];
+    const client: ModelClient = {
+      ...createMockModelClient(),
+      provider: 'meta',
+      async generateZambiaEcePack() { return { provider: 'meta', raw: response(), meta: { model: 'fake', durationMs: 7, demo: false } }; },
+    };
+    await generateZambiaEcePack(ZAMBIA_ECE_STARTER_RECORD.id, {
+      modelClient: client,
+      logger: { info: (data, message) => logs.push({ data, message }), warn: (data, message) => logs.push({ data, message }) },
+    });
+    const serialised = JSON.stringify(logs);
+    expect(serialised).not.toContain(generatedStory);
+    expect(serialised).not.toContain('You write one read-aloud scene');
+    expect(serialised).not.toContain('Touch each mango');
+  });
+});

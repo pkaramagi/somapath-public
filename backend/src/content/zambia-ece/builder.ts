@@ -1,12 +1,18 @@
 import {
   ZambiaEcePackSchema,
   ZAMBIA_ECE_DEMO_LABEL,
+  ZAMBIA_ECE_PROMPT_VERSION,
   checkZambiaEcePack,
   type ZambiaEcePack,
 } from '@somapath/shared';
 import { ZAMBIA_ECE_STARTER_RECORD } from './bank.ts';
 
-const preparedText = (slotId: string, text: string) => ({ slotId, text, origin: 'prepared' as const });
+const preparedText = (slotId: string, text: string) => ({
+  slotId,
+  text,
+  origin: 'prepared' as const,
+  statusLabel: ZAMBIA_ECE_DEMO_LABEL,
+});
 
 export function buildPreparedZambiaEcePack(): ZambiaEcePack {
   const pack = ZambiaEcePackSchema.parse({
@@ -16,7 +22,7 @@ export function buildPreparedZambiaEcePack(): ZambiaEcePack {
     countryCode: 'ZM',
     language: 'en',
     provider: 'mock',
-    promptVersion: 'prepared-stage3a-v1',
+    promptVersion: ZAMBIA_ECE_PROMPT_VERSION,
     generatedAt: '2026-10-27T00:00:00.000Z',
     reviewed: false,
     demoLabel: ZAMBIA_ECE_DEMO_LABEL,

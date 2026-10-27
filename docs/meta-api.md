@@ -66,6 +66,7 @@ Historical live verification used two small Working with Integers outcome-e requ
 | 2026-10-27 | Review wording (`/api/workbooks/review`), 9 passages of a prepared S1 BUS-B draft | up to 3 | Two attempts were cut off when the watching dev server restarted mid-request (they may or may not have reached Meta); the third returned HTTP 200 in 15.4 s with four verified suggestions. One found a real content bug: a male character called "the matron" (fixed: gender-neutral roles only). |
 
 No key, page content or model text is written to logs; the server logs only counts and durations.
+
 | 2026-10-27 | Story rewording with a local context (prompt `workbook_sections_v9`), S1 BUS-B, 2 guided + 1 extended | 2 | Both HTTP 200 in about 6–7 s; every passage accepted (none kept prepared wording). First run kept the original towns (they were locked), which read oddly ("a shop in Entebbe near people who dig Irish potatoes"). With a local context, towns are now settings Muse may change; the second run set all three stories near Lake Bunyonyi in Kabale. This is also the first live check of the sections protocol since the redesign. |
 
 Running total: about 6 live calls.
@@ -81,3 +82,11 @@ Running total: about 17 live calls.
 | 2026-10-27 | Muse writes extended items (prompt `workbook_sections_v12`): each generation sends the item-writing request and the passage rewording in parallel | 6 requests (3 generations) | 1st: item request truncated at the 2,000-token cap (reasoning tokens count), so the budget became 1,500 + 2,500 per item and the default ceiling 8,000. 2nd (S3 BUS3-E): HTTP 200 in 8.6 s; a new solar-fridge hire-purchase item in Kitgum was accepted; HP price 2,760,000 and extra 360,000 calculated by the studio; decision vs a limit of 250,000. 3rd (S3 DATA3-E, two items): 12 s; maize harvests in Mubende (mean 39.6, median 39.1) and journey times in Arua (median 32.4, IQR 9.7); all recalculated by hand and correct. The integration scenario rewording kept its prepared wording once (added or lost a number). |
 
 Running total: about 23 live calls.
+
+## Zambia ECE scene authoring (Stage 3b)
+
+Zambia ECE uses a separate `zambia_ece_scene_v1` structured-output call for the single implemented competence `0.1.1.2.1`. The request contains only the catalogue competence, catalogue limits, the prepared task kinds and counts, fixed prompt slot IDs, and reviewed allow-lists for places, fictional names and SVG icon keys. It does not send the expected standard, source pages, full syllabus activities, checklist indicators, IDs, credentials or child data.
+
+Muse proposes the scene, read-aloud story and spoken prompts. The response schema rejects unknown fields. Code then checks all counts and choices against the catalogue, enforces the task-load limit and allow-lists, and screens every text slot for unapproved number tokens, answer hints, personal-data requests, unsafe instructions, URLs, HTML and a small American-spelling list. The complete assembled pack passes the shared deterministic pack checker before it is returned. No response is repaired and no retry is made automatically. A refused component keeps prepared wording with a plain visible reason; malformed or transport-failed calls keep the complete prepared pack under Meta—not demo—provenance.
+
+The call uses minimal reasoning and a maximum of 1,800 completion tokens, further bounded by the server-wide configured ceiling. Offline tests use fake transports. A live smoke test remains for the owner and must be limited to one reviewed request.

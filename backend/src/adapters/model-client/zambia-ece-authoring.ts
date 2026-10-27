@@ -1,0 +1,321 @@
+import { z } from 'zod';
+import {
+  ZAMBIA_ECE_OBJECT_ICONS,
+  ZAMBIA_ECE_PROMPT_VERSION,
+  ZambiaEcePackSchema,
+  checkZambiaEcePack,
+  type ZambiaEceCatalogueRecord,
+  type ZambiaEceObjectIconKey,
+  type ZambiaEcePack,
+} from '@somapath/shared';
+import type { ZambiaEceGenerationInput } from './model-client.ts';
+
+export const ZAMBIA_ECE_APPROVED_PLACES = ['Chipata', 'Mongu', 'Kasama', 'Livingstone', 'Solwezi'] as const;
+
+/** Draft only: the owner will review this mixed-region fictional-name allow-list before broader use. */
+export const ZAMBIA_ECE_FICTIONAL_NAMES = [
+  'Bwalya', 'Bupe', 'Chanda', 'Chileshe', 'Chipo', 'Chisomo', 'Kondwani', 'Likando', 'Luyando', 'Mapalo',
+  'Misozi', 'Monde', 'Mulenga', 'Musonda', 'Mutinta', 'Mwansa', 'Mweemba', 'Namukolo', 'Tandi', 'Thandiwe',
+] as const;
+
+const iconKeys = Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as [ZambiaEceObjectIconKey, ...ZambiaEceObjectIconKey[]];
+const IconKeySchema = z.enum(iconKeys);
+const PlaceSchema = z.enum(ZAMBIA_ECE_APPROVED_PLACES);
+const NameSchema = z.enum(ZAMBIA_ECE_FICTIONAL_NAMES);
+
+const CountGroupSchema = z.strictObject({
+  shownCount: z.int(),
+  choices: z.array(z.int()).min(2).max(4),
+});
+
+const MatchPairSchema = z.strictObject({
+  numeral: z.int(),
+  shownCount: z.int(),
+});
+
+export function buildZambiaEceMuseResponseSchema(input: ZambiaEceGenerationInput) {
+  const countTask = input.preparedPack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');
+  const promptIds = input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId);
+  if (!countTask || !promptIds[0]) throw new Error('The prepared ECE pack does not expose the expected authoring slots.');
+  const promptIdSchema = z.enum(promptIds as [string, ...string[]]);
+  return z.strictObject({
+    scene: z.strictObject({
+      place: PlaceSchema,
+      characters: z.array(NameSchema).min(1).max(2),
+      objectIconKey: IconKeySchema,
+      countGroups: z.array(CountGroupSchema).length(countTask.groups.length),
+      matchPairs: z.array(MatchPairSchema).max(5).optional(),
+    }),
+    story: z.string().min(40).max(1_200),
+    prompts: z.array(z.strictObject({ slotId: promptIdSchema, text: z.string().min(4).max(240) })).length(promptIds.length),
+  });
+}
+
+export const ZAMBIA_ECE_MUSE_SYSTEM_PROMPT = [
+  'You write one read-aloud scene for a Zambia early-childhood teacher activity pack.',
+  'Write in British English for children aged 3–4. Use short sentences, familiar words and one idea at a time.',
+  'Return only the requested JSON. Use only supplied places, fictional names, object icon keys, prompt slot IDs and integer quantities.',
+  'The story must use the selected place, every selected name and the selected object. The spoken prompts must fit the same scene.',
+  'Make no claims about real people or businesses. Do not ask for personal information.',
+  'Do not include URLs, HTML, unsafe handling, method hints, answers, marks or scores.',
+  'Never write a competence, standard, curriculum code, checklist indicator or pack ID.',
+  'Do not add a digit or number word except a supplied token. Do not change or infer a quantity.',
+].join('\n');
+
+export function buildZambiaEceMuseMessages(input: ZambiaEceGenerationInput) {
+  const countTask = input.preparedPack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');
+  if (!countTask) throw new Error('The prepared ECE pack has no count-and-circle task.');
+  return [
+    { role: 'system', content: ZAMBIA_ECE_MUSE_SYSTEM_PROMPT },
+    { role: 'user', content: JSON.stringify({
+      audience: { age: input.catalogue.ageBand, delivery: 'read aloud by a teacher' },
+      competence: input.catalogue.exactCompetence,
+      limits: input.catalogue.limits,
+      allowed: {
+        places: ZAMBIA_ECE_APPROVED_PLACES,
+        fictionalNames: ZAMBIA_ECE_FICTIONAL_NAMES,
+        objectIconKeys: iconKeys,
+      },
+      taskPlan: {
+        taskKinds: input.preparedPack.learnerSheet.tasks.map((task) => task.kind),
+        countGroupCount: countTask.groups.length,
+        traceNumerals: input.preparedPack.learnerSheet.tasks.flatMap((task) => task.kind === 'trace-number' ? task.numerals : []),
+        promptSlotIds: input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId),
+      },
+      tokenRules: {
+        allowedIntegerTokens: [...new Set([
+          input.catalogue.limits.oral.min, input.catalogue.limits.oral.max,
+          input.catalogue.limits.picture.min, input.catalogue.limits.picture.max,
+          input.catalogue.limits.written.min, input.catalogue.limits.written.max,
+        ])],
+        exactCountChoicesRequired: true,
+        correctChoiceRule: 'shownCount appears exactly once among distinct choices',
+      },
+    }) },
+  ];
+}
+
+type MuseResponse = z.infer<ReturnType<typeof buildZambiaEceMuseResponseSchema>>;
+type SceneResponse = MuseResponse['scene'];
+
+const NUMBER_WORDS = new Map([
+  ['zero', 0], ['one', 1], ['two', 2], ['three', 3], ['four', 4], ['five', 5], ['six', 6], ['seven', 7],
+  ['eight', 8], ['nine', 9], ['ten', 10], ['eleven', 11], ['twelve', 12], ['thirteen', 13], ['fourteen', 14],
+  ['fifteen', 15], ['sixteen', 16], ['seventeen', 17], ['eighteen', 18], ['nineteen', 19], ['twenty', 20],
+]);
+const AMERICAN_SPELLING = /\b(color|favorite|center|organize|organized|recognize|recognized|meter|liter)\b/i;
+const URL_OR_HTML = /https?:\/\/|www\.|<\/?[a-z][^>]*>/i;
+const PERSONAL_DATA = /\b(?:tell|give|write|share|say)\b[^.!?]{0,45}\b(?:your|child(?:'s)?)\s+(?:name|(?:home )?address|phone|telephone|birthday|date of birth|school|family detail)/i;
+const UNSAFE = /\b(?:swallow|put .{0,20}in (?:your|the) mouth|sharp (?:knife|blade|object)|cross the road|play (?:in|near) (?:the )?(?:road|river|pond|water)|light (?:a )?fire|touch (?:the )?(?:fire|flame|hot stove))\b/i;
+const METHOD_HINT = /\b(?:the (?:right|correct) answer is|the answer is|circle (?:number|numeral)?\s*(?:[0-9]|one|two|three|four|five)|choose (?:[0-9]|one|two|three|four|five)|there are (?:[0-9]|one|two|three|four|five))\b/i;
+
+function plural(iconKey: ZambiaEceObjectIconKey): string {
+  const label = ZAMBIA_ECE_OBJECT_ICONS[iconKey].label;
+  if (label === 'mango') return 'mangoes';
+  return `${label}s`;
+}
+
+function containsTerm(text: string, term: string): boolean {
+  return text.toLocaleLowerCase('en').includes(term.toLocaleLowerCase('en'));
+}
+
+function allowedNumbers(scene: SceneResponse, catalogue: ZambiaEceCatalogueRecord): Set<number> {
+  return new Set([
+    catalogue.limits.oral.min, catalogue.limits.oral.max,
+    catalogue.limits.picture.min, catalogue.limits.picture.max,
+    catalogue.limits.written.min, catalogue.limits.written.max,
+    ...scene.countGroups.flatMap((group) => [group.shownCount, ...group.choices]),
+    ...(scene.matchPairs ?? []).flatMap((pair) => [pair.numeral, pair.shownCount]),
+  ]);
+}
+
+function textRule(text: string, allowed: ReadonlySet<number>): string | null {
+  if (URL_OR_HTML.test(text)) return 'it contained a URL or HTML';
+  if (PERSONAL_DATA.test(text)) return 'it asked for personal information';
+  if (UNSAFE.test(text)) return 'it included an unsafe instruction';
+  if (AMERICAN_SPELLING.test(text)) return 'it used American spelling';
+  if (METHOD_HINT.test(text)) return 'it gave away an answer';
+  const digits = text.match(/\b\d+\b/g)?.map(Number) ?? [];
+  if (digits.some((value) => !allowed.has(value))) return 'it used a number outside the approved tokens';
+  const words = text.toLocaleLowerCase('en').match(/\b[a-z]+\b/g) ?? [];
+  if (words.some((word) => NUMBER_WORDS.has(word) && !allowed.has(NUMBER_WORDS.get(word)!))) return 'it used a number word outside the approved tokens';
+  return null;
+}
+
+function sceneRule(scene: SceneResponse, input: ZambiaEceGenerationInput): string | null {
+  const limits = input.catalogue.limits;
+  const countTask = input.preparedPack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');
+  const traceResponses = input.preparedPack.learnerSheet.tasks.reduce((total, task) => total + (task.kind === 'trace-number' ? task.numerals.length * task.repetitions : 0), 0);
+  if (!countTask) return 'the prepared count task was unavailable';
+  if (scene.matchPairs?.length) return 'match pairs were returned for a pack without a match task';
+  if (new Set(scene.characters).size !== scene.characters.length) return 'the fictional names were duplicated';
+  for (const group of scene.countGroups) {
+    if (group.shownCount < limits.picture.min || group.shownCount > limits.picture.max) return 'a picture count was outside the catalogue limits';
+    if (group.choices.some((choice) => choice < limits.written.min || choice > limits.written.max)) return 'a numeral choice was outside the catalogue limits';
+    if (new Set(group.choices).size !== group.choices.length) return 'the numeral choices were not distinct';
+    if (group.choices.filter((choice) => choice === group.shownCount).length !== 1) return 'the correct numeral did not appear exactly once';
+  }
+  const taskBands = input.preparedPack.learnerSheet.tasks.length;
+  if (taskBands > limits.maxTaskBands || scene.countGroups.length + traceResponses > limits.maxResponses) return 'the scene exceeded the catalogue task load';
+  return null;
+}
+
+function preparedWording(scene: SceneResponse) {
+  const object = ZAMBIA_ECE_OBJECT_ICONS[scene.objectIconKey].label;
+  const objects = plural(scene.objectIconKey);
+  const names = scene.characters.join(' and ');
+  return {
+    story: `${names} are counting ${objects} in ${scene.place}. They touch each ${object} once. They look at the numeral choices. They work together so each group matches its numeral.`,
+    prompts: new Map([
+      ['prompt-count-aloud', `${scene.characters[0]} counts the ${objects} aloud with us.`],
+      ['prompt-touch', `Touch each ${object} once. How many ${objects} can you see?`],
+      ['prompt-circle', `Circle the numeral that matches the ${object} group.`],
+      ['prompt-trace', 'Trace each numeral slowly from the start dot.'],
+    ]),
+  };
+}
+
+function asMetaPack(prepared: ZambiaEcePack): Omit<ZambiaEcePack, 'demoLabel'> {
+  const { demoLabel: _demoLabel, ...withoutDemo } = prepared;
+  return { ...withoutDemo, provider: 'meta', promptVersion: ZAMBIA_ECE_PROMPT_VERSION };
+}
+
+function rejectedText(slotId: string, text: string, reason: string) {
+  return {
+    slotId,
+    text,
+    origin: 'rejected-with-reason' as const,
+    rejectedMuseReason: reason,
+    statusLabel: `Prepared wording — Muse version rejected: ${reason}`,
+  };
+}
+
+export function keepWholePreparedZambiaEcePack(input: ZambiaEceGenerationInput, reason: string): ZambiaEcePack {
+  const prepared = input.preparedPack;
+  const pack = ZambiaEcePackSchema.parse({
+    ...asMetaPack(prepared),
+    scene: {
+      ...prepared.scene,
+      origin: 'rejected-with-reason',
+      rejectedMuseReason: reason,
+      statusLabel: `Prepared scene — Muse version rejected: ${reason}`,
+    },
+    teacherCard: {
+      ...prepared.teacherCard,
+      readAloud: rejectedText(prepared.teacherCard.readAloud.slotId, prepared.teacherCard.readAloud.text, reason),
+      spokenPrompts: prepared.teacherCard.spokenPrompts.map((prompt) => rejectedText(prompt.slotId, prompt.text, reason)),
+    },
+  });
+  const issues = checkZambiaEcePack(pack, input.catalogue);
+  if (issues.length) throw new Error(`Prepared Zambia ECE fallback failed checks: ${issues.map((item) => item.code).join(',')}.`);
+  return pack;
+}
+
+export interface ZambiaEceAcceptance {
+  pack: ZambiaEcePack;
+  rejectedScene: boolean;
+  rejectedTextSlots: string[];
+  wholeResponseRejected: boolean;
+}
+
+export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw: unknown): ZambiaEceAcceptance {
+  const parsed = buildZambiaEceMuseResponseSchema(input).safeParse(raw);
+  if (!parsed.success) {
+    return { pack: keepWholePreparedZambiaEcePack(input, 'the response did not match the required structure'), rejectedScene: true,
+      rejectedTextSlots: ['story', ...input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId)], wholeResponseRejected: true };
+  }
+  const response = parsed.data;
+  const expectedPromptIds = input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId);
+  const returnedPromptIds = response.prompts.map((prompt) => prompt.slotId);
+  if (new Set(returnedPromptIds).size !== returnedPromptIds.length || expectedPromptIds.some((slotId) => !returnedPromptIds.includes(slotId))) {
+    return { pack: keepWholePreparedZambiaEcePack(input, 'the response did not include every prompt slot exactly once'), rejectedScene: true,
+      rejectedTextSlots: ['story', ...expectedPromptIds], wholeResponseRejected: true };
+  }
+  const rejectedSceneReason = sceneRule(response.scene, input);
+  const acceptedScene = rejectedSceneReason === null;
+  const base = asMetaPack(input.preparedPack);
+  const object = ZAMBIA_ECE_OBJECT_ICONS[response.scene.objectIconKey].label;
+  const objects = plural(response.scene.objectIconKey);
+  const scene = acceptedScene ? {
+    origin: 'muse' as const,
+    statusLabel: 'Written by Muse',
+    setting: { place: response.scene.place, description: `A fictional counting activity set in ${response.scene.place}.` },
+    characters: response.scene.characters.map((name) => ({ name, fictional: true as const })),
+    objects: [response.scene.objectIconKey],
+    groups: response.scene.countGroups.map((group, index) => ({ id: `muse-group-${index + 1}`, iconKey: response.scene.objectIconKey, shownCount: group.shownCount })),
+    matchPairs: [],
+  } : {
+    ...input.preparedPack.scene,
+    origin: 'rejected-with-reason' as const,
+    rejectedMuseReason: rejectedSceneReason,
+    statusLabel: `Prepared scene — Muse version rejected: ${rejectedSceneReason}`,
+  };
+  const effectiveResponse: SceneResponse = acceptedScene ? response.scene : {
+    place: input.preparedPack.scene.setting.place,
+    characters: input.preparedPack.scene.characters.map((character) => character.name as typeof ZAMBIA_ECE_FICTIONAL_NAMES[number]),
+    objectIconKey: input.preparedPack.scene.groups[0]?.iconKey ?? 'orange-outline',
+    countGroups: input.preparedPack.learnerSheet.tasks.flatMap((task) => task.kind === 'count-and-circle'
+      ? task.groups.map((group) => ({ shownCount: group.shownCount, choices: group.choices })) : []),
+  };
+  const fallback = preparedWording(effectiveResponse);
+  const allowed = allowedNumbers(effectiveResponse, input.catalogue);
+  const effectiveObject = ZAMBIA_ECE_OBJECT_ICONS[effectiveResponse.objectIconKey].label;
+  const effectiveObjects = plural(effectiveResponse.objectIconKey);
+  const storyBindingRule = !containsTerm(response.story, effectiveResponse.place)
+    || effectiveResponse.characters.some((name) => !containsTerm(response.story, name))
+    || !containsTerm(response.story, effectiveObject) ? 'it did not use the checked place, names and object' : null;
+  const storyReason = textRule(response.story, allowed) ?? storyBindingRule;
+  const rejectedTextSlots: string[] = [];
+  const readAloud = storyReason ? (rejectedTextSlots.push('story'), rejectedText('story', fallback.story, storyReason)) : {
+    slotId: 'story', text: response.story, origin: 'muse' as const, statusLabel: 'Written by Muse',
+  };
+  const responsePrompts = new Map(response.prompts.map((prompt) => [prompt.slotId, prompt.text]));
+  const spokenPrompts = input.preparedPack.teacherCard.spokenPrompts.map((preparedPrompt) => {
+    const text = responsePrompts.get(preparedPrompt.slotId)!;
+    const needsObject = preparedPrompt.slotId !== 'prompt-trace';
+    const reason = textRule(text, allowed) ?? (needsObject && !containsTerm(text, effectiveObject) && !containsTerm(text, effectiveObjects)
+      ? 'it did not use the checked object' : null);
+    if (reason) {
+      rejectedTextSlots.push(preparedPrompt.slotId);
+      return rejectedText(preparedPrompt.slotId, fallback.prompts.get(preparedPrompt.slotId) ?? preparedPrompt.text, reason);
+    }
+    return { slotId: preparedPrompt.slotId, text, origin: 'muse' as const, statusLabel: 'Written by Muse' };
+  });
+  const countTask = input.preparedPack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');
+  const learnerTasks = acceptedScene && countTask ? input.preparedPack.learnerSheet.tasks.map((task) => task.kind === 'count-and-circle' ? {
+    ...task,
+    groups: response.scene.countGroups.map((group, index) => ({
+      sceneGroupId: `muse-group-${index + 1}`,
+      iconKey: response.scene.objectIconKey,
+      shownCount: group.shownCount,
+      choices: group.choices,
+      correctNumeral: group.shownCount,
+    })),
+  } : task) : input.preparedPack.learnerSheet.tasks;
+  const teacherCard = {
+    ...input.preparedPack.teacherCard,
+    ...(acceptedScene ? {
+      title: `Counting ${objects} in ${response.scene.place}`,
+      materials: [
+        { text: `Five clean, large counters to stand in for ${objects}`, quantity: 5 },
+        ...input.preparedPack.teacherCard.materials.slice(1),
+      ],
+      preparation: [
+        'Put the numeral cards in order.',
+        `Explain that each counter stands in for one ${object}, then make groups within the checked picture range.`,
+        'Check that every learner sheet is clear in black and white.',
+      ],
+      steps: input.preparedPack.teacherCard.steps.map((step) => step.replace(/bottle top/gi, 'counter').replace(/orange/gi, object)),
+      safetyNotes: ['Use counters too large to swallow. Keep all loose counters under adult supervision.'],
+    } : {}),
+    readAloud,
+    spokenPrompts,
+  };
+  const candidate = ZambiaEcePackSchema.parse({ ...base, scene, teacherCard, learnerSheet: { ...base.learnerSheet, tasks: learnerTasks } });
+  const issues = checkZambiaEcePack(candidate, input.catalogue);
+  if (issues.length) {
+    return { pack: keepWholePreparedZambiaEcePack(input, 'the assembled pack failed its deterministic checks'), rejectedScene: true,
+      rejectedTextSlots: ['story', ...input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId)], wholeResponseRejected: true };
+  }
+  return { pack: candidate, rejectedScene: !acceptedScene, rejectedTextSlots, wholeResponseRejected: false };
+}

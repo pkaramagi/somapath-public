@@ -68,11 +68,11 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 18, left: 34, right: 34, borderTopWidth: 0.7, borderTopColor: BORDER, paddingTop: 4, fontSize: 7.2, color: MUTED },
   band: { borderWidth: 1, borderColor: INK, borderRadius: 6, padding: 12, marginBottom: 12 },
   bandTitle: { fontSize: 20, fontFamily: 'Helvetica-Bold', marginBottom: 5 },
-  countRow: { alignItems: 'center', justifyContent: 'center', minHeight: 132, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 7 },
-  pictureGroup: { height: 86, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 2 },
-  choices: { width: 330, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
+  countRow: { flexDirection: 'row', alignItems: 'center', minHeight: 132, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 7 },
+  pictureGroup: { flex: 1, height: 86, flexDirection: 'row', alignItems: 'center', justifyContent: 'flex-start' },
+  choices: { width: 72, minHeight: 116, borderLeftWidth: 1, borderLeftColor: BORDER, paddingLeft: 8, alignItems: 'center', justifyContent: 'space-around' },
   choice: { width: 45, height: 45, borderWidth: 1.5, borderColor: INK, borderRadius: 23, alignItems: 'center', justifyContent: 'center' },
-  plainChoice: { width: 80, height: 50, alignItems: 'center', justifyContent: 'center' },
+  plainChoice: { width: 58, height: 36, alignItems: 'center', justifyContent: 'center' },
   choiceText: { fontSize: 30, fontFamily: 'Helvetica-Bold' },
   tokenText: { fontSize: 22, fontFamily: 'Helvetica-Bold' },
   traceRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-around', minHeight: 155, borderTopWidth: 0.7, borderTopColor: BORDER, paddingVertical: 8 },
@@ -139,7 +139,7 @@ function TraceGlyph({ numeral }: { numeral: number }) {
 
 function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
   return <View fixed style={styles.footer}>
-    <Text>{pack.id} | Teacher activity card | {reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'} | {pack.demoLabel}</Text>
+    <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review', pack.demoLabel].filter(Boolean).join(' | ')}</Text>
     <Text>Prepared activity pack; not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
   </View>;
 }
@@ -153,11 +153,13 @@ function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
+  const promptLabels = [...new Set(pack.teacherCard.spokenPrompts.map((prompt) => prompt.statusLabel))];
   return <Page size="A4" style={styles.page}>
     <TeacherFooter pack={pack} reviewed={reviewed} />
     <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={styles.title}>{printable(pack.teacherCard.title)}</Text>
     <Text style={styles.subtitle}>{pack.context.learningArea} | {pack.context.topicCode} {pack.context.topicName} | {pack.context.subTopicCode} {pack.context.subTopicName}</Text>
+    <Text style={styles.provenance}>Scene: {printable(pack.scene.statusLabel)}</Text>
     <View style={styles.source}>
       <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Specific competence {pack.context.printedCode}: </Text>{pack.context.exactCompetence}</Text>
       <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.context.exactExpectedStandard}</Text>
@@ -174,9 +176,13 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
     </View>
     <View style={styles.story} wrap={false}>
       <Text style={styles.smallHeading}>Read aloud</Text><Text>{printable(pack.teacherCard.readAloud.text)}</Text>
-      <Text style={styles.provenance}>Prepared demo wording. Chileshe and Tandi are fictional; Chipata is a setting only.</Text>
+      <Text style={styles.provenance}>{printable(pack.teacherCard.readAloud.statusLabel)}</Text>
     </View>
-    <Text style={styles.heading}>What to say</Text><BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
+    <Text style={styles.heading}>What to say</Text>
+    <BulletList items={pack.teacherCard.spokenPrompts.map((prompt) => prompt.text)} numbered />
+    {promptLabels.length === 1
+      ? <Text style={styles.provenance}>Spoken prompts: {printable(promptLabels[0]!)}</Text>
+      : <View>{pack.teacherCard.spokenPrompts.map((prompt) => <Text key={prompt.slotId} style={styles.provenance}>{prompt.slotId}: {printable(prompt.statusLabel)}</Text>)}</View>}
     <View style={styles.box} wrap={false}><Text style={styles.smallHeading}>How this links to the competence</Text><Text>{printable(pack.teacherCard.competenceLink)}</Text></View>
   </Page>;
 }

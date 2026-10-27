@@ -11,20 +11,21 @@ import { buildApp } from './app.ts';
 import { loadConfig } from './config.ts';
 import { loadJsonCurriculumRepository } from './adapters/curriculum/json-curriculum-repository.ts';
 import { createMockModelClient } from './adapters/model-client/mock-model-client.ts';
+import type { ModelClient } from './adapters/model-client/model-client.ts';
 import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
 import { createZambiaEcePdfRenderer, ZAMBIA_ECE_LEARNER_MEASUREMENTS } from './adapters/pdf/zambia-ece-document.tsx';
 
 const apps: ReturnType<typeof buildApp>[] = [];
 const parts = ['teacher-card', 'learner-sheet', 'observation-checklist', 'parent-take-home'] as const satisfies readonly ZambiaEcePart[];
 
-async function createApp() {
+async function createApp(modelClient: ModelClient = createMockModelClient(), rate = '600') {
   const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
   const app = buildApp({
     curriculum,
-    modelClient: createMockModelClient(),
+    modelClient,
     pdf: createPdfRenderer(),
     zambiaEcePdf: createZambiaEcePdfRenderer(),
-    config: loadConfig({ NODE_ENV: 'test' }),
+    config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }),
   });
   apps.push(app);
   return app;
@@ -59,7 +60,7 @@ async function pdfText(buffer: Buffer): Promise<{ text: string; pages: number; s
 
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
-describe('Zambia ECE Stage 3a API', () => {
+describe('Zambia ECE Stage 3b API', () => {
   it('keeps learner objects and trace boxes at the reviewed physical size', () => {
     expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.orangeBodyMm).toBeGreaterThanOrEqual(20);
     expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.traceBoxWidthMm).toBeGreaterThan(30);
@@ -79,6 +80,24 @@ describe('Zambia ECE Stage 3a API', () => {
       context: { exactCompetence: 'Recognise numbers.', exactExpectedStandard: 'Numbers 1-10 recognised correctly' },
     });
     expect(pack.learnerSheet.tasks).toHaveLength(2);
+  });
+
+  it('generates the checked demo pack through the configured mock provider', async () => {
+    const app = await createApp();
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } });
+    expect(response.statusCode, response.body).toBe(200);
+    const parsed = GenerateZambiaEcePackResponseSchema.parse(response.json());
+    expect(parsed.pack).toMatchObject({ provider: 'mock', demoLabel: 'Demo content — not from live Muse' });
+    expect(parsed.demoLabel).toBe('Demo content — not from live Muse');
+  });
+
+  it('applies the generation rate limit to the ECE generate endpoint', async () => {
+    const app = await createApp(createMockModelClient(), '1');
+    const request = { method: 'POST' as const, url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } };
+    expect((await app.inject(request)).statusCode).toBe(200);
+    const response = await app.inject(request);
+    expect(response.statusCode).toBe(429);
+    expect(response.json().error).toMatchObject({ code: 'RATE_LIMITED' });
   });
 
   it('previews and exports every part as one correctly oriented A4 PDF', async () => {

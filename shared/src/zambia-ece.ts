@@ -3,6 +3,7 @@ import { ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_NUMERAL_TRACES } from './zambia-ece
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
+export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v1' as const;
 
 export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number']);
 export type ZambiaEceTaskKind = z.infer<typeof ZambiaEceTaskKindSchema>;
@@ -78,8 +79,9 @@ const SceneMatchPairSchema = z.strictObject({
 });
 
 export const ZambiaEceSceneSchema = z.strictObject({
-  origin: z.enum(['prepared', 'muse']),
+  origin: z.enum(['prepared', 'muse', 'rejected-with-reason']),
   statusLabel: z.string().min(1).max(160),
+  rejectedMuseReason: z.string().min(1).max(300).optional(),
   setting: z.strictObject({
     place: z.enum(['Chipata', 'Mongu', 'Kasama', 'Livingstone', 'Solwezi']),
     description: z.string().min(1).max(300),
@@ -151,9 +153,10 @@ export type ZambiaEceTask = z.infer<typeof ZambiaEceTaskSchema>;
 
 export const ZambiaEceAuthoredTextSchema = z.strictObject({
   text: z.string().min(1).max(1800),
-  origin: z.enum(['prepared', 'muse', 'teacher']),
+  origin: z.enum(['prepared', 'muse', 'teacher', 'rejected-with-reason']),
   slotId: z.string().min(1).max(60),
   rejectedMuseReason: z.string().min(1).max(300).optional(),
+  statusLabel: z.string().min(1).max(380),
 });
 
 const PrintableTextSchema = z.string().min(1).max(600);
@@ -163,11 +166,11 @@ export const ZambiaEcePackSchema = z.strictObject({
   catalogueVersion: z.literal('zm-ece-2024-stage3a-v1'),
   countryCode: z.literal('ZM'),
   language: z.literal('en'),
-  provider: z.literal('mock'),
-  promptVersion: z.literal('prepared-stage3a-v1'),
+  provider: z.enum(['mock', 'meta']),
+  promptVersion: z.string().min(1).max(80),
   generatedAt: z.iso.datetime(),
   reviewed: z.boolean(),
-  demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL),
+  demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL).optional(),
   scene: ZambiaEceSceneSchema,
   context: z.strictObject({
     section: z.enum(['A', 'B']),
@@ -231,7 +234,10 @@ export type ZambiaEcePart = z.infer<typeof ZambiaEcePartSchema>;
 export const GenerateZambiaEcePackRequestSchema = z.strictObject({
   competenceId: z.literal(ZAMBIA_ECE_STARTER_COMPETENCE_ID),
 });
-export const GenerateZambiaEcePackResponseSchema = z.strictObject({ pack: ZambiaEcePackSchema, demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL) });
+export const GenerateZambiaEcePackResponseSchema = z.strictObject({
+  pack: ZambiaEcePackSchema,
+  demoLabel: z.literal(ZAMBIA_ECE_DEMO_LABEL).optional(),
+});
 export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema });
 export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, reviewed: z.literal(true) });
 

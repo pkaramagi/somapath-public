@@ -38,7 +38,8 @@ function validPack(): ZambiaEcePack {
     focus: { facet: 'Counting and tracing.', limitations: ['A sample only.'] },
     teacherCard: {
       title: 'Counting fruit', purpose: 'Count and trace.', materials: [{ text: 'Bottle tops' }], preparation: ['Prepare the objects.'], steps: ['Count together.'],
-      spokenPrompts: [{ text: 'Count.', origin: 'prepared', slotId: 'prompt' }], readAloud: { text: 'Chileshe counts.', origin: 'prepared', slotId: 'story' },
+      spokenPrompts: [{ text: 'Count.', origin: 'prepared', slotId: 'prompt', statusLabel: 'Demo content — not from live Muse' }],
+      readAloud: { text: 'Chileshe counts.', origin: 'prepared', slotId: 'story', statusLabel: 'Demo content — not from live Muse' },
       safetyNotes: ['Use large objects.'], accessibilityAlternatives: ['Point instead of drawing.'], competenceLink: 'This practises counting.',
     },
     learnerSheet: { lowInk: true, tasks: [

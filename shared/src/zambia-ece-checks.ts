@@ -16,6 +16,7 @@ export type ZambiaEceCheckCode =
   | 'STANDARD_CHANGED'
   | 'FORBIDDEN_FIELD'
   | 'SCENE_MISMATCH'
+  | 'PROVENANCE_INVALID'
   | 'CATALOGUE_MISMATCH';
 
 export interface ZambiaEceCheckIssue {
@@ -157,6 +158,17 @@ function forbiddenFieldIssues(value: unknown, path = 'pack'): ZambiaEceCheckIssu
 
 export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
   const issues: ZambiaEceCheckIssue[] = contextIssues(pack, catalogue);
+  if ((pack.provider === 'mock') !== (pack.demoLabel !== undefined)) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.demoLabel', 'Only mock packs carry the demo-content label.'));
+  }
+  if ((pack.scene.origin === 'rejected-with-reason') !== (pack.scene.rejectedMuseReason !== undefined)) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.scene', 'A rejected scene must carry one plain rejection reason, and accepted scenes must not.'));
+  }
+  for (const [index, text] of [pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts].entries()) {
+    if ((text.origin === 'rejected-with-reason') !== (text.rejectedMuseReason !== undefined)) {
+      issues.push(issue('PROVENANCE_INVALID', `pack.teacherCard.authoredText.${index}`, 'Rejected wording must carry one plain rejection reason, and accepted wording must not.'));
+    }
+  }
   if (pack.context.exactExpectedStandard !== catalogue.exactExpectedStandard || pack.observationChecklist.exactExpectedStandard !== catalogue.exactExpectedStandard) {
     issues.push(issue('STANDARD_CHANGED', 'pack.observationChecklist.exactExpectedStandard', 'The syllabus expected standard must be present and unchanged.'));
   }

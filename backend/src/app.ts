@@ -20,6 +20,7 @@ import { renderWorkbook } from './services/render-workbook.ts';
 import { analysePaper, reviewWording } from './services/muse-features.ts';
 import { buildPreparedZambiaEcePack } from './content/zambia-ece/builder.ts';
 import { renderZambiaEcePack } from './services/render-zambia-ece-pack.ts';
+import { generateZambiaEcePack } from './services/generate-zambia-ece-pack.ts';
 
 interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer; zambiaEcePdf: ZambiaEcePdfRenderer }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
@@ -87,6 +88,10 @@ export function buildApp(deps: Dependencies) {
     routes.post('/api/zambia-ece/packs/mock', async (request) => {
       parseInput(GenerateZambiaEcePackRequestSchema, request.body);
       return { pack: buildPreparedZambiaEcePack(), demoLabel: ZAMBIA_ECE_DEMO_LABEL };
+    });
+    routes.post('/api/zambia-ece/packs/generate', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const input = parseInput(GenerateZambiaEcePackRequestSchema, request.body);
+      return generateZambiaEcePack(input.competenceId, { modelClient: deps.modelClient, logger: request.log });
     });
     routes.post('/api/zambia-ece/packs/preview', async (request, reply) => {
       const { pack, part } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
