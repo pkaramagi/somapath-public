@@ -265,3 +265,14 @@ Stage 1 was reviewed against rendered PDF pages (printed pages 1, 11, 31, 32, 34
 - **Malformed codes.** The printed Section B English codes `02.3.3.1` and `02.9.6.1` are shown to teachers as printed, but app identifiers use the corrected forms `0.2.3.3.1` and `0.2.9.6.1`.
 - **Spelling.** Teacher-facing text uses **corrected spelling in British English** (for example "batter system" → "barter system", "livings things" → "living things", "colored" → "coloured", "min computers" → "mini computers"). Corrections change spelling only, never meaning, number ranges or codes. The Stage 1 source records keep the printed wording, and each correction must be listed beside the original so a reviewer can trace it.
 - **Still open.** Listening and Speaking rows marked "Markdown only, not checked" must be fully checked against the PDF before they are used in a pack.
+
+## 2026-10-27: Zambia ECE (Stage 2 review decisions)
+
+The Stage 2 design (`docs/curriculum/ZAMBIA-ECE-PACK-DESIGN.md`) was reviewed and approved with these amendments:
+
+- **Muse writes the scene, code checks it.** As with Uganda extended items, Muse proposes the pack scene as structured data: setting, objects chosen from the reviewed icon allow-list, counts, groups and match pairs, within the competence's limits. Code checks every value (range, allow-list, one-to-one matching, count equality) before rendering. A refused scene keeps the prepared scene and is labelled. Muse still writes the read-aloud story and spoken prompts. It never writes competences, standards, codes, checklist indicators or IDs.
+- **Lighter Nursery sheets.** A Section A (3–4 years) learner sheet has at most two task bands and about six learner responses. Reception keeps the design limits.
+- **Currency registry.** Record the Heritage Series (launched 31 March 2025: coins 5n, 10n, 50n, K1, K2, K5; K10 banknote) and the earlier notes that remain legal tender, such as the old K2 and K5 notes, with source and check date.
+- **Catalogue registration.** `zm-ece-2024` is registered in `backend/data/curriculum/curricula.json` alongside its new catalogue file.
+- **Open questions answered.** Four separate downloads (no ZIP yet); 12-learner landscape checklist; checklist indicators locked; parent page keeps the feedback line and the paper-only initial/date line; schematic money icons until permission for official images; the agent drafts name/picture/object allow-lists for user review; Muse provenance appears on the teacher card and in the app, not on the parent page.
+- **Syllabus wording — provisional.** For the hackathon demo, teacher cards and checklists show the exact competence and expected standard with a source reference (title, 2024, printed page). The syllabus is marked all rights reserved; permission must be settled before any public release. This decision is provisional.

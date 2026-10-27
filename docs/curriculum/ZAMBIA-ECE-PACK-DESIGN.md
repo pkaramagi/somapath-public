@@ -853,3 +853,13 @@ These do not reopen the agreed scope, ages, codes, spelling or observation-only 
 8. What distribution permission has been obtained for reproducing exact syllabus competence and expected-standard wording in exported packs?
 
 Stage 3 begins only after these design choices and the worked example are reviewed.
+
+## 13. Stage 2 review amendments (approved 2026-10-27)
+
+These amendments take precedence over earlier sections where they differ. See the Stage 2 review decisions in `docs/decisions.md`.
+
+1. **Muse proposes the scene (§6).** Add a structured `scene` to the Muse response: setting (approved place), objects chosen from the icon allow-list, and the counts, groups and pairs for each task, all within the competence limits. Code checks every value before rendering. A refused scene keeps the prepared scene and is labelled "Prepared scene — Muse version rejected: [reason]". Muse never writes competences, standards, codes, checklist indicators or IDs.
+2. **Nursery load (§3.2, §4, §9).** A Section A learner sheet has at most two task bands and about six learner responses. The §9 example must be reduced accordingly (for example, count-and-circle plus tracing 1–3, or count plus match).
+3. **Currency (§4.8).** The registry records the Heritage Series and earlier denominations that remain legal tender, with source and check date.
+4. **Catalogue registration (§11 Step 1).** Register `zm-ece-2024` in `backend/data/curriculum/curricula.json`.
+5. **Open questions (§12).** Questions 1–7 are answered in `docs/decisions.md`. Question 8 is answered provisionally: exact wording with a source reference for the hackathon demo, with permission to be settled before public release.
