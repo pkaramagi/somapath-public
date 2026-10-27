@@ -2,6 +2,8 @@ import { greatestCommonFactor, linearEquationText, numberWords, writeBaseNumber,
 import { capitalise } from './characters.ts';
 import type { Build, IntegrationItem } from './types.ts';
 import { S2_INTEGRATION } from './s2-integration.ts';
+import { s3xAlgebraIntegration } from './topics/s3x-algebra.ts';
+import { s34xMixedIntegration } from './topics/s34x-mixed.ts';
 import type { S2TopicKey } from './s2-notes.ts';
 
 /**
@@ -142,7 +144,7 @@ const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
   },
 };
 
-const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey>, Builder> = {
+const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey | keyof typeof s3xAlgebraIntegration | keyof typeof s34xMixedIntegration>, Builder> = {
   'number-bases': (build) => {
     const place = build.cast.place(); const officer = build.cast.person();
     const sizes = Array.from({ length: 6 }, () => build.rng.int(3, 12));
@@ -321,7 +323,7 @@ const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey>, Builder> = {
   },
 };
 
-const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION };
+const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION, ...s3xAlgebraIntegration, ...s34xMixedIntegration };
 
 export function buildIntegration(build: Build): IntegrationItem {
   const key = integrationKey(build);

@@ -22,6 +22,8 @@ import { s2xAlgebraBuilder } from './topics/s2x-algebra.ts';
 import { s2xNumberBuilder } from './topics/s2x-number.ts';
 import { s2xGeometryBuilder } from './topics/s2x-geometry.ts';
 import { s2xSolidsSetsBuilder } from './topics/s2x-solids-sets.ts';
+import { s3xAlgebraBuilder } from './topics/s3x-algebra.ts';
+import { s34xMixedBuilder } from './topics/s34x-mixed.ts';
 import { buildLearningGuide } from './learning-guides.ts';
 import { buildIntegration } from './integration.ts';
 
@@ -72,10 +74,23 @@ const OUTCOME_BUILDERS: Readonly<Record<string, TopicBuilder>> = {
   'SET-A': s2xSolidsSetsBuilder,
   'SET-B': s2xSolidsSetsBuilder,
   'SET-D': s2xSolidsSetsBuilder,
+  'SLINE-D': s3xAlgebraBuilder,
+  'SLINE-E': s3xAlgebraBuilder,
+  'BUS3-B': s3xAlgebraBuilder,
+  'BUS3-D': s3xAlgebraBuilder,
+  'MAT-C': s3xAlgebraBuilder,
+  'MAT-D': s3xAlgebraBuilder,
+  'SIMEQ-A': s3xAlgebraBuilder,
+  'SIMEQ-B': s3xAlgebraBuilder,
+  'PROB-B': s34xMixedBuilder,
+  'PROB-C': s34xMixedBuilder,
+  'FUNC-A': s34xMixedBuilder,
+  'FUNC-B': s34xMixedBuilder,
+  'PLANE-A': s34xMixedBuilder,
 };
 
 function builderFor(definition: PracticeDefinition, objectiveId = ''): TopicBuilder {
-  const code = /-S2-T\d-(.+)$/.exec(objectiveId)?.[1];
+  const code = /-S[2-4]-T\d-(.+)$/.exec(objectiveId)?.[1];
   if (code && OUTCOME_BUILDERS[code]) return OUTCOME_BUILDERS[code];
   if (definition.topicId === 'number-bases') return numberBasesBuilder;
   if (definition.kind === 'signed-integer' || definition.kind === 'integer-expression') return integersBuilder;
@@ -90,6 +105,7 @@ function builderFor(definition: PracticeDefinition, objectiveId = ''): TopicBuil
     case 'indices': case 'surds': return s2NumberBuilder;
     case 'similarity': case 'circles': case 'rotation': case 'length-area': case 'solids': return s2MeasuresBuilder;
     case 'sets': return s2SetsBuilder;
+    default: throw new Error(`No builder for ${objectiveId}.`);
   }
 }
 

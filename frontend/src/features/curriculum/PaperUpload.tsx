@@ -18,7 +18,8 @@ function readBase64(file: File): Promise<string> {
  * The teacher uploads a photo or PDF of an exam page they may use. Muse lists the questions and maps
  * each to a verified outcome; the teacher then builds checked practice for that outcome.
  */
-export function PaperUpload({ catalogue, grade, onPick }: { catalogue: CurriculumCatalogue; grade: string; onPick: (objectiveId: string) => void }) {
+/** Every class is searched: a paper may mix outcomes from several classes. */
+export function PaperUpload({ catalogue, onPick }: { catalogue: CurriculumCatalogue; onPick: (objectiveId: string) => void }) {
   const [state, setState] = useState<{ phase: 'idle' | 'working' | 'done' | 'failed'; result?: AnalysePaperResponse; message?: string; fileName?: string }>({ phase: 'idle' });
   const controller = useRef<AbortController | null>(null);
   const objectives = new Map(catalogue.objectives.map((objective) => [objective.id, objective]));
@@ -31,7 +32,7 @@ export function PaperUpload({ catalogue, grade, onPick }: { catalogue: Curriculu
     try {
       const data = await readBase64(file);
       if (data.length > MAX_PAPER_BASE64_LENGTH) { setState({ phase: 'failed', message: 'The file is too large. Use a photo under 6 MB or a shorter PDF.' }); return; }
-      const result = await analysePaper({ file: { name: file.name.slice(0, 120), mediaType: file.type as typeof PAPER_MEDIA_TYPES[number], data }, grade: grade === 'Senior 1' || grade === 'Senior 2' ? grade : null }, current.signal);
+      const result = await analysePaper({ file: { name: file.name.slice(0, 120), mediaType: file.type as typeof PAPER_MEDIA_TYPES[number], data }, grade: null }, current.signal);
       setState({ phase: 'done', result, fileName: file.name });
     } catch (error) {
       if (current.signal.aborted) return;

@@ -101,10 +101,18 @@ function arithmeticParts(text: string): MathPart[] {
 export function mathTextParts(text: string): MathPart[] {
   const parts: MathPart[] = []; let start = 0;
   // Base numerals such as "121 (base 5)" and column vectors written "(3 over −2)".
-  for (const match of text.matchAll(/\b([0-9A-F]+|____) \(base (ten|\d{1,2})\)|\(([−-]?\d+|____) over ([−-]?\d+|____)\)/g)) {
+  // Matrices use the same form with rows of entries: "(2 1 over 3 4)", entries may be fractions such as 1/2.
+  const entry = '(?:[−-]?\\d+(?:/\\d+)?|____)';
+  const pattern = new RegExp(`\\b([0-9A-F]+|____) \\(base (ten|\\d{1,2})\\)|\\((${entry}(?: ${entry})*) over (${entry}(?: ${entry})*)\\)`, 'g');
+  for (const match of text.matchAll(pattern)) {
     parts.push(...arithmeticParts(text.slice(start, match.index)));
-    const blank = (value: string) => value === '____' ? '\\rule{1em}{0.04em}' : value.replace('−', '-');
-    if (match[3] !== undefined && match[4] !== undefined) parts.push({ kind: 'math', plain: match[0], latex: `\\begin{pmatrix} ${blank(match[3])} \\\\ ${blank(match[4])} \\end{pmatrix}` });
+    const cell = (value: string) => {
+      if (value === '____') return '\\rule{1em}{0.04em}';
+      const [top, bottom] = value.replace('−', '-').split('/');
+      return bottom === undefined ? (top ?? '') : `${top?.startsWith('-') ? '-' : ''}\\frac{${top?.replace('-', '')}}{${bottom}}`;
+    };
+    const row = (value: string) => value.split(' ').map(cell).join(' & ');
+    if (match[3] !== undefined && match[4] !== undefined) parts.push({ kind: 'math', plain: match[0], latex: `\\begin{pmatrix} ${row(match[3])} \\\\ ${row(match[4])} \\end{pmatrix}` });
     else parts.push({ kind: 'math', plain: match[0], latex: `${match[1] === '____' ? '\\rule{2em}{0.04em}' : match[1]}_{${match[2] === 'ten' ? '10' : match[2]}}` });
     start = match.index + match[0].length;
   }

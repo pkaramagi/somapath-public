@@ -1,4 +1,4 @@
-import type { S2BTask, S2Task } from '@somapath/shared';
+import type { S2BTask, S2Task, S34Task } from '@somapath/shared';
 import type { SkillNote, TopicNote } from './topic-notes.ts';
 
 /**
@@ -244,4 +244,17 @@ export const S2B_EXPLANATIONS: Record<S2BTask['skill'], string> = {
   'set-list': 'A set can be described by a rule, such as A = {x: 3 < x ≤ 9, x is odd}. "<" leaves out the end number and "≤" includes it. List every member that fits the rule, inside braces, each one once.',
   'set-operation': 'A ∪ B (union) holds members in A or B or both. A ∩ B (intersection) holds members in both. A′ (complement) holds members of U that are not in A. Two sets with no common members are disjoint; the empty set is { }.',
   'venn-region': 'A two-set Venn diagram has four regions: A only, A ∩ B, B only and outside both. Each set expression is made of some of these regions. Shade the regions that belong to the expression.',
+};
+
+/** Senior 3 and Senior 4 explanations (simple English, one idea at a time). */
+export const S34_EXPLANATIONS: Record<S34Task['skill'], string> = {
+  'line-gradient': 'The gradient tells how steep a line is: how much y changes when x goes up by 1. Write the equation in the form y = mx + c by making y the subject. Then m is the gradient and c is where the line crosses the y-axis.',
+  'line-through': 'Parallel lines have the same gradient. Perpendicular lines meet at a right angle, and their gradients multiply to −1, so one gradient is −1 divided by the other. Use the gradient and a point on the line in y = mx + c to find c.',
+  'compound-interest': 'With compound interest, the interest is added to the money each year, so next year interest is paid on a bigger amount. Amount A = P × (1 + r/100)^n, where P is the principal, r the rate per year and n the number of years. Interest = A − P.',
+  currency: 'An exchange rate tells how many Uganda shillings one unit of another currency is worth. To change foreign money into shillings, multiply by the rate. To change shillings into foreign money, divide by the rate. These rates are examples for practice, not today’s bank rates.',
+  'matrix-2x2': 'A matrix is a table of numbers in rows and columns. For (a b over c d), the determinant is ad − bc. If the determinant is not zero, the inverse is 1 ÷ (ad − bc) times (d −b over −c a). If the determinant is zero, there is no inverse.',
+  simultaneous: 'Simultaneous equations are two equations that are true at the same time. Substitution: make one letter the subject of one equation and put it into the other. Elimination: multiply the equations so one letter has the same coefficient, then add or subtract to remove it. Always check both equations.',
+  probability: 'Probability measures how likely an event is, from 0 (impossible) to 1 (certain). When all outcomes are equally likely, probability = favourable outcomes ÷ total outcomes. The list of all possible outcomes is the probability space; two dice give 36.',
+  'function-value': 'A function is a rule that gives one output for each input. f(3) means put 3 into the rule f. A composite function such as fg(x) means do g first, then f. The inverse f^-1 undoes f.',
+  'distance-3d': 'In three dimensions a point has three coordinates (x, y, z). The distance between two points uses Pythagoras’ theorem twice: d = √(Δx^2 + Δy^2 + Δz^2), where Δ means the difference between the coordinates.',
 };

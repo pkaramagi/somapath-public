@@ -4,6 +4,8 @@ import { s2xAlgebraNotes } from './topics/s2x-algebra.ts';
 import { s2xNumberNotes } from './topics/s2x-number.ts';
 import { s2xGeometryNotes } from './topics/s2x-geometry.ts';
 import { s2xSolidsSetsNotes } from './topics/s2x-solids-sets.ts';
+import { s3xAlgebraNotes, s3xAlgebraTopicNotes } from './topics/s3x-algebra.ts';
+import { s34xMixedNotes, s34xMixedTopicNotes } from './topics/s34x-mixed.ts';
 
 /**
  * Topic explanations, structured as the NCDC textbook specification asks for each chapter:
@@ -24,7 +26,8 @@ export interface SkillNote { steps: string[]; mistakes: string[] }
 const GUIDE = 'NCDC Mathematics S1 prototype teacher’s guide';
 const SYLLABUS = 'NCDC Mathematics syllabus (2019), suggested learning activities';
 
-const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey>, TopicNote> = {
+type S34TopicKey = keyof typeof s3xAlgebraTopicNotes | keyof typeof s34xMixedTopicNotes;
+const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey | S34TopicKey>, TopicNote> = {
   'number-bases': {
     keyWords: [
       { term: 'Base', meaning: 'The size of the group we make before starting a new column. Base ten groups in tens.' },
@@ -259,7 +262,7 @@ const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey>, TopicNote> = {
   },
 };
 
-export const TOPIC_NOTES: Record<TopicId, TopicNote> = { ...S1_TOPIC_NOTES, ...S2_TOPIC_NOTES };
+export const TOPIC_NOTES: Record<TopicId, TopicNote> = { ...S1_TOPIC_NOTES, ...S2_TOPIC_NOTES, ...s3xAlgebraTopicNotes, ...s34xMixedTopicNotes };
 
 const SKILL_NOTES: Record<string, SkillNote> = {
   ...S2_SKILL_NOTES,
@@ -401,10 +404,10 @@ export function skillNoteKey(objectiveId: string, definition: PracticeDefinition
 }
 
 /** Notes written per outcome for the later Senior 2 outcomes, by outcome code such as 'VEC-A'. */
-const OUTCOME_NOTES: Readonly<Record<string, SkillNote>> = { ...s2xAlgebraNotes, ...s2xNumberNotes, ...s2xGeometryNotes, ...s2xSolidsSetsNotes };
+const OUTCOME_NOTES: Readonly<Record<string, SkillNote>> = { ...s2xAlgebraNotes, ...s2xNumberNotes, ...s2xGeometryNotes, ...s2xSolidsSetsNotes, ...s3xAlgebraNotes, ...s34xMixedNotes };
 
 export function skillNote(objectiveId: string, definition: PracticeDefinition): SkillNote | undefined {
-  const code = /-S2-T\d-(.+)$/.exec(objectiveId)?.[1];
+  const code = /-S[2-4]-T\d-(.+)$/.exec(objectiveId)?.[1];
   if (code && OUTCOME_NOTES[code]) return OUTCOME_NOTES[code];
   return SKILL_NOTES[skillNoteKey(objectiveId, definition)];
 }

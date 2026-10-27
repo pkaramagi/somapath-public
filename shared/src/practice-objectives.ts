@@ -4,7 +4,8 @@ import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 
 /** Content routing keys only. Source titles, themes, terms and competencies come from the catalogue. */
 export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time',
-  'mappings', 'vectors', 'graphs', 'indices', 'inequalities', 'quadratics', 'similarity', 'circles', 'rotation', 'length-area', 'solids', 'surds', 'sets'] as const;
+  'mappings', 'vectors', 'graphs', 'indices', 'inequalities', 'quadratics', 'similarity', 'circles', 'rotation', 'length-area', 'solids', 'surds', 'sets',
+  'straight-lines', 'business-3', 'matrices', 'simultaneous', 'probability', 'composite-functions', 'three-d'] as const;
 export type TopicId = typeof PRACTICE_TOPIC_KEYS[number];
 export interface PracticeDefinition { kind: QuestionKind; label: string; topicId: TopicId; skill: MathTask['skill'] | null }
 function define<K extends QuestionKind>(kind: K, label: string, topicId: TopicId, skill: MathTask['skill'] | null = null) {
@@ -63,6 +64,19 @@ export const PRACTICE_DEFINITIONS = {
   'UG-LS-MATH-2019-S2-T3-SURD-B': define('math-task', 'Simplify and combine surds', 'surds', 'surd'),
   'UG-LS-MATH-2019-S2-T3-SET-C': define('math-task', 'Count the members of a set', 'sets', 'set-count'),
   'UG-LS-MATH-2019-S2-T3-SET-E': define('math-task', 'Solve problems with Venn diagrams', 'sets', 'two-sets'),
+  'UG-LS-MATH-2019-S3-T1-SLINE-D': define('math-task', 'State the gradient from an equation', 'straight-lines', 'line-gradient'),
+  'UG-LS-MATH-2019-S3-T1-SLINE-E': define('math-task', 'Parallel and perpendicular lines', 'straight-lines', 'line-through'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-B': define('math-task', 'Calculate compound interest', 'business-3', 'compound-interest'),
+  'UG-LS-MATH-2019-S3-T2-BUS3-D': define('math-task', 'Convert currencies', 'business-3', 'currency'),
+  'UG-LS-MATH-2019-S3-T2-MAT-C': define('math-task', 'Find the determinant of a matrix', 'matrices', 'matrix-2x2'),
+  'UG-LS-MATH-2019-S3-T2-MAT-D': define('math-task', 'Find the inverse of a matrix', 'matrices', 'matrix-2x2'),
+  'UG-LS-MATH-2019-S3-T3-SIMEQ-A': define('math-task', 'Solve simultaneous equations by substitution', 'simultaneous', 'simultaneous'),
+  'UG-LS-MATH-2019-S3-T3-SIMEQ-B': define('math-task', 'Solve simultaneous equations by elimination', 'simultaneous', 'simultaneous'),
+  'UG-LS-MATH-2019-S3-T3-PROB-B': define('math-task', 'Use a probability space', 'probability', 'probability'),
+  'UG-LS-MATH-2019-S3-T3-PROB-C': define('math-task', 'Find probabilities from data', 'probability', 'probability'),
+  'UG-LS-MATH-2019-S4-T1-FUNC-A': define('math-task', 'Use function notation', 'composite-functions', 'function-value'),
+  'UG-LS-MATH-2019-S4-T1-FUNC-B': define('math-task', 'Work out composite functions', 'composite-functions', 'function-value'),
+  'UG-LS-MATH-2019-S4-T2-PLANE-A': define('math-task', 'Find distances in three dimensions', 'three-d', 'distance-3d'),
   'UG-LS-MATH-2019-S2-T1-MAP-A': define('math-task', 'Represent relations with arrow diagrams', 'mappings', 'relation-pairs'),
   'UG-LS-MATH-2019-S2-T1-VEC-A': define('math-task', 'Translate points with vectors', 'vectors', 'vector'),
   'UG-LS-MATH-2019-S2-T1-VEC-B': define('math-task', 'Tell scalars from vectors', 'vectors', 'quantity-type'),
@@ -124,6 +138,10 @@ export function taskFitsOutcome(id: string, task: MathTask): boolean {
   if (task.skill === 'enlargement') return task.operation === (id.endsWith('SIM-C') ? 'scale-factor' : 'image');
   if (task.skill === 'rotation-property') return task.operation === (id.endsWith('ROT-C') ? 'distance' : 'angle');
   if (task.skill === 'solid-property') return id.endsWith('NETS-A') ? task.ask === 'name-from-net' : task.ask !== 'name-from-net';
+  if (task.skill === 'matrix-2x2') return task.operation === (id.endsWith('MAT-C') ? 'determinant' : 'inverse');
+  if (task.skill === 'simultaneous') return task.method === (id.endsWith('SIMEQ-A') ? 'substitution' : 'elimination');
+  if (task.skill === 'probability') return task.mode === (id.endsWith('PROB-B') ? 'dice' : 'counts');
+  if (task.skill === 'function-value') return id.endsWith('FUNC-A') ? ['f', 'f-inverse'].includes(task.ask) : ['fg', 'gf'].includes(task.ask);
   if (task.skill === 'surd') return id.endsWith('SURD-A') ? task.operation === 'hypotenuse' : task.operation !== 'hypotenuse';
   if (task.skill === 'similar-figures') return id.endsWith('SIM-B') ? task.measure === 'length' : task.measure !== 'length';
   if (task.skill === 'solid') return task.measure === (id.endsWith('NETS-F') ? 'volume' : 'surface-area');
@@ -131,8 +149,8 @@ export function taskFitsOutcome(id: string, task: MathTask): boolean {
   return true;
 }
 
-/** "S1" or "S2" from an objective ID, for labels and filenames. */
-export function classLabel(objectiveId: string): string { return /-S(d)-/.exec(objectiveId)?.[1] ? `S${/-S(d)-/.exec(objectiveId)?.[1]}` : 'S1'; }
+/** "S1" to "S4" from an objective ID, for labels and filenames. */
+export function classLabel(objectiveId: string): string { return `S${/-S(\d)-/.exec(objectiveId)?.[1] ?? '1'}`; }
 export function workbookFilename(title: string, kind: 'student' | 'answer-key', objectiveId = ''): string {
   const topic = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'workbook';
   return `somapath-${classLabel(objectiveId).toLowerCase()}-${topic}-${kind}.pdf`;

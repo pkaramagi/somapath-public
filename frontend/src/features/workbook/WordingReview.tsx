@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import type { Activity, Workbook, WordingIssue } from '@somapath/shared';
+import { classLabel, type Activity, type Workbook, type WordingIssue } from '@somapath/shared';
 import { reviewWording } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 
@@ -34,7 +34,7 @@ export function WordingReview({ workbook, onApply }: { workbook: Workbook; onApp
     controller.current?.abort(); const current = new AbortController(); controller.current = current;
     setState({ phase: 'working', issues: [], demo: false });
     try {
-      const result = await reviewWording({ passages: passagesOf(workbook), grade: workbook.objectiveId.includes('-S2-') ? 'Senior 2' : 'Senior 1' }, current.signal);
+      const result = await reviewWording({ passages: passagesOf(workbook), grade: `Senior ${classLabel(workbook.objectiveId).slice(1)}` }, current.signal);
       setState({ phase: 'done', issues: result.issues, demo: result.demo });
     } catch (error) {
       if (current.signal.aborted) return;

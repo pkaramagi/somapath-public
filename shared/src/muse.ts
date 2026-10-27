@@ -17,7 +17,7 @@ export const AnalysePaperRequestSchema = z.strictObject({
     mediaType: z.enum(PAPER_MEDIA_TYPES),
     data: z.string().min(16).max(MAX_PAPER_BASE64_LENGTH).regex(/^[A-Za-z0-9+/=]+$/),
   }),
-  grade: z.enum(['Senior 1', 'Senior 2']).nullable().default(null),
+  grade: z.enum(['Senior 1', 'Senior 2', 'Senior 3', 'Senior 4']).nullable().default(null),
 });
 export type AnalysePaperRequest = z.infer<typeof AnalysePaperRequestSchema>;
 

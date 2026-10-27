@@ -84,7 +84,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
       <h1>Choose what to practise</h1>
       <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
     </div>
-    <PaperUpload catalogue={catalogue} grade={grade} onPick={pickOutcome} />
+    <PaperUpload catalogue={catalogue} onPick={pickOutcome} />
     {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
       {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
     </div>}
