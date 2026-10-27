@@ -3,6 +3,8 @@ import { ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_NUMERAL_TRACES } from './zambia-ece
 import { ModelProviderSchema } from './workbook.ts';
 
 export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as const;
+/** The drawn colouring scene has room for this many counting objects on the stall table. */
+export const ZAMBIA_ECE_SCENE_MAX_OBJECTS = 5;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
 export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v2' as const;
 
@@ -225,6 +227,8 @@ export const ZambiaEcePackSchema = z.strictObject({
     safetyNote: PrintableTextSchema,
     feedbackPrompt: z.literal('I noticed that my child…'),
     paperFields: z.tuple([z.literal('Parent/caregiver initial'), z.literal('Date')]),
+    /** A drawn market-stall scene to colour at home, showing `count` of the pack's counting object. */
+    colouring: z.strictObject({ iconKey: ZambiaEceObjectIconKeySchema, count: z.int().min(1).max(ZAMBIA_ECE_SCENE_MAX_OBJECTS) }).optional(),
   }),
 });
 export type ZambiaEcePack = z.infer<typeof ZambiaEcePackSchema>;

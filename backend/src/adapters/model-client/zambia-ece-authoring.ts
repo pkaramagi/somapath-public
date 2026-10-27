@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import {
+  ZAMBIA_ECE_COUNTABLE_ICON_KEYS,
   ZAMBIA_ECE_OBJECT_ICONS,
   ZAMBIA_ECE_PROMPT_VERSION,
   ZambiaEcePackSchema,
@@ -17,7 +18,7 @@ export const ZAMBIA_ECE_FICTIONAL_NAMES = [
   'Misozi', 'Monde', 'Mulenga', 'Musonda', 'Mutinta', 'Mwansa', 'Mweemba', 'Namukolo', 'Tandi', 'Thandiwe',
 ] as const;
 
-const iconKeys = Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as [ZambiaEceObjectIconKey, ...ZambiaEceObjectIconKey[]];
+const iconKeys = ZAMBIA_ECE_COUNTABLE_ICON_KEYS as [ZambiaEceObjectIconKey, ...ZambiaEceObjectIconKey[]];
 const IconKeySchema = z.enum(iconKeys);
 const PlaceSchema = z.enum(ZAMBIA_ECE_APPROVED_PLACES);
 const NameSchema = z.enum(ZAMBIA_ECE_FICTIONAL_NAMES);
@@ -354,7 +355,11 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
     readAloud,
     spokenPrompts,
   };
-  const candidate = ZambiaEcePackSchema.parse({ ...base, scene, teacherCard, learnerSheet: { ...base.learnerSheet, tasks: learnerTasks } });
+  const preparedColouring = input.preparedPack.parentTakeHome.colouring;
+  const parentTakeHome = acceptedScene && preparedColouring
+    ? { ...base.parentTakeHome, colouring: { ...preparedColouring, iconKey: response.scene.objectIconKey } }
+    : base.parentTakeHome;
+  const candidate = ZambiaEcePackSchema.parse({ ...base, scene, teacherCard, parentTakeHome, learnerSheet: { ...base.learnerSheet, tasks: learnerTasks } });
   const issues = checkZambiaEcePack(candidate, input.catalogue);
   if (issues.length) {
     return { pack: keepWholePreparedZambiaEcePack(input, 'the assembled pack failed its deterministic checks'), rejectedScene: true,

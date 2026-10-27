@@ -3,7 +3,7 @@ import {
   type ZambiaEcePack,
   type ZambiaEceTask,
 } from './zambia-ece.ts';
-import { isZambiaEceObjectIconKey, isZambiaEceTraceNumeral } from './zambia-ece-icons.ts';
+import { ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral } from './zambia-ece-icons.ts';
 
 export type ZambiaEceCheckCode =
   | 'RANGE_INVALID'
@@ -65,6 +65,7 @@ function checkCountTask(
     issues.push(...checkNumberWithinRange(group.correctNumeral, limits.written, 'Written numerals', `${groupPath}.correctNumeral`));
     group.choices.forEach((choice, choiceIndex) => issues.push(...checkNumberWithinRange(choice, limits.written, 'Written numerals', `${groupPath}.choices.${choiceIndex}`)));
     if (!isZambiaEceObjectIconKey(group.iconKey)) issues.push(issue('ICON_UNKNOWN', `${groupPath}.iconKey`, 'The object icon is not in the reviewed registry.'));
+    else if (!ZAMBIA_ECE_OBJECT_ICONS[group.iconKey].countable) issues.push(issue('ICON_UNKNOWN', `${groupPath}.iconKey`, 'This picture is not approved for counting.'));
     if (group.shownCount !== group.correctNumeral) issues.push(issue('COUNT_MISMATCH', groupPath, 'The drawn object count must equal the correct numeral.'));
     if (new Set(group.choices).size !== group.choices.length) issues.push(issue('CHOICES_INVALID', `${groupPath}.choices`, 'Choices must be distinct.'));
     if (group.choices.filter((choice) => choice === group.correctNumeral).length !== 1) issues.push(issue('CHOICES_INVALID', `${groupPath}.choices`, 'The correct numeral must appear exactly once.'));
@@ -195,6 +196,12 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
     if (indicator.derivedFromTaskIds.some((id) => !pack.learnerSheet.tasks.some((task) => task.id === id))) {
       issues.push(issue('CATALOGUE_MISMATCH', `pack.observationChecklist.indicators.${indicator.key}`, 'Checklist indicators must refer to tasks in this pack.'));
     }
+  }
+  const colouring = pack.parentTakeHome.colouring;
+  if (colouring) {
+    issues.push(...checkNumberWithinRange(colouring.count, catalogue.limits.picture, 'Colouring scene counts', 'pack.parentTakeHome.colouring.count'));
+    if (!ZAMBIA_ECE_OBJECT_ICONS[colouring.iconKey].countable) issues.push(issue('ICON_UNKNOWN', 'pack.parentTakeHome.colouring.iconKey', 'This picture is not approved for counting.'));
+    if (!pack.scene.objects.includes(colouring.iconKey)) issues.push(issue('SCENE_MISMATCH', 'pack.parentTakeHome.colouring.iconKey', 'The colouring scene must show the counting object of this pack.'));
   }
   issues.push(...forbiddenFieldIssues(pack));
   return issues;

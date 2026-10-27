@@ -1,5 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
+  ZAMBIA_ECE_COUNTABLE_ICON_KEYS,
+  ZAMBIA_ECE_OBJECT_ICONS,
   ZambiaEceCatalogueRecordSchema,
   ZambiaEcePackSchema,
   checkNumberWithinRange,
@@ -152,5 +154,58 @@ describe('Zambia ECE deterministic checks', () => {
     const raw = { ...validPack(), score: 10 };
     expect(ZambiaEcePackSchema.safeParse(raw).success).toBe(false);
     expect(checkZambiaEcePack(raw as unknown as ZambiaEcePack, catalogue).map((item) => item.code)).toContain('FORBIDDEN_FIELD');
+  });
+
+  it('accepts a colouring scene that shows the counting object within the picture limits', () => {
+    const pack = validPack();
+    expect(checkZambiaEcePack({ ...pack, parentTakeHome: { ...pack.parentTakeHome, colouring: { iconKey: 'orange-outline', count: 3 } } }, catalogue)).toEqual([]);
+  });
+
+  it.each([
+    ['a count above the picture limit', { iconKey: 'orange-outline', count: 6 }, 'RANGE_INVALID'],
+    ['an object the pack does not count', { iconKey: 'mango-outline', count: 3 }, 'SCENE_MISMATCH'],
+    ['a picture not approved for counting', { iconKey: 'goat-outline', count: 3 }, 'ICON_UNKNOWN'],
+  ] as const)('reports a colouring scene with %s', (_case, colouring, code) => {
+    const pack = validPack();
+    const raw = { ...pack, parentTakeHome: { ...pack.parentTakeHome, colouring } } as unknown as ZambiaEcePack;
+    expect(checkZambiaEcePack(raw, catalogue).map((item) => item.code)).toContain(code);
+  });
+
+  it('does not let a count group use a picture that is not approved for counting', () => {
+    const pack = validPack();
+    const tasks = pack.learnerSheet.tasks.map((task) => task.kind === 'count-and-circle'
+      ? { ...task, groups: task.groups.map((group) => ({ ...group, iconKey: 'sun-outline' as const })) } : task);
+    const scene = { ...pack.scene, groups: pack.scene.groups.map((group) => ({ ...group, iconKey: 'sun-outline' as const })) };
+    expect(checkZambiaEcePack({ ...pack, scene, learnerSheet: { ...pack.learnerSheet, tasks } }, catalogue).map((item) => item.message))
+      .toContain('This picture is not approved for counting.');
+  });
+});
+
+describe('Zambia ECE picture library', () => {
+  const keys = Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as Array<keyof typeof ZAMBIA_ECE_OBJECT_ICONS>;
+
+  it('draws every picture inside its 64 x 64 box', () => {
+    for (const key of keys) {
+      for (const shape of ZAMBIA_ECE_OBJECT_ICONS[key].shapes) {
+        const numbers = shape.kind === 'path' ? (shape.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
+          : shape.kind === 'circle' ? [shape.cx - shape.r, shape.cx + shape.r, shape.cy - shape.r, shape.cy + shape.r]
+            : [shape.cx - shape.rx, shape.cx + shape.rx, shape.cy - shape.ry, shape.cy + shape.ry];
+        expect(numbers.every((value) => value >= 0 && value <= 64), key).toBe(true);
+      }
+    }
+  });
+
+  it('names every picture with a singular, plural and article', () => {
+    for (const key of keys) {
+      const { label, plural, article } = ZAMBIA_ECE_OBJECT_ICONS[key];
+      expect(label.length > 0 && plural.length > 0, key).toBe(true);
+      expect(article === 'an' ? /^[aeiou]/.test(label) : !/^[aeiou]/.test(label), key).toBe(true);
+    }
+  });
+
+  it('offers at least twenty countable pictures and holds back drawings awaiting review', () => {
+    expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS.length).toBeGreaterThanOrEqual(20);
+    expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS).not.toContain('goat-outline');
+    expect(ZAMBIA_ECE_COUNTABLE_ICON_KEYS).not.toContain('sun-outline');
   });
 });
