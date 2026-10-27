@@ -88,3 +88,7 @@ Running total: about 28 live calls.
 | 2026-10-27 | English comprehension, first live run: S3 banking and money, 3 short passages and 1 long passage, one request | 1 | HTTP 200 in 19.6 s; all items accepted. Every answer came with evidence quoted exactly from its passage; a mix of literal, inference, vocabulary and opinion questions. Muse repeated the title as the passage's first line; the builder now strips it. |
 
 Running total: about 29 live calls.
+| 2026-10-27 | Reliability batch: 9 generations (6 maths, 3 English), 2 sections guided, 3 short, 1 extended | 15 | All HTTP 200 in 6.5–19 s; no checked errors in any draft. English 3 of 3 fully written by Muse and accepted (punctuation, application letter, summary). Maths: Muse items accepted for S1 fractions, S2 similar figures and S4 linear programming; refused (prepared item kept, labelled) for S3 simultaneous equations and S3 income tax ("a part uses a number the situation does not give") and S3 sine/cosine rule ("data the studio cannot calculate"). Story rewording kept one passage ("changed a unit"). |
+| 2026-10-27 | Retest of two refused skills after prompt rules for digits and valid triangles (prompt v14) | 4 | Sine/cosine rule refused again (data not calculable). Simultaneous equations: the item reply broke its contract and failed the whole draft (HTTP 422). Fixed: an unusable item reply now keeps every prepared item, labelled, so the draft still arrives; refusals now record the calculator's reason. |
+
+Running total: about 48 live calls of the approved ~50.

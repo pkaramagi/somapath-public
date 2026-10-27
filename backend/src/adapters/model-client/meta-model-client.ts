@@ -128,10 +128,19 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
         const count = input.preparedDraft.activities.filter((activity) => activity.section === 'short' || activity.section === 'extended')
           .reduce((total, activity) => total + (activity.section === 'short' ? activity.questions.length : 4), 0);
         if (!count) return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: 0 } };
-        const { raw, durationMs } = await completeJson({ messages: buildEnglishMessages(input), schemaName: 'english_items', schema: buildEnglishSchema(input),
-          maxTokens: 1500 + count * 700, reasoning: 'low', signal: options?.signal });
-        const { draft, kept, authored } = contract(() => acceptEnglishItems(input, raw));
-        return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs, kept, authored } };
+        const started = Date.now();
+        try {
+          const { raw, durationMs } = await completeJson({ messages: buildEnglishMessages(input), schemaName: 'english_items', schema: buildEnglishSchema(input),
+            maxTokens: 1500 + count * 700, reasoning: 'low', signal: options?.signal });
+          const { draft, kept, authored } = contract(() => acceptEnglishItems(input, raw));
+          return { provider: 'meta', raw: draft, meta: { model: config.modelId, durationMs, kept, authored } };
+        } catch (error) {
+          // An unusable reply keeps every prepared item, each labelled, so the draft still arrives.
+          if (!(error instanceof ModelClientError) || !['malformed', 'truncated', 'refused'].includes(error.kind)) throw error;
+          const kept = input.preparedDraft.activities.flatMap((activity) => activity.section === 'short' ? activity.questions.map((question) => question.id)
+            : activity.section === 'extended' ? [activity.id] : []).map((id) => ({ id, kind: 'english-item', rule: `Muse's item reply was unusable (${error.kind})` }));
+          return { provider: 'meta', raw: input.preparedDraft, meta: { model: config.modelId, durationMs: Date.now() - started, kept, authored: [] } };
+        }
       }
       // Muse writes the extended items (checked here) and rewords the other teaching passages, in parallel.
       const targets = authoredActivities(input);
@@ -149,6 +158,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
           ? completeJson({ messages: buildAuthoringMessages(input), schemaName: 'extended_items', schema: buildAuthoringSchema(input),
             maxTokens: 1500 + targets.length * 2500, reasoning: 'low', signal: options?.signal })
             .then(({ raw }) => contract(() => acceptAuthoredItems(input, raw)))
+            // An unusable item reply keeps every prepared item, each labelled, so the draft still arrives.
+            .catch((error: unknown) => {
+              if (!(error instanceof ModelClientError) || !['malformed', 'truncated', 'refused'].includes(error.kind)) throw error;
+              return { activities: new Map(), rejected: targets.map((activity) => ({ id: activity.id, rule: `Muse's item reply was unusable (${error.kind})` })) };
+            })
           : Promise.resolve(null),
       ]);
       const reworded = new Map(wording.draft.activities.map((activity) => [activity.id, activity]));

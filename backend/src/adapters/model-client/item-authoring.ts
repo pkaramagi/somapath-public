@@ -63,15 +63,25 @@ const RULES = [
   'Write a new item: do not reuse the example\'s story, names or numbers; the example only shows valid task data. Vary names, places and settings across items.',
   'teacherContext, when given, describes where the learners live; set the situation in that world where it fits.',
   'Tax bands and grouped frequency data are printed by the studio as a table under the situation, built from your task data. Refer to "the table" and do not list those bands or frequencies in the sentences.',
+  'Write every other number in `task` as digits, exactly as in `task`, in the situation or the part: write "2 tickets", not "two tickets" or "twice as many"; write "Shs 1,200,000", not "1.2 million". The studio checks each number is there.',
+  'Choose data that make a valid problem with exactly one answer, like the example\'s data: for example a triangle whose sides and angles can exist, and the sine rule for an angle only when that angle is acute and the side opposite it is the shorter of the two given sides.',
 ];
+
+/** Extra guidance for skills whose data Muse most often gets wrong (from live runs, docs/meta-api.md). */
+const SKILL_HINTS: Partial<Record<string, string>> = {
+  'simultaneous': 'Each equation\'s coefficients and totals must be numbers stated in the situation (for example "a learner ticket costs Shs 2,000 and an adult ticket costs Shs 5,000; 40 tickets were sold for Shs 140,000"). The solution must be whole numbers.',
+  'income-tax': 'State the gross income and the tax-free allowance in the situation as digits; the bands and rates go only in `task` (the table shows them).',
+  'triangle-rule': 'Give the two sides and the angle (or three sides) the rule needs, in the situation, with units (km, m). Use realistic sizes and check the triangle can exist.',
+};
 
 export function buildAuthoringMessages(input: WorkbookGenerationInput) {
   const examples = authoredActivities(input).map((activity) => ({
     id: activity.id,
     exampleOnly: { situation: activity.situation, parts: activity.questions.flatMap((question) => question.kind === 'math-task' ? [{ prompt: question.prompt, task: question.task }] : []) },
   }));
+  const hint = SKILL_HINTS[authoringSchemaFor(input.objectiveId)?.shape.skill.value ?? ''];
   return [
-    { role: 'system', content: RULES.join('\n') },
+    { role: 'system', content: [...RULES, ...(hint ? [hint] : [])].join('\n') },
     { role: 'user', content: JSON.stringify({ outcome: input.objectiveText, class: input.gradeOrAgeBand, topic: input.topic, difficulty: input.difficulty,
       ...(input.curriculumContext ? { curriculumContext: input.curriculumContext } : {}),
       ...(input.localContext ? { teacherContext: input.localContext } : {}),
@@ -101,7 +111,8 @@ function acceptItem(item: Item, prepared: Activity, input: WorkbookGenerationInp
     const task = part.task as MathTask;
     if (!taskFitsOutcome(input.objectiveId, task)) return 'a part does not practise this outcome';
     const result = calculateMathTask(task);
-    if (!result.ok) return 'a part has data the studio cannot calculate';
+    // The calculator's reason names no learner or model text, so it is safe to log.
+    if (!result.ok) return `a part has data the studio cannot calculate (${result.error})`;
     const question: Question = { id: `${prepared.id}-${String.fromCharCode(97 + index)}`, kind: 'math-task', prompt: part.prompt, task, expectedAnswer: result.answer };
     if (isTrivialQuestion(question)) return 'a part only restates its data';
     const data = questionTable(question);
