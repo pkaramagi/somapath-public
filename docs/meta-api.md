@@ -85,3 +85,6 @@ Running total: about 23 live calls.
 | 2026-10-27 | Transcribing 4 English scans (UNEB UCE English Paper 1 2025; S1–S3 holiday packages 2026) | 4 | All HTTP 200, 14–26 s each. Spot check of UNEB 2025 page 2 (Item 1, a situational summary of about 120 words) matched the scan word for word. |
 
 Running total: about 28 live calls.
+| 2026-10-27 | English comprehension, first live run: S3 banking and money, 3 short passages and 1 long passage, one request | 1 | HTTP 200 in 19.6 s; all items accepted. Every answer came with evidence quoted exactly from its passage; a mix of literal, inference, vocabulary and opinion questions. Muse repeated the title as the passage's first line; the builder now strips it. |
+
+Running total: about 29 live calls.

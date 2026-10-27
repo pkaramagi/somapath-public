@@ -102,8 +102,10 @@ export function writingActivity(kind: EnglishDefinition['kind'], task: WritingTa
 
 /** A comprehension item: the passage, then four to six questions (a), (b), … */
 export function readingActivity(reading: ReadingPassage, id: string): Activity {
+  // A passage that repeats its title as the first line shows the title once.
+  const text = reading.passage.trim().startsWith(reading.title.trim()) ? reading.passage.trim().slice(reading.title.trim().length).trim() : reading.passage;
   return { id, section: 'extended', title: reading.title, instructions: 'Read the passage carefully, then answer the questions that follow in full sentences.',
-    situation: 'Read the passage below and answer the questions that follow.', passage: { title: reading.title, text: reading.passage },
+    situation: 'Read the passage below and answer the questions that follow.', passage: { title: reading.title, text },
     questions: reading.questions.map((question, index) => ({ id: `${id}-${String.fromCharCode(97 + index)}`, kind: 'open', prompt: question.question,
       assessmentGuide: passageGuide(question), criteria: passageCriteria(question) })) };
 }
