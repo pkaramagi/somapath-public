@@ -25,7 +25,7 @@ export function DataTable({ visual }: { visual: Extract<OpenVisual, { kind: 'dat
 
 /** Helvetica lacks some symbols; print plain equivalents. */
 export function printable(text: string): string {
-  return text.replace(/[−‑–—]/g, '-').replace(/→/g, 'becomes');
+  return text.replace(/[−‑–—]/g, '-').replace(/→/g, 'becomes').replace(/≤/g, '<=').replace(/≥/g, '>=').replace(/√/g, 'sqrt').replace(/π/g, 'pi').replace(/′/g, "'").replace(/∪/g, ' union ').replace(/∩/g, ' intersect ');
 }
 
 export function AbacusDiagram({ question }: { question: Extract<Question, { kind: 'base-abacus' }> }) {

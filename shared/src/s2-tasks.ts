@@ -18,22 +18,24 @@ export const S2_TASK_SCHEMAS = [
   /** A relation given as ordered pairs; ask for its domain, its range, or whether it is a function. */
   z.strictObject({ skill: z.literal('mapping'), pairs: z.array(z.tuple([Small, Small])).min(3).max(6), ask: z.enum(['domain', 'range', 'function']) }),
   /** y = gradient × x + intercept, evaluated at each x. */
-  z.strictObject({ skill: z.literal('table-of-values'), gradient: z.int().min(-5).max(5), intercept: z.int().min(-10).max(10), xs: z.array(z.int().min(-5).max(6)).min(3).max(6) }),
+  z.strictObject({ skill: z.literal('table-of-values'), gradient: z.int().min(-5).max(5), intercept: z.int().min(-10).max(10), xs: z.array(z.int().min(-5).max(12)).min(3).max(6) }),
   z.strictObject({ skill: z.literal('rounding'), value: Decimal, places: z.int().min(1).max(4), mode: z.enum(['significant-figures', 'decimal-places']) }),
   /** The number mantissa × 10^exponent, written in or out of standard form. */
   z.strictObject({ skill: z.literal('standard-form'), mantissa: z.string().regex(/^[1-9](\.\d{1,3})?$/), exponent: z.int().min(-6).max(9), direction: z.enum(['to-standard', 'from-standard']) }),
   /** For `power`, the second term's power is the outer index and its coefficient is unused. */
   z.strictObject({ skill: z.literal('index-laws'), letter: z.enum(['x', 'y', 'm', 'n']), operation: z.enum(['multiply', 'divide', 'power']), first: Term, second: Term }),
   /** left[0]·x + left[1]  symbol  right[0]·x + right[1]. */
-  z.strictObject({ skill: z.literal('linear-inequality'), left: z.tuple([Small, Small]), right: z.tuple([Small, Small]), symbol: z.enum(['<', '>', '≤', '≥']) }),
+  z.strictObject({ skill: z.literal('linear-inequality'), left: z.tuple([Small, z.int().min(-500).max(500)]), right: z.tuple([Small, z.int().min(-500).max(500)]), symbol: z.enum(['<', '>', '≤', '≥']) }),
   /** The quadratic (x − r1)(x − r2), expanded, factorised or solved. */
-  z.strictObject({ skill: z.literal('quadratic'), operation: z.enum(['expand', 'factorise', 'solve']), roots: z.tuple([z.int().min(-12).max(12), z.int().min(-12).max(12)]) }),
+  z.strictObject({ skill: z.literal('quadratic'), operation: z.enum(['expand', 'factorise', 'solve']), roots: z.tuple([z.int().min(-30).max(30), z.int().min(-30).max(30)]) }),
   /** Corresponding lengths `small` and `large`; `known` is a length, area or volume of the smaller figure. */
-  z.strictObject({ skill: z.literal('similar-figures'), measure: z.enum(['length', 'area', 'volume']), small: z.int().min(1).max(200), large: z.int().min(1).max(500), known: z.int().min(1).max(5000), unit: S2LengthUnitSchema }),
+  z.strictObject({ skill: z.literal('similar-figures'), measure: z.enum(['length', 'area', 'volume']), small: z.int().min(1).max(200), large: z.int().min(1).max(500), known: z.int().min(1).max(5000), unit: S2LengthUnitSchema,
+    /** What the known amount counts when it is not a plain area or volume, such as people served. */
+    quantity: z.enum(['people', 'litres']).optional() }),
   z.strictObject({ skill: z.literal('circle'), measure: z.enum(['circumference', 'area']), given: z.enum(['radius', 'diameter']), length: z.int().min(1).max(200), pi: z.enum(['22/7', '3.142']), unit: S2LengthUnitSchema }),
   z.strictObject({ skill: z.literal('rotation'), point: Point, turn: z.enum(['90-clockwise', '90-anticlockwise', '180']) }),
   /** legs[0] and legs[1] are the shorter sides; for `leg`, the hypotenuse and legs[0] are given. */
-  z.strictObject({ skill: z.literal('pythagoras'), legs: z.tuple([z.int().min(1).max(200), z.int().min(1).max(200)]), find: z.enum(['hypotenuse', 'leg']), unit: S2LengthUnitSchema }),
+  z.strictObject({ skill: z.literal('pythagoras'), legs: z.tuple([z.int().min(1).max(200), z.int().min(1).max(200)]), find: z.enum(['hypotenuse', 'leg']), unit: z.enum(['cm', 'm', 'km']) }),
   z.strictObject({ skill: z.literal('solid'), solid: z.enum(['cube', 'cuboid']), measure: z.enum(['volume', 'surface-area']), length: z.int().min(1).max(100), width: z.int().min(1).max(100), height: z.int().min(1).max(100), unit: S2LengthUnitSchema }),
   z.strictObject({ skill: z.literal('unit-conversion'), value: Decimal, from: ConversionUnitSchema, to: ConversionUnitSchema }),
   /** simplify uses values[0]; add and subtract combine √values[0] and √values[1]; multiply finds their product. */
@@ -102,7 +104,7 @@ function termText(coefficient: number, letter: string, power: number): string {
   return `${coefficient === 1 ? '' : coefficient}${letter}${power === 1 ? '' : `^${power}`}`;
 }
 /** ax + b with tidy coefficients: x − 3, −2x + 5, 7. */
-function linearText(a: number, b: number): string {
+export function linearText(a: number, b: number): string {
   const x = a === 0 ? '' : a === 1 ? 'x' : a === -1 ? '−x' : `${minus(a)}x`;
   if (!x) return minus(b);
   return b === 0 ? x : `${x} ${signed(b)}`;
@@ -207,7 +209,7 @@ function standardText(mantissa: string, exponent: number, ascii = false): string
 const AREA = { cm: 'cm²', m: 'm²' } as const; const VOLUME = { cm: 'cm³', m: 'm³' } as const;
 function measureUnit(task: S2Task): string | null {
   switch (task.skill) {
-    case 'similar-figures': return task.measure === 'length' ? task.unit : task.measure === 'area' ? AREA[task.unit] : VOLUME[task.unit];
+    case 'similar-figures': return task.quantity ?? (task.measure === 'length' ? task.unit : task.measure === 'area' ? AREA[task.unit] : VOLUME[task.unit]);
     case 'circle': return task.measure === 'area' ? AREA[task.unit] : task.unit;
     case 'pythagoras': return task.unit;
     case 'solid': return task.measure === 'volume' ? VOLUME[task.unit] : AREA[task.unit];
@@ -289,7 +291,7 @@ export function s2KeyNumbers(task: S2Task): number[] {
     case 'table-of-values': return [Math.abs(task.gradient), Math.abs(task.intercept)].filter((value) => value > 1);
     case 'rounding': return [Number(task.value), task.places];
     case 'standard-form': return task.direction === 'from-standard' ? [Number(task.mantissa), Math.abs(task.exponent)] : [];
-    case 'index-laws': return [task.first.power, task.second.power];
+    case 'index-laws': return [task.first.power, task.second.power].filter((power) => power > 1);
     case 'linear-inequality': return [...task.left, ...task.right].map(Math.abs).filter((value) => value > 1);
     case 'quadratic': return [];
     case 'similar-figures': return [task.small, task.large, task.known];

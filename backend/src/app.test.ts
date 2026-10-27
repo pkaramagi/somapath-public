@@ -17,12 +17,12 @@ async function createApp(modelClient: ModelClient = createMockModelClient(), rat
 const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', sections: { guided: 2, short: 3, extended: 1, integration: false }, difficulty: 'medium', audience: 'teacher', language: 'en' };
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
-describe('Senior 1 workbook API', () => {
+describe('Senior 1 and Senior 2 workbook API', () => {
   it('serves verified country-specific objectives and the configured CORS origin', async () => {
     const app = await createApp();
     const response = await app.inject({ url: '/api/objectives?country=UG&stage=lower-secondary', headers: { origin: 'http://localhost:5173' } });
-    expect(response.json().objectives).toHaveLength(31);
-    expect(response.json().topics).toHaveLength(14);
+    expect(response.json().objectives).toHaveLength(31 + 21);
+    expect(response.json().topics).toHaveLength(14 + 13);
     expect(response.json().themes).toHaveLength(4);
     expect(response.headers['access-control-allow-origin']).toBe('http://localhost:5173');
     expect(response.headers['x-request-id']).toBeTruthy();

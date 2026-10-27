@@ -116,7 +116,7 @@ export function useWorkbookStudio(confirm: Confirm) {
     setExportStatus({ kind, state: 'working', message: kind === 'student' ? 'Preparing the student workbook…' : 'Preparing the answer key…' });
     try {
       const blob = await exportPdf(review.workbook, kind, controller.signal);
-      downloadBlob(blob, workbookFilename(review.workbook.title, kind));
+      downloadBlob(blob, workbookFilename(review.workbook.title, kind, review.workbook.objectiveId));
       setExportStatus({ kind, state: 'done', message: kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.' });
     } catch (error) {
       if (!controller.signal.aborted) { const friendly = describeError(error); setExportStatus({ kind, state: 'failed', message: `${friendly.title}. ${friendly.detail}` }); }

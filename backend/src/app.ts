@@ -71,7 +71,7 @@ export function buildApp(deps: Dependencies) {
       const { workbook, kind } = parseInput(ExportWorkbookRequestSchema, request.body);
       const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, deps);
       return reply.type('application/pdf').header('cache-control', 'no-store')
-        .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind)}"`).send(pdf);
+        .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
     });
   });
   return app;

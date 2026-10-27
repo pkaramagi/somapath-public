@@ -3,7 +3,8 @@ import type { MathTask } from './math-tasks.ts';
 import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 
 /** Content routing keys only. Source titles, themes, terms and competencies come from the catalogue. */
-export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time'] as const;
+export const PRACTICE_TOPIC_KEYS = ['number-bases', 'integers', 'fractions', 'coordinates', 'constructions', 'sequences', 'bearings', 'angles', 'data', 'reflection', 'lines', 'algebra', 'business', 'time',
+  'mappings', 'vectors', 'graphs', 'indices', 'inequalities', 'quadratics', 'similarity', 'circles', 'rotation', 'length-area', 'solids', 'surds', 'sets'] as const;
 export type TopicId = typeof PRACTICE_TOPIC_KEYS[number];
 export interface PracticeDefinition { kind: QuestionKind; label: string; topicId: TopicId; skill: MathTask['skill'] | null }
 function define<K extends QuestionKind>(kind: K, label: string, topicId: TopicId, skill: MathTask['skill'] | null = null) {
@@ -41,6 +42,27 @@ export const PRACTICE_DEFINITIONS = {
   'UG-LS-MATH-2019-S1-T3-BUS-B': define('math-task', 'Express profit or loss as a percentage', 'business', 'business'),
   'UG-LS-MATH-2019-S1-T3-BUS-C': define('math-task', 'Calculate simple interest', 'business', 'business'),
   'UG-LS-MATH-2019-S1-T3-TIME-C': define('math-task', 'Use time in everyday journeys', 'time', 'elapsed-time'),
+  'UG-LS-MATH-2019-S2-T1-MAP-B': define('math-task', 'Find the domain and range', 'mappings', 'mapping'),
+  'UG-LS-MATH-2019-S2-T1-MAP-C': define('math-task', 'Decide whether a relation is a function', 'mappings', 'mapping'),
+  'UG-LS-MATH-2019-S2-T1-GRAPH-A': define('math-task', 'Complete a table of values', 'graphs', 'table-of-values'),
+  'UG-LS-MATH-2019-S2-T1-IND-B': define('math-task', 'Round to significant figures', 'indices', 'rounding'),
+  'UG-LS-MATH-2019-S2-T1-IND-D': define('math-task', 'Write numbers in standard form', 'indices', 'standard-form'),
+  'UG-LS-MATH-2019-S2-T1-IND-F': define('math-task', 'Use the laws of indices', 'indices', 'index-laws'),
+  'UG-LS-MATH-2019-S2-T2-INEQ-C': define('math-task', 'Solve linear inequalities', 'inequalities', 'linear-inequality'),
+  'UG-LS-MATH-2019-S2-T2-ALG2-B': define('math-task', 'Expand two brackets', 'quadratics', 'quadratic'),
+  'UG-LS-MATH-2019-S2-T2-ALG2-D': define('math-task', 'Factorise quadratic expressions', 'quadratics', 'quadratic'),
+  'UG-LS-MATH-2019-S2-T2-ALG2-E': define('math-task', 'Solve quadratic equations by factorising', 'quadratics', 'quadratic'),
+  'UG-LS-MATH-2019-S2-T2-SIM-B': define('math-task', 'Find lengths in similar figures', 'similarity', 'similar-figures'),
+  'UG-LS-MATH-2019-S2-T2-SIM-E': define('math-task', 'Use area and volume scale factors', 'similarity', 'similar-figures'),
+  'UG-LS-MATH-2019-S2-T2-CIRC-B': define('math-task', 'Find the circumference and area of a circle', 'circles', 'circle'),
+  'UG-LS-MATH-2019-S2-T2-ROT-E': define('math-task', 'Rotate points about the origin', 'rotation', 'rotation'),
+  'UG-LS-MATH-2019-S2-T3-LA-C': define('math-task', 'Use Pythagoras’ theorem', 'length-area', 'pythagoras'),
+  'UG-LS-MATH-2019-S2-T3-NETS-D': define('math-task', 'Convert units of measure', 'solids', 'unit-conversion'),
+  'UG-LS-MATH-2019-S2-T3-NETS-E': define('math-task', 'Find the surface area of solids', 'solids', 'solid'),
+  'UG-LS-MATH-2019-S2-T3-NETS-F': define('math-task', 'Find the volume of cubes and cuboids', 'solids', 'solid'),
+  'UG-LS-MATH-2019-S2-T3-SURD-B': define('math-task', 'Simplify and combine surds', 'surds', 'surd'),
+  'UG-LS-MATH-2019-S2-T3-SET-C': define('math-task', 'Count the members of a set', 'sets', 'set-count'),
+  'UG-LS-MATH-2019-S2-T3-SET-E': define('math-task', 'Solve problems with Venn diagrams', 'sets', 'two-sets'),
 } as const;
 
 // Object.fromEntries loses literal keys; each value comes directly from its typed definition.
@@ -58,11 +80,18 @@ export function taskFitsOutcome(id: string, task: MathTask): boolean {
   if (task.skill === 'rational-calculation') return task.format === (id.endsWith('FPD-D') ? 'decimal' : 'fraction');
   if (task.skill === 'coordinate-point') return definition.topicId === 'coordinates' ? ['read', 'plot'].includes(task.operation) : task.operation.startsWith('reflect-');
   if (task.skill === 'algebra') return task.operation === (id.endsWith('ALG-D') ? 'evaluate' : 'solve');
+  if (task.skill === 'mapping') return id.endsWith('MAP-C') ? task.ask === 'function' : task.ask !== 'function';
+  if (task.skill === 'rounding') return task.mode === 'significant-figures';
+  if (task.skill === 'quadratic') return task.operation === (id.endsWith('ALG2-B') ? 'expand' : id.endsWith('ALG2-D') ? 'factorise' : 'solve');
+  if (task.skill === 'similar-figures') return id.endsWith('SIM-B') ? task.measure === 'length' : task.measure !== 'length';
+  if (task.skill === 'solid') return task.measure === (id.endsWith('NETS-F') ? 'volume' : 'surface-area');
   if (task.skill === 'business') return id.endsWith('BUS-C') ? task.operation === 'simple-interest' : id.endsWith('BUS-B') ? task.operation === 'profit-percent' : task.operation !== 'profit-percent';
   return true;
 }
 
-export function workbookFilename(title: string, kind: 'student' | 'answer-key'): string {
+/** "S1" or "S2" from an objective ID, for labels and filenames. */
+export function classLabel(objectiveId: string): string { return /-S(d)-/.exec(objectiveId)?.[1] ? `S${/-S(d)-/.exec(objectiveId)?.[1]}` : 'S1'; }
+export function workbookFilename(title: string, kind: 'student' | 'answer-key', objectiveId = ''): string {
   const topic = title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '').slice(0, 60) || 'workbook';
-  return `somapath-s1-${topic}-${kind}.pdf`;
+  return `somapath-${classLabel(objectiveId).toLowerCase()}-${topic}-${kind}.pdf`;
 }

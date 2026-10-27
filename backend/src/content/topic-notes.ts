@@ -1,4 +1,5 @@
 import type { PracticeDefinition, TopicId } from '@somapath/shared';
+import { S2_SKILL_NOTES, S2_TOPIC_NOTES, s2SkillNoteKey, type S2TopicKey } from './s2-notes.ts';
 
 /**
  * Topic explanations, structured as the NCDC textbook specification asks for each chapter:
@@ -19,7 +20,7 @@ export interface SkillNote { steps: string[]; mistakes: string[] }
 const GUIDE = 'NCDC Mathematics S1 prototype teacher’s guide';
 const SYLLABUS = 'NCDC Mathematics syllabus (2019), suggested learning activities';
 
-export const TOPIC_NOTES: Record<TopicId, TopicNote> = {
+const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey>, TopicNote> = {
   'number-bases': {
     keyWords: [
       { term: 'Base', meaning: 'The size of the group we make before starting a new column. Base ten groups in tens.' },
@@ -254,7 +255,10 @@ export const TOPIC_NOTES: Record<TopicId, TopicNote> = {
   },
 };
 
+export const TOPIC_NOTES: Record<TopicId, TopicNote> = { ...S1_TOPIC_NOTES, ...S2_TOPIC_NOTES };
+
 const SKILL_NOTES: Record<string, SkillNote> = {
+  ...S2_SKILL_NOTES,
   'base-abacus': {
     steps: ['Start from the rod on the right: it counts ones.', 'Each rod to the left is worth base times the rod before it.', 'Count the beads on each rod; that count is the digit.', 'Write the digits from left to right and show the base.'],
     mistakes: ['A rod can never hold as many beads as the base.', 'Write 0 for an empty rod; do not skip it.'],
@@ -383,6 +387,8 @@ export function skillNoteKey(objectiveId: string, definition: PracticeDefinition
   if (definition.topicId === 'constructions') return 'construction';
   if (definition.topicId === 'data') return 'data';
   if (!definition.skill) return definition.kind;
+  const s2 = s2SkillNoteKey(objectiveId, definition.skill);
+  if (s2) return s2;
   if (definition.skill === 'number-property') return objectiveId.endsWith('INT-B') ? 'number-property-sets' : 'number-property-kinds';
   if (definition.skill === 'rational-calculation') return objectiveId.endsWith('FPD-D') ? 'rational-calculation-decimal' : 'rational-calculation-fraction';
   if (definition.skill === 'algebra') return objectiveId.endsWith('ALG-E') ? 'algebra-solve' : 'algebra-evaluate';

@@ -1,6 +1,8 @@
 import { greatestCommonFactor, linearEquationText, numberWords, writeBaseNumber, type TopicId } from '@somapath/shared';
 import { capitalise } from './characters.ts';
 import type { Build, IntegrationItem } from './types.ts';
+import { S2_INTEGRATION } from './s2-integration.ts';
+import type { S2TopicKey } from './s2-notes.ts';
 
 /**
  * Situations of Integration follow the structure in the NCDC S1 prototype teacher guide:
@@ -140,7 +142,7 @@ const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
   },
 };
 
-const BUILDERS: Record<TopicId, Builder> = {
+const S1_BUILDERS: Record<Exclude<TopicId, S2TopicKey>, Builder> = {
   'number-bases': (build) => {
     const place = build.cast.place(); const officer = build.cast.person();
     const sizes = Array.from({ length: 6 }, () => build.rng.int(3, 12));
@@ -318,6 +320,8 @@ const BUILDERS: Record<TopicId, Builder> = {
       indicators: indicators(['Adds times correctly using the 24-hour clock.', 'Compares the return time with the closing time.']) };
   },
 };
+
+const BUILDERS: Record<TopicId, Builder> = { ...S1_BUILDERS, ...S2_INTEGRATION };
 
 export function buildIntegration(build: Build): IntegrationItem {
   const key = integrationKey(build);

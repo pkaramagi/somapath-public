@@ -7,9 +7,11 @@ import type { Section } from './workbook.ts';
 
 export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
 type Token = { latex: string; atom: boolean; fraction?: string };
-const VARIABLES = new Set(['x', 'y', 'm', 'c', 'n', 'P', 'A', 'B', 'C']);
+const VARIABLES = new Set(['x', 'y', 'm', 'c', 'n', 'P', 'A', 'B', 'C', 'U']);
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
-const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ' };
+const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ', '∪': '\\cup ', '∩': '\\cap ', '≤': '\\le ', '≥': '\\ge ', '<': '\\lt ', '>': '\\gt ' };
+/** Symbols that make a run of text a formula, beyond the arithmetic operators. */
+const FORMULA_SYMBOLS = '√∪∩≤≥<>π′';
 
 /** Escaping is for a LaTeX document, never HTML or executable model commands. */
 export function escapeLatexText(text: string): string {
@@ -38,9 +40,21 @@ function formulaTokens(source: readonly string[]): Token[] | null {
       index = end;
     } else if (NUMBER.test(value)) tokens.push({ atom: true, latex: value.replace(/,/g, '{,}') });
     else if (VARIABLES.has(value)) tokens.push({ atom: true, latex: value });
+    else if (value === 'π') tokens.push({ atom: true, latex: '\\pi ' });
+    else if (value === '′') {
+      const previous = tokens.at(-1);
+      if (!previous?.atom) return null;
+      previous.latex += "'"; delete previous.fraction;
+    }
     else if (/^_{2,}$/.test(value)) tokens.push({ atom: true, latex: '\\rule{2em}{0.04em}' });
     else if ([')', ']'].includes(value)) return null;
     else tokens.push({ atom: false, latex: SYMBOLS[value] ?? value });
+  }
+  for (let index = tokens.length - 1; index >= 0; index--) {
+    const right = tokens[index + 1];
+    if (tokens[index]?.latex !== '√') continue;
+    if (!right?.atom) return null;
+    tokens.splice(index, 2, { atom: true, latex: `\\sqrt{${right.fraction ?? right.latex}}` });
   }
   for (const operator of ['^', '/']) for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index]; const left = tokens[index - 1]; const right = tokens[index + 1];
@@ -56,7 +70,7 @@ function formulaTokens(source: readonly string[]): Token[] | null {
 /** Recognise only our small arithmetic vocabulary; ambiguous text stays literal. */
 function formulaPart(plain: string): MathPart {
   const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
-  if (plain.length > 300 || !/[=×÷/^%°→+−-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 6) return { kind: 'text', plain };
+  if (plain.length > 300 || !/[=×÷/^%°→+−√∪∩≤≥<>π′-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 6) return { kind: 'text', plain };
   const tokens = formulaTokens(values);
   return tokens ? { kind: 'math', plain, latex: tokens.map((token) => token.latex).join(' ') } : { kind: 'text', plain };
 }
@@ -76,7 +90,7 @@ function arithmeticParts(text: string): MathPart[] {
   };
   const tokens = text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|\s+|./gu) ?? [];
   for (const token of tokens) {
-    if (NUMBER.test(token) || VARIABLES.has(token) || /^_{2,}$/.test(token) || /^[+−×÷=/^%°→()[\],-]$/.test(token) || /^\s+$/.test(token)) candidate += token;
+    if (NUMBER.test(token) || VARIABLES.has(token) || /^_{2,}$/.test(token) || (/^[+−×÷=/^%°→()[\],-]$/.test(token) || FORMULA_SYMBOLS.includes(token)) || /^\s+$/.test(token)) candidate += token;
     else { flush(); literal += token; }
   }
   flush();

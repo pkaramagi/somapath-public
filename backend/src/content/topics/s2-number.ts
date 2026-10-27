@@ -1,0 +1,232 @@
+import { ordinaryNumber, type MathTask } from '@somapath/shared';
+import { capitalise, type Character } from '../characters.ts';
+import { pickFrame } from '../frames.ts';
+import { answerOf, checked, fmt, open, task } from '../s2-kit.ts';
+import type { Build, ExtendedItem, GuidedItem, TopicBuilder } from '../types.ts';
+
+type Rounding = Extract<MathTask, { skill: 'rounding' }>;
+type Standard = Extract<MathTask, { skill: 'standard-form' }>;
+type Indices = Extract<MathTask, { skill: 'index-laws' }>;
+type Surd = Extract<MathTask, { skill: 'surd' }>;
+
+/** A decimal string with `whole` digits before the point and `places` after, never ending in 0. */
+function randomDecimal(build: Build, whole: [number, number], places: number): string {
+  const integer = build.rng.int(...whole);
+  const fraction = Array.from({ length: places }, (_, index) => build.rng.int(index === places - 1 ? 1 : 0, 9)).join('');
+  return places ? `${integer}.${fraction}` : String(integer);
+}
+const sf = (n: number) => `${n} significant figure${n === 1 ? '' : 's'}`;
+
+/* ---------- significant figures ---------- */
+
+const MEASURES: readonly { make: (build: Build) => string; story: (p: Character, place: string, value: string, places: number) => string }[] = [
+  { make: (build) => String(build.rng.int(120_000, 980_000)), story: (p, place, v, n) => `The population of a sub-county near ${place} is ${fmt(Number(v))} people. ${p.name}, a journalist at a radio station, wants to give a rounded figure that is easy to remember. Write the population correct to ${sf(n)}.` },
+  { make: (build) => randomDecimal(build, [20, 95], 2), story: (p, place, v, n) => `${p.name} weighs a sack of coffee at a cooperative store in ${place}. The scale shows ${v} kg. Write this mass correct to ${sf(n)}.` },
+  { make: (build) => randomDecimal(build, [10, 14], 3), story: (p, place, v, n) => `At an athletics competition in ${place}, ${p.name} runs 100 m in ${v} seconds on an electronic timer. Write the time correct to ${sf(n)}.` },
+  { make: (build) => `0.0${randomDecimal(build, [1, 9], 3).replace('.', '')}`, story: (p, place, v, n) => `${p.name} measures the thickness of a sheet of paper in a science lesson in ${place}. One sheet is ${v} mm thick. Write this correct to ${sf(n)}.` },
+  { make: (build) => randomDecimal(build, [1200, 9800], 1), story: (p, place, v, n) => `A surveyor in ${place}, ${p.name}, finds that a plot has an area of ${fmt(Number(v.split('.')[0]))}.${v.split('.')[1]} square metres. Write the area correct to ${sf(n)}.` },
+  { make: (build) => String(build.rng.int(1200, 9800)), story: (p, place, v, n) => `A weather station near ${place} recorded ${fmt(Number(v))} mm of rain in one year. ${p.name} writes the total in a report, correct to ${sf(n)}.` },
+  { make: (build) => randomDecimal(build, [2, 9], 4), story: (p, place, v, n) => `${p.name} uses a calculator in a mathematics lesson in ${place}. The display shows ${v}. Write this number correct to ${sf(n)}.` },
+];
+function roundingTask(build: Build, make: (build: Build) => string): Rounding {
+  return checked(() => ({ skill: 'rounding', value: make(build), places: build.rng.int(build.level === 0 ? 1 : 2, build.level === 2 ? 4 : 3), mode: 'significant-figures' }));
+}
+
+/* ---------- standard form ---------- */
+
+const LARGE: readonly { exponent: [number, number]; story: (p: Character, place: string, number: string) => string }[] = [
+  { exponent: [8, 8], story: (p, _place, n) => `${p.name} reads in a science book that the distance from the Earth to the Sun is about ${n} km. Write this distance in standard form.` },
+  { exponent: [9, 9], story: (p, place, n) => `The budget of a district near ${place} is ${n} shillings. ${p.name}, a finance officer, must write it in standard form for a report.` },
+  { exponent: [7, 7], story: (p, _place, n) => `${p.name} learns that the population of Uganda was about ${n} in a census. Express this population in standard form.` },
+  { exponent: [5, 6], story: (p, place, n) => `A sugar factory near ${place} produced ${n} kilograms of sugar in a month. ${p.name} records it in standard form.` },
+  { exponent: [4, 5], story: (p, place, n) => `${p.name} counts the visitors to a national park near ${place} in one year: ${n} people. Write the number of visitors in standard form.` },
+  { exponent: [6, 7], story: (p, place, n) => `A mobile money agent in ${place}, ${p.name}, handled ${n} shillings in one month. Write the amount in standard form.` },
+];
+const SMALL: readonly { exponent: [number, number]; story: (p: Character, place: string, number: string) => string }[] = [
+  { exponent: [-4, -3], story: (p, place, n) => `${p.name} measures the thickness of a leaf in a biology lesson in ${place}: ${n} m. Write this thickness in standard form.` },
+  { exponent: [-6, -5], story: (p, _place, n) => `A science book tells ${p.name} that a bacterium is ${n} m long. Express this length in standard form.` },
+  { exponent: [-3, -2], story: (p, place, n) => `A pharmacist in ${place}, ${p.name}, weighs a tablet. It has ${n} kg of medicine in it. Write this mass in standard form.` },
+  { exponent: [-4, -2], story: (p, place, n) => `${p.name} measures the width of a hair in a science club in ${place}: ${n} m. Write this width in standard form.` },
+  { exponent: [-5, -3], story: (p, place, n) => `A grain of sand from Lake Victoria near ${place} has a mass of ${n} g. ${p.name} writes the mass in standard form.` },
+];
+const FROM_STANDARD: readonly ((p: Character, place: string, form: string) => string)[] = [
+  (p, place, form) => `A report for a town council in ${place} gives the number of trees planted as ${form}. ${p.name} wants to read it as an ordinary number. Write ${form} as an ordinary number.`,
+  (p, _place, form) => `${p.name}'s calculator shows an answer of ${form}. Write the number in full, as an ordinary number.`,
+  (p, place, form) => `A newspaper in ${place} says a road project cost ${form} shillings. ${p.name} wants to write the cost in figures. Write ${form} as an ordinary number.`,
+  (p, place, form) => `In a science lesson in ${place}, ${p.name} learns that a dust particle is ${form} m wide. Write this width as an ordinary decimal number.`,
+  (p, _place, form) => `${p.name} reads that a water tank holds ${form} litres. Write this capacity as an ordinary number.`,
+];
+function mantissa(build: Build): string {
+  const places = build.rng.int(1, build.level === 0 ? 1 : 3);
+  const digits = Array.from({ length: places }, (_, index) => build.rng.int(index === places - 1 ? 1 : 0, 9)).join('');
+  return `${build.rng.int(1, 9)}.${digits}`;
+}
+function formText(value: Standard): string { return `${value.mantissa} × 10^${value.exponent < 0 ? `−${-value.exponent}` : value.exponent}`; }
+
+/* ---------- laws of indices ---------- */
+
+const LETTERS = ['x', 'y', 'm', 'n'] as const;
+const INDEX_STORIES = {
+  multiply: [
+    (p: Character, place: string, q: string) => `${p.name} draws a rectangle in a mathematics lesson in ${place}. Its sides are written in index form, and its area is ${q}. When powers of the same letter are multiplied, the indices are added. Simplify ${q}.`,
+    (p: Character, place: string, q: string) => `A mathematics club in ${place} plays an index game. ${p.name} turns over two cards and must multiply them: ${q}. Simplify the product.`,
+    (p: Character, place: string, q: string) => `${p.name} is marking a classmate's homework in ${place}. One question is ${q}. Simplify it, adding the indices of the same letter.`,
+  ],
+  divide: [
+    (p: Character, place: string, q: string) => `A rectangle drawn by ${p.name} in a lesson in ${place} has area and width written in index form. Its length is ${q}. When powers of the same letter are divided, the indices are subtracted. Simplify ${q}.`,
+    (p: Character, place: string, q: string) => `In a quiz at a school in ${place}, ${p.name} must simplify ${q} as quickly as possible. Simplify the expression.`,
+    (p: Character, place: string, q: string) => `${p.name} checks a step in a long calculation at a revision session in ${place}: ${q}. Simplify it.`,
+  ],
+  power: [
+    (p: Character, place: string, q: string) => `${p.name} draws a square in a mathematics lesson in ${place}. The side is the term in the bracket, so the area is ${q}. For a power of a power, the indices are multiplied. Simplify ${q}.`,
+    (p: Character, place: string, q: string) => `A cube-shaped box made by ${p.name} at a technical school in ${place} gives the expression ${q}. Simplify it, raising every factor in the bracket to the power.`,
+    (p: Character, place: string, q: string) => `${p.name}, a learner in ${place}, is asked by the teacher to simplify ${q}. Simplify the expression.`,
+  ],
+} as const;
+function indexTask(build: Build, operation: Indices['operation']): Indices {
+  const letter = build.rng.pick(LETTERS);
+  return checked(() => {
+    if (operation === 'power') return { skill: 'index-laws', letter, operation, first: { coefficient: build.rng.int(1, 3), power: build.rng.int(2, 5) }, second: { coefficient: 1, power: build.rng.int(2, 3) } };
+    const second = { coefficient: build.rng.int(1, 6), power: build.rng.int(1, 5) };
+    if (operation === 'divide') return { skill: 'index-laws', letter, operation, first: { coefficient: second.coefficient * build.rng.int(1, 6), power: second.power + build.rng.int(1, 6) }, second };
+    return { skill: 'index-laws', letter, operation, first: { coefficient: build.rng.int(1, 8), power: build.rng.int(1, 7) }, second };
+  });
+}
+function indexQuestion(value: Indices): string {
+  const term = (coefficient: number, power: number) => `${coefficient === 1 ? '' : coefficient}${value.letter}${power === 1 ? '' : `^${power}`}`;
+  if (value.operation === 'power') return `(${term(value.first.coefficient, value.first.power)})^${value.second.power}`;
+  return `${term(value.first.coefficient, value.first.power)} ${value.operation === 'multiply' ? '×' : '÷'} ${term(value.second.coefficient, value.second.power)}`;
+}
+
+/* ---------- surds ---------- */
+
+const SURD_STORIES = {
+  simplify: [
+    (p: Character, place: string, n: number) => `${p.name} cuts square tiles for a floor in ${place}. Pythagoras’ theorem shows the diagonal of one tile is √${n} cm. Simplify √${n} by taking out the largest square factor.`,
+    (p: Character, place: string, n: number) => `On a grid map of ${place}, ${p.name} finds that the straight distance between two points is √${n} km. Write √${n} in its simplest surd form.`,
+    (p: Character, place: string, n: number) => `${p.name}, a learner in ${place}, gets √${n} as an answer and the teacher asks for the simplest form. Simplify √${n}.`,
+  ],
+  add: [
+    (p: Character, place: string, a: number, b: number) => `A fence in ${place} has two straight sections of √${a} m and √${b} m. ${p.name} wants the total length as a single surd. Simplify √${a} + √${b}.`,
+    (p: Character, place: string, a: number, b: number) => `${p.name} walks along two diagonal paths in a park in ${place}, of √${a} km and √${b} km. Simplify each surd, then add like surds. Find √${a} + √${b}.`,
+  ],
+  subtract: [
+    (p: Character, place: string, a: number, b: number) => `${p.name} cuts a rod of length √${b} m from a metal bar of length √${a} m at a workshop in ${place}. Simplify √${a} − √${b} to find the length left.`,
+    (p: Character, place: string, a: number, b: number) => `In a surds game at a school in ${place}, ${p.name} must simplify √${a} − √${b}. Simplify each surd first, then subtract.`,
+  ],
+  multiply: [
+    (p: Character, place: string, a: number, b: number) => `A rectangular sign in ${place} measures √${a} m by √${b} m. ${p.name} needs its area. Use √a × √b = √(ab) and simplify √${a} × √${b}.`,
+    (p: Character, place: string, a: number, b: number) => `${p.name}, a carpenter in ${place}, multiplies two lengths: √${a} × √${b}. Simplify the product.`,
+  ],
+} as const;
+const SURD_BASES = [2, 3, 5, 6, 7] as const;
+function surdTask(build: Build, operation: Surd['operation']): Surd {
+  return checked((): Surd => {
+    const base = build.rng.pick(build.level === 0 ? [2, 3] : SURD_BASES);
+    const k = () => build.rng.int(2, build.level === 2 ? 7 : 5);
+    if (operation === 'simplify') return { skill: 'surd', operation, values: [k() ** 2 * base, 1] };
+    if (operation === 'multiply') return { skill: 'surd', operation, values: [build.rng.int(2, 15), build.rng.int(2, 15)] };
+    const [first, second] = [build.rng.int(1, 5), k()];
+    return { skill: 'surd', operation, values: [first ** 2 * base, second ** 2 * base] };
+  });
+}
+
+/* ---------- builder ---------- */
+
+function guided(build: Build, index: number): GuidedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'rounding': {
+      const frame = pickFrame(build, 'measure', MEASURES);
+      const value = roundingTask(build, frame.make);
+      return { body: task(value), story: `${frame.story(person, place, value.value, value.places)} Significant figures start at the first non-zero digit.` };
+    }
+    case 'standard-form': {
+      if (index % 3 === 2) {
+        const value = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.pick([-4, -3, 4, 5, 6, 7]), direction: 'from-standard' }));
+        return { body: task(value), story: `${pickFrame(build, 'from-standard', FROM_STANDARD)(person, place, formText(value))} Standard form is A × 10^n, where 1 ≤ A < 10.` };
+      }
+      const frame = pickFrame(build, index % 3 === 0 ? 'large' : 'small', index % 3 === 0 ? LARGE : SMALL);
+      const value = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.int(...frame.exponent), direction: 'to-standard' }));
+      return { body: task(value), story: `${frame.story(person, place, ordinaryNumber(value))} Standard form is A × 10^n, where 1 ≤ A < 10.` };
+    }
+    case 'index-laws': {
+      const operation = (['multiply', 'divide', 'power'] as const)[index % 3] ?? 'multiply';
+      const value = indexTask(build, operation);
+      return { body: task(value), story: pickFrame(build, `indices-${operation}`, INDEX_STORIES[operation])(person, place, indexQuestion(value)) };
+    }
+    case 'surd': {
+      const operation = (['simplify', 'add', 'multiply', 'subtract'] as const)[index % 4] ?? 'simplify';
+      const value = surdTask(build, operation);
+      const [a, b] = value.values;
+      const story = operation === 'simplify' ? pickFrame(build, 'surd-simplify', SURD_STORIES.simplify)(person, place, a) : pickFrame(build, `surd-${operation}`, SURD_STORIES[operation])(person, place, a, b);
+      return { body: task(value), story };
+    }
+    default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+function extended(build: Build): ExtendedItem {
+  const person = build.cast.person(); const place = build.cast.place();
+  switch (build.definition.skill) {
+    case 'rounding': {
+      const people = build.rng.int(120_000, 480_000); const budget = build.rng.int(120_000_000, 980_000_000);
+      const first = checked((): Rounding => ({ skill: 'rounding', value: String(people), places: 2, mode: 'significant-figures' }));
+      const second = checked((): Rounding => ({ skill: 'rounding', value: String(budget), places: 3, mode: 'significant-figures' }));
+      const perPerson = Math.round(budget / people);
+      return { title: `A district report in ${place}`, facts: [people, budget],
+        situation: `${person.name}, a planning officer in ${place}, is writing a short report for a community meeting. The district has ${fmt(people)} people and a health budget of ${fmt(budget)} shillings.`,
+        parts: [
+          { body: task(first), prompt: 'Write the number of people correct to 2 significant figures.' },
+          { body: task(second), prompt: 'Write the health budget correct to 3 significant figures.' },
+          { body: open(`Using rounded values: ${answerOf(second)} ÷ ${answerOf(first)} ≈ ${fmt(Math.round(Number(answerOf(second)) / Number(answerOf(first))))} shillings per person. Exact value: about ${fmt(perPerson)} shillings.\nAward marks for using the rounded values, a sensible estimate, and a comment that rounding makes the figures easier to read.`), prompt: 'Use your rounded figures to estimate the budget for each person. Why do reports often use rounded numbers?' },
+        ] };
+    }
+    case 'standard-form': {
+      const large = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.int(7, 9), direction: 'to-standard' }));
+      const small = checked((): Standard => ({ skill: 'standard-form', mantissa: mantissa(build), exponent: build.rng.int(-6, -4), direction: 'to-standard' }));
+      return { title: `Large and small numbers in science, ${place}`, facts: [],
+        situation: `The science club at a school in ${place} is making a poster. ${person.name} finds that a nearby lake holds about ${ordinaryNumber(large)} litres of water, and that a germ found in the lake is about ${ordinaryNumber(small)} m long.`,
+        parts: [
+          { body: task(large), prompt: 'Write the volume of water in standard form.' },
+          { body: task(small), prompt: 'Write the length of the germ in standard form.' },
+          { body: open(`Volume: ${formText(large)}. Length: ${formText(small)}.\nThe power of ten is positive for numbers greater than 10 and negative for numbers less than 1. Standard form makes very large and very small numbers shorter and easier to compare.\nAward marks for the comparison of the indices and a clear reason.`), prompt: 'Explain how standard form shows which numbers are very large and which are very small.' },
+        ] };
+    }
+    case 'index-laws': {
+      const letter = build.rng.pick(LETTERS);
+      const side = { coefficient: build.rng.int(2, 4), power: build.rng.int(2, 4) };
+      const width = { coefficient: build.rng.int(2, 5), power: build.rng.int(1, 3) };
+      const area: Indices = { skill: 'index-laws', letter, operation: 'multiply', first: side, second: width };
+      const areaTerm = answerOf(area); const parsed = /^(\d*)[a-z](?:\^(\d+))?$/.exec(areaTerm);
+      const total = { coefficient: Number(parsed?.[1] || 1), power: Number(parsed?.[2] ?? 1) };
+      const strip: Indices = { skill: 'index-laws', letter, operation: 'divide', first: total, second: { coefficient: side.coefficient, power: side.power } };
+      const square: Indices = { skill: 'index-laws', letter, operation: 'power', first: side, second: { coefficient: 1, power: 2 } };
+      const term = (t: { coefficient: number; power: number }) => `${t.coefficient === 1 ? '' : t.coefficient}${letter}${t.power === 1 ? '' : `^${t.power}`}`;
+      return { title: `Designing a garden bed in ${place}`, facts: [side.coefficient, side.power, width.coefficient, width.power].filter((value) => value > 1),
+        situation: `${person.name} is designing garden beds for a school in ${place}. In the plan, a rectangular bed is ${term(side)} metres long and ${term(width)} metres wide. A square bed has sides of ${term(side)} metres.`,
+        parts: [
+          { body: task(area), prompt: 'Find an expression for the area of the rectangular bed.' },
+          { body: task(strip), prompt: `The area of the rectangular bed is divided by its length, ${term(side)}. Simplify ${areaTerm.replace(/\^(\d+)/, '^$1')} ÷ ${term(side)}.` },
+          { body: task(square), prompt: 'Find an expression for the area of the square bed.' },
+        ] };
+    }
+    case 'surd': {
+      const side = build.rng.int(2, 6);
+      const diagonal: Surd = { skill: 'surd', operation: 'simplify', values: [2 * side * side, 1] };
+      const other = build.rng.int(2, 6) === side ? side + 1 : build.rng.int(2, 6);
+      const pair: Surd = checked(() => ({ skill: 'surd', operation: 'add', values: [2 * side * side, 2 * (other === side ? side + 1 : other) ** 2] }));
+      const otherSide = Math.sqrt(pair.values[1] / 2);
+      return { title: `Square tiles in ${place}`, facts: [side, otherSide],
+        situation: `${person.name} is laying square floor tiles in a hall in ${place}. Small tiles have sides of ${side} cm and large tiles have sides of ${otherSide} cm. By Pythagoras’ theorem, a small tile's diagonal is √${2 * side * side} cm and a large tile's diagonal is √${pair.values[1]} cm.`,
+        parts: [
+          { body: task(diagonal), prompt: `Simplify √${2 * side * side}.` },
+          { body: task(pair), prompt: `${capitalise(person.he)} places one small tile and one large tile corner to corner. Find the total length of the two diagonals as a single surd.` },
+          { body: open(`Total = ${answerOf(pair)} cm. Using √2 ≈ 1.414: ${side + otherSide} × 1.414 ≈ ${((side + otherSide) * 1.414).toFixed(2)} cm.\nAward marks for the substitution and a sensible rounded answer.`), prompt: 'Taking √2 ≈ 1.414, estimate the total length to 2 decimal places.' },
+        ] };
+    }
+    default: throw new Error(`No Senior 2 number builder for ${build.definition.skill ?? 'this skill'}.`);
+  }
+}
+
+export const s2NumberBuilder: TopicBuilder = { guided, extended };

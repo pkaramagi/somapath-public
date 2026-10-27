@@ -14,6 +14,10 @@ import { geometryBuilder } from './topics/geometry.ts';
 import { algebraBuilder } from './topics/algebra.ts';
 import { everydayMathsBuilder } from './topics/everyday-maths.ts';
 import { drawingBuilder } from './topics/drawing.ts';
+import { s2AlgebraBuilder } from './topics/s2-algebra.ts';
+import { s2NumberBuilder } from './topics/s2-number.ts';
+import { s2MeasuresBuilder } from './topics/s2-measures.ts';
+import { s2SetsBuilder } from './topics/s2-sets.ts';
 import { buildLearningGuide } from './learning-guides.ts';
 import { buildIntegration } from './integration.ts';
 
@@ -36,6 +40,10 @@ function builderFor(definition: PracticeDefinition): TopicBuilder {
     case 'sequences': case 'algebra': return algebraBuilder;
     case 'business': case 'time': return everydayMathsBuilder;
     case 'constructions': case 'data': return drawingBuilder;
+    case 'mappings': case 'graphs': case 'inequalities': case 'quadratics': case 'vectors': return s2AlgebraBuilder;
+    case 'indices': case 'surds': return s2NumberBuilder;
+    case 'similarity': case 'circles': case 'rotation': case 'length-area': case 'solids': return s2MeasuresBuilder;
+    case 'sets': return s2SetsBuilder;
   }
 }
 
