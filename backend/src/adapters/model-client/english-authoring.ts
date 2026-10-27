@@ -1,11 +1,11 @@
 import { z } from 'zod';
 import {
-  commonProblems, englishPractice, MINI_PASSAGE_WORDS, miniPassageProblem, PASSAGE_WORDS, punctuationProblem, readingProblem, summaryProblem,
+  commonProblems, englishPractice, listeningProblem, MINI_PASSAGE_WORDS, SCRIPT_WORDS, miniPassageProblem, PASSAGE_WORDS, punctuationProblem, readingProblem, summaryProblem,
   transformProblem, WORKBOOK_LIMITS, writingProblem,
   type Activity, type EnglishDefinition, type Question, type WorkbookDraft,
 } from '@somapath/shared';
-import { englishCriteria, englishGuide, englishPrompt, readingActivity, summaryActivity, writingActivity, type ShortItem } from '../../content/english/builder.ts';
-import type { ReadingPassage, SummaryTask, WritingTask } from '../../content/english/bank-types.ts';
+import { englishCriteria, englishGuide, englishPrompt, listeningActivity, listeningQuestion, readingActivity, summaryActivity, writingActivity, type ShortItem } from '../../content/english/builder.ts';
+import type { ListeningScript, MiniPassage, ReadingPassage, SummaryTask, WritingTask } from '../../content/english/bank-types.ts';
 import type { KeptPassage, WorkbookGenerationInput } from './model-client.ts';
 
 /**
@@ -24,12 +24,13 @@ function shortSchema(definition: EnglishDefinition) {
   if (definition.kind === 'punctuation') return z.strictObject({ id: Text(40), source: Text(300), answers: z.array(Text(320)).min(1).max(3), note: Text(300) });
   if (definition.kind === 'transform') return z.strictObject({ id: Text(40), sources: z.array(Text(300)).min(1).max(2), instruction: Text(200),
     structure: z.enum(definition.focus as [string, ...string[]]), answers: z.array(Text(400)).min(1).max(4), note: Text(300) });
-  if (definition.kind === 'comprehension' || definition.kind === 'summary') return z.strictObject({ id: Text(40), passage: Text(800), question: QuestionData });
+  if (definition.kind === 'comprehension' || definition.kind === 'summary' || definition.kind === 'listening') return z.strictObject({ id: Text(40), passage: Text(800), question: QuestionData });
   return z.strictObject({ id: Text(40), prompt: Text(400), guide: Text(600) });
 }
 
 function extendedSchema(definition: EnglishDefinition) {
   if (definition.kind === 'comprehension') return z.strictObject({ id: Text(40), title: Text(80), passage: Text(4500), questions: z.array(QuestionData).min(4).max(6) });
+  if (definition.kind === 'listening') return z.strictObject({ id: Text(40), title: Text(80), kind: z.enum(['announcement', 'dialogue', 'talk', 'instructions', 'news']), script: Text(3500), questions: z.array(QuestionData).min(4).max(6) });
   if (definition.kind === 'summary') return z.strictObject({ id: Text(40), title: Text(80), situation: Text(WORKBOOK_LIMITS.maxSituationLength), source: Text(4500), task: Text(300),
     words: z.int().min(60).max(160), points: z.array(z.strictObject({ point: Text(200), evidence: Text(400) })).min(5).max(8) });
   return z.strictObject({ id: Text(40), title: Text(80), situation: Text(WORKBOOK_LIMITS.maxSituationLength), task: Text(300),
@@ -60,12 +61,14 @@ const KIND_RULES: Record<EnglishDefinition['kind'], string> = {
   functional: 'short items: questions on the format, layout, register or language of the text type (for example the parts of a formal letter, a suitable salutation or closing), with a `guide` that gives the expected answer and what to accept.',
   creative: 'short items: questions on planning, structure, vocabulary or language for the composition, with a `guide` that gives the expected answer and what to accept.',
   comprehension: `short items: an original short passage of ${MINI_PASSAGE_WORDS.min}–${MINI_PASSAGE_WORDS.max} words and one question on it. ${QUESTION_RULE}`,
+  listening: `short items: an original short text of ${MINI_PASSAGE_WORDS.min}–${MINI_PASSAGE_WORDS.max} words (in \`passage\`) that the teacher will READ ALOUD, written to be heard (short sentences, clear signposts), and one question on it. ${QUESTION_RULE}`,
   summary: `short items: an original short passage of ${MINI_PASSAGE_WORDS.min}–${MINI_PASSAGE_WORDS.max} words and one question asking for its main idea or key point (type literal or inference). ${QUESTION_RULE}`,
 };
 
 function extendedRule(definition: EnglishDefinition, count: number): string {
   const range = PASSAGE_WORDS[definition.className];
   if (definition.kind === 'comprehension') return `extended items (\`writing\`): ${count} original reading passage(s) of ${range.min}–${range.max} words with a title, each followed by four to six questions, including at least one literal and one inference question. ${QUESTION_RULE}`;
+  if (definition.kind === 'listening') { const words = SCRIPT_WORDS[definition.className]; return `extended items (\`writing\`): ${count} original script(s) of ${words.min}–${words.max} words that the teacher will READ ALOUD twice (\`kind\`: announcement, dialogue with named speakers, talk, instructions or news), written to be heard, each with four to six questions including at least one literal and one inference question. ${QUESTION_RULE}`; }
   if (definition.kind === 'summary') return `extended items (\`writing\`): ${count} UNEB-style situational summary task(s): a situation saying who writes for whom and why; an original informational or opinion source text of ${range.min}–${range.max} words; the task; a word target \`words\` (about 80–120, well under half the source); and five to eight key \`points\`, each with \`evidence\` copied EXACTLY from the source.`;
   return `extended items (\`writing\`): ${count} writing task(s) for the outcome: a Ugandan situation (who, why, for whom), the task, two to six points to include, and a word range of [min, max] words suitable for the class. Do not write the answer.`;
 }
@@ -107,6 +110,10 @@ function extendedActivity(definition: EnglishDefinition, raw: unknown, id: strin
     const reading = raw as ReadingPassage;
     return readingProblem(definition.className, reading) ?? readingActivity(reading, id);
   }
+  if (definition.kind === 'listening') {
+    const script = raw as ListeningScript;
+    return listeningProblem(definition.className, script) ?? listeningActivity(script, id);
+  }
   if (definition.kind === 'summary') {
     const task = raw as SummaryTask;
     return summaryProblem(definition.className, task) ?? summaryActivity(task, id);
@@ -134,6 +141,7 @@ export function acceptEnglishItems(input: WorkbookGenerationInput, raw: unknown)
     if (problem) { kept.push({ id: prepared.id, kind: 'english-item', rule: problem }); return; }
     // A guide Muse wrote for an open question is its own suggestion: nothing independent checks it.
     const guide = 'guide' in item ? `Suggested answer written by Muse (not checked; confirm before marking): ${englishGuide(item)}` : englishGuide(item);
+    if (definition.kind === 'listening' && 'passage' in item) { replaced.set(prepared.id, listeningQuestion(item as MiniPassage, prepared.id, false)); return; }
     replaced.set(prepared.id, { id: prepared.id, kind: 'open', prompt: englishPrompt(item).slice(0, WORKBOOK_LIMITS.maxPromptLength), assessmentGuide: guide.slice(0, WORKBOOK_LIMITS.maxGuidanceLength), criteria: englishCriteria(definition.kind, item) });
   });
   const tasks = new Map<string, Activity>();

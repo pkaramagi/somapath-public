@@ -8,7 +8,7 @@ import { isSupportedPracticeObjective, practiceDefinition } from './practice-obj
  * cannot prove a key is the only correct answer, so every key is labelled a proposal for the teacher.
  */
 
-export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative' | 'comprehension' | 'summary';
+export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative' | 'comprehension' | 'summary' | 'listening';
 export interface EnglishDefinition {
   kind: EnglishKind; label: string; className: 'Senior 1' | 'Senior 2' | 'Senior 3' | 'Senior 4';
   /** transform: the structures an item may require; punctuation: the marks the outcome names. */
@@ -34,6 +34,10 @@ export const ENGLISH_PRACTICE: Readonly<Record<string, EnglishDefinition>> = {
   'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-E': define('summary', 'Summarise printed materials', 'Senior 1', ['summary']),
   'UG-LS-ENG-2019-S2-T3-LEISURE-G': define('summary', 'Write a summary', 'Senior 2', ['summary']),
   'UG-LS-ENG-2019-S3-T2-INTEGRITY-C': define('summary', 'Summarise opinions', 'Senior 3', ['summary']),
+  'UG-LS-ENG-2019-S1-T3-TRAVEL-F': define('listening', 'Listen for details in travel announcements', 'Senior 1', ['announcement']),
+  'UG-LS-ENG-2019-S1-T3-EXPERIENCE-OF-SECONDARY-SCHOOL-A': define('listening', 'Listen to rules and instructions at a new school', 'Senior 1', ['instructions']),
+  'UG-LS-ENG-2019-S2-T2-HUMAN-RIGHTS-GENDER-AND-RESPONSIBILITIES-A': define('listening', 'Understand a talk or speech', 'Senior 2', ['talk']),
+  'UG-LS-ENG-2019-S4-T1-THE-MEDIA-B': define('listening', 'Understand news bulletins', 'Senior 4', ['news']),
   'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-H': define('transform', 'Form clear information questions', 'Senior 1', ['when', 'where', 'who', 'why', 'how']),
   'UG-LS-ENG-2019-S1-T2-ENVIRONMENT-AND-POLLUTION-H': define('transform', 'Use modals for environmental advice', 'Senior 1', ['should', 'must', 'can']),
   'UG-LS-ENG-2019-S2-T1-CELEBRATIONS-F': define('transform', 'Change celebration sentences to the passive voice', 'Senior 2', ['was ... by', 'were ... by', 'is ... by']),
@@ -221,6 +225,27 @@ export function summaryProblem(className: EnglishDefinition['className'], task: 
     if (wordCount(point.evidence) < 3 || !quotedFrom(task.source, point.evidence)) return 'a key point is not supported by words quoted from the source';
   }
   return commonProblems(task.situation, task.source, task.task);
+}
+
+/* ---------- listening ---------- */
+
+/** Read-aloud lengths by class: short enough to hold in mind after two readings. A range to review against, not an official rule. */
+export const SCRIPT_WORDS: Readonly<Record<EnglishDefinition['className'], { min: number; max: number }>> = {
+  'Senior 1': { min: 90, max: 200 }, 'Senior 2': { min: 110, max: 240 }, 'Senior 3': { min: 140, max: 280 }, 'Senior 4': { min: 160, max: 320 },
+};
+
+/**
+ * A listening item: a script the teacher reads aloud and four to six questions, each answered from the
+ * script with words quoted exactly from it, at least one literal and one inference question.
+ */
+export function listeningProblem(className: EnglishDefinition['className'], script: { title: string; script: string; questions: readonly PassageQuestion[] }): string | null {
+  const range = SCRIPT_WORDS[className]; const words = wordCount(script.script);
+  if (words < range.min || words > range.max) return `the script must be ${range.min}–${range.max} words (it has ${words})`;
+  if (script.questions.length < 4 || script.questions.length > 6) return 'a listening item needs four to six questions';
+  if (!script.questions.some((q) => q.type === 'literal') || !script.questions.some((q) => q.type === 'inference')) return 'a listening item needs at least one literal and one inference question';
+  if (new Set(script.questions.map((q) => normaliseText(q.question))).size !== script.questions.length) return 'two questions are the same';
+  for (const question of script.questions) { const problem = passageQuestionProblem(script.script, question); if (problem) return problem; }
+  return commonProblems(script.title, script.script);
 }
 
 /* ---------- both subjects ---------- */

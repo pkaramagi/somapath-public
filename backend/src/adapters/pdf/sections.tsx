@@ -98,6 +98,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
       <View style={{ marginLeft: 22 }}><QuestionDiagram question={question} withAnswer={kind === 'answer-key'} /></View>
     </View>
     {kind === 'answer-key' ? <View style={styles.answerBlock}>
+      {question.kind === 'open' && question.script && <View style={{ marginBottom: 6 }}><Text style={styles.label}>Read aloud twice:</Text><Text>{printable(question.script)}</Text></View>}
       {question.kind === 'open'
         ? <Text style={styles.answer} minPresenceAhead={40}>Assessment guidance</Text>
         : <View style={styles.answerRow} minPresenceAhead={40}><Text style={[styles.answer, { marginTop: 0, marginRight: 6 }]}>Answer:</Text><MathContent size={12} text={displayQuestionAnswer(question)} /></View>}
@@ -149,6 +150,12 @@ export function ActivitySection({ workbook, activity, kind, MathContent }: { wor
   return <View>
     <View wrap={false} minPresenceAhead={180}>{head}</View>
     {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
+    {/* A listening script is for the teacher to read aloud: it is printed only in the answer key. */}
+    {activity.script && kind === 'answer-key' && <View style={[styles.situation, { borderStyle: 'dashed' }]}>
+      <Text style={styles.label}>Read aloud twice: {printable(activity.script.title)}</Text>
+      <Text style={styles.note}>Not printed in the student workbook. Read at a steady pace; pause after the first reading.</Text>
+      {activity.script.text.split(/\n+/).map((paragraph, index) => <Text key={index} style={{ marginTop: 4, lineHeight: 1.45 }}>{printable(paragraph)}</Text>)}
+    </View>}
     {activity.passage && <View style={{ marginVertical: 6 }}>
       <Text style={[styles.label, { textAlign: 'center', marginBottom: 4 }]}>{printable(activity.passage.title)}</Text>
       {activity.passage.text.split(/\n+/).map((paragraph, index) => <Text key={index} style={{ marginBottom: 6, lineHeight: 1.45 }}>{printable(paragraph)}</Text>)}

@@ -1,7 +1,7 @@
 import { englishPractice, WorkbookDraftSchema, type Activity, type EnglishDefinition, type PassageQuestion, type Question, type WorkbookDraft } from '@somapath/shared';
 import type { PracticeContext } from '../types.ts';
 import { createRng, hashText, type Rng } from '../random.ts';
-import type { EnglishBank, FormatQuestion, MiniPassage, PunctuationEntry, ReadingPassage, SummaryTask, TransformEntry, WritingTask } from './bank-types.ts';
+import type { EnglishBank, FormatQuestion, ListeningScript, MiniPassage, PunctuationEntry, ReadingPassage, SummaryTask, TransformEntry, WritingTask } from './bank-types.ts';
 import { ENGLISH_BANK } from './bank.ts';
 
 /**
@@ -92,6 +92,7 @@ function shuffled<T>(items: readonly T[], rng: Rng): T[] {
 }
 
 function itemQuestion(bank: EnglishBank, item: ShortItem, id: string, guided: boolean): Question {
+  if (bank.kind === 'listening' && 'passage' in item) return listeningQuestion(item, id, guided);
   const hint = !guided ? '' : 'passage' in item ? ` Hint: look for the words “${item.question.evidence.split(/\s+/).slice(0, 4).join(' ')}…”.` : 'note' in item ? ` Hint: ${item.note}` : '';
   return { id, kind: 'open', prompt: `${englishPrompt(item)}${hint}`.slice(0, 800), assessmentGuide: englishGuide(item), ...(guided ? {} : { criteria: englishCriteria(bank.kind, item) }) };
 }
@@ -102,6 +103,28 @@ export function writingActivity(kind: EnglishDefinition['kind'], task: WritingTa
 }
 
 /** A comprehension item: the passage, then four to six questions (a), (b), … */
+/**
+ * A short listening item. The learner sees only the question; the text the teacher reads aloud is a
+ * teacher-only `script`, never printed in the student workbook.
+ */
+export function listeningQuestion(item: MiniPassage, id: string, guided: boolean): Question {
+  const hint = guided ? ' Hint: listen for the words that answer the question word (who, what, when, where, why or how).' : '';
+  return { id, kind: 'open', prompt: `Listen to your teacher. Then answer in a full sentence: ${item.question.question}${hint}`, script: item.passage,
+    assessmentGuide: passageGuide(item.question), ...(guided ? {} : { criteria: passageCriteria(item.question) }) };
+}
+
+const SCRIPT_KINDS = { announcement: 'an announcement', dialogue: 'a conversation', talk: 'a short talk', instructions: 'some instructions', news: 'a news bulletin' } as const;
+
+/** A listening item: the teacher reads the script aloud twice; learners see only the questions. */
+export function listeningActivity(script: ListeningScript, id: string): Activity {
+  return { id, section: 'extended', title: script.title,
+    instructions: 'Listen carefully. Your teacher will read the text twice. Then answer the questions. Write each answer as a full, correctly punctuated sentence. A short or unfinished sentence scores nothing.',
+    situation: `Your teacher will read ${SCRIPT_KINDS[script.kind]} aloud twice. You may make short notes during the second reading.`,
+    script: { title: script.title, kind: script.kind, text: script.script },
+    questions: script.questions.map((question, index) => ({ id: `${id}-${String.fromCharCode(97 + index)}`, kind: 'open', prompt: question.question,
+      assessmentGuide: passageGuide(question), criteria: passageCriteria(question) })) };
+}
+
 export function readingActivity(reading: ReadingPassage, id: string): Activity {
   // A passage that repeats its title as the first line shows the title once.
   const text = reading.passage.trim().startsWith(reading.title.trim()) ? reading.passage.trim().slice(reading.title.trim().length).trim() : reading.passage;
@@ -145,6 +168,7 @@ export function buildEnglishDraft(context: PracticeContext): WorkbookDraft {
   // Extended items: a reading passage, a situational summary or a writing task, by outcome kind.
   // English has no Situation of Integration yet (the service refuses one).
   const extended = bank.kind === 'comprehension' ? shuffled(bank.passages, rng).map((reading) => (id: string) => readingActivity(reading, id))
+    : bank.kind === 'listening' ? shuffled(bank.scripts, rng).map((script) => (id: string) => listeningActivity(script, id))
     : bank.kind === 'summary' ? shuffled(bank.tasks, rng).map((task) => (id: string) => summaryActivity(task, id))
       : shuffled(bank.writing, rng).map((task) => (id: string) => writingActivity(bank.kind, task, id));
   for (let index = 0; index < sections.extended; index++) {

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  commonProblems, ENGLISH_PRACTICE, miniPassageProblem, punctuationProblem, readingProblem, summaryProblem, transformProblem, writingProblem,
+  commonProblems, ENGLISH_PRACTICE, listeningProblem, miniPassageProblem, punctuationProblem, readingProblem, summaryProblem, transformProblem, writingProblem,
 } from '@somapath/shared';
 import { ENGLISH_BANK } from './bank.ts';
 
@@ -35,7 +35,7 @@ describe('prepared English content', () => {
         expect(bank.items.length).toBeGreaterThanOrEqual(8);
         for (const item of bank.items) expect(commonProblems(JSON.stringify(item)), item.prompt).toBeNull();
         break;
-      case 'comprehension': case 'summary':
+      case 'comprehension': case 'summary': case 'listening':
         expect(bank.items.length).toBeGreaterThanOrEqual(10);
         for (const item of bank.items) expect(miniPassageProblem(item), item.passage.slice(0, 60)).toBeNull();
         break;
@@ -43,6 +43,9 @@ describe('prepared English content', () => {
     if (bank.kind === 'comprehension') {
       expect(bank.passages.length).toBeGreaterThanOrEqual(3);
       for (const reading of bank.passages) expect(readingProblem(definition.className, reading), reading.title).toBeNull();
+    } else if (bank.kind === 'listening') {
+      expect(bank.scripts.length).toBeGreaterThanOrEqual(3);
+      for (const script of bank.scripts) expect(listeningProblem(definition.className, script), script.title).toBeNull();
     } else if (bank.kind === 'summary') {
       expect(bank.tasks.length).toBeGreaterThanOrEqual(3);
       for (const task of bank.tasks) expect(summaryProblem(definition.className, task), task.title).toBeNull();
@@ -55,7 +58,8 @@ describe('prepared English content', () => {
   it('is written by hand: no sentence repeated inside a passage, no passage or question set reused anywhere', () => {
     const texts: string[] = [];
     for (const bank of Object.values(ENGLISH_BANK)) {
-      if (bank.kind === 'comprehension' || bank.kind === 'summary') texts.push(...bank.items.map((item) => item.passage));
+      if (bank.kind === 'comprehension' || bank.kind === 'summary' || bank.kind === 'listening') texts.push(...bank.items.map((item) => item.passage));
+      if (bank.kind === 'listening') texts.push(...bank.scripts.map((script) => script.script));
       if (bank.kind === 'comprehension') texts.push(...bank.passages.map((reading) => reading.passage));
       if (bank.kind === 'summary') texts.push(...bank.tasks.map((task) => task.source));
     }

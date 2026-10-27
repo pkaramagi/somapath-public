@@ -30,9 +30,14 @@ export interface ReadingPassage { title: string; passage: string; questions: Pas
 /** A UNEB-style situational summary: who writes for whom, an original source text, the task, a word target and the key points. */
 export interface SummaryTask { title: string; situation: string; source: string; task: string; words: number; points: { point: string; evidence: string }[] }
 
+/** A script the teacher reads aloud twice, with four to six questions (at least one literal, one inference). */
+export interface ListeningScript { title: string; kind: 'announcement' | 'dialogue' | 'talk' | 'instructions' | 'news'; script: string; questions: PassageQuestion[] }
+
 export type EnglishBank =
   | { kind: 'punctuation'; notes: EnglishNotes; items: PunctuationEntry[]; writing: WritingTask[] }
   | { kind: 'transform'; notes: EnglishNotes; items: TransformEntry[]; writing: WritingTask[] }
   | { kind: 'functional' | 'creative'; notes: EnglishNotes; items: FormatQuestion[]; writing: WritingTask[] }
   | { kind: 'comprehension'; notes: EnglishNotes; items: MiniPassage[]; passages: ReadingPassage[] }
-  | { kind: 'summary'; notes: EnglishNotes; items: MiniPassage[]; tasks: SummaryTask[] };
+  | { kind: 'summary'; notes: EnglishNotes; items: MiniPassage[]; tasks: SummaryTask[] }
+  /** Listening: `items` are short scripts (in `passage`) with one question each; `scripts` are the longer read-aloud texts. */
+  | { kind: 'listening'; notes: EnglishNotes; items: MiniPassage[]; scripts: ListeningScript[] };

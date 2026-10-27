@@ -76,6 +76,8 @@ export const OpenQuestionSchema = z.strictObject({
   prompt: PromptSchema,
   assessmentGuide: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxGuidanceLength),
   visual: OpenVisualSchema.optional(),
+  /** English listening: what the teacher reads aloud for this question. Teacher-only: never printed in the student workbook. */
+  script: z.string().trim().min(1).max(900).optional(),
   /** Server-set scoring for this question (English items and writing rubrics); proposals, never official. */
   criteria: z.array(z.strictObject({ marks: z.int().min(1).max(10), evidence: z.string().trim().min(1).max(300) })).min(1).max(8).optional(),
 });
@@ -115,6 +117,8 @@ export const ActivitySchema = z.strictObject({
   instructions: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxInstructionLength),
   /** Extended items and Situations of Integration: the one situation every part depends on. */
   situation: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxSituationLength).optional(),
+  /** English listening items: the text the teacher reads aloud. Teacher-only: never printed in the student workbook. */
+  script: z.strictObject({ title: z.string().trim().min(1).max(120), kind: z.enum(['announcement', 'dialogue', 'talk', 'instructions', 'news']), text: z.string().trim().min(1).max(3500) }).optional(),
   /** English reading items: an original passage the parts refer to (longer than a situation). */
   passage: z.strictObject({ title: z.string().trim().min(1).max(120), text: z.string().trim().min(1).max(4500) }).optional(),
   /** Server-set numbers that the checked parts depend on. Each must stay in the situation. */
