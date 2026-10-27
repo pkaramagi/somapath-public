@@ -1,243 +1,374 @@
-# English item types and how code can check them
+# English item design after the first built slice
 
-**Status:** design proposal for SomaPath's teacher-facing workbook studio. This is not an NCDC specification and does not claim that generated material is an official examination paper.
+**Status:** implementation specification and gap review, updated 2026-10-27. It describes SomaPath practice and a possible named UNEB sample preset; it is not an NCDC or UNEB specification and does not make generated workbooks official papers.
 
-## Evidence and design boundary
+## 1. Evidence and authority
 
-The design follows the English catalogue and paper-style study produced by Jobs 1 and 2, the English syllabus, and the NCDC *Senior One/Senior Two English Language Sample Assessment Items* (2022). I reviewed the rendered sample pages as well as extracted text. The sample itself says it supplies examples to guide teachers setting other items for an integrated end-of-year paper; it is not a complete paper. Its teacher guidance describes Paper One as functional and creative writing, and Paper Two as grammar, comprehension and summary. The sample gives a maximum of three minutes for a short response and 40 minutes for an extended response within a two-hour paper, but those are features of this example, not defaults for every generated worksheet.
+This revision compares the implemented English slice with:
 
-Observed examples:
+1. the official UNEB 112/1 English Language sample paper and scoring guide for 2024;
+2. the official NCDC S1-S2 sample assessment items and English syllabus;
+3. the readable S1-S4 school papers and guides studied in docs/curriculum/ENGLISH-PAPER-STYLE.md; and
+4. the current schemas, prepared bank, builder, Muse contract, validation and PDF rendering.
 
-- S1 short responses: give an antonym for an underlined word without changing meaning; punctuate an unpunctuated sentence.
-- S1 extended response: write a formal letter to a head teacher in a transfer-school situation.
-- S2 short responses: join two sentences using a supplied structure; state the meaning difference between two statements.
-- S2 extended response: write a narrative from a supplied situation and title. The sample's situation includes a robbery; SomaPath should create new, age-appropriate situations and need not reproduce that scenario.
+The syllabus alone establishes learning outcomes. Papers establish assessment patterns, not new outcomes. School papers show familiar practice but do not establish an official blueprint. The 2025 UNEB Paper 1 scan and the S1-S3 holiday-package scans were not read because they have no Markdown copies.
 
-The sample's writing grids use relevance, accuracy, coherency and language, with detailed descriptors. The visible grids repeat features across criteria and add an undefined “excellence” point to the total. Treat them as evidence that analytic guidance is useful, not as a rubric to copy. Job 2 found no complete official past paper for these classes in the available sources and no S3/S4 sample paper. Therefore, do not label these items “exam-style” or infer unseen paper conventions.
+Third-party paper text must never be copied into prompts, passages, bank entries or model examples. Scores are proposals unless an identified preset deliberately reproduces a verified official scoring guide.
 
-## Design principles
+## 2. What is built
 
-1. **Curriculum data is authoritative.** Store `objectiveId`, class, topic, exact syllabus text and source/page on the server from the curriculum catalogue. Muse may receive the selected objective as context, but cannot invent, paraphrase or return curriculum IDs as trusted data. Preserve exact outcome wording in its own curriculum record.
-2. **Muse drafts language; code checks contracts.** Treat every model response as untrusted. Use strict schemas, reject unknown fields, validate ranges and cross-field constraints, and reject invalid generated objects. Do not silently repair an item or ask code to infer missing curriculum facts.
-3. **A structurally valid key is not a correct key.** Code can verify membership, exact string matches, arithmetic-free constraints, and passage quotations. It cannot establish that a paraphrase is faithful, a distractor is fair, a literary response is good, or a generated answer key is semantically correct. Those need curated accepted answers or teacher review.
-4. **Keep student material and teacher material separate.** Prompts/passages go to the student workbook. Answer keys, evidence spans, marking guidance and review flags go to the teacher guide. Do not let an answer or rubric leak into a student-facing prompt.
-5. **Keep English checks distinct from maths checks.** Reuse the maths pattern of “Muse writes, code checks” and strict discriminated schemas, but do not assume English answers can be calculated. The current `QuestionSchema` has an `open` question with a textual `assessmentGuide`; structured English types will require a later schema change. The current integration section already has support, resources and a four-criterion rubric shape. This document proposes interfaces only; it changes no code.
-6. **Original and safe content.** Ask Muse for new passages and situations, not copied textbook/past-paper passages, prompts, stories or characters. Prefer ordinary Ugandan school and community contexts without asserting factual details the item does not need. Avoid real personal data, humiliating or traumatic scenarios, stereotypes, and unnecessary gender assumptions. Similarity and unsafe-content scans can flag risk but cannot certify originality or suitability; a teacher reviews flagged and sampled content.
+The first slice supports nine verified outcomes through four broad kinds.
 
-## Common authoring envelope
+| Class | Implemented outcomes | Built kind |
+|---|---|---|
+| S1 | punctuation; conjunctions; formal letter | punctuation, transform, functional |
+| S2 | reported speech; relative clauses | transform |
+| S3 | habitual past; quotation marks/apostrophes/hyphens; integrity composition | transform, punctuation, creative |
+| S4 | letter of application and CV | functional |
 
-The following is a conceptual TypeScript shape, not an implemented shared schema. Server-owned fields are deliberately outside Muse's payload.
+The implementation path is:
 
-```ts
-type EnglishKind =
-  | "vocabulary-in-context"
-  | "sentence-edit"
-  | "sentence-transformation"
-  | "passage-response"
-  | "functional-writing"
-  | "creative-writing";
+- shared/src/english.ts maps the nine outcome IDs to a kind and permitted focus, and supplies punctuationProblem, transformProblem, writingProblem and commonProblems.
+- backend/src/content/english/bank-types.ts and bank.ts hold prepared teaching notes, short items, proposed keys and writing tasks.
+- backend/src/content/english/builder.ts turns every English response into the generic open question shape. It appends a warning that keys and scores are proposals.
+- backend/src/adapters/model-client/english-authoring.ts lets Muse replace short-response and extended-writing items. Guided practice and the Situation of Integration remain prepared.
+- shared/src/workbook.ts, shared/src/scoring.ts and shared/src/workbook-checks.ts provide the generic open-question, score and manual-assessment behavior.
+- backend/src/adapters/pdf/sections.tsx prints student tasks separately from answer guidance.
 
-type EnglishItemRecord = {
-  id: string;                  // server-generated stable ID
-  classLevel: "S1" | "S2" | "S3" | "S4"; // server-selected
-  objectiveId: string;         // selected catalogue record, never trusted from Muse
-  kind: EnglishKind;
-  prompt: string;
-  studentMaterial?: string;    // short stimulus or original passage
-  teacherKey?: unknown;        // type-specific; excluded from student export
-  review: "needs-teacher-review" | "teacher-approved";
+### What matches the papers
+
+- Punctuation, sentence joining, reported speech, relative clauses, habitual past and functional/creative writing are recognisable paper operations.
+- Prepared items give a concise command and accept more than one answer where the bank anticipates genuine variation.
+- Writing situations usually identify a communicative reason and use ordinary Ugandan school or community settings.
+- Teacher keys are separated from student PDFs, open responses are marked manually, and generated keys are labelled as proposals.
+- Muse receives server-selected class, topic and outcome context and cannot replace curriculum IDs.
+- Strict JSON shapes, exact item counts, fixed IDs, broad length bounds and keep-prepared-on-failure behavior are sound foundations.
+
+### What the built checks actually prove
+
+The current validators are useful, but their claims must stay narrow.
+
+- punctuationProblem proves that the source has no selected punctuation, the answer keeps the same lower-cased word sequence, begins with a capital and ends with a terminal mark. It does not prove that internal punctuation, proper-name capitalization or every acceptable variant is correct.
+- transformProblem proves that a cue string occurs, that the answer is approximately one sentence, that at least 60% of selected content words remain and that it is not merely one unchanged source. It does not prove grammaticality or preservation of meaning. It can miss negation, changed agency, reordered relationships and misuse of the cue.
+- writingProblem proves a broad class-level word range, two to six required points, a minimum situation length and a small banned-word check. It does not prove product, audience, purpose, register, factual accuracy, originality or outcome alignment.
+- commonProblems rejects a short list of gendered titles and unsafe terms. The authoring prompt also forbids real people, brands and organisations, but code does not check those requirements.
+- functional and creative short items have only prompt and guide strings. Muse writes both and code checks only shape and the small safety list; there is no independent correctness check.
+
+The UI and PDF must therefore say “structurally checked draft” rather than implying that English content or keys have been verified.
+
+## 3. Comparison with the real papers
+
+### Coverage and paper shape
+
+| Evidence from papers | Built slice | Assessment |
+|---|---|---|
+| Reading comprehension occurs throughout S1-S4 and is compulsory in the official S4 Paper 1 sample. | No passage, evidence-span or reading-question type. | Major missing family. |
+| Summary is proposed in NCDC S1-S2 Paper Two and compulsory in the official S4 sample. | No summary type, focus, idea set, exclusion rules, word counter or rough/fair-copy layout. | Major missing family. |
+| Grammar and vocabulary use fill-ins, controlled rewrites, punctuation and meaning in context. | Punctuation and three transformation families exist; cloze, vocabulary in context, meaning contrast and many rewrite operations do not. | Useful but narrow. |
+| Writing tasks state situation, role, audience, purpose and product; the official S4 guide can accept several products for one situation. | WritingTask has title, situation, task, requiredContent and words only. Product, role, audience, purpose, register and allowed alternatives are embedded in prose, if present. | Cannot validate prompt/rubric compatibility. |
+| Competency-era papers use Item and Task and give explicit compulsory/choice rules. | The workbook uses guided, short, extended and integration sections. Short instructions always say answer all; there is no paper-level choice or response-location model. | Appropriate for practice, not paper assembly. |
+| S4 Paper 1 has four items: summary and comprehension compulsory, then one of two writing tasks; three responses in two hours. | No English paper preset or choice rule. | Do not call current output exam-style. |
+
+### Scores and rubrics
+
+The current extended-writing rubric is always 15 proposed scores:
+
+- task and content: 4;
+- organisation: 3;
+- format/register or development/voice: 3; and
+- language: 5.
+
+This is a reasonable classroom proposal, but it is not the official S4 sample guide. The S4 guide totals 11: Format 3, Content 3, then one each for Spelling, Tense, Punctuation, Sentence construction and Vocabulary/Register. The official sample also gives 3 for summary and 6 for six comprehension tasks.
+
+The current punctuation and transformation questions receive two proposed scores each. The NCDC sample gives one score to tightly controlled responses. Either allocation can be used for practice, but the two-score version must not be presented as source-derived.
+
+The English Situation of Integration is more problematic. It uses the shared C1-C4 rubric worth 3, 3, 3 and 1 and labels C4 “Excellence”. The student PDF says every such task is assessed by these four criteria, while the answer key says the shape and scores follow an NCDC S1 prototype guide. That is not the English writing grid observed in the official NCDC sample, and the undefined excellence bonus in that sample should not be automated. English should not inherit this claim.
+
+Required rubric profiles:
+
+~~~ts
+type EnglishScoringProfile =
+  | { id: "practice-analytic-v2"; status: "proposal"; criteria: EnglishCriterion[] }
+  | { id: "uneb-2024-p1-summary"; status: "official-sample"; total: 3 }
+  | { id: "uneb-2024-p1-comprehension"; status: "official-sample"; total: 6 }
+  | { id: "uneb-2024-p1-writing"; status: "official-sample"; total: 11 };
+
+type EnglishCriterion = {
+  id: string;
+  label: string;
+  maxScore: number;
+  evidence: string[];
+  teacherJudgement: boolean;
 };
-```
+~~~
 
-Each kind should have a strict schema with bounded text lengths, enumerated operations, no extra keys and required fields. Generate only one item kind per call in the first implementation, with the server setting the kind, class, selected outcome, number of items and constraints. This keeps failures local and makes validation errors diagnosable. Preserve the original model response and validation result for audit/debugging without presenting internal model details to learners.
+For ordinary practice, the analytic profile should separate task fulfilment, product/format, content/organisation, register, sentence control, vocabulary, spelling and punctuation. The UI may group these visually, but data must not hide distinct judgements or count the same feature repeatedly. For the named UNEB 2024 sample preset, reproduce only its verified categories and caps. Do not generalise that 11-score profile to S1-S3 or to S4 Paper 2.
 
-## Item type contracts
+### Length evidence
 
-### 1. Vocabulary in context
+| Class | Current validator | Prepared writing tasks | Paper evidence |
+|---|---:|---:|---|
+| S1 | 80-250 words | 80-200 | Readable passages are about 111-320 words. The official NCDC examples do not establish one universal writing range. |
+| S2 | 100-300 | 100-180 | Readable prose/poem examples are about 117-731 words. The official examples do not establish one universal writing range. |
+| S3 | 150-400 | 180-350 | Readable passages are about 339-743 words. School papers ask for 110-120 word summaries, 150-200 word dialogue and 350-400 word composition; these are not official defaults. |
+| S4 | 150-450 | 250-400 | The official sample uses an approximately 438-word summary source, an approximately 728-word comprehension passage, about 100 words for the summary with a guide cap at 105, and 250-300 words for Section B writing. |
 
-**Use:** meaning, synonym/antonym, topic vocabulary, or a short contextual word choice. The S1 NCDC example asks for an antonym of an underlined word. Begin with one clear operation and a single target; only offer multiple choice if the teacher requests it.
+The current class-wide limits are product decisions, not source-backed class rules. A combined S4 application letter and CV is also not equivalent to a 250-300 word UNEB situational-writing response. Replace WRITING_WORDS with product/preset configuration:
 
-```ts
-type VocabularyItem = {
-  kind: "vocabulary-in-context";
-  stimulus: string;                 // sentence or short original passage
-  target: { text: string; spanStart: number; spanEnd: number };
-  operation: "synonym" | "antonym" | "meaning-in-context";
-  prompt: string;
-  acceptedAnswers: string[];        // teacher-visible canonical/approved variants
+~~~ts
+type WordGuidance = {
+  min?: number;
+  max?: number;
+  about?: number;
+  hardMax?: number;
+  basis: "teacher-set" | "product-default" | "verified-preset";
+  sourceLabel?: string;
 };
-```
+~~~
 
-**Muse writes:** a new sentence, target word, concise prompt and proposed answer variants. **Code checks:** offsets point to the exact target in the stimulus; target is non-empty; accepted-answer list is non-empty, distinct after conservative case/space normalization and within bounds; operation is allowed; no answer appears in the student prompt by accidental templating. If multiple choice is later added, require exactly one keyed option, distinct options, and a key that references an existing option. **Teacher judges:** whether the requested relation is valid in context, whether variants preserve the intended meaning, and whether distractors are plausible but unambiguous. Do not use a thesaurus lookup as proof of contextual correctness.
+Passage bands should also be configurable by class, genre and purpose. The observed ranges are review evidence, not official limits. Use them to flag an unusual draft for teacher review, not to certify appropriateness.
 
-**Outcome mapping:** attach only an objective selected from the S1–S4 catalogue relevant to its topic. For the S1 punctuation task, the source example cites the S1 outcome “use punctuation marks appropriately(k)” (catalogue ID `UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-I`). Vocabulary questions should be linked to the vocabulary/meaning outcome actually selected for that lesson, not automatically linked to the NCDC sample's cited outcome.
+### Instructions and printable space
 
-### 2. Sentence editing (punctuation and capitalization)
+The fixed writing instruction is clear for a workbook, but it is not enough for a paper preset. It does not encode Item/Task, compulsory or choice rules, answer-booklet directions, rough/fair copy, or allowed alternative products.
 
-**Use:** edit a supplied sentence for a named feature, matching the S1 sample's punctuation operation. Keep the edit target constrained; do not bundle spelling, grammar and punctuation in one item unless the outcome explicitly calls for it.
+The PDF currently gives every extended open question six writing lines, including tasks asking for 250-400 words. This is materially misleading and unusable. A writing item needs length-aware pages or an explicit answer-booklet instruction. A summary preset needs rough and fair copy space when that mode is selected. Choice rules must appear once at section level, not be left for a teacher to infer.
 
-```ts
-type SentenceEditItem = {
-  kind: "sentence-edit";
-  sourceText: string;
-  operation: "punctuation" | "capitalization" | "specified-feature";
-  feature?: string;                // required for specified-feature
-  prompt: string;
+## 4. Concrete implementation backlog
+
+| Priority and gap | Concrete change | Files and checks | Affected parts |
+|---|---|---|---|
+| P0: writing prompts cannot be checked against the intended product | Replace WritingTask with WritingTaskV2 containing productOptions, role, audience, purpose, register, requiredContent, wordGuidance and rubricProfileId. Check that the learner-facing command names one permitted product and that the rubric matches every permitted product. | shared/src/english.ts; backend/src/content/english/bank-types.ts; bank.ts; builder.ts; english-authoring.ts | Muse, prepared bank, rubric, UI and PDF |
+| P0: generated functional/creative keys are self-authored and unverified | Give controlled short items a typed operation plus curated accepted answers. If Muse supplies a guide without an independently checkable key, force reviewStatus = needs-teacher-review and never show “checked”. | shared/src/workbook.ts; shared/src/english.ts; english-authoring.ts; workbook-checks.ts | Muse, bank, key and teacher UI |
+| P0: wrong rubric/source implication | Add versioned EnglishScoringProfile. Keep ordinary scoring labelled proposal; add source-specific UNEB profiles only inside the named preset. Remove the English claim that C1-C4 is the NCDC English writing shape. | builder.ts; shared/src/workbook.ts; shared/src/scoring.ts; frontend/src/features/workbook/ActivityCard.tsx; backend/src/adapters/pdf/sections.tsx | Rubric, UI and PDF |
+| P0: insufficient printable response space | Render writing space from responseMode and word guidance: lined pages, rough/fair summary areas or answer-booklet direction. Never print six lines for a 250-word response. | backend/src/adapters/pdf/sections.tsx and its PDF tests | PDF |
+| P1: transformation checks overclaim meaning preservation | Rename the present result to structuralCheck, add operation-specific fields and validators for subject, tense, polarity, required cue parts and forbidden duplicate pronouns. Treat semantic preservation as teacher review. | shared/src/english.ts; bank-types.ts; bank.ts; english-authoring.ts and tests | Muse, bank and key |
+| P1: punctuation checks do not verify the named focus | Add requiredMarks and capitalizationTargets; check that every named feature is exercised, that source/answer token alignment is exact and that prepared accepted variants have been teacher approved. | shared/src/english.ts; bank-types.ts; bank.ts; english-authoring.ts | Muse and bank |
+| P1: unsafe/original/factual rules exist mainly in prompt prose | Expand structured safety fields; check title as well as situation/task/content; reject personal-disclosure demands, real contact details and unsupported named-entity claims; add review flags for sensitive or factual content. Do not claim an automated originality guarantee. | shared/src/english.ts; english-authoring.ts; bank.test.ts; workbook-checks.ts | Muse, bank, UI warnings |
+| P1: class-wide word limits masquerade as assessment evidence | Replace WRITING_WORDS with product/preset profiles and retain teacher-set mode. Validate min/max/about/hardMax relationships and display the basis. | shared/src/english.ts; builder.ts; english-authoring.ts; UI and PDF | Muse, bank, rubric and PDF |
+| P1: no passage model | Add stable passage IDs, original-text provenance, word count, question references, exact evidence spans and class/purpose review bands. | shared/src/english.ts or a new shared English schema; bank-types.ts; builder.ts; english-authoring.ts | Muse, bank, key and PDF |
+| P2: no paper assembly or choice rules | Add an EnglishPaperPlan with presetId, duration, sections, compulsory item IDs, choose count, response location and score profile. Keep the existing workbook plan as practice mode. | shared schema; backend builder; chooser UI; PDF heading/section renderer | UI and PDF; Muse should not set these fields |
+
+Every row is a future code change. This Job 3 branch changes design documentation only.
+
+## 5. Revised contracts for the existing slice
+
+### Common envelope
+
+Server-owned curriculum and assessment metadata must stay outside Muse's response.
+
+~~~ts
+type EnglishItemRecord<T> = {
+  id: string;
+  className: "Senior 1" | "Senior 2" | "Senior 3" | "Senior 4";
+  objectiveId: string;
+  topicId: string;
+  payload: T;
+  origin: "prepared" | "muse";
+  structuralStatus: "passed" | "failed";
+  reviewStatus: "needs-teacher-review" | "teacher-approved";
+  scoringProfileId: string;
+};
+~~~
+
+Muse may draft learner material and suggested teacher guidance. Code owns IDs, outcome links, allowed operations, profiles, section rules and export separation. A Muse-authored answer is never independent verification.
+
+### Punctuation
+
+~~~ts
+type PunctuationItem = {
+  kind: "punctuation";
+  source: string;
+  focus: Array<"capital-letter" | "full-stop" | "comma" | "question-mark" |
+    "quotation-mark" | "apostrophe" | "hyphen">;
+  capitalizationTargets: string[];
   acceptedAnswers: string[];
-  allowedNormalization: Array<"outer-space" | "repeated-space">;
+  teacherNote: string;
 };
-```
+~~~
 
-**Muse writes:** an original sentence, operation, prompt and one or more proposed corrected forms. **Code checks:** operation/feature consistency; no empty sentence; answer and source limits; answer variants are unique under only the explicitly allowed normalization; required punctuation appears in the proposed form if the feature contract specifies it; unchanged words are preserved when the task requests punctuation-only editing. **Teacher judges:** whether the correction is actually correct, whether more than one valid correction exists, and whether the operation matches the outcome. For a robust hackathon demo, prefer teacher-authored or teacher-approved sentence/answer pairs. Code can compare against those approved answers exactly; it cannot validate every generated punctuation key in general.
+Code checks exact token preservation; no selected punctuation in source; at least one exercised feature for every focus value; valid terminal mark; exact capitalization targets; unique accepted variants; safe text. The bank test asserts the focus is allowed by the outcome. A teacher confirms punctuation correctness and whether the answer list is complete.
 
-**Outcome mapping:** exact catalogue objective selected by the teacher, for example the S1 `...AT-THE-MARKET-I` record above or S3 `UG-LS-ENG-2019-S3-T2-IDENTITY-CRISIS-I` (“use punctuation correctly: quotation marks, apostrophes and hyphens(k)”). Do not assign S3 features to S1 items merely because the item shape is shared.
+### Sentence transformation
 
-### 3. Sentence transformation / meaning contrast
-
-**Use:** combine, rewrite or compare sentences under an explicit instruction. This covers the S2 sample's supplied joining structure and “state the difference in meaning” operation. The latter is short constructed response, not automatically a closed-answer grammar drill.
-
-```ts
-type SentenceTransformationItem = {
-  kind: "sentence-transformation";
-  sourceText: string | [string, string];
-  operation: "join-with-structure" | "rewrite-with-structure" | "explain-meaning-contrast";
-  requiredStructure?: string;       // required for join/rewrite
-  prompt: string;
-  acceptedAnswers?: string[];       // for teacher-approved closed transformation only
-  meaningPoints?: string[];         // for contrast; marking guide, not automatic key
+~~~ts
+type TransformationItem = {
+  kind: "transformation";
+  operation: "join" | "reported-speech" | "relative-clause" | "habitual-past";
+  sources: string[];
+  requiredStructure: string;
+  requiredIdeas: Array<{ id: string; sourceSpan: string }>;
+  polarity: "positive" | "negative" | "mixed";
+  acceptedAnswers: string[];
+  teacherNote: string;
 };
-```
+~~~
 
-**Muse writes:** original source sentence(s), supplied structure where required, prompt, and proposed answer or meaning points. **Code checks:** the structure is present exactly where required; the source and target have bounded lengths; answer variants are distinct; a supplied canonical accepted answer matches a server-approved transformation record if that mode is used; contrast responses have at least one teacher-facing meaning point. **Teacher judges:** grammaticality, whether meaning is retained when required, whether alternative valid forms exist, and whether an explanation is accurate. A generated list of meaning points is a suggested marking guide, never a machine-verified truth. Do not claim semantic equivalence from string similarity.
+Code checks allowed operation and structure, exact source-span existence, required cue parts, one-sentence form where appropriate, polarity retention and operation-specific invariants. It may report lexical overlap but must not call that proof of meaning. The teacher judges grammar, equivalence and additional valid forms.
 
-**Outcome mapping:** use the exact selected grammar outcome. The S2 NCDC sample points to the S2 outcome for joining ideas and to the outcome on the difference between “used to” and “be used to”; the S3 catalogue includes `UG-LS-ENG-2019-S3-T1-CHILDHOOD-MEMORIES-B` for correct habitual-past use. The official objective ID and full wording must come from the curriculum catalogue, not from Muse.
+### Functional and creative writing
 
-### 4. Passage response (comprehension and summary)
-
-**Use:** original short passage with literal retrieval, inference or evidence-based response; summary is a distinct task with its own criteria. A passage should be authored once and questions should refer to it by stable local ID.
-
-```ts
-type PassageResponseItem = {
-  kind: "passage-response";
-  passageId: string;
-  passage: string;                  // original, not copied source text
-  operation: "retrieve" | "infer" | "summarize";
-  prompt: string;
-  evidenceQuote?: string;           // exact contiguous span in passage
-  keyPoints?: string[];             // teacher-visible guide; required for summary
-  acceptedAnswers?: string[];       // optional, only for closed/literal response
-  maxWords?: number;                // teacher-set constraint; no global default
-};
-```
-
-**Muse writes:** passage, questions, evidence quote, answer suggestions and summary key points. **Code checks:** passage/question length bounds; `evidenceQuote` is an exact substring of the passage; referenced passage exists; summary has key points; configured word limit is a positive bounded integer; no passage or answer is duplicated into the wrong export. For literal items with a teacher-approved key, compare normalized answers against the approved list. **Teacher judges:** whether the evidence supports the answer, whether inference is fair, whether the passage is age-appropriate and original, whether summary points are complete, and whether a learner's paraphrase merits credit. Quote containment is only a traceability check; a quoted span may be irrelevant or insufficient. Do not automatically grade summaries or open comprehension responses by keyword coverage.
-
-**Outcome mapping:** attach a reading/comprehension or summary outcome from the selected class/topic. Relevant catalogue examples include S1 “summarize printed materials (s)” (`UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-E`) and S2 “know the general principles of summary writing (k, gs)” (`UG-LS-ENG-2019-S2-T3-LEISURE-G`). Verify the exact source record before attaching.
-
-### 5. Functional writing
-
-**Use:** a bounded real-world product with a clear audience and purpose: letter, email, notice, report, invitation, application, minutes or another product supported by the selected outcome. Keep role, audience, purpose, register and product explicit. The NCDC S1 example is a formal letter; the syllabus provides progression to formal/business letters and job applications in later classes.
-
-```ts
-type FunctionalWritingItem = {
-  kind: "functional-writing";
+~~~ts
+type WritingTaskV2 = {
+  kind: "functional-writing" | "creative-writing";
   situation: string;
-  product: "formal-letter" | "informal-letter" | "email" | "notice" |
-           "report" | "invitation" | "minutes" | "application" | "other";
+  productOptions: string[];
   role: string;
   audience: string;
   purpose: string;
-  register: "formal" | "neutral" | "informal";
+  register: "formal" | "neutral" | "informal" | "varies-by-product";
+  task: string;
   requiredContent: string[];
-  wordRange?: { min: number; max: number }; // teacher-selected, optional
-  rubric: EnglishRubric;
+  wordGuidance: WordGuidance;
+  responseMode: "workbook-lines" | "rough-and-fair" | "answer-booklet";
+  rubricProfileId: string;
 };
-```
+~~~
 
-**Muse writes:** a fresh situation and prompt-specific details; it may suggest a rubric, but the application should choose an approved rubric template. **Code checks:** product/register compatibility rules (e.g. formal application cannot be marked informal); non-empty role/audience/purpose; non-empty, bounded required-content list; `min <= max` and sensible configured bounds; rubric structure and mark totals; no leaked teacher-only rubric in learner prompt. **Teacher judges:** whether the product fits the situation and outcome, whether required content is appropriate, and the learner's meaning, organization, format, register and language. Do not attempt automatic prose scoring for the first release.
+Code checks non-empty communicative fields, product/outcome allowlists, product/register/rubric compatibility, content count, length configuration, task/product agreement, response-space compatibility, safe fictional details and no teacher guidance in learner text. Teachers judge relevance, development, product conventions, organisation, register and language.
 
-**Outcome mapping examples:** S1 formal-letter format `UG-LS-ENG-2019-S1-T3-TRAVEL-Q`; S3 formal letter `UG-LS-ENG-2019-S3-T3-BANKING-MONEY-M`; S4 CV and application `UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-C`. Each prompt must use the selected class's exact outcome wording; these examples illustrate progression, not interchangeable targets.
+The current formal-letter rubric must not hard-code addresses, date, salutation and closing for every functional item. The S4 application tasks also require a CV, and future S4 situations may allow an email, invitation or memo. Product-specific format features belong in the chosen rubric profile.
 
-### 6. Creative writing
+## 6. Next item types to build
 
-**Use:** narrative, diary, autobiography, poem, review or other creative product when supported by the class/topic outcome. Supply a clear task, intended form, point of view or role when needed, and any required content/features. Do not turn a creative prompt into a checklist of arbitrary language features.
+The ranking balances frequency in the studied papers with how much code can check honestly.
 
-```ts
-type CreativeWritingItem = {
-  kind: "creative-writing";
-  genre: "narrative" | "diary" | "autobiography" | "poem" | "review" | "other";
-  situation: string;
-  title?: string;
-  pointOfView?: string;
-  requiredFeatures?: string[];
-  wordRange?: { min: number; max: number };
-  rubric: EnglishRubric;
-};
-```
+### 1. Passage comprehension
 
-**Muse writes:** new age-appropriate prompts and optional titles. **Code checks:** genre is allowed by the selected configuration; a required situation exists; title and point-of-view constraints are honored when specified; range and rubric totals are valid; prompts do not request harmful, humiliating or personally identifying content. **Teacher judges:** relevance, development, organization, voice, audience/genre fit and language. Do not score originality by a feature counter, infer learner intent, or automatically mark open prose.
+**Why first:** comprehension appears across the supplied S1-S4 papers and is compulsory in the official S4 sample. Literal questions are strongly checkable; inference remains teacher-led.
 
-## Rubrics, marking guides and answer keys
-
-For open writing, use a transparent analytic rubric that separates the dimensions and avoids double-counting. A proposal is:
-
-```ts
-type EnglishRubric = {
-  version: string;
-  criteria: Array<{
+~~~ts
+type ReadingSet = {
+  kind: "reading-set";
+  passage: {
     id: string;
-    name: string;
-    marks: number;                 // bounded integer; criterion-specific
-    descriptors: Array<{ level: string; description: string }>;
-  }>;
+    text: string;
+    genre: "informational" | "narrative" | "dialogue" | "poem";
+    provenance: "prepared-original" | "muse-original";
+    wordCount: number;
+  };
+  questions: Array<
+    | { id: string; operation: "literal"; prompt: string;
+        acceptedAnswers: string[]; evidenceSpans: TextSpan[]; score: 1 }
+    | { id: string; operation: "inference" | "trait" | "feeling" | "message" | "lesson";
+        prompt: string; acceptableClaims: string[]; evidenceSpans: TextSpan[];
+        requiresReason: true; score: 1 }
+    | { id: string; operation: "vocabulary-in-context";
+        prompt: string; target: TextSpan; acceptedAnswers: string[]; score: 1 }
+  >;
 };
-```
 
-Possible criteria (configure by task and class; not official NCDC criteria):
+type TextSpan = { start: number; end: number; exactText: string };
+~~~
 
-- **Task and content:** addresses the prompt and includes relevant required content.
-- **Organization:** ideas are ordered and connected in a way that suits the form.
-- **Audience, purpose and form:** uses an appropriate product structure and register.
-- **Language:** meaning is clear and vocabulary, grammar, spelling and punctuation are appropriate to the taught level.
+**Muse writes:** an original passage, questions and suggested guides. **Fixed/server-owned:** class, outcome, permitted operations, question mix, score profile and length review band. **Code checks:** every span matches the passage exactly; IDs and references exist; literal keys are supported by evidence; target offsets are exact; questions and answers do not leak into the passage; operations progress from retrieval at S1 toward inference, justification and transfer at S3-S4; no question secretly requires outside knowledge. **Teacher judges:** factual reliability, fairness, inferred claims, accepted variants, literary quality and age suitability.
 
-Rubric wording and mark totals are teacher-approved, versioned and visible before learners respond. A fixed four-criterion `C1`–`C4` shape in the existing workbook integration type may be reused internally only if the criteria are explicitly named and explained; those codes carry no English meaning by themselves. For short constructed responses, provide a type-specific guide (accepted answers, meaning points or evidence), with partial credit rules explicit. Keep exact-answer checks for controlled, teacher-approved closed items. Never treat a model-authored answer key as independent verification.
+### 2. Focused summary
 
-The NCDC sample grids should not be copied into a default rubric: they have overlapping descriptors and an extra “excellence” point not included in the stated total. Do not score handwriting, use an undefined bonus, or award marks for a feature unrelated to the outcome. A teacher must be able to edit scoring before export.
+**Why second:** summary is part of NCDC's proposed S1-S2 Paper Two, appears in S3 school papers and is compulsory in the official S4 sample. Word count and evidence coverage are checkable; synthesis is not.
 
-## Validation pipeline
+~~~ts
+type SummaryTask = {
+  kind: "summary";
+  passageId: string;
+  focus: string;
+  ideaUnits: Array<{ id: string; evidenceSpans: TextSpan[]; teacherLabel: string }>;
+  excludedDetails: Array<{ evidenceSpan: TextSpan; reason: string }>;
+  wordGuidance: WordGuidance;
+  titleRequired: boolean;
+  paragraphMode: "single" | "teacher-set";
+  responseMode: "workbook-lines" | "rough-and-fair" | "answer-booklet";
+  scoringProfileId: string;
+};
+~~~
 
-1. The teacher selects class, objective, item kind, and any constraints. Server loads the exact curriculum record and item-kind configuration.
-2. Muse receives a minimal prompt with original-content instruction, class/outcome context and JSON schema. It is asked to draft only the fields for that kind; no arbitrary IDs, source citations, marks, or trusted curriculum metadata.
-3. Parse strict schema and reject malformed JSON, unknown keys, wrong kind, invalid lengths, missing fields or counts. Do not repair values silently.
-4. Run deterministic cross-field checks: references, spans, answer membership, exact passage quotation, rubric totals, operation-specific requirements and student/teacher export separation.
-5. Apply heuristic safety/originality checks and flag uncertain results. These checks support review; they do not certify suitability or copyright status.
-6. Require teacher review for generated keys, constructed-response guides, passages and all open writing prompts/rubrics. Store approval state. Only teacher-approved items enter a printable workbook; teacher may edit or reject.
-7. Produce learner pages without keys and teacher pages with accepted answers, evidence, rubric, outcome ID/source reference and review status. Keep mark totals consistent in code, but teacher decides whether the scoring itself is pedagogically sound.
+**Muse writes:** original source text, focus and proposed idea/evidence mapping. **Fixed:** word-count algorithm, preset constraints, response layout and score profile. **Code checks:** exact evidence spans; distinct idea IDs; positive, internally consistent word guidance; S4 named preset about 100/hard maximum 105; no excluded detail duplicated as a required idea; no model answer on learner pages. **Teacher judges:** relevance, synthesis, paraphrase, coherence, grammar and whether an idea is expressed accurately. Do not auto-mark a learner summary from keywords.
 
-## Recommended first hackathon slice
+### 3. Vocabulary-in-context and cloze
 
-Build these four, with constrained scope:
+**Why third:** vocabulary, fill-ins and contextual grammar recur in S1-S3 papers and NCDC's proposed Paper Two. A constrained word bank gives the strongest deterministic English check after punctuation.
 
-1. **Sentence editing (punctuation):** directly evidenced by S1 sample and a syllabus outcome; deterministic comparison is straightforward when teachers approve the source/canonical answer pair.
-2. **Sentence transformation:** directly evidenced by S2 sample (join with supplied structure and explain a meaning contrast); showcases one closed, answer-bank mode and one teacher-marked constructed response.
-3. **Functional writing:** the S1 formal letter pattern is explicit and the later syllabus offers a clear progression. It demonstrates the workbook's value while keeping assessment teacher-led through a transparent rubric.
-4. **Creative writing:** the S2 narrative is directly evidenced and complements functional writing. Keep prompts original and safe; teacher judges prose rather than an automatic score.
+~~~ts
+type ClozeItem = {
+  kind: "cloze";
+  textWithPlaceholders: string;
+  wordBank: Array<{ id: string; text: string }>;
+  blanks: Array<{
+    id: string;
+    placeholder: string;
+    acceptedOptionIds: string[];
+    feature: "meaning" | "tense" | "agreement" | "preposition" | "connector";
+  }>;
+  allowOptionReuse: boolean;
+};
+~~~
 
-These span short responses and extended writing while exercising distinct validation boundaries. For the hackathon, keep the vocabulary item as a small optional variation of sentence editing, not a fifth independent pipeline. Defer generated comprehension passages, summaries and automatic marking until passage provenance, evidence selection, and teacher review UX are settled. If implementation capacity allows only three, defer creative writing because a minimally useful writing/rubric review path can be demonstrated first with functional writing; the NCDC sample still supports bringing it into the next slice.
+**Muse writes:** original context and proposed options. **Fixed:** selected feature and counts. **Code checks:** every placeholder occurs exactly once; every answer references the bank; bank values are distinct after conservative normalisation; every blank has at least one accepted option; reuse rules hold; inserting an option reconstructs valid plain text; no blank is solvable only from a proper name or unsupported fact. **Teacher judges:** contextual correctness, ambiguity and distractor quality. Start with prepared, teacher-approved banks before accepting Muse keys.
 
-## Open questions for the lead developer
+### 4. Product-aware situational writing
 
-1. Should English structured item kinds extend the shared `QuestionSchema`, or should v1 store an English-specific payload beside the current `open` question to avoid widening the maths question union?
-2. Does the hackathon need only teacher-approved answer banks for machine-checkable short responses, or may Muse-proposed keys be displayed as unverified suggestions? Recommendation: unverified suggestions must not be used for auto-marking or exported as trusted keys before teacher approval.
-3. Which rubric representation should be canonical for English: the integration `C1`–`C4` shape with explicit names, or a separate criterion/descriptor schema that supports varied writing tasks? Recommendation: keep explicit names and descriptors in the data even if the renderer maps them onto four display columns.
-4. Who owns the approved class-specific item configuration (allowed genres, word ranges, mark bands and review requirements), and where is teacher approval recorded?
-5. Should a teacher be allowed to set time/word limits freely, or should these remain unset unless supported by the selected assignment or an identified source? There is no basis here for universal defaults.
+**Why fourth:** functional and creative writing occur at every level, and the official S4 sample permits several products. This extends the existing writing path rather than creating another generic prose type.
 
-## Source files reviewed
+Use WritingTaskV2 above plus product profiles:
 
-- `docs/curriculum/ENGLISH-CATALOGUE.md` and `docs/curriculum/ENGLISH-PAPER-STYLE.md` from their respective job branches.
-- `docs/curriculum/sources/uganda/lower-secondary/english/ENGLISH_SYLLABUS_compressed.pdf` and its catalogue records.
-- `docs/curriculum/sources/uganda/lower-secondary/english/ncdc-english-sample-assessment-items-s1-s2-2022.pdf` (rendered pages reviewed).
-- `backend/src/adapters/model-client/item-authoring.ts`.
-- `shared/src/s3b-tasks.ts` and `shared/src/workbook.ts`.
-- `docs/decisions.md`, “Muse writes, code checks”.
+~~~ts
+type ProductProfile = {
+  id: string;
+  allowedOutcomeIds: string[];
+  requiredFormatFeatures: string[];
+  allowedRegisters: Array<"formal" | "neutral" | "informal">;
+  compatibleRubricProfiles: string[];
+  defaultWordGuidance?: WordGuidance;
+};
+~~~
+
+Add email, memo, invitation, speech, dialogue and personal account only where a verified outcome permits them. Code checks profile/outcome compatibility and prompt/rubric agreement. Muse drafts the situation and wording; the server chooses the product profile. Teachers judge communicative success and language.
+
+Poetry response, visual/information transfer and oral/listening observation should follow later. They occur less consistently in the current paper set or need media and teacher-observation workflows that the print-first implementation does not yet have.
+
+## 7. Unsafe or misleading behavior to correct
+
+1. **“Checked” can be misunderstood.** Structural validation does not verify English correctness. Display both structuralStatus and reviewStatus.
+2. **Generated guides are circular evidence.** For functional and creative short items Muse writes the prompt and its guide. Until a teacher approves it, it is a suggestion, not a key.
+3. **The transformation overlap check can accept changed meaning.** Negation, agency and relationships need operation-specific checks and teacher review.
+4. **The banned-word regex is not a safeguarding system.** It misses abuse, forced relationships, humiliating discipline, personal disclosure and many factual risks. It also does not enforce the prompt's ban on real people, brands or organisations.
+5. **Some prepared tasks ask for personal or family experience.** Always permit an invented response. Identity, culture, family finance, work, health and relationships must not force disclosure.
+6. **Real-place details can look factual.** A town name is harmless context; claims about roads, institutions, wildlife, health, prices or services need verification or fictionalisation.
+7. **One letter layout is taught too absolutely.** Valid formal-letter conventions vary. The bank already partly acknowledges block layout; profiles should make permitted variants explicit.
+8. **The fixed 15-score rubric and C1-C4 integration rubric can look official.** Their proposal/source labels must appear wherever totals appear.
+9. **Six PDF lines contradict the requested response length.** This is the most immediate learner-facing defect.
+10. **Class-wide word windows imply authority they do not have.** Show whether a range is teacher-set, a SomaPath default or part of a verified named preset.
+
+## 8. Recommended release order and lead decisions
+
+Implement in this order:
+
+1. correct writing data, rubric profiles, review labels and PDF space before expanding coverage;
+2. add passage comprehension with prepared, teacher-approved passages and keys;
+3. add focused summary on the same passage infrastructure;
+4. add constrained vocabulary/cloze, then enable Muse only after prepared-bank tests are strong; and
+5. expand situational-writing product profiles outcome by outcome.
+
+The lead developer must decide:
+
+- whether the next release is practice only or also includes a clearly named UNEB 2024 Paper 1 sample preset;
+- whether English uses dedicated discriminated question schemas or continues storing typed payloads beside the generic open question;
+- where teacher approval is persisted, since an in-memory draft cannot establish durable approval;
+- whether English Situation of Integration remains available before an English-specific rubric is implemented; and
+- whether teacher-set word guidance is the default outside verified presets.
+
+## 9. Source and code paths reviewed
+
+- docs/curriculum/ENGLISH-CATALOGUE.md
+- docs/curriculum/ENGLISH-PAPER-STYLE.md
+- backend/data/curriculum/objectives-uganda-lower-secondary-english.json
+- shared/src/english.ts
+- shared/src/workbook.ts
+- shared/src/workbook-checks.ts
+- shared/src/scoring.ts
+- backend/src/content/english/bank-types.ts
+- backend/src/content/english/bank.ts
+- backend/src/content/english/builder.ts
+- backend/src/adapters/model-client/english-authoring.ts
+- backend/src/adapters/pdf/sections.tsx
+- the readable paper copies inventoried in docs/uganda/english_download_manifest.csv through the Job 2 study
