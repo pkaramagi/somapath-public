@@ -16,7 +16,7 @@ const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../
 const app = buildApp({ curriculum, modelClient: createMockModelClient(), pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test' }) });
 const generated = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: {
   objectiveId, audience: 'teacher', language: 'en', difficulty: 'medium', variation: 7,
-  sections: { guided: 2, short: 4, extended: 1, integration: true },
+  sections: { guided: 2, short: 4, extended: 1, integration: !objectiveId.startsWith('UG-LS-ENG-') },
 } });
 if (generated.statusCode !== 200) throw new Error(`Generate failed: ${generated.body}`);
 const { workbook } = generated.json();
