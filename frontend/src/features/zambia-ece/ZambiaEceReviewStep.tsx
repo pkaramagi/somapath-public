@@ -35,8 +35,14 @@ function learnerSummary(pack: ZambiaEcePack) {
       const icon = ZAMBIA_ECE_OBJECT_ICONS[group.iconKey];
       return `${group.shownCount} ${group.shownCount === 1 ? icon.label : icon.plural}`;
     }).join('; ')}. Choices are ${task.groups.map((group) => group.choices.join(', ')).join('; ')}.`;
-    if (task.kind === 'match-left-to-right') return `Match ${task.pairs.map((pair) => pair.left.numeral).join(', ')} to the same numbers of pictures.`;
-    return `Trace the numerals ${task.numerals.join(', ')}.`;
+    if (task.kind === 'match-left-to-right') return `Match each item on the left to its partner on the right: ${task.pairs.map((pair) => 'iconKey' in pair.left
+      ? ZAMBIA_ECE_OBJECT_ICONS[pair.left.iconKey].label : `${pair.left.numeral} to ${pair.right.shownCount} ${ZAMBIA_ECE_OBJECT_ICONS[pair.right.iconKey].plural}`).join('; ')}.`;
+    if (task.kind === 'trace-number') return `Trace the numerals ${task.numerals.join(', ')}.`;
+    if (task.kind === 'picture-operation') return `Add or take away, then circle the numeral: ${task.rows.map((row) => row.operation === 'add'
+      ? `${row.startCount} and ${row.changeCount} more` : `${row.startCount} with ${row.changeCount} crossed out`).join('; ')}.`;
+    if (task.kind === 'trace-shape') return `Trace the shapes: ${task.shapes.join(', ')}.`;
+    if (task.kind === 'trace-pattern') return `Trace the patterns from left to right: ${task.rows.map((row) => row.pattern.replaceAll('-', ' ')).join('; ')}.`;
+    return `Circle the picture that starts with each sound: ${task.rows.map((row) => `${row.letter} (${row.pictures.map((key) => ZAMBIA_ECE_OBJECT_ICONS[key].label).join(', ')})`).join('; ')}.`;
   });
 }
 

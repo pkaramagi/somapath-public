@@ -289,3 +289,13 @@ The user asked for more drawings in the early-childhood packs: more objects to c
 - **Names approved.** The user approved the 20 fictional names Muse may use (Bwalya, Bupe, Chanda, Chileshe, Chipo, Chisomo, Kondwani, Likando, Luyando, Mapalo, Misozi, Monde, Mulenga, Musonda, Mutinta, Mwansa, Mweemba, Namukolo, Tandi, Thandiwe).
 - **Colour and count.** The parent take-home page has a market-stall scene to colour, showing a checked number of the pack's counting object on the table. The teacher card shows the same scene small. When Muse's scene is accepted, the colouring scene uses Muse's object. People are not drawn.
 - **Learner sheet unchanged.** The Nursery sheet keeps its two task bands and six responses; the colouring scene is not a learner-sheet task.
+
+## 2026-10-27: Zambia ECE starter set complete (Stage 3d)
+
+All eight starter competences now have a prepared, checked activity pack: Nursery (3–4 years) Recognise numbers, Use mathematical operations in everyday life, Create simple shapes, Demonstrate left to right eye movement and Trace lines and patterns using templates; Reception (4–5 years) Recognise numbers, Recognise money and Sound out initial sounds in words. Exact wording, codes and pages come from the Stage 1 extraction.
+
+- **New picture tasks.** Adding and taking away (crossed-out pictures are taken away), tracing shapes, tracing pre-writing patterns, matching a picture to the same picture, and initial sounds (the teacher says each picture's name; the learner circles the one that starts with the letter's sound). Each has deterministic checks: the source limits "sum of 5" and "difference of 4" are catalogue data; a sound row must have exactly one picture with that reviewed first sound.
+- **Money pictures** are simple labelled drawings of the 50n, K1, K2 and K5 coins and the K10 note, not copies of official designs. The teacher card asks for real money or authorised copies under supervision.
+- **Muse.** Muse writes the scene, story and spoken prompts for the two count-and-trace packs only. In AI mode the other six packs return their prepared content, labelled on every field "Muse does not write this activity yet". Extending Muse to them needs per-pack prompt jobs and checks.
+- **Spelling.** The printed "shorty lines" is recorded with the correction "short lines"; teacher-facing text uses the correction.
+- **Known gaps.** Letters on the sound sheet use Helvetica (two-storey "a"); a self-hosted Andika font with a single-storey "a" is still to do. The sound pictures and their spoken names need checking by a Zambian ECE teacher.

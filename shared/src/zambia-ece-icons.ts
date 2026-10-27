@@ -7,19 +7,28 @@
 export type ZambiaEceIconShape =
   | { kind: 'path'; d: string; fill?: 'ink' }
   | { kind: 'circle'; cx: number; cy: number; r: number; fill?: 'ink' }
-  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: 'ink' };
+  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: 'ink' }
+  | { kind: 'text'; x: number; y: number; size: number; value: string };
 
-export type ZambiaEceIconCategory = 'food' | 'animal' | 'object' | 'nature';
+export type ZambiaEceIconCategory = 'food' | 'animal' | 'object' | 'nature' | 'shape' | 'money';
 
 interface ZambiaEceIcon {
   label: string;
   article: 'a' | 'an';
   plural: string;
   category: ZambiaEceIconCategory;
-  /** Whether Muse may choose it as the thing children count. */
+  /** Whether one drawing is one thing to count. */
   countable: boolean;
+  /** False when Muse must not choose it as the counting object (money is chosen by the prepared pack). */
+  museChoice?: false;
+  /** The reviewed first sound of the spoken label, for initial-sound tasks. Absent when the first sound is a blend or ambiguous. */
+  initialSound?: ZambiaEceInitialSound;
   shapes: readonly ZambiaEceIconShape[];
 }
+
+/** The starter sounds named in the source (s, a, t, i, l, p, n) and reviewed distractor sounds. */
+export type ZambiaEceInitialSound = 's' | 'a' | 't' | 'i' | 'l' | 'p' | 'n' | 'b' | 'c' | 'd' | 'f' | 'g' | 'm';
+export const ZAMBIA_ECE_TARGET_SOUNDS = ['s', 'a', 't', 'i', 'l', 'p', 'n'] as const;
 
 const path = (d: string): ZambiaEceIconShape => ({ kind: 'path', d });
 const dot = (cx: number, cy: number, r = 2.2): ZambiaEceIconShape => ({ kind: 'circle', cx, cy, r, fill: 'ink' });
@@ -39,12 +48,12 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 31 16 C 31 9 35 6 40 4'),
     path('M 39 8 C 48 5 53 10 50 16 C 44 17 40 14 39 8 Z'),
   ] },
-  'mango-outline': { label: 'mango', article: 'a', plural: 'mangoes', category: 'food', countable: true, shapes: [
+  'mango-outline': { label: 'mango', article: 'a', plural: 'mangoes', category: 'food', countable: true, initialSound: 'm', shapes: [
     path('M 27 14 C 41 9 54 20 52 36 C 50 51 37 60 25 57 C 14 54 10 42 13 32 C 15 26 19 23 20 19 C 21 16 23 15 27 14 Z'),
     path('M 27 14 C 26 10 27 7 29 5'),
     path('M 29 8 C 34 2 44 2 49 6 C 43 11 35 12 29 8 Z'),
   ] },
-  'banana-outline': { label: 'banana', article: 'a', plural: 'bananas', category: 'food', countable: true, shapes: [
+  'banana-outline': { label: 'banana', article: 'a', plural: 'bananas', category: 'food', countable: true, initialSound: 'b', shapes: [
     path('M 14 16 C 12 36 28 52 52 50 C 56 50 56 45 52 44 C 34 44 22 32 20 16 Z'),
     path('M 14 16 L 13 10 L 20 10 L 20 16'),
     path('M 21 22 C 24 33 33 41 45 45'),
@@ -60,7 +69,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 43 30 C 49 42 45 54 34 59 C 37 51 37 44 35 40'),
     path('M 30 59 L 32 62 L 34 59'),
   ] },
-  'tomato-outline': { label: 'tomato', article: 'a', plural: 'tomatoes', category: 'food', countable: true, shapes: [
+  'tomato-outline': { label: 'tomato', article: 'a', plural: 'tomatoes', category: 'food', countable: true, initialSound: 't', shapes: [
     { kind: 'ellipse', cx: 32, cy: 38, rx: 23, ry: 19 },
     path('M 32 20 L 32 11 M 32 21 L 24 15 M 32 21 L 40 15 M 32 21 L 22 23 M 32 21 L 42 23'),
   ] },
@@ -86,7 +95,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 27 54 L 27 60 M 35 54 L 35 60'),
     dot(44, 21, 1.8),
   ] },
-  'goat-outline': { label: 'goat', article: 'a', plural: 'goats', category: 'animal', countable: true, shapes: [
+  'goat-outline': { label: 'goat', article: 'a', plural: 'goats', category: 'animal', countable: true, initialSound: 'g', shapes: [
     path('M 10 32 C 10 25 15 23 22 23 L 38 23 C 43 23 45 27 44 32 C 43 39 39 42 33 42 L 19 42 C 13 42 10 38 10 32 Z'),
     path('M 16 41 L 15 58 M 21 42 L 21 58 M 32 42 L 32 58 M 38 40 L 39 58'),
     path('M 41 25 C 43 19 46 15 50 14 C 54 13 56 16 57 19 L 61 28 C 62 31 59 33 56 31 L 51 27 C 48 27 45 28 43 30'),
@@ -96,7 +105,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 11 28 L 8 21 L 12 23'),
     dot(53, 19, 1.8),
   ] },
-  'cow-outline': { label: 'cow', article: 'a', plural: 'cows', category: 'animal', countable: true, shapes: [
+  'cow-outline': { label: 'cow', article: 'a', plural: 'cows', category: 'animal', countable: true, initialSound: 'c', shapes: [
     path('M 6 28 C 6 21 11 18 18 18 L 40 18 C 46 18 48 22 47 29 C 46 38 43 44 36 44 L 15 44 C 9 44 6 38 6 28 Z'),
     path('M 12 43 L 12 59 M 18 44 L 18 59 M 35 44 L 35 59 M 41 42 L 41 59'),
     path('M 26 44 C 26 49 32 49 32 44'),
@@ -109,7 +118,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 6 26 C 2 31 2 38 4 42 M 2 42 L 6 42'),
     dot(53, 21, 1.8),
   ] },
-  'dog-outline': { label: 'dog', article: 'a', plural: 'dogs', category: 'animal', countable: true, shapes: [
+  'dog-outline': { label: 'dog', article: 'a', plural: 'dogs', category: 'animal', countable: true, initialSound: 'd', shapes: [
     path('M 9 33 C 9 27 14 25 20 25 L 36 25 C 41 25 43 28 42 33 C 41 39 38 42 33 42 L 17 42 C 12 42 9 38 9 33 Z'),
     path('M 15 42 L 14 57 M 20 42 L 20 57 M 31 42 L 31 57 M 37 41 L 38 57'),
     path('M 39 27 C 40 19 45 14 51 14 C 55 14 57 17 57 20 L 62 23 C 63 26 61 28 58 28 L 52 29 C 48 30 45 31 42 32'),
@@ -118,7 +127,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     dot(53, 19, 1.8),
     dot(61, 23, 1.7),
   ] },
-  'cat-outline': { label: 'cat', article: 'a', plural: 'cats', category: 'animal', countable: true, shapes: [
+  'cat-outline': { label: 'cat', article: 'a', plural: 'cats', category: 'animal', countable: true, initialSound: 'c', shapes: [
     { kind: 'ellipse', cx: 30, cy: 44, rx: 15, ry: 14 },
     { kind: 'circle', cx: 30, cy: 21, r: 11 },
     path('M 21 15 L 20 5 L 27 11 M 33 11 L 40 5 L 39 15'),
@@ -127,28 +136,28 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     dot(26, 19, 1.8),
     dot(34, 19, 1.8),
   ] },
-  'fish-outline': { label: 'fish', article: 'a', plural: 'fish', category: 'animal', countable: true, shapes: [
+  'fish-outline': { label: 'fish', article: 'a', plural: 'fish', category: 'animal', countable: true, initialSound: 'f', shapes: [
     path('M 7 32 C 17 17 37 17 47 32 C 37 47 17 47 7 32 Z'),
     path('M 47 32 L 59 21 L 59 43 Z'),
     path('M 18 24 C 22 28 22 36 18 40'),
     path('M 26 21 C 30 17 36 17 40 21'),
     dot(13, 30, 1.8),
   ] },
-  'bird-outline': { label: 'bird', article: 'a', plural: 'birds', category: 'animal', countable: true, shapes: [
+  'bird-outline': { label: 'bird', article: 'a', plural: 'birds', category: 'animal', countable: true, initialSound: 'b', shapes: [
     path('M 12 34 C 14 24 24 20 34 24 C 38 16 48 16 50 24 L 58 27 L 50 30 C 48 40 38 46 26 44 C 18 43 13 40 12 34 Z'),
     path('M 12 34 L 4 30 L 8 38 Z'),
     path('M 22 32 C 28 26 36 28 38 34 C 32 36 26 36 22 32 Z'),
     path('M 28 44 L 26 54 M 34 44 L 34 54'),
     dot(45, 23, 1.8),
   ] },
-  'ant-outline': { label: 'ant', article: 'an', plural: 'ants', category: 'animal', countable: true, shapes: [
+  'ant-outline': { label: 'ant', article: 'an', plural: 'ants', category: 'animal', countable: true, initialSound: 'a', shapes: [
     { kind: 'circle', cx: 14, cy: 36, r: 7 },
     { kind: 'ellipse', cx: 29, cy: 36, rx: 7, ry: 6 },
     { kind: 'ellipse', cx: 47, cy: 38, rx: 11, ry: 9 },
     path('M 25 41 L 19 52 M 29 42 L 29 54 M 33 41 L 39 52 M 25 31 L 21 22 M 33 31 L 37 22'),
     path('M 11 30 C 8 22 4 20 3 22 M 16 29 C 17 21 21 18 23 20'),
   ] },
-  'insect-outline': { label: 'insect', article: 'an', plural: 'insects', category: 'animal', countable: true, shapes: [
+  'insect-outline': { label: 'insect', article: 'an', plural: 'insects', category: 'animal', countable: true, initialSound: 'i', shapes: [
     { kind: 'ellipse', cx: 32, cy: 38, rx: 13, ry: 17 },
     { kind: 'circle', cx: 32, cy: 16, r: 7 },
     path('M 32 21 L 32 55'),
@@ -162,7 +171,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     { kind: 'circle', cx: 32, cy: 32, r: 16 },
     path(bottleTopCrimp()),
   ] },
-  'cup-outline': { label: 'cup', article: 'a', plural: 'cups', category: 'object', countable: true, shapes: [
+  'cup-outline': { label: 'cup', article: 'a', plural: 'cups', category: 'object', countable: true, initialSound: 'c', shapes: [
     path('M 15 16 L 18 53 L 44 53 L 47 16 Z'),
     path('M 47 23 C 61 21 61 43 46 42'),
     path('M 12 57 L 51 57'),
@@ -171,26 +180,26 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     { kind: 'ellipse', cx: 32, cy: 18, rx: 10, ry: 13 },
     path('M 29 31 L 29 56 C 29 60 35 60 35 56 L 35 31'),
   ] },
-  'plate-outline': { label: 'plate', article: 'a', plural: 'plates', category: 'object', countable: true, shapes: [
+  'plate-outline': { label: 'plate', article: 'a', plural: 'plates', category: 'object', countable: true, initialSound: 'p', shapes: [
     { kind: 'ellipse', cx: 32, cy: 34, rx: 27, ry: 15 },
     { kind: 'ellipse', cx: 32, cy: 34, rx: 16, ry: 8 },
   ] },
-  'basket-outline': { label: 'basket', article: 'a', plural: 'baskets', category: 'object', countable: true, shapes: [
+  'basket-outline': { label: 'basket', article: 'a', plural: 'baskets', category: 'object', countable: true, initialSound: 'b', shapes: [
     path('M 9 30 L 55 30 L 49 56 L 15 56 Z'),
     path('M 16 30 C 16 9 48 9 48 30'),
     path('M 12 39 L 52 39 M 13 47 L 51 47 M 24 30 L 25 56 M 32 30 L 32 56 M 40 30 L 39 56'),
   ] },
-  'ball-outline': { label: 'ball', article: 'a', plural: 'balls', category: 'object', countable: true, shapes: [
+  'ball-outline': { label: 'ball', article: 'a', plural: 'balls', category: 'object', countable: true, initialSound: 'b', shapes: [
     { kind: 'circle', cx: 32, cy: 32, r: 23 },
     path('M 9 32 C 20 26 44 26 55 32'),
     path('M 32 9 C 24 20 24 44 32 55'),
   ] },
-  'pencil-outline': { label: 'pencil', article: 'a', plural: 'pencils', category: 'object', countable: true, shapes: [
+  'pencil-outline': { label: 'pencil', article: 'a', plural: 'pencils', category: 'object', countable: true, initialSound: 'p', shapes: [
     path('M 5 25 L 45 25 L 59 32 L 45 39 L 5 39 Z'),
     path('M 45 25 L 45 39 M 12 25 L 12 39'),
     path('M 54 29.5 L 59 32 L 54 34.5 Z'),
   ] },
-  'book-outline': { label: 'book', article: 'a', plural: 'books', category: 'object', countable: true, shapes: [
+  'book-outline': { label: 'book', article: 'a', plural: 'books', category: 'object', countable: true, initialSound: 'b', shapes: [
     path('M 32 17 C 24 11 12 11 6 15 L 6 51 C 12 47 24 47 32 53 C 40 47 52 47 58 51 L 58 15 C 52 11 40 11 32 17 Z'),
     path('M 32 17 L 32 53'),
     path('M 12 23 L 26 23 M 12 30 L 26 30 M 38 23 L 52 23 M 38 30 L 52 30'),
@@ -203,29 +212,50 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
     path('M 8 49 L 52 14 L 56 18 L 12 53 Z'),
     path('M 34 31 L 38 20 L 41 21'),
   ] },
-  'pot-outline': { label: 'pot', article: 'a', plural: 'pots', category: 'object', countable: true, shapes: [
+  'pot-outline': { label: 'pot', article: 'a', plural: 'pots', category: 'object', countable: true, initialSound: 'p', shapes: [
     path('M 15 26 C 6 34 8 54 22 57 L 42 57 C 56 54 58 34 49 26'),
     { kind: 'ellipse', cx: 32, cy: 25, rx: 18, ry: 5 },
     path('M 11 33 L 5 33 M 53 33 L 59 33'),
   ] },
-  'leaf-outline': { label: 'leaf', article: 'a', plural: 'leaves', category: 'nature', countable: true, shapes: [
+  'leaf-outline': { label: 'leaf', article: 'a', plural: 'leaves', category: 'nature', countable: true, initialSound: 'l', shapes: [
     path('M 10 52 C 10 26 30 10 54 10 C 54 34 38 54 10 52 Z'),
     path('M 10 52 L 42 22 M 22 41 L 22 31 M 30 33 L 30 22 M 22 41 L 32 42 M 30 33 L 40 34'),
   ] },
-  'tree-outline': { label: 'tree', article: 'a', plural: 'trees', category: 'nature', countable: true, shapes: [
+  'tree-outline': { label: 'tree', article: 'a', plural: 'trees', category: 'nature', countable: true, initialSound: 't', shapes: [
     path('M 32 6 C 44 6 50 14 48 22 C 56 24 58 36 50 40 C 46 46 36 46 32 43 C 28 46 18 46 14 40 C 6 36 8 24 16 22 C 14 14 20 6 32 6 Z'),
     path('M 28 43 L 27 58 L 37 58 L 36 43'),
     path('M 18 58 L 46 58'),
   ] },
-  'nest-outline': { label: 'nest', article: 'a', plural: 'nests', category: 'nature', countable: true, shapes: [
+  'nest-outline': { label: 'nest', article: 'a', plural: 'nests', category: 'nature', countable: true, initialSound: 'n', shapes: [
     path('M 7 34 C 9 52 55 52 57 34 Z'),
     path('M 11 41 L 53 41 M 15 47 L 49 47'),
     { kind: 'ellipse', cx: 24, cy: 29, rx: 6, ry: 7 },
     { kind: 'ellipse', cx: 38, cy: 29, rx: 6, ry: 7 },
   ] },
-  'sun-outline': { label: 'sun', article: 'a', plural: 'suns', category: 'nature', countable: false, shapes: [
+  'sun-outline': { label: 'sun', article: 'a', plural: 'suns', category: 'nature', countable: false, initialSound: 's', shapes: [
     { kind: 'circle', cx: 32, cy: 32, r: 13 },
     path('M 32 5 L 32 13 M 32 51 L 32 59 M 5 32 L 13 32 M 51 32 L 59 32 M 13 13 L 19 19 M 45 45 L 51 51 M 51 13 L 45 19 M 13 51 L 19 45'),
+  ] },
+  // Shapes, for tracing and matching (not counting objects)
+  'circle-shape': { label: 'circle', article: 'a', plural: 'circles', category: 'shape', countable: false, shapes: [{ kind: 'circle', cx: 32, cy: 32, r: 24 }] },
+  'square-shape': { label: 'square', article: 'a', plural: 'squares', category: 'shape', countable: false, shapes: [path('M 10 10 L 54 10 L 54 54 L 10 54 Z')] },
+  'triangle-shape': { label: 'triangle', article: 'a', plural: 'triangles', category: 'shape', countable: false, shapes: [path('M 32 8 L 57 54 L 7 54 Z')] },
+  'rectangle-shape': { label: 'rectangle', article: 'a', plural: 'rectangles', category: 'shape', countable: false, shapes: [path('M 4 18 L 60 18 L 60 46 L 4 46 Z')] },
+  // Money: schematic drawings labelled with their value; not copies of official designs
+  'coin-50n': { label: '50 ngwee coin', article: 'a', plural: '50 ngwee coins', category: 'money', countable: true, museChoice: false, shapes: [
+    { kind: 'circle', cx: 32, cy: 32, r: 17 }, { kind: 'text', x: 32, y: 37, size: 13, value: '50n' },
+  ] },
+  'coin-k1': { label: 'K1 coin', article: 'a', plural: 'K1 coins', category: 'money', countable: true, museChoice: false, shapes: [
+    { kind: 'circle', cx: 32, cy: 32, r: 21 }, { kind: 'circle', cx: 32, cy: 32, r: 16 }, { kind: 'text', x: 32, y: 38, size: 16, value: 'K1' },
+  ] },
+  'coin-k2': { label: 'K2 coin', article: 'a', plural: 'K2 coins', category: 'money', countable: true, museChoice: false, shapes: [
+    path('M 32 8 L 50 15 L 56 33 L 47 50 L 30 56 L 14 47 L 8 30 L 16 14 Z'), { kind: 'text', x: 32, y: 38, size: 16, value: 'K2' },
+  ] },
+  'coin-k5': { label: 'K5 coin', article: 'a', plural: 'K5 coins', category: 'money', countable: true, museChoice: false, shapes: [
+    { kind: 'circle', cx: 32, cy: 32, r: 26 }, { kind: 'circle', cx: 32, cy: 32, r: 20 }, { kind: 'text', x: 32, y: 38, size: 17, value: 'K5' },
+  ] },
+  'note-k10': { label: 'K10 note', article: 'a', plural: 'K10 notes', category: 'money', countable: true, museChoice: false, shapes: [
+    path('M 3 17 L 61 17 L 61 47 L 3 47 Z'), path('M 8 22 L 56 22 L 56 42 L 8 42 Z'), { kind: 'text', x: 32, y: 37, size: 13, value: 'K10' },
   ] },
 } as const satisfies Record<string, ZambiaEceIcon>;
 
@@ -233,7 +263,24 @@ export type ZambiaEceObjectIconKey = keyof typeof ZAMBIA_ECE_OBJECT_ICONS;
 
 /** Objects Muse may choose for children to count: one plain thing per drawing. */
 export const ZAMBIA_ECE_COUNTABLE_ICON_KEYS = (Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as ZambiaEceObjectIconKey[])
-  .filter((key) => ZAMBIA_ECE_OBJECT_ICONS[key].countable);
+  .filter((key) => { const icon: ZambiaEceIcon = ZAMBIA_ECE_OBJECT_ICONS[key]; return icon.countable && icon.museChoice !== false; });
+
+/** Dotted shapes to trace, in the same 64 x 72 box as the numerals. */
+export const ZAMBIA_ECE_SHAPE_TRACES = {
+  circle: { path: 'M 32 12 C 46 12 56 22 56 36 C 56 50 46 60 32 60 C 18 60 8 50 8 36 C 8 22 18 12 32 12', start: { x: 32, y: 12 }, model: 'circle-shape' },
+  square: { path: 'M 10 14 L 54 14 L 54 58 L 10 58 Z', start: { x: 10, y: 14 }, model: 'square-shape' },
+  triangle: { path: 'M 32 10 L 57 60 L 7 60 Z', start: { x: 32, y: 10 }, model: 'triangle-shape' },
+} as const;
+export type ZambiaEceShapeTrace = keyof typeof ZAMBIA_ECE_SHAPE_TRACES;
+
+/** Wide pre-writing patterns traced from left to right, in a 200 x 64 box. */
+export const ZAMBIA_ECE_PATTERN_TRACES = {
+  'sideways-line': { path: 'M 14 32 L 186 32', start: { x: 14, y: 32 }, viewBox: { y: 16, height: 32 } },
+  'tall-short-lines': { path: 'M 20 10 L 20 54 M 46 30 L 46 54 M 72 10 L 72 54 M 98 30 L 98 54 M 124 10 L 124 54 M 150 30 L 150 54 M 176 10 L 176 54', start: { x: 20, y: 10 } },
+  zigzag: { path: 'M 14 50 L 38 14 L 62 50 L 86 14 L 110 50 L 134 14 L 158 50 L 182 14', start: { x: 14, y: 50 } },
+  circles: { path: 'M 22 32 C 22 21 31 16 38 16 C 47 16 54 23 54 32 C 54 41 47 48 38 48 C 29 48 22 41 22 32 M 72 32 C 72 21 81 16 88 16 C 97 16 104 23 104 32 C 104 41 97 48 88 48 C 79 48 72 41 72 32 M 122 32 C 122 21 131 16 138 16 C 147 16 154 23 154 32 C 154 41 147 48 138 48 C 129 48 122 41 122 32', start: { x: 22, y: 32 } },
+} as const;
+export type ZambiaEcePatternTrace = keyof typeof ZAMBIA_ECE_PATTERN_TRACES;
 
 export const ZAMBIA_ECE_NUMERAL_TRACES = {
   1: { path: 'M 18 23 L 31 10 L 31 63', start: { x: 18, y: 23 } },
