@@ -34,6 +34,18 @@ export const ENGLISH_PRACTICE: Readonly<Record<string, EnglishDefinition>> = {
   'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-E': define('summary', 'Summarise printed materials', 'Senior 1', ['summary']),
   'UG-LS-ENG-2019-S2-T3-LEISURE-G': define('summary', 'Write a summary', 'Senior 2', ['summary']),
   'UG-LS-ENG-2019-S3-T2-INTEGRITY-C': define('summary', 'Summarise opinions', 'Senior 3', ['summary']),
+  'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-H': define('transform', 'Form clear information questions', 'Senior 1', ['when', 'where', 'who', 'why', 'how']),
+  'UG-LS-ENG-2019-S1-T2-ENVIRONMENT-AND-POLLUTION-H': define('transform', 'Use modals for environmental advice', 'Senior 1', ['should', 'must', 'can']),
+  'UG-LS-ENG-2019-S2-T1-CELEBRATIONS-F': define('transform', 'Change celebration sentences to the passive voice', 'Senior 2', ['was ... by', 'were ... by', 'is ... by']),
+  'UG-LS-ENG-2019-S3-T2-RELATIONSHIPS-AND-EMOTIONS-G': define('transform', 'Join descriptions with whose', 'Senior 3', ['whose']),
+  'UG-LS-ENG-2019-S3-T2-RELATIONSHIPS-AND-EMOTIONS-I': define('transform', 'Use the real conditional for relationships', 'Senior 3', ['if ... will']),
+  'UG-LS-ENG-2019-S4-T2-CHOOSING-A-CAREER-D': define('transform', 'Use the future simple for career plans', 'Senior 4', ['will']),
+  'UG-LS-ENG-2019-S2-T1-CELEBRATIONS-E': define('functional', 'Write invitations in the right register', 'Senior 2', ['formal invitation', 'informal invitation']),
+  'UG-LS-ENG-2019-S3-T1-SCHOOL-CLUBS-E': define('functional', 'Write a formal request for a club', 'Senior 3', ['formal request']),
+  'UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-D': define('functional', 'Use the elements of a business letter', 'Senior 4', ['business letter']),
+  'UG-LS-ENG-2019-S1-T1-FOOD-B': define('comprehension', 'Interpret food and nutrition texts', 'Senior 1', ['recipe', 'food article']),
+  'UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-A': define('comprehension', 'Read job adverts for requirements', 'Senior 4', ['job advert', 'requirements']),
+  'UG-LS-ENG-2019-S3-T2-RELATIONSHIPS-AND-EMOTIONS-M': define('summary', 'Summarise a discussion as notes', 'Senior 3', ['discussion notes', 'summary']),
 };
 
 export function englishPractice(objectiveId: string): EnglishDefinition | null { return ENGLISH_PRACTICE[objectiveId] ?? null; }
