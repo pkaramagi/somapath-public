@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  checkWorkbook, hasMethodHint, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
+  checkWorkbook, hasMethodHint, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
   type SectionPlan,
 } from '@somapath/shared';
 import { buildPreparedDraft, examMoney, wordingPhrases } from './registry.ts';
@@ -41,6 +41,13 @@ describe('NCDC-style prepared workbooks', () => {
           for (const question of activity.questions) expect(hasMethodHint(question.prompt), `${objectiveId}: ${question.prompt}`).toBe(false);
         }
       }
+    }
+  });
+
+  it('ends every extended item with a decision or advice part, as UNEB items do', () => {
+    for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [3, 11]) {
+      const draft = buildPreparedDraft(context(objectiveId, { variation, sections: { guided: 0, short: 0, extended: 2, integration: false } }));
+      for (const activity of draft.activities) expect(activity.questions.some(isDecisionPart), `${objectiveId}/${activity.id}`).toBe(true);
     }
   });
 
