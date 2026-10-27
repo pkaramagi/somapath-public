@@ -624,5 +624,576 @@
       "status": "verified",
       "verifiedOn": "2026-10-26"
     }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-MAP",
+    "contentKey": "mappings",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 1,
+    "themeId": "UG-LS-MATH-2019-THEME-ALGEBRA",
+    "title": "Mappings and relations",
+    "detailedTitle": "MAPPINGS AND RELATIONS",
+    "order": 1,
+    "totalOutcomes": 3,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner understands and uses arrow diagrams/mappings to represent relations and functions.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 29 (PDF p. 31), S2 Term 1, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 29 (PDF p. 31), S2 Term 1, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-VEC",
+    "contentKey": "vectors",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 1,
+    "themeId": "UG-LS-MATH-2019-THEME-ALGEBRA",
+    "title": "Vectors and translation",
+    "detailedTitle": "VECTORS AND TRANSLATION",
+    "order": 2,
+    "totalOutcomes": 4,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner understands the nature of vector, manipulate and represent them in order to define translation.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 30 (PDF p. 32), S2 Term 1, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-GRAPH",
+    "contentKey": "graphs",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 1,
+    "themeId": "UG-LS-MATH-2019-THEME-DATA",
+    "title": "Graphs",
+    "detailedTitle": "GRAPHS",
+    "order": 3,
+    "totalOutcomes": 4,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner should plots, interprets and uses graphs to solve problems.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 31 (PDF p. 33), S2 Term 1, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 31 (PDF p. 33), S2 Term 1, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-IND",
+    "contentKey": "indices",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 1,
+    "themeId": "UG-LS-MATH-2019-THEME-NUMBERS",
+    "title": "Numerical concept 1 (indices)",
+    "detailedTitle": "NUMERICAL CONCEPT 1 (INDICES)",
+    "order": 4,
+    "totalOutcomes": 7,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner understands and uses indices and standard form.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, topic heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Numerical concept 1: (indices and logarithms)",
+        "detailedValue": "NUMERICAL CONCEPT 1 (INDICES)",
+        "plannerSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 32 (PDF p. 34), S2 Term 1, topic heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-INEQ",
+    "contentKey": "inequalities",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 2,
+    "themeId": "UG-LS-MATH-2019-THEME-ALGEBRA",
+    "title": "Inequalities and regions",
+    "detailedTitle": "INEQUALITIES AND REGIONS",
+    "order": 5,
+    "totalOutcomes": 5,
+    "plannedPeriods": 12,
+    "competency": {
+      "text": "The learner represents and solves problems involving inequalities.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 33 (PDF p. 35), S2 Term 2, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-ALG2",
+    "contentKey": "quadratics",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 2,
+    "themeId": "UG-LS-MATH-2019-THEME-ALGEBRA",
+    "title": "Algebra 2",
+    "detailedTitle": "ALGEBRA 2",
+    "order": 6,
+    "totalOutcomes": 5,
+    "plannedPeriods": 12,
+    "competency": {
+      "text": "The learner understands and uses indices and standard form.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, topic heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Algebra 2:",
+        "detailedValue": "ALGEBRA 2",
+        "plannerSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 34 (PDF p. 36), S2 Term 2, topic heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-SIM",
+    "contentKey": "similarity",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 2,
+    "themeId": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "title": "Similarities and enlargement",
+    "detailedTitle": "SIMILARITIES AND ENLARGEMENT",
+    "order": 7,
+    "totalOutcomes": 5,
+    "plannedPeriods": 14,
+    "competency": {
+      "text": "The learner understands and applies relationships between lengths, areas and volumes of similar shapes and objects.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 35 (PDF p. 37), S2 Term 2, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-CIRC",
+    "contentKey": "circles",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 2,
+    "themeId": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "title": "Circle",
+    "detailedTitle": "CIRCLE",
+    "order": 8,
+    "totalOutcomes": 2,
+    "plannedPeriods": 10,
+    "competency": {
+      "text": "The learner understands, justifies and applies the formulae for the area and circumference of a circle.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 36 (PDF p. 38), S2 Term 2, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 36 (PDF p. 38), S2 Term 2, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-ROT",
+    "contentKey": "rotation",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 2,
+    "themeId": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "title": "Rotation",
+    "detailedTitle": "ROTATION",
+    "order": 9,
+    "totalOutcomes": 5,
+    "plannedPeriods": 12,
+    "competency": {
+      "text": "The learner understands and applies rotation as a transformation.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 37 (PDF p. 39), S2 Term 2, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-LA",
+    "contentKey": "length-area",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 3,
+    "themeId": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "title": "Length and area properties of two-dimensional geometrical figures",
+    "detailedTitle": "LENGTH AND AREA PROPERTIES OF TWO-DIMENSIONAL GEOMETRICAL FIGURES",
+    "order": 10,
+    "totalOutcomes": 4,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner understands, justifies and applies area and perimeter formulae for diferent figures.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, topic heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Length and area properties of two-dimensional geometrical figures.",
+        "detailedValue": "LENGTH AND AREA PROPERTIES OF TWO-DIMENSIONAL GEOMETRICAL FIGURES",
+        "plannerSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 38 (PDF p. 40), S2 Term 3, topic heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-NETS",
+    "contentKey": "solids",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 3,
+    "themeId": "UG-LS-MATH-2019-THEME-GEOMETRY",
+    "title": "Nets, areas and volumes of solids",
+    "detailedTitle": "NETS, AREAS AND VOLUMES OF SOLIDS",
+    "order": 11,
+    "totalOutcomes": 6,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner makes and draws 2D and 3D shapes, and explore their properties.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 39 (PDF p. 41), S2 Term 3, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 39 (PDF p. 41), S2 Term 3, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-SURD",
+    "contentKey": "surds",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 3,
+    "themeId": "UG-LS-MATH-2019-THEME-NUMBERS",
+    "title": "Numerical concept 2 (surds)",
+    "detailedTitle": "NUMERICAL CONCEPT 2 (SURDS)",
+    "order": 12,
+    "totalOutcomes": 2,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner manipulates surds.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 40 (PDF p. 42), S2 Term 3, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 40 (PDF p. 42), S2 Term 3, topic heading and competency"
+    },
+    "discrepancies": [
+      {
+        "field": "title",
+        "plannerValue": "Numerical concept 2 (indices, logarithms and surds)",
+        "detailedValue": "NUMERICAL CONCEPT 2 (SURDS)",
+        "plannerSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+        },
+        "detailedSource": {
+          "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+          "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+          "pageOrSection": "p. 40 (PDF p. 42), S2 Term 3, topic heading and competency"
+        }
+      }
+    ],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
+  },
+  {
+    "id": "UG-LS-MATH-2019-S2-TOPIC-SET",
+    "contentKey": "sets",
+    "curriculumId": "ug-lower-secondary-mathematics-2019",
+    "countryCode": "UG",
+    "educationStage": "lower-secondary",
+    "gradeOrAgeBand": "Senior 2",
+    "subject": "Mathematics",
+    "term": 3,
+    "themeId": "UG-LS-MATH-2019-THEME-DATA",
+    "title": "Set theory",
+    "detailedTitle": "SET THEORY",
+    "order": 13,
+    "totalOutcomes": 5,
+    "plannedPeriods": 15,
+    "competency": {
+      "text": "The learner uses sets to solve problems.",
+      "source": {
+        "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+        "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+        "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, topic heading and competency"
+      }
+    },
+    "source": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 14 (PDF p. 16), S2 programme planner"
+    },
+    "detailedSource": {
+      "title": "Mathematics Syllabus (Lower Secondary Curriculum, 2019)",
+      "url": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
+      "pageOrSection": "p. 41 (PDF p. 43), S2 Term 3, topic heading and competency"
+    },
+    "discrepancies": [],
+    "verification": {
+      "status": "verified",
+      "verifiedOn": "2026-10-28"
+    }
   }
 ]

@@ -6,14 +6,17 @@ import { findCatalogueProblems } from './in-memory-curriculum-repository.ts';
 const catalogueDirectory = fileURLToPath(new URL('../../../data/curriculum/', import.meta.url));
 const curriculumId = 'ug-lower-secondary-mathematics-2019';
 
-describe('Senior 1 curriculum catalogue', () => {
+describe('Senior 1 and Senior 2 curriculum catalogue', () => {
   it('links every outcome through verified topics and themes to the correct class and subject', async () => {
     const repository = await loadJsonCurriculumRepository(catalogueDirectory);
     const topics = await repository.listTopics({ countryCode: 'UG', includeUnverified: false });
     const themes = await repository.listThemes('UG');
     const objectives = await repository.listObjectives({ countryCode: 'UG', includeUnverified: false });
-    expect(topics).toHaveLength(14); expect(themes).toHaveLength(4);
-    expect(topics.reduce((total, topic) => total + topic.totalOutcomes, 0)).toBe(69);
+    expect(themes).toHaveLength(4);
+    const outcomeCount = (grade: string) => topics.filter((topic) => topic.gradeOrAgeBand === grade).reduce((total, topic) => total + topic.totalOutcomes, 0);
+    expect(topics.filter((topic) => topic.gradeOrAgeBand === 'Senior 1')).toHaveLength(14);
+    expect(topics.filter((topic) => topic.gradeOrAgeBand === 'Senior 2')).toHaveLength(13);
+    expect(outcomeCount('Senior 1')).toBe(69); expect(outcomeCount('Senior 2')).toBe(57);
     for (const objective of objectives) {
       const topic = await repository.findTopic(objective.topicId ?? '');
       expect(topic).toMatchObject({ title: objective.topic, gradeOrAgeBand: objective.gradeOrAgeBand, subject: objective.subject, countryCode: objective.countryCode });
@@ -30,6 +33,10 @@ describe('Senior 1 curriculum catalogue', () => {
     expect(algebra?.discrepancies).toContainEqual(expect.objectContaining({ field: 'theme', plannerValue: 'Patterns and Algebra', detailedValue: 'Geometry and Measures', plannerSource: expect.objectContaining({ pageOrSection: expect.stringContaining('PDF p. 15') }), detailedSource: expect.objectContaining({ pageOrSection: expect.stringContaining('PDF p. 28') }) }));
     const reflection = await repository.findTopic('UG-LS-MATH-2019-S1-TOPIC-REFLECT');
     expect(reflection?.discrepancies).toContainEqual(expect.objectContaining({ field: 'periods', plannerValue: '12', detailedValue: '10' }));
+    const indices = await repository.findTopic('UG-LS-MATH-2019-S2-TOPIC-IND');
+    expect(indices?.discrepancies).toContainEqual(expect.objectContaining({ field: 'title', plannerValue: 'Numerical concept 1: (indices and logarithms)', detailedValue: 'NUMERICAL CONCEPT 1 (INDICES)', plannerSource: expect.objectContaining({ pageOrSection: expect.stringContaining('PDF p. 16') }) }));
+    // The source repeats the Indices competency under Algebra 2; it is kept exactly as printed.
+    expect((await repository.findTopic('UG-LS-MATH-2019-S2-TOPIC-ALG2'))?.competency?.text).toBe('The learner understands and uses indices and standard form.');
     const data = await repository.findTopic('UG-LS-MATH-2019-S1-TOPIC-DATA');
     expect(data?.competency?.text).toBe('The learners collects and presents different sorts of data.');
   });
@@ -61,11 +68,11 @@ describe('Senior 1 curriculum catalogue', () => {
       includeUnverified: false,
     });
 
-    expect(objectives).toHaveLength(31);
-    expect(objectives.every((objective) => objective.gradeOrAgeBand === 'Senior 1')).toBe(true);
+    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 1')).toHaveLength(31);
+    expect(objectives.filter((objective) => objective.gradeOrAgeBand === 'Senior 2')).toHaveLength(21);
     expect(objectives.every((objective) => objective.verification.status === 'verified')).toBe(true);
     expect(objectives.every((objective) => objective.source.pageOrSection?.includes('PDF p.'))).toBe(true);
-    expect(new Set(objectives.map((objective) => objective.topic)).size).toBe(14);
+    expect(new Set(objectives.map((objective) => objective.topicId)).size).toBe(14 + 12);
   });
 
   it('keeps the Uganda secondary catalogue out of Zambia and primary selections', async () => {

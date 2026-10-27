@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { CONTENT_LIMITS } from './content-limits.ts';
 import { BusinessCaseTaskSchema, businessCasePrompt, calculateBusinessCase } from './business-case.ts';
+import { calculateS2Task, describeS2Task, isS2Task, s2AnswerMatches, s2AnswerText, S2_TASK_SCHEMAS } from './s2-tasks.ts';
 
 const SmallInteger = z.int().min(-1_000_000).max(1_000_000);
 const PointSchema = z.tuple([z.int().min(-8).max(8), z.int().min(-8).max(8)]);
@@ -24,6 +25,7 @@ export const MathTaskSchema = z.discriminatedUnion('skill', [
   z.strictObject({ skill: z.literal('algebra'), coefficient: z.int().min(1).max(20), constant: z.int().min(-100).max(100), value: z.int().min(0).max(100), operation: z.enum(['evaluate', 'solve']), unit: QuantityUnitSchema }),
   z.strictObject({ skill: z.literal('business'), operation: z.enum(['profit', 'loss', 'commission', 'discount', 'insurance', 'simple-interest', 'profit-percent']), cost: z.int().min(1000).max(1_000_000), expenses: z.int().min(0).max(100_000), sellingPrice: z.int().min(0).max(2_000_000), rate: z.int().min(1).max(100), years: z.int().min(1).max(10) }),
   z.strictObject({ skill: z.literal('elapsed-time'), startMinutes: z.int().min(0).max(1439), endMinutes: z.int().min(0).max(1439), nextDay: z.boolean() }),
+  ...S2_TASK_SCHEMAS,
 ]);
 export type MathTask = z.infer<typeof MathTaskSchema>;
 export type Rational = z.infer<typeof RationalSchema>;
@@ -141,6 +143,7 @@ export function describeMathTask(task: MathTask): string {
       return `Buying cost: ${quantityText(task.cost, 'shillings')}; ${task.expenses ? `other expenses: ${quantityText(task.expenses, 'shillings')}; ` : ''}sales: ${quantityText(task.sellingPrice, 'shillings')}. Find the ${task.operation} in shillings.`;
     }
     case 'elapsed-time': return `Start: ${clockText(task.startMinutes)}. Finish: ${clockText(task.endMinutes)}${task.nextDay ? ' the next day' : ' the same day'}. Find the time taken in minutes.`;
+    default: return describeS2Task(task);
   }
 }
 
@@ -284,10 +287,12 @@ export function calculateMathTask(task: MathTask): MathCalculation {
       return answer === null ? invalid('Unsupported money result.') : result(answer, `${task.operation === 'simple-interest' ? `Principal = ${quantityText(task.cost, 'shillings')}. Rate = ${task.rate}% per year. Time = ${quantityText(years, 'years')}.\nSimple interest = principal × rate × time ÷ 100\n= ${task.cost} × ${task.rate} × ${years} ÷ 100` : `${label} = amount × rate ÷ 100\n= ${task.cost} × ${task.rate} ÷ 100`}\n= ${task.cost * task.rate * years} ÷ 100\n= ${quantityText(answer, 'shillings')}.\n${task.operation === 'simple-interest' ? 'This is interest on the original amount only. It does not include the principal.' : 'This is the percentage amount requested. It is not the amount left after a reduction.'}`);
     }
     case 'elapsed-time': { const answer = task.endMinutes + (task.nextDay ? 1440 : 0) - task.startMinutes; return answer < 0 || answer > 1440 ? invalid('Check the start time, finish time and next-day label.') : result(answer, `One hour has 60 minutes.\nStart ${clockText(task.startMinutes)}: ${Math.floor(task.startMinutes / 60)} × 60 + ${task.startMinutes % 60} = ${task.startMinutes} minutes after midnight.\nFinish ${clockText(task.endMinutes)}: ${Math.floor(task.endMinutes / 60)} × 60 + ${task.endMinutes % 60} = ${task.endMinutes} minutes after midnight.\n${task.nextDay ? `The journey crosses midnight. A full day has 24 × 60 = 1440 minutes.\nStart to midnight = 1440 − ${task.startMinutes} = ${1440 - task.startMinutes} minutes.\nMidnight to finish = ${task.endMinutes} minutes.\nTotal time = ${1440 - task.startMinutes} + ${task.endMinutes} = ${quantityText(answer, 'minutes')}.` : `Time taken = finish − start\n= ${task.endMinutes} − ${task.startMinutes}\n= ${quantityText(answer, 'minutes')}.`}`); }
+    default: return calculateS2Task(task);
   }
 }
 
 export function mathAnswerMatches(task: MathTask, expected: string, actual: string): boolean {
+  if (isS2Task(task)) return s2AnswerMatches(task, expected, actual);
   if (task.skill === 'business-case' && task.part === 'planned-profit') expected = expected.trim().replace(/%\s*(?:profit)?$/i, '');
   const clean = (text: string) => text.toLowerCase().trim().replace(/[−–]/g, '-').replace(/\s+/g, ' ');
   if (task.skill === 'number-words' && task.direction === 'to-words') return clean(expected).replace(/[-,]|\band\b/g, ' ').replace(/\s+/g, ' ').trim() === clean(actual).replace(/[-,]|\band\b/g, ' ').replace(/\s+/g, ' ').trim();
@@ -313,6 +318,7 @@ export function mathTaskAnswerText(task: MathTask, answer: string): string {
     case 'bearing': case 'missing-angle': return `${answer}°`;
     case 'business': return task.operation === 'profit-percent' ? answer : quantityText(answer, 'shillings');
     case 'elapsed-time': return quantityText(answer, 'minutes');
-    default: return answer;
+    case 'number-property': case 'prime-factors': case 'divisibility': case 'coordinate-point': case 'line-equation': return answer;
+    default: return s2AnswerText(task, answer);
   }
 }

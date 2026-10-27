@@ -56,7 +56,7 @@ function formulaTokens(source: readonly string[]): Token[] | null {
 /** Recognise only our small arithmetic vocabulary; ambiguous text stays literal. */
 function formulaPart(plain: string): MathPart {
   const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
-  if (plain.length > 300 || !/[=×÷/^%°→+−-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 1) return { kind: 'text', plain };
+  if (plain.length > 300 || !/[=×÷/^%°→+−-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 6) return { kind: 'text', plain };
   const tokens = formulaTokens(values);
   return tokens ? { kind: 'math', plain, latex: tokens.map((token) => token.latex).join(' ') } : { kind: 'text', plain };
 }
