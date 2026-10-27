@@ -14,7 +14,7 @@ function clearTarget(value: number, above: boolean, step = 1): number {
   const below = Math.floor((value - gap) / step) * step;
   return above || below < Math.max(step, 2) ? Math.ceil((value + gap) / step) * step : below;
 }
-const BEARING = 'A bearing is an angle measured clockwise from north. It is always written with three figures, such as 045°.';
+const BEARING = 'A bearing is an angle measured clockwise from north. A bearing is always written with three figures, such as 045°.';
 
 function gridPoint(build: Build): [number, number] {
   const range = [4, 6, 7][build.level] ?? 6;

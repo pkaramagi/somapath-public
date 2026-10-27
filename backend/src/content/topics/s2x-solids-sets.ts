@@ -224,7 +224,7 @@ const LIST_STORIES: readonly { negative: boolean; property?: SetList['property']
   { negative: false, story: (p, place, words) => `A school hostel in ${place} has rooms numbered in order. ${p.name}, the hostel warden, inspects the rooms whose numbers are the ${words}. Let A be the set of rooms ${p.he} inspects.` },
   { negative: true, story: (p, place, words) => `In a number-line game at a school in ${place}, ${p.name} hides bottle tops on the ${words}. Let A be the set of numbers with a bottle top.` },
   { negative: true, property: 'integer', story: (p, place, words) => `${p.name} checks a cold store for fish in ${place}. The temperature readings, in whole degrees Celsius, are the ${words}. Integers are whole numbers that can be negative, zero or positive. Let A be the set of readings.` },
-  { negative: true, property: 'integer', story: (p, place, words) => `A tall building in ${place} has floors below the ground (negative numbers), a ground floor (0) and floors above. ${p.name} cleans the floors numbered with the ${words}. Let A be the set of these floor numbers.` },
+  { negative: true, property: 'integer', story: (p, place, words) => `${p.name}, who comes from ${place}, works in a tall building in Kampala. It has floors below the ground (negative numbers), a ground floor (0) and floors above. ${p.name} cleans the floors numbered with the ${words}. Let A be the set of these floor numbers.` },
   { negative: false, story: (p, place, words) => `${p.name} organises a youth camp in ${place}. Children whose ages in years are the ${words} join the swimming group. Let A be the set of these ages.` },
 ];
 function listTask(build: Build, negative: boolean, property: SetList['property']): SetList {

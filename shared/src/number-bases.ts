@@ -76,6 +76,36 @@ function conversionSteps(value: number, base: number): string {
   return `Divide by ${base}. Keep the number left over each time. This is called the remainder.\n${steps.join('\n')}\nRead the numbers left over from the last step back to the first.`;
 }
 
+/**
+ * Column addition and subtraction carried out in the given base, as the syllabus teaches:
+ * carry or borrow one group of the base. Base ten is used only for the check.
+ */
+function columnSteps(top: string, bottom: string, base: number, operation: 'addition' | 'subtraction'): string {
+  const digits = (text: string) => [...text.toUpperCase()].reverse().map((character) => DIGITS.indexOf(character));
+  const show = (value: number) => (value >= 10 ? `${DIGITS[value]} (${value})` : String(value));
+  const [upper, lower] = [digits(top), digits(bottom)];
+  const column = (index: number) => (index === 0 ? 'Right-hand column' : `Column ${index + 1} from the right`);
+  const lines: string[] = [];
+  let carry = 0;
+  for (let index = 0; index < Math.max(upper.length, lower.length); index++) {
+    const x = upper[index] ?? 0; const y = lower[index] ?? 0;
+    if (operation === 'addition') {
+      const sum = x + y + carry;
+      lines.push(`${column(index)}: ${show(x)} + ${show(y)}${carry ? ' + 1 carried' : ''} = ${sum}. ${sum >= base ? `${sum} is 1 group of ${base} and ${sum - base} more, so write ${show(sum - base)} and carry 1.` : `Write ${show(sum)}.`}`);
+      carry = sum >= base ? 1 : 0;
+    } else {
+      const available = x - carry;
+      const start = carry ? `${show(x)} − 1 lent = ${available}` : show(x);
+      if (available < y) lines.push(`${column(index)}: ${start} is less than ${show(y)}, so borrow 1 from the next column. It is worth ${base} here: ${available} + ${base} = ${available + base}, and ${available + base} − ${show(y)} = ${show(available + base - y)}.`);
+      else if (index < lower.length || carry) lines.push(`${column(index)}: ${start} − ${show(y)} = ${show(available - y)}.`);
+      else lines.push(`${column(index)}: bring down ${show(x)}.`);
+      carry = available < y ? 1 : 0;
+    }
+  }
+  if (operation === 'addition' && carry) lines.push('Write the last carry, 1, on the left.');
+  return `Write the numbers in columns with the right-hand digits lined up. Work from right to left in base ${base}. ${operation === 'addition' ? `A column that reaches ${base} makes 1 group of ${base} to carry to the next column.` : `When a top digit is too small, borrow 1 group of ${base} from the next column.`}\n${lines.join('\n')}`;
+}
+
 export function calculateBaseAnswer(question: NumberBaseQuestion): Calculation {
   switch (question.kind) {
     case 'base-conversion': {
@@ -116,6 +146,9 @@ export function calculateBaseAnswer(question: NumberBaseQuestion): Calculation {
       const result = operations[question.operation];
       if (!Number.isSafeInteger(result.value) || result.value < 0) return { ok: false, error: 'This practice type needs a non-negative whole-number answer within the supported number range.' };
       const answer = writeBaseNumber(result.value, question.base);
+      if (question.operation === 'addition' || question.operation === 'subtraction') {
+        return { ok: true, answer, explanation: `${columnSteps(question.left, question.right, question.base, question.operation)}\nAnswer: ${answer} (base ${question.base}).\nCheck in base ten: ${left} ${result.symbol} ${right} = ${result.value}, and ${answer} (base ${question.base}) = ${placeValueSteps(answer, question.base)} = ${result.value}.` };
+      }
       return { ok: true, answer, explanation: `Step 1: change each number to base ten using its place values.\n${question.left} (base ${question.base}) = ${placeValueSteps(question.left, question.base)} = ${left} (base ten).\n${question.right} (base ${question.base}) = ${placeValueSteps(question.right, question.base)} = ${right} (base ten).\nStep 2: calculate in base ten.\n${left} ${result.symbol} ${right} = ${result.value}.\nStep 3: change the result back to base ${question.base}.\n${conversionSteps(result.value, question.base)}\nAnswer: ${answer} (base ${question.base}).\nCheck: ${placeValueSteps(answer, question.base)} = ${result.value} (base ten).` };
     }
   }

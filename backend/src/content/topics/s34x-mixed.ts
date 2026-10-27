@@ -433,7 +433,7 @@ const SPACE_FRAMES: readonly SpaceFrame[] = [
   { unit: 'm', boxes: [[6, 3, 2], [12, 4, 3], [12, 3, 4]],
     story: (p, place, _f, [l, w, h]) => `${p.name}, a lorry driver in ${place}, carries water pipes in a closed cargo box that is ${l} m long, ${w} m wide and ${h} m high. With one bottom corner of the box at (0, 0, 0), the opposite top corner is at (${l}, ${w}, ${h}). What is the longest straight pipe that fits, corner to corner?` },
   { unit: 'm', ground: true,
-    story: (p, place, f, t) => `${p.name} flies a drone to film a football match in ${place}. On the field, distances are in metres and z is the height above the ground. ${he(p)} stands at ${pointText(f)} and the drone hovers at ${pointText(t)}. How far is the drone from ${p.name}?` },
+    story: (p, place, f, t) => `${p.name} flies a drone to film a football match in ${place}. The origin O(0, 0, 0) is the centre spot of the field, distances are in metres and z is the height above the ground. ${he(p)} stands at ${pointText(f)} and the drone hovers at ${pointText(t)}. How far is the drone from ${p.name}?` },
   { unit: 'm', ground: true,
     story: (p, place, f, t) => `${p.name} operates a tower crane at a building site in ${place}. The site is set out in metres, with z the height above the ground. The crane lifts a load of bricks from ${pointText(f)} to ${pointText(t)} in a straight line. How far does the load move?` },
   { unit: 'm', ground: true,
@@ -483,7 +483,7 @@ function spaceExtended(build: Build): ExtendedItem {
     if (kickOff < 2 || Math.abs(kickOff - time) < 0.1 * time) continue;
     const inTime = time <= kickOff;
     return { title: `Filming a match in ${place}`, facts: factsOf([...pilot, ...hover, ...end, speed, kickOff]),
-      situation: `${person.name} flies a drone to film a football match at a stadium in ${place}. Distances are in metres, and z is the height above the ground. ${he(person)} stands at P${pointText(pilot)}. The drone will rise from P in a straight line to A${pointText(hover)}, and from A it will fly straight to B${pointText(end)}, above the centre circle. The drone flies at ${speed} metres per second. Kick-off is in ${kickOff} seconds, and the drone must be at B before then. ${person.name} is not sure whether there is enough time.`,
+      situation: `${person.name} flies a drone to film a football match at a stadium in ${place}. The origin O(0, 0, 0) is the centre spot of the field, distances are in metres, and z is the height above the ground. ${he(person)} stands at P${pointText(pilot)}. The drone will rise from P in a straight line to A${pointText(hover)}, and from A it will fly straight to B${pointText(end)}, above the centre circle. The drone flies at ${speed} metres per second. Kick-off is in ${kickOff} seconds, and the drone must be at B before then. ${person.name} is not sure whether there is enough time.`,
       parts: [
         { body: task(first), prompt: 'Find the distance PA.' },
         { body: task(second), prompt: 'Find the distance AB.' },
@@ -622,7 +622,7 @@ export const s34xMixedTopicNotes: Record<'probability' | 'composite-functions' |
 /* ---------- Situations of Integration ---------- */
 
 const COMMON = {
-  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario and support.'],
+  interpretation: ['Identifies what the task asks for and who the work is for.', 'Picks out the correct facts from the scenario.'],
   coherence: ['Steps follow a logical order with clear working.', 'Gives a complete answer with a conclusion or advice.'],
   excellence: ['Work is neat and organised, with units, labels and a clear final answer.'],
 };
@@ -646,8 +646,8 @@ export const s34xMixedIntegration: Record<'probability' | 'composite-functions' 
     });
     const best = games.filter((game) => game.profit > 0).sort((a, b) => b.wins - a.wins || b.profit - a.profit)[0];
     return { title: `A dice stall at a fun day in ${place}`,
-      scenario: `A secondary school in ${place} holds a fun day to raise money for new library books. ${leader.name}, the leader of the mathematics club, will run one dice game. The stall must make money, but players should still win often enough to enjoy it.`,
-      support: `Each play costs ${fmt(fee)} shillings, and the player throws two fair dice. ${games.map((game) => `${game.name}: the player wins ${fmt(game.prize)} shillings if ${game.rule}.`).join(' ')} About ${plays} plays are expected during the day.`,
+      scenario: `A secondary school in ${place} holds a fun day to raise money for new library books. ${leader.name}, the leader of the mathematics club, will run one dice game. The stall must make money, but players should still win often enough to enjoy it. Each play costs ${fmt(fee)} shillings, and the player throws two fair dice. ${games.map((game) => `${game.name}: the player wins ${fmt(game.prize)} shillings if ${game.rule}.`).join(' ')} About ${plays} plays are expected during the day.`,
+      support: 'List all the outcomes for two dice in a table.',
       resources: 'Knowledge of the probability space for two dice, probability as a fraction and expected numbers.',
       task: `Draw the probability space for two dice. Find the probability of winning each game. Estimate the money the stall collects and pays out for each game in ${plays} plays, and advise ${leader.name} which game to run.`,
       guide: `${games.map((game) => `${game.name}: ${game.count} of the 36 outcomes, P(win) = ${game.probability}. Expected wins = ${plays} × ${game.probability} = ${game.wins}. Collected ${fmt(plays * fee)}; paid out ${game.wins} × ${fmt(game.prize)} = ${fmt(game.wins * game.prize)}; ${game.profit >= 0 ? 'profit' : 'loss'} ${fmt(Math.abs(game.profit))} shillings.`).join('\n')}\n${best ? `Good advice: ${best.name} makes a profit and gives players the best chance of winning among the games that make money (the larger profit decides a tie).` : 'No game makes a profit, so the prizes must be reduced.'} Accept other advice that is supported by the expected profit and the chance of winning.`,
@@ -660,8 +660,8 @@ export const s34xMixedIntegration: Record<'probability' | 'composite-functions' 
     const per = loaves * price; const flour = (target + costs) / per;
     const profit = (kg: number) => per * kg - costs;
     return { title: `Planning a bakery in ${place}`,
-      scenario: `${owner.name} runs a small bakery in ${place} and wants to know how much flour to buy each day so that the business makes a good profit.`,
-      support: `From x kg of flour, the bakery makes g(x) = ${loaves}x loaves. From x loaves, the day’s profit is f(x) = ${price}x − ${costs} thousand shillings, after paying for fuel and wages. On a quiet day the bakery uses ${days[0]} kg of flour; on a market day it uses ${days[1]} kg. ${owner.name} wants a profit of ${target} thousand shillings a day.`,
+      scenario: `${owner.name} runs a small bakery in ${place} and wants to know how much flour to buy each day so that the business makes a good profit. From x kg of flour, the bakery makes g(x) = ${loaves}x loaves. From x loaves, the day’s profit is f(x) = ${price}x − ${costs} thousand shillings, after paying for fuel and wages. On a quiet day the bakery uses ${days[0]} kg of flour; on a market day it uses ${days[1]} kg. ${owner.name} wants a profit of ${target} thousand shillings a day.`,
+      support: 'The flour gives the loaves, and the loaves give the profit.',
       resources: 'Knowledge of function notation, composite functions and inverse functions.',
       task: `Find a single function for the profit from x kg of flour. Use it to find the profit on a quiet day and on a market day. Work out how much flour gives the profit ${owner.name} wants, and advise ${owner.him}.`,
       guide: `fg(x) = f(${loaves}x) = ${price}(${loaves}x) − ${costs} = ${per}x − ${costs}.\nQuiet day: fg(${days[0]}) = ${profit(days[0])} thousand shillings. Market day: fg(${days[1]}) = ${profit(days[1])} thousand shillings.\n${per}x − ${costs} = ${target} gives x = ${target + costs} ÷ ${per} = ${flour} kg of flour.\nThe order matters: gf would turn money into loaves, which makes no sense here.`,
@@ -674,8 +674,8 @@ export const s34xMixedIntegration: Record<'probability' | 'composite-functions' 
     const brace = Math.sqrt(l * l + w * w + h * h); const rope = Math.sqrt(out * out + out * out + h * h);
     const ropes = 4 * rope; const rolls = Math.ceil(ropes / roll);
     return { title: `Putting up a tent in ${place}`,
-      scenario: `${planner.name} hires out tents for weddings and other events in ${place}. A customer has booked a large tent, and ${planner.name} must take enough rope and steel to put it up safely.`,
-      support: `The tent frame is a cuboid ${l} m long, ${w} m wide and ${h} m high. One steel brace runs inside the frame from a bottom corner to the opposite top corner. From each of the 4 top corners, a rope runs to a peg in the ground ${out} m out from the corner in both the length and the width directions. Rope is sold in rolls of ${roll} m at ${fmt(price)} shillings a roll.`,
+      scenario: `${planner.name} hires out tents for weddings and other events in ${place}. A customer has booked a large tent, and ${planner.name} must take enough rope and steel to put it up safely. The tent frame is a cuboid ${l} m long, ${w} m wide and ${h} m high. One steel brace runs inside the frame from a bottom corner to the opposite top corner. From each of the 4 top corners, a rope runs to a peg in the ground ${out} m out from the corner in both the length and the width directions. Rope is sold in rolls of ${roll} m at ${fmt(price)} shillings a roll.`,
+      support: 'Place the origin at one bottom corner of the frame.',
       resources: 'Knowledge of coordinates in three dimensions and Pythagoras’ theorem in three dimensions.',
       task: `Choose an origin and write the coordinates of the corners and one peg. Find the length of the steel brace and of one rope. Work out how many rolls of rope ${planner.name} must buy and what they cost.`,
       guide: `With a bottom corner at (0, 0, 0), the opposite top corner is (${l}, ${w}, ${h}); brace = √(${l}^2 + ${w}^2 + ${h}^2) = √${l * l + w * w + h * h} = ${brace} m.\nTop corner (0, 0, ${h}) to peg (−${out}, −${out}, 0): rope = √(${out}^2 + ${out}^2 + ${h}^2) = √${2 * out * out + h * h} ≈ ${rope.toFixed(2)} m.\n4 ropes ≈ ${ropes.toFixed(2)} m, so ${rolls} roll${rolls === 1 ? '' : 's'} at ${fmt(price)} shillings = ${fmt(rolls * price)} shillings (allow extra rope for knots).`,

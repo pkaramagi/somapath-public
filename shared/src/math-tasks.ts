@@ -120,6 +120,35 @@ function result(answer: string | number, explanation: string): MathCalculation {
 function invalid(error: string): MathCalculation { return { ok: false, error }; }
 const SYMBOLS = { addition: '+', subtraction: '−', multiplication: '×', division: '÷' } as const;
 
+const decimalPlaces = (text: string) => text.split('.')[1]?.length ?? 0;
+const withPlaces = (text: string, places: number) => places === 0 ? text : `${text.split('.')[0]}.${(text.split('.')[1] ?? '').padEnd(places, '0')}`;
+const placesWord = (places: number) => `${places} decimal ${places === 1 ? 'place' : 'places'}`;
+const placeWords = (text: string) => decimalPlaces(text) ? placesWord(decimalPlaces(text)) : 'no decimal places';
+/**
+ * Decimal working as taught in S1: line up the decimal points for + and −; multiply without the
+ * points and count decimal places; make the divisor a whole number before dividing. The inputs
+ * are terminating decimals (checked by the caller), so every text below is exact.
+ */
+function decimalWorking(a: Rational, b: Rational, operation: keyof typeof SYMBOLS, answer: string): string {
+  const [x, y] = [decimalText(a) ?? '', decimalText(b) ?? ''];
+  if (operation === 'addition' || operation === 'subtraction') {
+    const places = Math.max(decimalPlaces(x), decimalPlaces(y));
+    const [left, right, total] = [withPlaces(x, places), withPlaces(y, places), withPlaces(answer, places)];
+    const padded = [[x, left], [y, right]].filter(([plain, full]) => plain !== full).map(([plain, full]) => `write ${plain} as ${full}`);
+    return `${places ? `Line up the decimal points${padded.length ? `: ${padded.join(' and ')}, so both numbers have ${placesWord(places)}.` : `. Both numbers have ${placesWord(places)}.`}` : 'Both numbers are whole numbers.'}\n${operation === 'addition' ? 'Add' : 'Subtract'} column by column, starting from the right, as for whole numbers. Keep the decimal point in the same column.\n${left} ${SYMBOLS[operation]} ${right} = ${total}${total !== answer ? ` = ${answer}` : ''}.`;
+  }
+  if (operation === 'multiplication') {
+    const places = decimalPlaces(x) + decimalPlaces(y);
+    const [whole, other] = [x.replace('.', '').replace(/^0+(?=\d)/, ''), y.replace('.', '').replace(/^0+(?=\d)/, '')];
+    const product = Number(whole) * Number(other);
+    const placed = places ? `${String(product).padStart(places + 1, '0').slice(0, -places)}.${String(product).padStart(places + 1, '0').slice(-places)}` : String(product);
+    return `Multiply without the decimal points: ${whole} × ${other} = ${product}.\n${x} has ${placeWords(x)} and ${y} has ${placeWords(y)}, so the answer has ${placesWord(places)}.\n${x} × ${y} = ${placed}${placed !== answer ? ` = ${answer}` : ''}.`;
+  }
+  const shift = decimalPlaces(y); const scale = 10 ** shift;
+  const [dividend, divisor] = [decimalText(simplifyFraction(a.numerator * scale, a.denominator)) ?? '', decimalText(simplifyFraction(b.numerator * scale, b.denominator)) ?? ''];
+  return `${shift ? `Make the divisor a whole number: multiply both numbers by ${scale}.\n${x} ÷ ${y} = ${dividend} ÷ ${divisor}.\n` : ''}${dividend} ÷ ${divisor} = ${answer}.\nCheck: ${answer} × ${y} = ${x}.`;
+}
+
 export function describeMathTask(task: MathTask): string {
   switch (task.skill) {
     case 'business-case': return businessCasePrompt(task.part);
@@ -208,18 +237,27 @@ export function calculateMathTask(task: MathTask): MathCalculation {
       const [n, d] = fractions[task.operation];
       const answer = task.format === 'fraction' ? fractionText(simplifyFraction(n, d)) : decimalText(simplifyFraction(n, d));
       if (answer === null || (task.format === 'decimal' && (decimalText(a) === null || decimalText(b) === null))) return invalid('This decimal task needs terminating decimals with at most six decimal places.');
-      const rule = task.operation === 'addition' || task.operation === 'subtraction' ? 'Use a common denominator before adding or subtracting the numerators.' : task.operation === 'multiplication' ? 'Multiply the numerators and multiply the denominators.' : 'Turn the second fraction upside down, then multiply.';
+      if (task.format === 'decimal') return result(answer, `${decimalWorking(a, b, task.operation, answer)}\nAnswer: ${quantityText(answer, task.unit)}.`);
       const raw = (value: Rational) => `${value.numerator}/${value.denominator}`;
-      const common = a.denominator * b.denominator;
+      // The lowest common denominator; a fraction that already has it is not rewritten.
+      const common = a.denominator * b.denominator / greatestCommonFactor(a.denominator, b.denominator);
+      const scaled = (value: Rational) => {
+        const factor = common / value.denominator;
+        return factor === 1 ? `${raw(value)} already has denominator ${common}.` : `${raw(value)} = (${value.numerator} × ${factor})/(${value.denominator} × ${factor}) = ${value.numerator * factor}/${common}.`;
+      };
+      const [top, bottom] = task.operation === 'addition' || task.operation === 'subtraction'
+        ? [a.numerator * (common / a.denominator) + (task.operation === 'addition' ? 1 : -1) * b.numerator * (common / b.denominator), common] : [n, d];
+      const rule = task.operation === 'addition' || task.operation === 'subtraction'
+        ? a.denominator === b.denominator ? `The denominators are the same, so ${task.operation === 'addition' ? 'add' : 'subtract'} the numerators and keep the denominator.` : `Use a common denominator before ${task.operation === 'addition' ? 'adding' : 'subtracting'} the numerators. The lowest common denominator of ${a.denominator} and ${b.denominator} is ${common}.`
+        : task.operation === 'multiplication' ? 'Multiply the numerators and multiply the denominators.' : 'Turn the second fraction upside down, then multiply.';
       const method = task.operation === 'addition' || task.operation === 'subtraction'
-        ? `${raw(a)} = (${a.numerator} × ${b.denominator})/(${a.denominator} × ${b.denominator}) = ${a.numerator * b.denominator}/${common}.\n${raw(b)} = (${b.numerator} × ${a.denominator})/(${b.denominator} × ${a.denominator}) = ${b.numerator * a.denominator}/${common}.\n${a.numerator * b.denominator}/${common} ${SYMBOLS[task.operation]} ${b.numerator * a.denominator}/${common} = ${n}/${d}.`
+        ? `${a.denominator === b.denominator ? '' : `${scaled(a)}\n${scaled(b)}\n`}${a.numerator * (common / a.denominator)}/${common} ${SYMBOLS[task.operation]} ${b.numerator * (common / b.denominator)}/${common} = (${a.numerator * (common / a.denominator)} ${SYMBOLS[task.operation]} ${b.numerator * (common / b.denominator)})/${common} = ${top}/${bottom}.`
         : task.operation === 'multiplication'
           ? `${raw(a)} × ${raw(b)} = (${a.numerator} × ${b.numerator})/(${a.denominator} × ${b.denominator}) = ${n}/${d}.`
           : `${raw(a)} ÷ ${raw(b)} = ${raw(a)} × ${b.denominator}/${b.numerator}\n= (${a.numerator} × ${b.denominator})/(${a.denominator} × ${b.numerator}) = ${n}/${d}.`;
-      const divisor = greatestCommonFactor(n, d);
-      const simplify = divisor > 1 ? `Divide the top and bottom by ${divisor}:\n(${n} ÷ ${divisor})/(${d} ÷ ${divisor}) = ${fractionText(simplifyFraction(n, d))}.` : `The fraction ${fractionText(simplifyFraction(n, d))} is already in simplest form.`;
-      const decimalSteps = task.format === 'decimal' ? `First write the decimals as fractions:\n${decimalText(a)} = ${raw(a)}; ${decimalText(b)} = ${raw(b)}.\n` : '';
-      return result(answer, `${decimalSteps}${rule}\n${method}\n${simplify}${task.format === 'decimal' ? `\nConvert back to a decimal: ${simplifyFraction(n, d).numerator} ÷ ${simplifyFraction(n, d).denominator} = ${answer}.` : ''}\nAnswer: ${quantityText(answer, task.unit)}.`);
+      const divisor = greatestCommonFactor(top, bottom);
+      const simplify = divisor > 1 ? `Divide the top and bottom by ${divisor}:\n(${top} ÷ ${divisor})/(${bottom} ÷ ${divisor}) = ${fractionText(simplifyFraction(top, bottom))}.` : `The fraction ${fractionText(simplifyFraction(top, bottom))} is already in simplest form.`;
+      return result(answer, `${rule}\n${method}\n${simplify}\nAnswer: ${quantityText(answer, task.unit)}.`);
     }
     case 'fraction-percent': {
       const percent = decimalText(simplifyFraction(task.fraction.numerator * 100, task.fraction.denominator));

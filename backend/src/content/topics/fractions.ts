@@ -17,7 +17,10 @@ function properFraction(build: Build): Rational {
 /** Decimals in quarters, tenths or hundredths, so every answer terminates. */
 function decimalAmount(build: Build, low: number, high: number): Rational {
   const denominator = build.level === 0 ? 2 : build.level === 1 ? 4 : 20;
-  return ratio(build.rng.int(low * denominator, high * denominator), denominator);
+  // A whole number would not practise decimals, so keep a fractional part.
+  let numerator = build.rng.int(low * denominator, high * denominator);
+  for (let attempt = 0; attempt < 20 && numerator % denominator === 0; attempt++) numerator = build.rng.int(low * denominator, high * denominator);
+  return ratio(numerator % denominator === 0 ? numerator + 1 : numerator, denominator);
 }
 const text = (value: Rational, decimal: boolean) => decimal ? decimalText(value) ?? fractionText(value) : fractionText(value);
 const compare = (a: Rational, b: Rational) => a.numerator * b.denominator - b.numerator * a.denominator;
@@ -50,31 +53,40 @@ function rationalOperands(build: Build, operation: Operation, decimal: boolean):
 
 type RationalUnit = Extract<MathTask, { skill: 'rational-calculation' }>['unit'];
 /** A story setting that also fixes the unit of the answer, so the answer always matches the story. */
-interface RationalFrame { unit: RationalUnit; story: (person: Character, place: string, left: string, right: string) => string }
+interface RationalFrame {
+  unit: RationalUnit;
+  story: (person: Character, place: string, left: string, right: string) => string;
+  /**
+   * Fraction practice uses amounts below one; decimal practice uses amounts from one to about twelve.
+   * A frame marked for one kind only would be unrealistic with the other (a dairy selling 3/4 litre a day).
+   */
+  only?: 'fraction' | 'decimal';
+}
 
 const ADDITION: readonly RationalFrame[] = [
   { unit: 'number', story: (p, place, l, r) => `${p.name} has a garden in ${place}. ${capitalise(p.he)} plants beans on ${l} of the garden and groundnuts on ${r} of it. What fraction of the garden is planted altogether?` },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of rice and ${r} kilograms of beans at a market in ${place}. What is the total mass of the food?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} fetches water for a school in ${place}. ${capitalise(p.he)} pours in ${l} litres in the morning and ${r} litres in the afternoon. How many litres are added altogether?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} makes juice for a family meal in ${place}. ${capitalise(p.he)} mixes ${l} litres of mango juice with ${r} litres of passion fruit juice. How many litres of juice are there altogether?` },
   { unit: 'number', story: (p, place, l, r) => `${p.name} sprays a coffee field near ${place}. ${capitalise(p.he)} sprays ${l} of the field in the morning and ${r} of it in the afternoon. What fraction of the field is sprayed?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} milks two cows on a farm near ${place}. One gives ${l} litres and the other gives ${r} litres. How many litres of milk is that altogether?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} milks two cows on a farm near ${place}. One gives ${l} litres and the other gives ${r} litres. How many litres of milk is that altogether?`, only: 'decimal' },
   { unit: 'number', story: (p, place, l, r) => `${p.name} reads a story book in ${place}. ${capitalise(p.he)} reads ${l} of the book on Saturday and ${r} of it on Sunday. What fraction of the book has ${p.he} read?` },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys sugar for a shop in ${place}. ${capitalise(p.he)} buys ${l} kilograms on Monday and ${r} kilograms on Friday. How many kilograms is that altogether?` },
   { unit: 'number', story: (p, place, l, r) => `${p.name} paints a classroom in ${place}. ${capitalise(p.he)} paints ${l} of the walls on the first day and ${r} on the second day. What fraction of the walls is painted?` },
-  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} weighs two sacks of groundnuts at a market in ${place}. One has ${l} kilograms and the other has ${r} kilograms. What is the total mass?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} weighs two sacks of groundnuts at a market in ${place}. One has ${l} kilograms and the other has ${r} kilograms. What is the total mass?`, only: 'decimal' },
   { unit: 'litres', story: (p, place, l, r) => `${p.name} buys cooking oil in ${place}: ${l} litres at one shop and ${r} litres at another. How many litres does ${p.he} buy altogether?` },
 ];
 const SUBTRACTION: readonly RationalFrame[] = [
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of sugar at a shop in ${place}. ${capitalise(p.he)} uses ${r} kilograms to make juice for a party. How many kilograms are left?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at a dairy in ${place}. ${capitalise(p.he)} sells ${r} litres in the morning. How many litres are left?` },
-  { unit: 'litres', story: (p, place, l, r) => `A boda boda in ${place} has ${l} litres of petrol in its tank. ${p.name} uses ${r} litres on a trip. How many litres are left?` },
-  { unit: 'litres', story: (p, place, l, r) => `A water tank at a clinic in ${place} holds ${l} litres. ${p.name} uses ${r} litres to clean the rooms. How many litres are left?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at a dairy in ${place}. ${capitalise(p.he)} sells ${r} litres in the morning. How many litres are left?`, only: 'decimal' },
+  { unit: 'litres', story: (p, place, l, r) => `A boda boda in ${place} has ${l} litres of petrol in its tank. ${p.name} uses ${r} litres on a trip. How many litres are left?`, only: 'decimal' },
+  { unit: 'litres', story: (p, place, l, r) => `A bottle of liquid soap at a clinic in ${place} holds ${l} litres. ${p.name} uses ${r} litres to wash hands during one morning. How many litres are left?`, only: 'fraction' },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of wheat flour in ${place}. ${capitalise(p.he)} uses ${r} kilograms to make mandazi. How much flour is left?` },
   { unit: 'number', story: (p, place, l, r) => `${p.name} owns a plot of land near ${place}. ${capitalise(p.he)} uses ${l} of it for farming and sells ${r} of the plot. What fraction of the plot is still farmed?` },
   { unit: 'litres', story: (p, place, l, r) => `${p.name} buys ${l} litres of paraffin for a lamp in ${place}. After a week, ${r} litres have been used. How many litres are left?` },
-  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of rice at a school kitchen in ${place}. The cook uses ${r} kilograms for lunch. How many kilograms are left?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} makes ${l} litres of juice for a party in ${place}. The guests drink ${r} litres. How much juice is left?` },
-  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} picks ${l} kilograms of coffee near ${place}. ${capitalise(p.he)} sells ${r} kilograms at the market. How many kilograms are left?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of rice at a school kitchen in ${place}. The cook uses ${r} kilograms for lunch. How many kilograms are left?`, only: 'decimal' },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} makes ${l} litres of juice for a party in ${place}. The guests drink ${r} litres. How much juice is left?`, only: 'decimal' },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} picks ${l} kilograms of coffee near ${place}. ${capitalise(p.he)} sells ${r} kilograms at the market. How many kilograms are left?`, only: 'decimal' },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of salt in a tin at home in ${place}. ${capitalise(p.he)} uses ${r} kilograms to preserve fish. How many kilograms are left?`, only: 'fraction' },
 ];
 /** Multiplication by a whole number: an amount repeated. */
 const REPEATED: readonly RationalFrame[] = [
@@ -82,16 +94,16 @@ const REPEATED: readonly RationalFrame[] = [
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} cooks for a family in ${place} and uses ${l} kilograms of beans each day. How many kilograms are used in ${r} days?` },
   { unit: 'litres', story: (p, place, l, r) => `${p.name}'s boda boda uses ${l} litres of petrol for each trip from ${place}. How many litres are used for ${r} trips?` },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} packs bags of sugar in ${place}. Each bag holds ${l} kilograms. How many kilograms are in ${r} bags?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} fills jerrycans at a borehole in ${place}. Each jerrycan holds ${l} litres. How many litres are in ${r} jerrycans?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} rears calves on a farm near ${place}. Each calf drinks ${l} litres of milk a day. How many litres do ${r} calves drink in a day?` },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} feeds chickens on a farm near ${place}, giving ${l} kilograms of feed each day. How much feed is needed for ${r} days?` },
 ];
 /** Multiplication by a fraction: part of an amount. */
 const PART_OF: readonly RationalFrame[] = [
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at a dairy in ${place}. ${capitalise(p.he)} uses ${r} of it to make yoghurt. How many litres are used?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of milk at home in ${place}. ${capitalise(p.he)} uses ${r} of it to make tea. How many litres are used?` },
   { unit: 'kilograms', story: (p, place, l, r) => `${p.name} has ${l} kilograms of maize flour in ${place}. ${capitalise(p.he)} gives ${r} of it to a neighbour. How many kilograms does ${p.he} give?` },
-  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} harvests ${l} kilograms of beans near ${place} and keeps ${r} of the harvest as seed. How many kilograms are kept?` },
-  { unit: 'litres', story: (p, place, l, r) => `${p.name} manages a water tank at a school in ${place} that holds ${l} litres. The kitchen uses ${r} of it in one day. How many litres does the kitchen use?` },
-  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of meat for a party in ${place}. ${r} of it is roasted. How many kilograms are roasted?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} keeps ${l} kilograms of bean seeds in a tin near ${place} and plants ${r} of them this season. How many kilograms are planted?` },
+  { unit: 'litres', story: (p, place, l, r) => `${p.name} carries a water bottle that holds ${l} litres to school in ${place}. ${capitalise(p.he)} drinks ${r} of it before lunch. How many litres does ${p.he} drink?` },
+  { unit: 'kilograms', story: (p, place, l, r) => `${p.name} buys ${l} kilograms of meat for a family supper in ${place}. ${r} of it is roasted. How many kilograms are roasted?` },
   { unit: 'litres', story: (p, place, l, r) => `${p.name} has ${l} litres of paint in ${place}. ${capitalise(p.he)} uses ${r} of it on a door. How many litres are used?` },
 ];
 const DIVISION: readonly RationalFrame[] = [
@@ -154,10 +166,16 @@ function guided(build: Build, index: number): GuidedItem {
       const operation = OPERATIONS[index % 4] ?? 'addition';
       const [left, right] = rationalOperands(build, operation, decimal);
       const rightText = right.denominator === 1 ? String(right.numerator) : text(right, decimal);
-      const frames = operation === 'addition' ? ADDITION : operation === 'subtraction' ? SUBTRACTION : operation === 'division' ? DIVISION : right.denominator === 1 ? REPEATED : PART_OF;
+      const kind = decimal ? 'decimal' : 'fraction';
+      // "Part of one whole" stories (a garden, a book) only make sense when every part, and any total, is at most one.
+      const total = operation === 'addition' ? ratio(left.numerator * right.denominator + right.numerator * left.denominator, left.denominator * right.denominator) : left;
+      const partsOfWhole = !decimal && compare(total, ratio(1, 1)) <= 0;
+      const frames = (operation === 'addition' ? ADDITION : operation === 'subtraction' ? SUBTRACTION : operation === 'division' ? DIVISION : right.denominator === 1 ? REPEATED : PART_OF)
+        .filter((frame) => (frame.only ?? kind) === kind && (frame.unit !== 'number' || partsOfWhole));
       const key = operation === 'multiplication' ? (right.denominator === 1 ? 'repeated' : 'part-of') : operation;
-      const frame = pickFrame(build, `rational-${key}`, frames);
-      return { body: task({ skill: 'rational-calculation', left, right, operation, format: decimal ? 'decimal' : 'fraction', unit: frame.unit }), story: frame.story(person, place, text(left, decimal), rightText) };
+      const frame = pickFrame(build, `rational-${key}-${kind}-${partsOfWhole}`, frames);
+      const story = frame.story(person, place, text(left, decimal), rightText).replace(/(?<![\d.,/])1 (litre|kilogram)s\b/g, '1 $1');
+      return { body: task({ skill: 'rational-calculation', left, right, operation, format: decimal ? 'decimal' : 'fraction', unit: frame.unit }), story };
     }
     case 'fraction-percent': {
       const direction = (['fraction-to-percent', 'percent-to-fraction', 'decimal-to-percent', 'percent-to-decimal'] as const)[index % 4] ?? 'fraction-to-percent';

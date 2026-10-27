@@ -19,10 +19,9 @@ describe('maths display and copy source', () => {
     expect(student).not.toContain('3/4');
     expect(student).not.toContain('Answer:');
     const teacher = copyQuestionContent(fraction, { format: 'plain', includeWorking: true });
-    expect(teacher).toContain('4/8 + 2/8 = 6/8');
-    expect(teacher).toContain('Divide the top and bottom by 2');
+    expect(teacher).toContain('2/4 + 1/4 = (2 + 1)/4 = 3/4');
     expect(teacher).toContain('3/4 litres');
-    expect(copyQuestionContent(fraction, { format: 'latex', includeWorking: true })).toContain('\\frac{4}{8} + \\frac{2}{8} = \\frac{6}{8}');
+    expect(copyQuestionContent(fraction, { format: 'latex', includeWorking: true })).toContain('\\frac{2}{4} + \\frac{1}{4}');
   });
   it('labels every base explicitly and escapes editable prose instead of treating it as commands', () => {
     const base: Question = { id: 'base', kind: 'base-conversion', prompt: 'Peter counts stock in Nebbi. \\input{secret} costs $5 & 10%.', digits: '23', fromBase: 5, toBase: 10, expectedAnswer: '13' };

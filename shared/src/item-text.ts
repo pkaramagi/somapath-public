@@ -54,7 +54,7 @@ function mathTaskText(task: MathTask): string {
       ? `Find the highest common factor (HCF) of ${task.values[0]} and ${task.values[1]}.`
       : `Find the lowest common multiple (LCM) of ${task.values[0]} and ${task.values[1]}.`;
     case 'divisibility': return `Without carrying out the division, state whether ${task.value} is divisible by ${task.divisor}. Give a reason.`;
-    case 'rational-calculation': return `Without using a calculator, work out${rationalText(task.left, task.format)} ${OPERATION_SYMBOLS[task.operation]} ${rationalText(task.right, task.format)}${task.format === 'fraction' ? '. Give your answer in its simplest form.' : '.'}`;
+    case 'rational-calculation': return `Without using a calculator, work out ${rationalText(task.left, task.format)} ${OPERATION_SYMBOLS[task.operation]} ${rationalText(task.right, task.format)}${task.format === 'fraction' ? '. Give your answer in its simplest form.' : '.'}`;
     case 'fraction-percent': {
       const percent = decimalText(simplifyFraction(task.fraction.numerator * 100, task.fraction.denominator)) ?? '?';
       if (task.direction === 'fraction-to-percent') return `Express ${fractionText(task.fraction)} as a percentage.`;

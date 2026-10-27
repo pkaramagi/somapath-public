@@ -340,12 +340,13 @@ export function vennEventWords(task: Of<'venn-probability'>): string {
 }
 /** The survey as it is given to the learner: every count except the hidden one. */
 export function vennSurveyText(task: Of<'venn-probability'>): string {
-  const facts = vennFacts(task); const letters = vennLetters(task.labels); const verb = task.verb[0];
-  const sets = task.labels.map((label, i) => `${facts.sets[i]} ${verb} ${label} (${letters[i]})`);
+  const facts = vennFacts(task); const letters = vennLetters(task.labels);
+  const verb = (count: number) => task.verb[count === 1 ? 1 : 0];
+  const sets = task.labels.map((label, i) => `${facts.sets[i]} ${verb(facts.sets[i] ?? 0)} ${label} (${letters[i]})`);
   const last = task.hide === 'outside'
-    ? (task.labels.length === 3 ? `${facts.centre} ${verb} all three` : `${facts.centre} ${verb} both`)
-    : (task.labels.length === 3 ? `${facts.outside} ${verb} none of the three` : `${facts.outside} ${verb} neither`);
-  const pairs = facts.pairs.map((pair) => `${pair.count} ${verb} both ${task.labels[pair.i]} and ${task.labels[pair.j]}`);
+    ? (task.labels.length === 3 ? `${facts.centre} ${verb(facts.centre)} all three` : `${facts.centre} ${verb(facts.centre)} both`)
+    : (task.labels.length === 3 ? `${facts.outside} ${verb(facts.outside)} none of the three` : `${facts.outside} ${verb(facts.outside)} neither`);
+  const pairs = facts.pairs.map((pair) => `${pair.count} ${verb(pair.count)} both ${task.labels[pair.i]} and ${task.labels[pair.j]}`);
   const list = [...sets, ...pairs, last];
   return `In a survey of ${facts.total} ${task.people[0]}, ${list.slice(0, -1).join(', ')} and ${list.at(-1)}.`;
 }
@@ -529,20 +530,27 @@ function calculateOptimum(task: Of<'lp-optimum'>): Calculation {
   if (task.p + task.q === 0) return invalid('The objective needs a value for each item.');
   const best = lpOptimum(task);
   if (!best) return invalid('The conditions must give a bounded region with exactly one best whole-number point.');
-  const corners = lpCorners(task);
-  const valued = corners.map((corner) => ({ ...corner, value: objective(task, corner.x, corner.y) }));
-  const top = valued.reduce((m, n) => (task.goal === 'max' ? (n.value > m.value ? n : m) : (n.value < m.value ? n : m)), valued[0] ?? { x: best.x, y: best.y, value: best.value });
   const word = task.goal === 'max' ? 'greatest' : 'least';
   const money = (value: number) => `${fmt(roundTo(value, 2))}${task.money ? ' shillings' : ''}`;
-  const integral = Number.isInteger(top.x) && Number.isInteger(top.y) && top.x === best.x && top.y === best.y;
+  const value = (point: { x: number; y: number }) => `P = ${fmt(task.p)} × ${point.x} + ${fmt(task.q)} × ${point.y} = ${money(objective(task, point.x, point.y))}`;
+  const key = (point: { x: number; y: number }) => `${point.x},${point.y}`;
+  // The items are whole things (chairs, bags), so P is only worked out at whole-number points.
+  // A corner with a fraction is replaced by the whole-number points in the region next to it.
+  const tested = new Map<string, { x: number; y: number }>();
+  const lines = lpCorners(task).map((corner) => {
+    if (Number.isInteger(corner.x) && Number.isInteger(corner.y)) { tested.set(key(corner), corner); return `Corner (${corner.x}, ${corner.y}): ${value(corner)}.`; }
+    const near = [Math.floor(corner.x), Math.ceil(corner.x)].flatMap((x) => [Math.floor(corner.y), Math.ceil(corner.y)].map((y) => ({ x, y })))
+      .filter((point, index, list) => feasible(task, point.x, point.y) && list.findIndex((other) => key(other) === key(point)) === index);
+    for (const point of near) tested.set(key(point), point);
+    return `Corner (${coordinate(corner.x)}, ${coordinate(corner.y)}) is not a whole-number point, so it cannot be used. ${near.length ? `Test the whole-number ${near.length === 1 ? 'point' : 'points'} in the region next to it: ${near.map((point) => `(${point.x}, ${point.y}): ${value(point)}`).join('; ')}.` : 'There is no whole-number point of the region next to it.'}`;
+  });
+  if (!tested.has(key(best))) lines.push(`Other whole-number points near the edge of the region must also be tested. The best of them is (${best.x}, ${best.y}): ${value(best)}.`);
   return done(task.ask === 'point' ? `x = ${best.x}, y = ${best.y}` : best.value, [
     'Draw each boundary line, shade the side that is not wanted, and test the corner points of the region that is left (the feasible region). The best value is at a corner.',
     `Conditions: ${lpConstraintsText(task)}, with x and y whole numbers.`,
     `${task.goal === 'max' ? 'Maximise' : 'Minimise'} ${objectiveText(task)}.`,
-    ...valued.map((corner) => `Corner (${coordinate(corner.x)}, ${coordinate(corner.y)}): P = ${fmt(task.p)} × ${coordinate(corner.x)} + ${fmt(task.q)} × ${coordinate(corner.y)} = ${money(corner.value)}.`),
-    `The ${word} value at a corner is at (${coordinate(top.x)}, ${coordinate(top.y)}).`,
-    integral ? 'This corner has whole-number coordinates, so it is the best whole-number combination.'
-      : `x and y must be whole numbers. Testing the whole-number points in the region near this corner, the best is (${best.x}, ${best.y}).`,
+    ...lines,
+    `The ${word} value of P at a whole-number point is at (${best.x}, ${best.y}).`,
     `Answer: x = ${best.x} and y = ${best.y}, giving the ${task.goal === 'max' ? 'maximum' : 'minimum'} P = ${money(best.value)}.`]);
 }
 

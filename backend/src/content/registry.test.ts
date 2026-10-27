@@ -44,6 +44,16 @@ describe('NCDC-style prepared workbooks', () => {
     }
   });
 
+  it('puts every number a Situation of Integration needs in the scenario or task; Support only gives hints', () => {
+    for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [0, 1, 7]) {
+      const draft = buildPreparedDraft(context(objectiveId, { variation, sections: { guided: 0, short: 0, extended: 0, integration: true } }));
+      const activity = draft.activities[0];
+      const learnerText = `${activity?.situation ?? ''} ${activity?.questions[0]?.prompt ?? ''}`;
+      const numbers = activity?.integration?.support.match(/\d+(?:[.,]\d+)*/g) ?? [];
+      expect(numbers.filter((number) => !learnerText.includes(number)), `${objectiveId}: ${activity?.integration?.support}`).toEqual([]);
+    }
+  });
+
   it('ends every extended item with a decision or advice part, as UNEB items do', () => {
     for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [3, 11]) {
       const draft = buildPreparedDraft(context(objectiveId, { variation, sections: { guided: 0, short: 0, extended: 2, integration: false } }));
