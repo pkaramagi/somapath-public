@@ -6,6 +6,7 @@ import { loadConfig } from './config.ts';
 import { loadJsonCurriculumRepository } from './adapters/curriculum/json-curriculum-repository.ts';
 import { createMockModelClient } from './adapters/model-client/mock-model-client.ts';
 import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
+import { createZambiaEcePdfRenderer } from './adapters/pdf/zambia-ece-document.tsx';
 import { ModelClientError, type ModelClient } from './adapters/model-client/model-client.ts';
 
 const apps: ReturnType<typeof buildApp>[] = [];
@@ -13,7 +14,7 @@ const apps: ReturnType<typeof buildApp>[] = [];
 async function createApp(override: Pick<ModelClient, 'provider' | 'generateWorkbookDraft'> & Partial<ModelClient> = createMockModelClient(), rate = '600') {
   const modelClient: ModelClient = { ...createMockModelClient(), ...override };
   const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
-  const app = buildApp({ curriculum, modelClient, pdf: createPdfRenderer(), config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }) });
+  const app = buildApp({ curriculum, modelClient, pdf: createPdfRenderer(), zambiaEcePdf: createZambiaEcePdfRenderer(), config: loadConfig({ NODE_ENV: 'test', GENERATE_RATE_LIMIT_PER_MINUTE: rate }) });
   apps.push(app); return app;
 }
 const input = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', sections: { guided: 2, short: 3, extended: 1, integration: false }, difficulty: 'medium', audience: 'teacher', language: 'en' };

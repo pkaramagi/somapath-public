@@ -1,0 +1,129 @@
+import { fileURLToPath } from 'node:url';
+import { afterEach, describe, expect, it } from 'vitest';
+import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import {
+  GenerateZambiaEcePackResponseSchema,
+  ZAMBIA_ECE_STARTER_COMPETENCE_ID,
+  type ZambiaEcePack,
+  type ZambiaEcePart,
+} from '@somapath/shared';
+import { buildApp } from './app.ts';
+import { loadConfig } from './config.ts';
+import { loadJsonCurriculumRepository } from './adapters/curriculum/json-curriculum-repository.ts';
+import { createMockModelClient } from './adapters/model-client/mock-model-client.ts';
+import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
+import { createZambiaEcePdfRenderer } from './adapters/pdf/zambia-ece-document.tsx';
+
+const apps: ReturnType<typeof buildApp>[] = [];
+const parts = ['teacher-card', 'learner-sheet', 'observation-checklist', 'parent-take-home'] as const satisfies readonly ZambiaEcePart[];
+
+async function createApp() {
+  const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
+  const app = buildApp({
+    curriculum,
+    modelClient: createMockModelClient(),
+    pdf: createPdfRenderer(),
+    zambiaEcePdf: createZambiaEcePdfRenderer(),
+    config: loadConfig({ NODE_ENV: 'test' }),
+  });
+  apps.push(app);
+  return app;
+}
+
+async function preparedPack(app: Awaited<ReturnType<typeof createApp>>): Promise<ZambiaEcePack> {
+  const response = await app.inject({
+    method: 'POST',
+    url: '/api/zambia-ece/packs/mock',
+    payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID },
+  });
+  expect(response.statusCode, response.body).toBe(200);
+  const parsed = GenerateZambiaEcePackResponseSchema.parse(response.json());
+  expect(parsed.demoLabel).toBe('Demo content — not from live Muse');
+  return parsed.pack;
+}
+
+async function pdfText(buffer: Buffer): Promise<{ text: string; pages: number; sizes: Array<{ width: number; height: number }> }> {
+  const document = await getDocument({ data: new Uint8Array(buffer) }).promise;
+  const pageTexts: string[] = [];
+  const sizes: Array<{ width: number; height: number }> = [];
+  for (let pageNumber = 1; pageNumber <= document.numPages; pageNumber += 1) {
+    const page = await document.getPage(pageNumber);
+    const viewport = page.getViewport({ scale: 1 });
+    sizes.push({ width: viewport.width, height: viewport.height });
+    const content = await page.getTextContent();
+    pageTexts.push(content.items.flatMap((item) => 'str' in item ? [item.str] : []).join(' '));
+  }
+  await document.destroy();
+  return { text: pageTexts.join('\n'), pages: pageTexts.length, sizes };
+}
+
+afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
+
+describe('Zambia ECE Stage 3a API', () => {
+  it('returns the one prepared, checked mock pack with visible demo provenance', async () => {
+    const app = await createApp();
+    const curricula = await app.inject({ url: '/api/curricula?country=ZM' });
+    expect(curricula.statusCode).toBe(200);
+    expect(curricula.json().curricula).toContainEqual(expect.objectContaining({ id: 'zm-ece-2024', educationStage: 'early-childhood' }));
+    const pack = await preparedPack(app);
+    expect(pack).toMatchObject({
+      competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID,
+      provider: 'mock',
+      demoLabel: 'Demo content — not from live Muse',
+      context: { exactCompetence: 'Recognise numbers.', exactExpectedStandard: 'Numbers 1-10 recognised correctly' },
+    });
+    expect(pack.learnerSheet.tasks).toHaveLength(2);
+  });
+
+  it('previews and exports every part as one correctly oriented A4 PDF', async () => {
+    const app = await createApp();
+    const pack = await preparedPack(app);
+    for (const part of parts) {
+      for (const route of ['preview', 'export'] as const) {
+        const response = await app.inject({
+          method: 'POST',
+          url: `/api/zambia-ece/packs/${route}`,
+          payload: { pack, part, ...(route === 'export' ? { reviewed: true } : {}) },
+        });
+        expect(response.statusCode, `${route} ${part}: ${response.body.slice(0, 160)}`).toBe(200);
+        expect(response.headers['content-type']).toContain('application/pdf');
+        expect(response.rawPayload.subarray(0, 5).toString()).toBe('%PDF-');
+        if (route === 'export') expect(response.headers['content-disposition']).toContain(`${part}.pdf`);
+        const extracted = await pdfText(response.rawPayload);
+        expect(extracted.pages).toBe(1);
+        const [size] = extracted.sizes;
+        if (!size) throw new Error('Expected one PDF page.');
+        expect(part === 'observation-checklist' ? size.width > size.height : size.height > size.width).toBe(true);
+        expect(Math.min(size.width, size.height)).toBeCloseTo(595.28, 0);
+        expect(Math.max(size.width, size.height)).toBeCloseTo(841.89, 0);
+      }
+    }
+  }, 30_000);
+
+  it('rejects a structurally valid pack whose checked count was tampered with', async () => {
+    const app = await createApp();
+    const pack = await preparedPack(app);
+    const first = pack.learnerSheet.tasks[0];
+    if (!first || first.kind !== 'count-and-circle') throw new Error('Expected the prepared count task.');
+    first.groups[0] = { ...first.groups[0]!, shownCount: 3 };
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'learner-sheet', reviewed: true } });
+    expect(response.statusCode).toBe(400);
+    expect(response.json().error).toMatchObject({ code: 'INVALID_INPUT' });
+    expect(first.groups[0]).toMatchObject({ shownCount: 3, correctNumeral: 2 });
+  });
+
+  it('keeps story, standard, checklist and teacher wording out of the learner-sheet PDF text', async () => {
+    const app = await createApp();
+    const pack = await preparedPack(app);
+    const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'learner-sheet', reviewed: true } });
+    expect(response.statusCode, response.body.slice(0, 160)).toBe(200);
+    const { text } = await pdfText(response.rawPayload);
+    expect(text).toContain('Count');
+    expect(text).toContain('Trace');
+    const words = text.match(/[A-Za-z]+/g)?.map((word) => word.toLowerCase()) ?? [];
+    expect(new Set(words)).toEqual(new Set(['count', 'circle', 'trace']));
+    for (const forbidden of [pack.teacherCard.readAloud.text, pack.context.exactExpectedStandard, 'Observation checklist', 'What to say', pack.demoLabel]) {
+      expect(text).not.toContain(forbidden);
+    }
+  });
+});

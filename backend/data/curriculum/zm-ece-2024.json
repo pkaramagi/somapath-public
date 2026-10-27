@@ -1,0 +1,52 @@
+[
+  {
+    "id": "zm-ece-2024-pms-a-0.1.1.2.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "A",
+    "level": "Nursery",
+    "ageBand": "3–4 years",
+    "learningArea": "Pre-Mathematics and Science",
+    "topic": {
+      "code": "0.1.1",
+      "exactName": "EXPLORING MY WORLD"
+    },
+    "subTopic": {
+      "code": "0.1.1.2",
+      "exactName": "Numbering things"
+    },
+    "canonicalCode": "0.1.1.2.1",
+    "printedCode": "0.1.1.2.1",
+    "exactCompetence": "Recognise numbers.",
+    "exactLearningActivities": [
+      "Counting orally numbers 1 - 10",
+      "Counting living and nonliving things 1-5",
+      "Identifying numbers 1-5 using living and non-livings",
+      "Identifying written numbers (1 - 5) using living and non-livings",
+      "Naming numbers (1-5) using living and non-livings",
+      "Counting numbers up to 10 using variety of living and non-livings",
+      "Moulding numbers 1 - 5 using different materials",
+      "Tracing numbers 1 - 5 using different materials",
+      "Adding living and non-living things up to the sum of 5.",
+      "Subtracting living and non-living things up to the difference of 4."
+    ],
+    "exactExpectedStandard": "Numbers 1-10 recognised correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [38, 39],
+      "printedPages": [31, 32],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "count-and-circle",
+      "match-left-to-right",
+      "trace-number"
+    ],
+    "coverageNotes": [
+      "This starter pack samples oral counting 1–10 and picture and written numeral work 1–5; one observation does not demonstrate every part of the expected standard."
+    ]
+  }
+]

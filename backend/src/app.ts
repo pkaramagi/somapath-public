@@ -6,17 +6,22 @@ import { z } from 'zod';
 import {
   ExportKindSchema, ExportWorkbookRequestSchema, GenerateWorkbookRequestSchema, ListObjectivesQuerySchema,
   ListCurriculaQuerySchema, WorkbookSchema, workbookFilename, AnalysePaperRequestSchema, ReviewWordingRequestSchema,
+  ExportZambiaEcePackRequestSchema, GenerateZambiaEcePackRequestSchema, PreviewZambiaEcePackRequestSchema,
+  ZAMBIA_ECE_DEMO_LABEL, zambiaEcePackFilename,
 } from '@somapath/shared';
 import type { Config } from './config.ts';
 import type { CurriculumRepository } from './adapters/curriculum/curriculum-repository.ts';
 import type { ModelClient } from './adapters/model-client/model-client.ts';
 import type { PdfRenderer } from './adapters/pdf/pdf-renderer.ts';
+import type { ZambiaEcePdfRenderer } from './adapters/pdf/zambia-ece-document.tsx';
 import { AppError, HTTP_STATUS_BY_CODE } from './errors.ts';
 import { generateWorkbook } from './services/generate-workbook.ts';
 import { renderWorkbook } from './services/render-workbook.ts';
 import { analysePaper, reviewWording } from './services/muse-features.ts';
+import { buildPreparedZambiaEcePack } from './content/zambia-ece/builder.ts';
+import { renderZambiaEcePack } from './services/render-zambia-ece-pack.ts';
 
-interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer }
+interface Dependencies { config: Config; curriculum: CurriculumRepository; modelClient: ModelClient; pdf: PdfRenderer; zambiaEcePdf: ZambiaEcePdfRenderer }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
   if (!parsed.success) throw new AppError('INVALID_INPUT', 'Check the form and try again.');
@@ -78,6 +83,21 @@ export function buildApp(deps: Dependencies) {
       const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, deps);
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
+    });
+    routes.post('/api/zambia-ece/packs/mock', async (request) => {
+      parseInput(GenerateZambiaEcePackRequestSchema, request.body);
+      return { pack: buildPreparedZambiaEcePack(), demoLabel: ZAMBIA_ECE_DEMO_LABEL };
+    });
+    routes.post('/api/zambia-ece/packs/preview', async (request, reply) => {
+      const { pack, part } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: false }, deps.zambiaEcePdf);
+      return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
+    });
+    routes.post('/api/zambia-ece/packs/export', async (request, reply) => {
+      const { pack, part } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: true }, deps.zambiaEcePdf);
+      return reply.type('application/pdf').header('cache-control', 'no-store')
+        .header('content-disposition', `attachment; filename="${zambiaEcePackFilename(pack, part)}"`).send(pdf);
     });
   });
   return app;

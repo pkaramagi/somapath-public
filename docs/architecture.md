@@ -2,7 +2,7 @@
 
 ## Current coverage
 
-Uganda Senior 1 mathematics has representative practice for 31 verified outcomes across all 14 mapped topics. The supplied source has 69 S1 outcome bullets; the other 38 are not selectable yet. Broad outcomes can contain skills beyond the initial exercises. Read [coverage and boundaries](curriculum/S1-COVERAGE.md) before describing a topic as complete. Uganda primary, S2-S4, Zambia and AEP remain outside this working slice.
+Uganda Senior 1 mathematics has representative practice for 31 verified outcomes across all 14 mapped topics. The supplied source has 69 S1 outcome bullets; the other 38 are not selectable yet. Broad outcomes can contain skills beyond the initial exercises. Read [coverage and boundaries](curriculum/S1-COVERAGE.md) before describing a topic as complete. Uganda primary and AEP remain outside this working slice. Zambia ECE has one separate Stage 3a mock pack for `0.1.1.2.1`; it is not part of the Uganda workbook catalogue or UI.
 
 ## Curriculum, content and providers
 
@@ -86,6 +86,12 @@ The student PDF opens with the learning guide, then the sections with headings (
 The browser preview uses the server-rendered A4 document. Source context is resolved from the server repository by objective ID at generation and again at preview/export. It is not copied into the editable workbook, so legacy drafts keep their content and clients cannot forge the printed official context. Guides and keys include the exact topic competency; page footers retain theme, term and topic. Source discrepancies print with both claims and references. Larger bottom margins reserve room for the extra footer context.
 
 Shared vector specifications draw coordinate grids, compass figures, construction space and chart data/reference bars in browser and PDF. Student plotting grids remain unanswered; reference points/bars belong in the answer key or explained guide. Multi-line titles have explicit line heights, and activity headings stay with their first question. PDFs use built-in Helvetica and identify demo/AI provenance, review status, source ID and copyright 2019.
+
+### Zambia ECE Stage 3a boundary
+
+Zambia ECE uses separate strict `ZambiaEceCatalogueRecord` and `ZambiaEcePack` contracts beside the Uganda `Workbook`; it does not add ECE variants to `WorkbookSchema`. The only implemented competence is the rendered-page-checked Section A Nursery record `zm-ece-2024-pms-a-0.1.1.2.1`. Its prepared mock scene and two learner task bands are built deterministically, then checked for source identity, ranges, picture counts, choices, task load, icon references, expected-standard fidelity and the absence of answer, mark and score fields.
+
+`POST /api/zambia-ece/packs/mock` returns that prepared pack with the label “Demo content — not from live Muse”. The preview and export routes accept one of four part names and parse and recheck the complete pack before calling the separate ECE React PDF renderer. The outputs are individual A4 teacher-card, learner-sheet, observation-checklist and parent-take-home PDFs; there is no answer key. The learner task pictures and dotted numeral paths come from a reviewed code-generated SVG registry, so displayed counts remain tied to structured data. Muse/Meta, frontend controls, other competences and additional task families remain outside Stage 3a.
 
 ## Verification and remaining work
 

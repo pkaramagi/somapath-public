@@ -20,5 +20,16 @@
     "effectiveStatus": "unknown",
     "sourceUrl": null,
     "notes": "Supplied mainstream four-year English syllabus, copyright 2019. Every listed topic outcome was transcribed and checked against its rendered PDF page. The two AEP English bundles are separate Level 1 and 2 programmes and are not merged. Current implementation status is not established."
+  },
+  {
+    "id": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "title": "Early Childhood Education Syllabi",
+    "version": "2024",
+    "issuingBody": "Ministry of Education, Zambia",
+    "effectiveStatus": "unknown",
+    "sourceUrl": null,
+    "notes": "Separate Zambia ECE catalogue. Stage 3a contains one rendered-page-checked Nursery competence for a local mock activity-pack demonstration. Exact syllabus wording is provisional for the hackathon demo; redistribution permission must be settled before public release."
   }
 ]
