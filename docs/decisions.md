@@ -246,3 +246,12 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Muse-written guides for open English questions** are marked "not checked"; the note on Muse items says SomaPath checks structure, not that a key is complete.
 - **Writing tasks say "You may invent names and details"**, so no learner has to disclose personal or family information.
 - **British English** is required in every Muse prompt (Uganda uses British English).
+
+## 2026-10-27: Zambia ECE (Stage 1 decisions)
+
+- **Scope.** Zambia ECE covers Section A and Section B for two learning areas only: **1.1 English Language** within Pre-Literacy and Language, and **2.1 Pre-Mathematics and Science**. Zambian Languages and Creative and Technology Studies are deferred.
+- **Language.** Materials will be English first.
+- **Audience.** The teacher is the main user. Each pack will also have a parent take-home activity because the syllabus asks for parental feedback.
+- **PROPOSED Stage 2 format — not approved.** The pack would be an activity pack, not a Uganda-style workbook: a teacher activity card with materials, steps, what to say and a read-aloud story; a learner picture sheet for counting, circling, tracing, matching and colouring with almost no text; a separate observation checklist built from the expected standard with no marks; and a parent take-home page.
+- **Separation from Uganda.** Zambia remains a separate curriculum. Nothing from this Stage 1 extraction goes into the application catalogue.
+- **Stage boundary.** Stage 1 is source extraction and rendered-PDF verification only. Format design, catalogue modelling and implementation wait for review.
