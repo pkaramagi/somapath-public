@@ -216,11 +216,11 @@ describe('Choose step', () => {
   it('suggests a larger workbook for an outcome with more teaching time, and lets the teacher change it', async () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: /Data collection and presentation/ }));
-    expect(screen.getByText(/about 6.0 periods/)).toBeTruthy();
+    expect(screen.getByText(/about 4 h of teaching time/)).toBeTruthy();
     expect((screen.getByLabelText('Short-response items') as HTMLSelectElement).value).toBe('8');
     expect((screen.getByLabelText(/Situation of Integration/) as HTMLInputElement).checked).toBe(true);
     fireEvent.change(screen.getByLabelText('Short-response items'), { target: { value: '3' } });
-    fireEvent.click(screen.getByRole('button', { name: 'Use the suggested size' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use the suggestion' }));
     expect((screen.getByLabelText('Short-response items') as HTMLSelectElement).value).toBe('8');
   });
 
@@ -394,7 +394,7 @@ describe('Focus and accessible names', () => {
     const heading = await screen.findByRole('heading', { name: 'Review and edit' });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(screen.queryByText(/No AI service is used/)).toBeNull();
-    expect(screen.getByText(/Muse features .* need AI mode/)).toBeTruthy();
+    expect(screen.getByText(/Switch to AI \(Muse\) at the top/)).toBeTruthy();
   });
 
   it('focuses the first editor field, returns focus to Edit after Cancel and Save, and names repeated controls', async () => {
@@ -448,7 +448,7 @@ describe('Focus and accessible names', () => {
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     await screen.findByText(/the file you choose is not sent to Muse/);
     fireEvent.click(screen.getByRole('link', { name: 'Skip to learning outcomes' }));
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '2. Learning outcome' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '3. Learning outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Algebra 1/ }));
     fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;

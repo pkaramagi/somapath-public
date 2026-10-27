@@ -69,3 +69,4 @@
 .mode-switch button.selected { background: #ffffff; color: var(--ink, #18222b); font-weight: 700; }
 .mode-switch button:disabled { opacity: 0.55; cursor: not-allowed; }
 .mode-switch button:focus-visible { outline: 3px solid #ffffff; outline-offset: -3px; }
+.choose-main { display: grid; gap: var(--space-4); min-width: 0; }

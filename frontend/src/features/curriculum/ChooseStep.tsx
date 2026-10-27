@@ -94,23 +94,38 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
     if (first) chooseTopic(first);
   };
 
+  const aiMode = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'meta';
+  const demo = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock';
+
   return <div className="choose-step">
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
-      <p>Pick a class, a topic and one learning outcome. Then choose which kinds of question to include.</p>
+      <p>Four steps: subject and class, topic, learning outcome, then the workbook you want.</p>
     </div>
-    <PaperUpload catalogue={catalogue} onPick={pickOutcome} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} />
-    {subjects.length > 1 && <div className="class-picker subject-picker" role="group" aria-label="Subject">
-      {subjects.map((option) => <button key={option} className={`class-option${option === subject ? ' selected' : ''}`} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>{option}</button>)}
-    </div>}
+
+    <section className="panel class-panel" aria-labelledby="class-heading">
+      <h2 id="class-heading">1. Subject and class</h2>
+      <div className="picker-rows">
+        {subjects.length > 1 && <div className="picker-row">
+          <span className="field-label" id="subject-label">Subject</span>
+          <div className="class-picker" role="group" aria-labelledby="subject-label">
+            {subjects.map((option) => <button key={option} className={`class-option${option === subject ? ' selected' : ''}`} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>{option}</button>)}
+          </div>
+        </div>}
+        {classes.length > 1 && <div className="picker-row">
+          <span className="field-label" id="class-label">Class</span>
+          <div className="class-picker" role="group" aria-labelledby="class-label">
+            {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
+          </div>
+        </div>}
+      </div>
+      <PaperUpload catalogue={catalogue} onPick={pickOutcome} demo={demo} />
+    </section>
     <p className="visually-hidden" role="status">{picked}</p>
-    {classes.length > 1 && <div className="class-picker" role="group" aria-label="Class">
-      {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
-    </div>}
 
     <div className="choose-grid">
       <section className="panel topic-panel" aria-labelledby="topic-heading">
-        <h2 id="topic-heading">1. Topic</h2>
+        <h2 id="topic-heading">2. Topic</h2>
         <label htmlFor="topic-search" className="field-label">Search topics and outcomes</label>
         <input id="topic-search" type="search" value={search} placeholder="For example: fractions, bearings, HCF" onChange={(event) => setSearch(event.target.value)} />
         <a className="skip-inline" href="#outcome-heading" onClick={(event) => { event.preventDefault(); document.getElementById('outcome-heading')?.focus(); }}>Skip to learning outcomes</a>
@@ -122,7 +137,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
               const count = available.filter((objective) => objective.topicId === candidate.id).length;
               return <li key={candidate.id}>
                 <button className={`topic-option${candidate.id === topicId ? ' selected' : ''}`} aria-pressed={candidate.id === topicId} onClick={() => chooseTopic(candidate)}>
-                  <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready{candidate.plannedPeriods ? ` · ${periodTimeText(candidate.plannedPeriods)}` : ''}</small>
+                  <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready{candidate.plannedPeriods ? ` · ${candidate.plannedPeriods} periods` : ''}</small>
                 </button>
               </li>;
             })}
@@ -131,9 +146,9 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
       </section>
 
       <div className="choose-main">
-        <section className="panel" aria-labelledby="outcome-heading">
-          <h2 id="outcome-heading" tabIndex={-1}>2. Learning outcome</h2>
-          {topic && <p className="field-help">{topic.title}: {outcomes.length} of {topic.totalOutcomes} syllabus outcomes have practice ready. The others are not available yet.{topic.plannedPeriods ? ` The syllabus plans ${periodTimeText(topic.plannedPeriods)} for this topic, at ${PERIOD_MINUTES} minutes a period${topic.discrepancies.some((difference) => difference.field === 'periods') ? ' (the detailed syllabus page gives a different number)' : ''}.` : ''}</p>}
+        <section className="panel outcome-panel" aria-labelledby="outcome-heading">
+          <h2 id="outcome-heading" tabIndex={-1}>3. Learning outcome</h2>
+          {topic && <p className="field-help">{topic.title}: {outcomes.length} of {topic.totalOutcomes} outcomes have practice ready.{topic.plannedPeriods ? ` The syllabus plans ${periodTimeText(topic.plannedPeriods)} for this topic.` : ''}</p>}
           <fieldset className="outcome-list">
             <legend className="visually-hidden">Learning outcome</legend>
             {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
@@ -144,14 +159,23 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
               <p>{selected.objectiveText}</p>
             </ProvenanceBlock>
             {topic.competency && <ProvenanceBlock kind="official" label="Topic competency, syllabus wording" source={<span>{topic.competency.source.pageOrSection}</span>}><p>{topic.competency.text}</p></ProvenanceBlock>}
+            {topic.plannedPeriods && <p className="field-help">Teaching time: {periodTimeText(topic.plannedPeriods)} at {PERIOD_MINUTES} minutes a period{topic.discrepancies.some((difference) => difference.field === 'periods') ? ' (the detailed syllabus page gives a different number)' : ''}.</p>}
             {topic.discrepancies.length > 0 && <div className="field-help"><p>The programme planner and the detailed syllabus label this topic differently. The studio follows the planner.</p>
               <ul>{topic.discrepancies.map((difference) => <li key={difference.field}>{difference.field}: planner “{difference.plannerValue}”, detailed syllabus “{difference.detailedValue}”.</li>)}</ul></div>}
           </details>}
         </section>
 
-        <section className="panel" aria-labelledby="sections-heading">
-          <h2 id="sections-heading">3. What to include</h2>
-          <p className="field-help">Sections follow the NCDC S1/S2 sample assessment items and the S1 teacher guide. Every answer is calculated and checked by the studio.</p>
+        <section className="panel workbook-panel" aria-labelledby="sections-heading">
+          <h2 id="sections-heading">4. Your workbook</h2>
+          <fieldset className="difficulty-field">
+            <legend>Difficulty</legend>
+            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className="radio-card">
+              <input type="radio" name="difficulty" value={level} checked={studio.difficulty === level} onChange={() => studio.setDifficulty(level)} />
+              <span><strong>{DIFFICULTY_LABELS[level].label}</strong><small>{DIFFICULTY_LABELS[level].help}</small></span>
+            </label>)}
+          </fieldset>
+
+          <h3 className="workbook-subheading">How many questions</h3>
           {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
           <div className="count-grid">
             <CountField label="Guided practice" help="Stories that explain the idea and hint at the method." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />
@@ -162,51 +186,47 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
             <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
             <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, scored out of 10 with criteria C1 to C4.</small></span>
           </label>}
-          <div className="local-context">
-            <label htmlFor="local-context" className="field-label">Make it local (optional)</label>
+
+          <details className="local-context" open={studio.localContext.length > 0}>
+            <summary>Make the stories local (optional)</summary>
+            <label htmlFor="local-context" className="field-label">Where your learners live</label>
             <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"
               aria-describedby="local-context-help" onChange={(event) => studio.setLocalContext(event.target.value)} />
-            <small id="local-context-help" className="field-help">{studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'meta'
+            <small id="local-context-help" className="field-help">{aiMode
               ? 'Muse sets the stories where your learners live. Numbers, names and answers stay checked. Do not include learners\' names.'
               : 'Used in AI mode: Muse sets the stories where your learners live. Demo drafts keep the prepared stories.'}</small>
-          </div>
-          <fieldset className="difficulty-field">
-            <legend>Difficulty</legend>
-            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className="radio-card">
-              <input type="radio" name="difficulty" value={level} checked={studio.difficulty === level} onChange={() => studio.setDifficulty(level)} />
-              <span><strong>{DIFFICULTY_LABELS[level].label}</strong><small>{DIFFICULTY_LABELS[level].help}</small></span>
-            </label>)}
-          </fieldset>
-        </section>
+          </details>
 
-        <section className="panel generate-panel" aria-live="polite">
-          <p className="plan-summary"><strong>Your workbook:</strong> {sectionSummary(studio.sections)}</p>
-          {studio.review && studio.review.workbook.objectiveId !== selected?.id && <p className="field-help">Your current draft stays open until a new draft is ready.</p>}
-          <div className="button-row">
-            <button className="button primary" disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined}
-              onClick={() => void studio.generate().then((ok) => { if (ok) onGenerated(); })}>
-              {generating ? 'Generating draft…' : 'Generate draft'}
-            </button>
-            {generating && <button className="button secondary" onClick={studio.cancel}>Cancel</button>}
+          <div className="generate-row" aria-live="polite">
+            <p className="plan-summary"><strong>Your workbook:</strong> {sectionSummary(studio.sections)} · {DIFFICULTY_LABELS[studio.difficulty].label.toLowerCase()}</p>
+            {studio.review && studio.review.workbook.objectiveId !== selected?.id && <p className="field-help">Your current draft stays open until a new draft is ready.</p>}
+            <div className="button-row">
+              <button className="button primary" disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined}
+                onClick={() => void studio.generate().then((ok) => { if (ok) onGenerated(); })}>
+                {generating ? 'Generating draft…' : 'Generate draft'}
+              </button>
+              {generating && <button className="button secondary" onClick={studio.cancel}>Cancel</button>}
+            </div>
+            {blocked && !generating && <p id="generate-blocked" className="field-help">{blocked}</p>}
+            {generating && <GeneratingStatus provider={studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null} />}
+            {failure && <div className="message message-error" role="alert"><strong>{failure.title}.</strong> {failure.detail}</div>}
           </div>
-          {blocked && !generating && <p id="generate-blocked" className="field-help">{blocked}</p>}
-          {generating && <GeneratingStatus provider={studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null} />}
-          {failure && <div className="message message-error" role="alert"><strong>{failure.title}.</strong> {failure.detail}</div>}
         </section>
       </div>
     </div>
   </div>;
 }
 
-/** Explains the size suggested from the outcome's teaching time, and restores it after changes. */
+/** The size suggested from the outcome's teaching time, with one button to use it. */
 function SuggestedSize({ periods, current, onUse }: { periods: number | null; current: SectionPlan; onUse: (plan: SectionPlan) => void }) {
   if (periods === null) return null;
   const suggestion = suggestedSectionPlan(periods);
   const same = JSON.stringify(suggestion) === JSON.stringify(current);
   const time = Math.round(periods * PERIOD_MINUTES / 5) * 5;
-  return <div className="message message-info suggested-size">
-    <p>This outcome has about {periods.toFixed(1)} periods (about {time >= 60 ? `${Math.floor(time / 60)} h ${time % 60 ? `${time % 60} min` : ''}`.trim() : `${time} minutes`}) of teaching time: the topic's planned periods shared across its syllabus outcomes. Suggested size: {sectionSummary(suggestion)}.</p>
-    {!same && <button className="button secondary" onClick={() => onUse(suggestion)}>Use the suggested size</button>}
+  const timeText = time >= 60 ? `${Math.floor(time / 60)} h ${time % 60 ? `${time % 60} min` : ''}`.trim() : `${time} minutes`;
+  return <div className="suggested-size">
+    <p className="field-help">Suggested for about {timeText} of teaching time on this outcome: <strong>{sectionSummary(suggestion)}</strong>.</p>
+    {same ? <span className="badge badge-reviewed">Using the suggestion</span> : <button className="button secondary" onClick={() => onUse(suggestion)}>Use the suggestion</button>}
   </div>;
 }
 

@@ -41,7 +41,7 @@ export function PaperUpload({ catalogue, onPick, demo }: { catalogue: Curriculum
     }
   };
 
-  return <details className="panel paper-upload">
+  return <details className="paper-upload">
     <summary><strong>Start from a past paper</strong> <span className="field-help">{demo ? 'Demo mode: see a fixed example of how Muse matches an exam page to syllabus outcomes.' : 'Upload a photo or PDF of an exam page. Muse finds the matching syllabus outcomes.'}</span></summary>
     {demo ? <p className="field-help">Demo mode: the file you choose is not sent to Muse and is not read. You see the same fixed example rows for any file. In AI mode, Muse reads the page and matches each question to a syllabus outcome. Do not upload learners' work or names.</p>
       : <p className="field-help">Use exam pages you are allowed to use, such as your school's own test or an NCDC sample. Do not upload learners' work or names. The file is sent to Muse to read and is not stored. Muse only chooses from the syllabus outcomes in the studio; your practice is then prepared and checked as usual.</p>}

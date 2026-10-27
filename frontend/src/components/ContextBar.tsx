@@ -14,7 +14,7 @@ export function ContextBar({ country, grade, subject, topic, periods, outcome, m
     <div className="context-brand"><img src="/favicon-64.png" alt="" width={28} height={28} /><span>SomaPath</span></div>
     <p className="context-path">
       <span>{country}</span><span>{grade ?? (country === 'Uganda' ? 'Lower secondary' : 'Early childhood')} {subject ?? ''}</span>
-      {topic && <span>{topic}{periods ? ` (${periodTimeText(periods)})` : ''}</span>}
+      {topic && <span>{topic}{periods ? ` · ${periodTimeText(periods)}` : ''}</span>}
       {outcome && <span className="context-outcome">{outcome}</span>}
     </p>
     <div className="context-meta">
