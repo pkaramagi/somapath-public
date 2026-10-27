@@ -30,7 +30,7 @@ Coverage:
 | Mathematics Senior 2 | all 57 | 13 of 13 |
 | Mathematics Senior 3 | 19 of 71 | 8 of 13 |
 | Mathematics Senior 4 | 5 of 16 | 3 of 5 |
-| English Senior 1–4 | 16 of 354 (first slice) | punctuation, sentence transformation, letters, composition, comprehension, summary |
+| English Senior 1–4 | 28 of 354 (first slice) | punctuation, sentence transformation, letters, composition, comprehension, summary |
 
 Every outcome is copied word for word from the NCDC syllabus and checked against the PDF.
 

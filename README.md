@@ -23,7 +23,7 @@ The teacher edits and reviews the draft, then downloads two A4 PDFs: the **stude
 | Mathematics Senior 2 | all 57 |
 | Mathematics Senior 3 | 19 of 71, 8 of 13 topics |
 | Mathematics Senior 4 | 5 of 16, 3 of 5 topics |
-| English Senior 1–4 | 16 of 354 (punctuation, sentence transformation, letters, composition, comprehension, summary) |
+| English Senior 1–4 | 28 of 354 (punctuation, grammar rewriting, letters and requests, composition, comprehension, summary) |
 
 Every outcome is the exact NCDC syllabus wording, checked against the PDF. Scores and rubrics are proposals for teacher review, not an official marking scheme; NCDC has not reviewed or approved SomaPath.
 
