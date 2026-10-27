@@ -28,3 +28,4 @@ docs/uganda/**/*.doc
 
 # Agent worktrees
 .claude/worktrees/
+docs/uganda/**/*.docx
