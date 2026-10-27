@@ -1,7 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { isSupportedPracticeObjective, practiceLabel, type CurriculumCatalogue } from '@somapath/shared';
 import { ContextBar } from './components/ContextBar.tsx';
+import { DemoBanner } from './components/DemoBanner.tsx';
 import { StepNav, type Step } from './components/StepNav.tsx';
+import { Welcome, type Country } from './components/Welcome.tsx';
 import { useConfirm } from './components/ConfirmDialog.tsx';
 import { ChooseStep } from './features/curriculum/ChooseStep.tsx';
 import { useCurriculum } from './features/curriculum/useCurriculum.ts';
@@ -23,7 +25,7 @@ function mathsCoverage(catalogue: CurriculumCatalogue) {
   }).filter((row) => row.outcomes > 0);
 }
 
-function UgandaStudio() {
+function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
   const { confirm, element: confirmDialog } = useConfirm();
   const studio = useWorkbookStudio(confirm);
   const { catalogue, retry } = useCurriculum();
@@ -46,14 +48,14 @@ function UgandaStudio() {
   const coverage = ready ? mathsCoverage(ready) : [];
 
   return <>
-    <ContextBar country="Uganda" grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} />
+    <ContextBar country="Uganda" grade={topic?.gradeOrAgeBand ?? null} subject={topic?.subject ?? null} topic={topic?.title ?? null} periods={topic?.plannedPeriods ?? null} outcome={practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} onChangeCountry={onChangeCountry} />
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',
       export: studio.review ? null : 'Generate a draft first.',
     }} />
     <main id="main" className="page">
-      {provider === 'mock' && <p className="message message-demo">Demo mode: prepared content with checked answers. Switch to AI (Muse) at the top for stories written by Muse, reading a past paper and checking the wording.</p>}
+      {provider === 'mock' && <DemoBanner />}
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 
@@ -78,15 +80,25 @@ function UgandaStudio() {
   </>;
 }
 
+const COUNTRY_KEY = 'somapath.country';
+function savedCountry(): Country | null {
+  try { const value = localStorage.getItem(COUNTRY_KEY); return value === 'UG' || value === 'ZM' ? value : null; } catch { return null; }
+}
+
+/** The welcome screen chooses the country; the choice is remembered, and drafts for both countries stay saved. */
 export default function App() {
-  const [country, setCountry] = useState<'UG' | 'ZM'>('UG');
+  const [country, setCountry] = useState<Country | null>(savedCountry);
+  const choose = (next: Country) => {
+    setCountry(next); window.scrollTo({ top: 0 });
+    try { localStorage.setItem(COUNTRY_KEY, next); } catch { /* The choice still applies for this visit. */ }
+  };
+  const change = () => {
+    setCountry(null); window.scrollTo({ top: 0 });
+    try { localStorage.removeItem(COUNTRY_KEY); } catch { /* Nothing was remembered. */ }
+  };
+  if (country === null) return <Welcome onChoose={choose} />;
   return <>
     <a className="skip-link" href="#main">Skip to the studio</a>
-    <div className="country-choice" role="group" aria-label="Country">
-      <span>Country</span>
-      <button className={`country-option${country === 'UG' ? ' selected' : ''}`} aria-pressed={country === 'UG'} onClick={() => setCountry('UG')}>Uganda</button>
-      <button className={`country-option${country === 'ZM' ? ' selected' : ''}`} aria-pressed={country === 'ZM'} onClick={() => setCountry('ZM')}>Zambia</button>
-    </div>
-    {country === 'UG' ? <UgandaStudio /> : <ZambiaEceStudio />}
+    {country === 'UG' ? <UgandaStudio onChangeCountry={change} /> : <ZambiaEceStudio onChangeCountry={change} />}
   </>;
 }

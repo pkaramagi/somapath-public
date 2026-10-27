@@ -5,12 +5,22 @@
 }
 .context-brand { display: flex; align-items: center; gap: var(--space-2); font-weight: 700; font-size: var(--text-md); }
 .context-brand img { border-radius: var(--radius-control); background: var(--surface); }
-.context-path { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; flex: 1 1 100%; order: 3; font-size: var(--text-sm); }
+/* On a phone the full path is replaced by one truncated line, so the header stays two rows tall. */
+.context-path { display: none; flex-wrap: wrap; gap: var(--space-1) var(--space-2); margin: 0; flex: 1 1 320px; font-size: var(--text-sm); }
+.context-path-compact { flex: 1 1 100%; order: 3; margin: 0; font-size: var(--text-sm); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .context-meta { margin-left: auto; }
 .wide-only { display: none; }
+@media (max-width: 699px) {
+  /* Brand, mode switch and Country share one row on a 375 px phone; About lives on the welcome screen. */
+  .context-bar { gap: var(--space-2) var(--space-3); }
+  .context-brand { font-size: var(--text-base); }
+  .context-bar .mode-switch button { padding: 0.3rem 0.55rem; }
+  .context-bar .button.wide-only { display: none; }
+}
 @media (min-width: 700px) {
   .narrow-only { display: none; }
-  .context-path { flex: 1 1 320px; order: 0; }
+  .context-path { display: flex; }
+  .context-path-compact { display: none; }
   .context-meta { margin-left: 0; }
   .wide-only { display: inline; }
 }
@@ -31,7 +41,38 @@
 .step-number { display: inline-grid; place-items: center; width: 26px; height: 26px; border-radius: 50%; border: 1.5px solid currentColor; font-size: var(--text-sm); }
 .step-current .step-number { background: var(--action); border-color: var(--action); color: var(--on-action); }
 
-.page { max-width: var(--content-width); margin: 0 auto; padding: var(--space-5) var(--space-4) 120px; }
+/* The Review step sets --sticky-bar-height from its fixed action bar, so the last content clears the bar. */
+.page { max-width: var(--content-width); margin: 0 auto; padding: var(--space-5) var(--space-4) calc(var(--sticky-bar-height, 72px) + var(--space-6)); }
+
+.welcome { max-width: var(--content-width); margin: 0 auto; padding: var(--space-5) var(--space-4) var(--space-7); }
+.welcome h2 { font-size: var(--text-md); margin: var(--space-5) 0 var(--space-3); }
+.welcome-hero { padding: var(--space-5) var(--space-4); background: var(--official); color: var(--on-action); border-radius: var(--radius-card); }
+.welcome-hero h1 { margin: var(--space-4) 0 var(--space-2); color: inherit; }
+.welcome-lead { margin: 0; font-size: var(--text-md); opacity: 0.95; }
+.welcome-cards ul { list-style: none; padding: 0; margin: 0; display: grid; gap: var(--space-3); }
+.welcome-card { background: var(--surface); border: 1px solid var(--line-soft); border-radius: var(--radius-card); padding: var(--space-4); }
+.welcome-card h3 { margin: 0 0 var(--space-2); font-size: var(--text-base); }
+.welcome-card p { margin: 0; color: var(--ink-muted); }
+.welcome-check { margin: var(--space-3) 0 0; font-weight: 600; color: var(--action); }
+.welcome-countries { display: grid; gap: var(--space-3); }
+.welcome-country {
+  display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-2); min-height: 96px; padding: var(--space-4);
+  text-align: left; font: inherit; color: inherit; background: var(--surface); border: 2px solid var(--line); border-radius: var(--radius-card); cursor: pointer;
+}
+.welcome-country strong { font-size: var(--text-lg); color: var(--action); }
+.welcome-country span { color: var(--ink-muted); }
+.welcome-country:hover, .welcome-country:focus-visible { border-color: var(--action); }
+.welcome-modes p { max-width: 70ch; }
+@media (min-width: 700px) {
+  .welcome-cards ul { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .welcome-countries { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+.muse-summary { background: var(--official-bg); border-left: 4px solid var(--official); border-radius: var(--radius-control); padding: var(--space-3) var(--space-4); }
+.muse-summary h2 { margin: 0 0 var(--space-2); font-size: var(--text-sm); text-transform: uppercase; letter-spacing: 0.04em; color: var(--ink-muted); }
+.muse-summary p, .muse-summary ul { margin: 0; font-size: var(--text-sm); }
+.muse-summary ul { padding-left: var(--space-4); }
+.muse-summary li + li { margin-top: var(--space-1); }
 .step-heading { margin-bottom: var(--space-5); }
 .step-heading p { color: var(--ink-muted); max-width: 70ch; }
 
@@ -60,7 +101,7 @@
   .choose-grid { grid-template-columns: 300px minmax(0, 1fr); align-items: start; }
   .topic-panel { position: sticky; top: var(--space-4); max-height: calc(100vh - 2 * var(--space-4)); overflow-y: auto; }
   .review-grid { grid-template-columns: 280px minmax(0, 1fr); align-items: start; }
-  .review-side { position: sticky; top: var(--space-4); }
+  .review-side { position: sticky; top: var(--space-4); max-height: calc(100vh - var(--sticky-bar-height, 72px) - 2 * var(--space-4)); overflow-y: auto; }
   .export-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
   .sticky-bar { padding-left: max(var(--space-5), calc((100vw - var(--content-width)) / 2 + var(--space-5))); padding-right: max(var(--space-5), calc((100vw - var(--content-width)) / 2 + var(--space-5))); }
 }

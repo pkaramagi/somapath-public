@@ -37,6 +37,8 @@
 .message p:last-child { margin-bottom: 0; }
 .message-info { background: var(--official-bg); border-color: var(--official); }
 .message-warn, .message-demo { background: var(--warn-bg); border-color: var(--warn); color: var(--ink); }
+/* On a phone the demo notice stays short so the work fills the first screen. */
+@media (max-width: 699px) { .message-demo { padding: var(--space-2) var(--space-3); margin: var(--space-2) 0; font-size: var(--text-sm); } }
 .message-error { background: var(--error-bg); border-color: var(--error); }
 .message-success { background: var(--success-bg); border-color: var(--success); }
 
