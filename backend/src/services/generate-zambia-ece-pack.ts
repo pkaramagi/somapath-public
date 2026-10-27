@@ -1,5 +1,7 @@
+import { randomUUID } from 'node:crypto';
 import {
   ZAMBIA_ECE_DEMO_LABEL,
+  ZambiaEcePackSchema,
   type ZambiaEcePack,
 } from '@somapath/shared';
 import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
@@ -18,16 +20,20 @@ interface Dependencies {
   logger?: Logger;
 }
 
-function failureReason(error: ModelClientError): string {
+function failure(error: ModelClientError): { reason: string; cause: 'response-rejected' | 'muse-unavailable' } {
   switch (error.kind) {
-    case 'malformed': return 'the response did not match the required structure';
-    case 'truncated': return 'the response reached its output limit';
-    case 'refused': return 'Muse declined the request';
-    case 'timeout': return 'Muse did not respond in time';
-    case 'rate_limited': return 'Muse was temporarily busy';
-    case 'auth': case 'billing': case 'bad_request': case 'unavailable': return 'Muse was unavailable';
+    case 'malformed': return { reason: 'the response did not match the required structure', cause: 'response-rejected' };
+    case 'truncated': return { reason: 'the response reached its output limit', cause: 'response-rejected' };
+    case 'refused': return { reason: 'Muse declined the request', cause: 'response-rejected' };
+    case 'timeout': return { reason: 'the request timed out', cause: 'muse-unavailable' };
+    case 'rate_limited': return { reason: 'the service was temporarily busy', cause: 'muse-unavailable' };
+    case 'auth': case 'billing': case 'bad_request': case 'unavailable': return { reason: 'the service could not be used', cause: 'muse-unavailable' };
     default: { const exhaustive: never = error.kind; return exhaustive; }
   }
+}
+
+function withServerIdentity(pack: ZambiaEcePack): ZambiaEcePack {
+  return ZambiaEcePackSchema.parse({ ...pack, id: `zm-ece-pack-${randomUUID()}`, generatedAt: new Date().toISOString() });
 }
 
 export async function generateZambiaEcePack(
@@ -42,9 +48,9 @@ export async function generateZambiaEcePack(
     draft = await deps.modelClient.generateZambiaEcePack(input);
   } catch (error) {
     if (!(error instanceof ModelClientError)) throw error;
-    const reason = failureReason(error);
+    const { reason, cause } = failure(error);
     deps.logger?.warn({ provider: deps.modelClient.provider, kind: error.kind }, 'Zambia ECE Muse request kept prepared content');
-    return { pack: keepWholePreparedZambiaEcePack(input, reason) };
+    return { pack: withServerIdentity(keepWholePreparedZambiaEcePack(input, reason, cause)) };
   }
   if (draft.provider !== deps.modelClient.provider) {
     throw new AppError('MODEL_OUTPUT_INVALID', 'The activity pack could not be generated, so no draft was returned.', undefined, 'ZAMBIA_ECE_PROVIDER_MISMATCH');
@@ -61,5 +67,5 @@ export async function generateZambiaEcePack(
     rejectedTextSlots: accepted.rejectedTextSlots,
     wholeResponseRejected: accepted.wholeResponseRejected,
   }, 'Zambia ECE Muse response checked');
-  return { pack: accepted.pack };
+  return { pack: withServerIdentity(accepted.pack) };
 }

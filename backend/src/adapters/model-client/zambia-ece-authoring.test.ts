@@ -29,7 +29,7 @@ function response(overrides: Record<string, unknown> = {}) {
     },
     story: 'Mwansa and Luyando count mangoes in Mongu. They touch each mango once. They help every group match its numeral.',
     prompts: [
-      { slotId: 'prompt-count-aloud', text: 'Mwansa counts the mangoes aloud with us.' },
+      { slotId: 'prompt-count-aloud', text: 'Mwansa counts the mangoes aloud from 1 to 10.' },
       { slotId: 'prompt-touch', text: 'Touch each mango once. How many mangoes can you see?' },
       { slotId: 'prompt-circle', text: 'Circle the numeral that matches the mango group.' },
       { slotId: 'prompt-trace', text: 'Trace each numeral slowly from the start dot.' },
@@ -44,6 +44,11 @@ function scene(overrides: Record<string, unknown>) {
 
 function story(text: string) {
   return response({ story: text });
+}
+
+function prompt(slotId: string, text: string) {
+  const prompts = (response().prompts as Array<{ slotId: string; text: string }>).map((candidate) => candidate.slotId === slotId ? { slotId, text } : candidate);
+  return response({ prompts });
 }
 
 describe('Zambia ECE Muse response contract and checks', () => {
@@ -82,7 +87,9 @@ describe('Zambia ECE Muse response contract and checks', () => {
   });
 
   it.each([
-    ['an unapproved number word', story('Mwansa and Luyando count seven mangoes in Mongu. They touch each mango once and look at its numeral.'), 'number word outside'],
+    ['a distractor number', story('Mwansa and Luyando count two mangoes in Mongu. They touch each mango once and look at its numeral.'), 'number in the read-aloud story'],
+    ['a correct scene count', story('Mwansa and Luyando count three mangoes in Mongu. They touch each mango once and look at its numeral.'), 'number in the read-aloud story'],
+    ['one in “one by one”', story('Mwansa and Luyando count mangoes in Mongu one by one. They touch each mango and look at its numeral.'), 'number in the read-aloud story'],
     ['an unsafe instruction', story('Mwansa and Luyando count mangoes in Mongu. Put each mango in your mouth, then look at its numeral.'), 'unsafe instruction'],
     ['a personal-data request', story('Mwansa and Luyando count mangoes in Mongu. Tell me your home address before we look at each numeral.'), 'personal information'],
     ['American spelling', story('Mwansa and Luyando count mangoes in Mongu. Color the center of each mango before looking at its numeral.'), 'American spelling'],
@@ -94,6 +101,36 @@ describe('Zambia ECE Muse response contract and checks', () => {
     expect(result.pack.teacherCard.readAloud).toMatchObject({ origin: 'rejected-with-reason' });
     expect(result.pack.teacherCard.readAloud.statusLabel).toContain(reason);
     expect(result.pack.teacherCard.spokenPrompts.every((prompt) => prompt.origin === 'muse')).toBe(true);
+  });
+
+  it('accepts only the oral-range endpoint tokens in spoken prompts', () => {
+    const result = acceptZambiaEceMuseResponse(input, response());
+    expect(result.rejectedTextSlots).not.toContain('prompt-count-aloud');
+    expect(result.pack.teacherCard.spokenPrompts.find((candidate) => candidate.slotId === 'prompt-count-aloud')?.text).toContain('from 1 to 10');
+  });
+
+  it('rejects a scene count or distractor token in a spoken prompt', () => {
+    const result = acceptZambiaEceMuseResponse(input, prompt('prompt-touch', 'Touch each mango 3 times. How many mangoes can you see?'));
+    expect(result.rejectedTextSlots).toContain('prompt-touch');
+    expect(result.pack.teacherCard.spokenPrompts.find((candidate) => candidate.slotId === 'prompt-touch')?.statusLabel).toContain('outside the oral-range endpoint tokens');
+  });
+
+  it('allows “one by one” in a spoken prompt because one is the oral-range minimum', () => {
+    const result = acceptZambiaEceMuseResponse(input, prompt('prompt-touch', 'Touch each mango one by one. How many mangoes can you see?'));
+    expect(result.rejectedTextSlots).not.toContain('prompt-touch');
+  });
+
+  it('uses the reviewed article and plural metadata for a vowel-initial object', () => {
+    const raw = response({
+      scene: { ...(response().scene as object), objectIconKey: 'orange-outline' },
+      story: 'Mwansa and Luyando count oranges in Mongu. They touch each orange once. They help every group match its numeral.',
+      prompts: (response().prompts as Array<{ slotId: string; text: string }>).map((candidate) => ({ ...candidate, text: candidate.text.replace(/mangoes/g, 'oranges').replace(/mango/g, 'orange') })),
+    });
+    const result = acceptZambiaEceMuseResponse(input, raw);
+    expect(result.rejectedTextSlots).toEqual([]);
+    expect(result.pack.teacherCard.preparation[1]).toContain('stands in for an orange');
+    expect(result.pack.teacherCard.steps[0]).toContain('stands in for an orange');
+    expect(result.pack.teacherCard.title).toBe('Counting oranges in Mongu');
   });
 
   it('uses a strict response shape with only the requested fields', () => {
@@ -156,7 +193,10 @@ describe('Zambia ECE provider and recovery', () => {
     };
     const result = await generateZambiaEcePack(ZAMBIA_ECE_STARTER_RECORD.id, { modelClient: client });
     expect(result.pack.provider).toBe('meta');
-    expect(result.pack.scene.statusLabel).toContain('Muse was unavailable');
+    expect(result.pack.id).toMatch(/^zm-ece-pack-[0-9a-f-]{36}$/);
+    expect(result.pack.id).not.toContain('-demo');
+    expect(result.pack.scene.statusLabel).toContain('Muse was not available: the service could not be used');
+    expect(result.pack.teacherCard.readAloud.statusLabel).toContain('Prepared wording — Muse was not available: the service could not be used');
     expect(JSON.stringify(result)).not.toContain('private generated content');
   });
 
@@ -168,7 +208,7 @@ describe('Zambia ECE provider and recovery', () => {
       provider: 'meta',
       async generateZambiaEcePack() { return { provider: 'meta', raw: response(), meta: { model: 'fake', durationMs: 7, demo: false } }; },
     };
-    await generateZambiaEcePack(ZAMBIA_ECE_STARTER_RECORD.id, {
+    const result = await generateZambiaEcePack(ZAMBIA_ECE_STARTER_RECORD.id, {
       modelClient: client,
       logger: { info: (data, message) => logs.push({ data, message }), warn: (data, message) => logs.push({ data, message }) },
     });
@@ -176,5 +216,7 @@ describe('Zambia ECE provider and recovery', () => {
     expect(serialised).not.toContain(generatedStory);
     expect(serialised).not.toContain('You write one read-aloud scene');
     expect(serialised).not.toContain('Touch each mango');
+    expect(result.pack.id).toMatch(/^zm-ece-pack-[0-9a-f-]{36}$/);
+    expect(result.pack.id).not.toContain('-demo');
   });
 });

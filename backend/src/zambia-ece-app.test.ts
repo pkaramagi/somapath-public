@@ -87,7 +87,7 @@ describe('Zambia ECE Stage 3b API', () => {
     const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ZAMBIA_ECE_STARTER_COMPETENCE_ID } });
     expect(response.statusCode, response.body).toBe(200);
     const parsed = GenerateZambiaEcePackResponseSchema.parse(response.json());
-    expect(parsed.pack).toMatchObject({ provider: 'mock', demoLabel: 'Demo content — not from live Muse' });
+    expect(parsed.pack).toMatchObject({ id: 'zm-ece-pack-recognise-numbers-a-demo', provider: 'mock', demoLabel: 'Demo content — not from live Muse' });
     expect(parsed.demoLabel).toBe('Demo content — not from live Muse');
   });
 

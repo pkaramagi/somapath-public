@@ -1,8 +1,8 @@
 export const ZAMBIA_ECE_OBJECT_ICONS = {
-  'orange-outline': { label: 'orange', drawing: 'orange' },
-  'mango-outline': { label: 'mango', drawing: 'mango' },
-  'bottle-top-outline': { label: 'bottle top', drawing: 'bottle-top' },
-  'cup-outline': { label: 'cup', drawing: 'cup' },
+  'orange-outline': { label: 'orange', article: 'an', plural: 'oranges', drawing: 'orange' },
+  'mango-outline': { label: 'mango', article: 'a', plural: 'mangoes', drawing: 'mango' },
+  'bottle-top-outline': { label: 'bottle top', article: 'a', plural: 'bottle tops', drawing: 'bottle-top' },
+  'cup-outline': { label: 'cup', article: 'a', plural: 'cups', drawing: 'cup' },
 } as const;
 
 export type ZambiaEceObjectIconKey = keyof typeof ZAMBIA_ECE_OBJECT_ICONS;

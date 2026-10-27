@@ -138,9 +138,17 @@ function TraceGlyph({ numeral }: { numeral: number }) {
 }
 
 function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
+  const authoredText = [pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts];
+  const allMuse = pack.scene.origin === 'muse' && authoredText.every((text) => text.origin === 'muse');
+  const anyMuse = pack.scene.origin === 'muse' || authoredText.some((text) => text.origin === 'muse');
+  const reason = pack.scene.rejectedMuseReason ?? authoredText.find((text) => text.rejectedMuseReason)?.rejectedMuseReason;
+  const originLabel = pack.provider === 'mock' ? 'Demo content'
+    : allMuse ? 'Scene and wording by Muse'
+      : anyMuse ? `Mixed Muse and prepared content${reason ? `: ${reason}` : ''}`
+        : `Prepared content — Muse not used${reason ? `: ${reason}` : ''}`;
   return <View fixed style={styles.footer}>
-    <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review', pack.demoLabel].filter(Boolean).join(' | ')}</Text>
-    <Text>Prepared activity pack; not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
+    <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'].join(' | ')}</Text>
+    <Text>{printable(originLabel)} | Not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
   </View>;
 }
 

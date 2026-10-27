@@ -4,7 +4,6 @@ import {
   ZAMBIA_ECE_PROMPT_VERSION,
   ZambiaEcePackSchema,
   checkZambiaEcePack,
-  type ZambiaEceCatalogueRecord,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
 } from '@somapath/shared';
@@ -59,7 +58,7 @@ export const ZAMBIA_ECE_MUSE_SYSTEM_PROMPT = [
   'Make no claims about real people or businesses. Do not ask for personal information.',
   'Do not include URLs, HTML, unsafe handling, method hints, answers, marks or scores.',
   'Never write a competence, standard, curriculum code, checklist indicator or pack ID.',
-  'Do not add a digit or number word except a supplied token. Do not change or infer a quantity.',
+  'The read-aloud story must contain no digits and no number words. Spoken prompts may use only the supplied oral-range endpoint tokens.',
 ].join('\n');
 
 export function buildZambiaEceMuseMessages(input: ZambiaEceGenerationInput) {
@@ -83,11 +82,9 @@ export function buildZambiaEceMuseMessages(input: ZambiaEceGenerationInput) {
         promptSlotIds: input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId),
       },
       tokenRules: {
-        allowedIntegerTokens: [...new Set([
-          input.catalogue.limits.oral.min, input.catalogue.limits.oral.max,
-          input.catalogue.limits.picture.min, input.catalogue.limits.picture.max,
-          input.catalogue.limits.written.min, input.catalogue.limits.written.max,
-        ])],
+        storyNumberTokens: [],
+        spokenPromptNumberTokens: [input.catalogue.limits.oral.min, input.catalogue.limits.oral.max],
+        note: 'The oral-range endpoints may be digits or number words in spoken prompts. "Once" and "each" are not number tokens.',
         exactCountChoicesRequired: true,
         correctChoiceRule: 'shownCount appears exactly once among distinct choices',
       },
@@ -109,36 +106,20 @@ const PERSONAL_DATA = /\b(?:tell|give|write|share|say)\b[^.!?]{0,45}\b(?:your|ch
 const UNSAFE = /\b(?:swallow|put .{0,20}in (?:your|the) mouth|sharp (?:knife|blade|object)|cross the road|play (?:in|near) (?:the )?(?:road|river|pond|water)|light (?:a )?fire|touch (?:the )?(?:fire|flame|hot stove))\b/i;
 const METHOD_HINT = /\b(?:the (?:right|correct) answer is|the answer is|circle (?:number|numeral)?\s*(?:[0-9]|one|two|three|four|five)|choose (?:[0-9]|one|two|three|four|five)|there are (?:[0-9]|one|two|three|four|five))\b/i;
 
-function plural(iconKey: ZambiaEceObjectIconKey): string {
-  const label = ZAMBIA_ECE_OBJECT_ICONS[iconKey].label;
-  if (label === 'mango') return 'mangoes';
-  return `${label}s`;
-}
-
 function containsTerm(text: string, term: string): boolean {
   return text.toLocaleLowerCase('en').includes(term.toLocaleLowerCase('en'));
 }
 
-function allowedNumbers(scene: SceneResponse, catalogue: ZambiaEceCatalogueRecord): Set<number> {
-  return new Set([
-    catalogue.limits.oral.min, catalogue.limits.oral.max,
-    catalogue.limits.picture.min, catalogue.limits.picture.max,
-    catalogue.limits.written.min, catalogue.limits.written.max,
-    ...scene.countGroups.flatMap((group) => [group.shownCount, ...group.choices]),
-    ...(scene.matchPairs ?? []).flatMap((pair) => [pair.numeral, pair.shownCount]),
-  ]);
-}
-
-function textRule(text: string, allowed: ReadonlySet<number>): string | null {
+function textRule(text: string, allowedNumbers: ReadonlySet<number>, numberFailure: string): string | null {
   if (URL_OR_HTML.test(text)) return 'it contained a URL or HTML';
   if (PERSONAL_DATA.test(text)) return 'it asked for personal information';
   if (UNSAFE.test(text)) return 'it included an unsafe instruction';
   if (AMERICAN_SPELLING.test(text)) return 'it used American spelling';
   if (METHOD_HINT.test(text)) return 'it gave away an answer';
   const digits = text.match(/\b\d+\b/g)?.map(Number) ?? [];
-  if (digits.some((value) => !allowed.has(value))) return 'it used a number outside the approved tokens';
+  if (digits.some((value) => !allowedNumbers.has(value))) return numberFailure;
   const words = text.toLocaleLowerCase('en').match(/\b[a-z]+\b/g) ?? [];
-  if (words.some((word) => NUMBER_WORDS.has(word) && !allowed.has(NUMBER_WORDS.get(word)!))) return 'it used a number word outside the approved tokens';
+  if (words.some((word) => NUMBER_WORDS.has(word) && !allowedNumbers.has(NUMBER_WORDS.get(word)!))) return numberFailure;
   return null;
 }
 
@@ -161,8 +142,9 @@ function sceneRule(scene: SceneResponse, input: ZambiaEceGenerationInput): strin
 }
 
 function preparedWording(scene: SceneResponse) {
-  const object = ZAMBIA_ECE_OBJECT_ICONS[scene.objectIconKey].label;
-  const objects = plural(scene.objectIconKey);
+  const icon = ZAMBIA_ECE_OBJECT_ICONS[scene.objectIconKey];
+  const object = icon.label;
+  const objects = icon.plural;
   const names = scene.characters.join(' and ');
   return {
     story: `${names} are counting ${objects} in ${scene.place}. They touch each ${object} once. They look at the numeral choices. They work together so each group matches its numeral.`,
@@ -175,35 +157,67 @@ function preparedWording(scene: SceneResponse) {
   };
 }
 
+function teacherPreparation(iconKey: ZambiaEceObjectIconKey): string[] {
+  const { article, label } = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
+  return [
+    'Put the numeral cards in order.',
+    `Explain that each counter stands in for ${article} ${label}, then make groups within the checked picture range.`,
+    'Check that every learner sheet is clear in black and white.',
+  ];
+}
+
+function teacherSteps(iconKey: ZambiaEceObjectIconKey): string[] {
+  const { article, label } = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
+  return [
+    `I do: remind learners that each counter stands in for ${article} ${label}. Show one group, touch each counter once while counting, and place the matching numeral card beside it.`,
+    'We do: count a new group together and invite learners to choose its card.',
+    'You do with objects: give a learner a group of up to five safe objects and ask for the matching card.',
+    'You do on paper: read each picture-sheet action aloud. Do not point to the correct choice.',
+    "Observe the learner's counting and tracing. Record one level per indicator on the separate checklist.",
+  ];
+}
+
 function asMetaPack(prepared: ZambiaEcePack): Omit<ZambiaEcePack, 'demoLabel'> {
   const { demoLabel: _demoLabel, ...withoutDemo } = prepared;
   return { ...withoutDemo, provider: 'meta', promptVersion: ZAMBIA_ECE_PROMPT_VERSION };
 }
 
-function rejectedText(slotId: string, text: string, reason: string) {
+type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable';
+
+function rejectedText(slotId: string, text: string, reason: string, cause: PreparedFallbackCause = 'response-rejected') {
+  const statusLabel = cause === 'muse-unavailable'
+    ? `Prepared wording — Muse was not available: ${reason}`
+    : `Prepared wording — Muse version rejected: ${reason}`;
   return {
     slotId,
     text,
     origin: 'rejected-with-reason' as const,
     rejectedMuseReason: reason,
-    statusLabel: `Prepared wording — Muse version rejected: ${reason}`,
+    statusLabel,
   };
 }
 
-export function keepWholePreparedZambiaEcePack(input: ZambiaEceGenerationInput, reason: string): ZambiaEcePack {
+export function keepWholePreparedZambiaEcePack(
+  input: ZambiaEceGenerationInput,
+  reason: string,
+  cause: PreparedFallbackCause = 'response-rejected',
+): ZambiaEcePack {
   const prepared = input.preparedPack;
+  const sceneStatusLabel = cause === 'muse-unavailable'
+    ? `Prepared scene — Muse was not available: ${reason}`
+    : `Prepared scene — Muse version rejected: ${reason}`;
   const pack = ZambiaEcePackSchema.parse({
     ...asMetaPack(prepared),
     scene: {
       ...prepared.scene,
       origin: 'rejected-with-reason',
       rejectedMuseReason: reason,
-      statusLabel: `Prepared scene — Muse version rejected: ${reason}`,
+      statusLabel: sceneStatusLabel,
     },
     teacherCard: {
       ...prepared.teacherCard,
-      readAloud: rejectedText(prepared.teacherCard.readAloud.slotId, prepared.teacherCard.readAloud.text, reason),
-      spokenPrompts: prepared.teacherCard.spokenPrompts.map((prompt) => rejectedText(prompt.slotId, prompt.text, reason)),
+      readAloud: rejectedText(prepared.teacherCard.readAloud.slotId, prepared.teacherCard.readAloud.text, reason, cause),
+      spokenPrompts: prepared.teacherCard.spokenPrompts.map((prompt) => rejectedText(prompt.slotId, prompt.text, reason, cause)),
     },
   });
   const issues = checkZambiaEcePack(pack, input.catalogue);
@@ -234,8 +248,8 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
   const rejectedSceneReason = sceneRule(response.scene, input);
   const acceptedScene = rejectedSceneReason === null;
   const base = asMetaPack(input.preparedPack);
-  const object = ZAMBIA_ECE_OBJECT_ICONS[response.scene.objectIconKey].label;
-  const objects = plural(response.scene.objectIconKey);
+  const icon = ZAMBIA_ECE_OBJECT_ICONS[response.scene.objectIconKey];
+  const objects = icon.plural;
   const scene = acceptedScene ? {
     origin: 'muse' as const,
     statusLabel: 'Written by Muse',
@@ -258,13 +272,14 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
       ? task.groups.map((group) => ({ shownCount: group.shownCount, choices: group.choices })) : []),
   };
   const fallback = preparedWording(effectiveResponse);
-  const allowed = allowedNumbers(effectiveResponse, input.catalogue);
-  const effectiveObject = ZAMBIA_ECE_OBJECT_ICONS[effectiveResponse.objectIconKey].label;
-  const effectiveObjects = plural(effectiveResponse.objectIconKey);
+  const promptNumberTokens = new Set([input.catalogue.limits.oral.min, input.catalogue.limits.oral.max]);
+  const effectiveIcon = ZAMBIA_ECE_OBJECT_ICONS[effectiveResponse.objectIconKey];
+  const effectiveObject = effectiveIcon.label;
+  const effectiveObjects = effectiveIcon.plural;
   const storyBindingRule = !containsTerm(response.story, effectiveResponse.place)
     || effectiveResponse.characters.some((name) => !containsTerm(response.story, name))
     || !containsTerm(response.story, effectiveObject) ? 'it did not use the checked place, names and object' : null;
-  const storyReason = textRule(response.story, allowed) ?? storyBindingRule;
+  const storyReason = textRule(response.story, new Set<number>(), 'it used a number in the read-aloud story') ?? storyBindingRule;
   const rejectedTextSlots: string[] = [];
   const readAloud = storyReason ? (rejectedTextSlots.push('story'), rejectedText('story', fallback.story, storyReason)) : {
     slotId: 'story', text: response.story, origin: 'muse' as const, statusLabel: 'Written by Muse',
@@ -273,7 +288,8 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
   const spokenPrompts = input.preparedPack.teacherCard.spokenPrompts.map((preparedPrompt) => {
     const text = responsePrompts.get(preparedPrompt.slotId)!;
     const needsObject = preparedPrompt.slotId !== 'prompt-trace';
-    const reason = textRule(text, allowed) ?? (needsObject && !containsTerm(text, effectiveObject) && !containsTerm(text, effectiveObjects)
+    const reason = textRule(text, promptNumberTokens, 'it used a number outside the oral-range endpoint tokens')
+      ?? (needsObject && !containsTerm(text, effectiveObject) && !containsTerm(text, effectiveObjects)
       ? 'it did not use the checked object' : null);
     if (reason) {
       rejectedTextSlots.push(preparedPrompt.slotId);
@@ -300,12 +316,8 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
         { text: `Five clean, large counters to stand in for ${objects}`, quantity: 5 },
         ...input.preparedPack.teacherCard.materials.slice(1),
       ],
-      preparation: [
-        'Put the numeral cards in order.',
-        `Explain that each counter stands in for one ${object}, then make groups within the checked picture range.`,
-        'Check that every learner sheet is clear in black and white.',
-      ],
-      steps: input.preparedPack.teacherCard.steps.map((step) => step.replace(/bottle top/gi, 'counter').replace(/orange/gi, object)),
+      preparation: teacherPreparation(response.scene.objectIconKey),
+      steps: teacherSteps(response.scene.objectIconKey),
       safetyNotes: ['Use counters too large to swallow. Keep all loose counters under adult supervision.'],
     } : {}),
     readAloud,
