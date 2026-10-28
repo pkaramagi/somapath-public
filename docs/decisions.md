@@ -366,3 +366,5 @@ Review offers Easier and Harder next to New version for Uganda mathematics exten
 
 ## 2026-10-28: teacher-only common mistake notes
 Short-response mathematics answers can show code-computed diagnostic wrong answers with brief teacher explanations. Muse explains slips only; it does not choose wrong answers or change calculations. Invalid explanations retain fixed text, labelled prepared. Demo mode always uses fixed explanations. Notes appear under working on screen when answers are shown and in the separate answer key, never in student PDFs. These are possible slips for teacher review, not diagnoses of an individual learner.
+
+- 2026-10-28 (Job 11): Add a separate, teacher-only 40-minute lesson plan on Uganda Export. Code fixes stage order/times and official outcome wording. Demo text is assembled from the workbook; Muse drafts bounded teaching text in AI mode, with labelled prepared passages when checks reject it. Teacher review gates its separate PDF download. No paid calls made during implementation.

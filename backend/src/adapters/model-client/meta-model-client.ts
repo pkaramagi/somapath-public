@@ -1,3 +1,4 @@
+import { LessonPlanSchema, lessonReferences } from '@somapath/shared';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import type { Config } from '../../config.ts';
@@ -128,6 +129,15 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
         schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
       return result.raw;
+    },
+    async draftLessonPlan(workbook) {
+      const { raw } = await completeJson({ schemaName: 'lesson_plan', schema: LessonPlanSchema,
+        maxTokens: 1800, reasoning: 'minimal', maxRetries: 0,
+        messages: [
+          { role: 'system', content: 'Draft teacher instructions for one 40-minute lesson using only this workbook. Return the five stages in schema order. Code assigns 5,10,10,10,5 minutes; do not write times. Each text is 10–400 characters. Use British English. No answers, URLs, personal names or learner data. Refer to items using exact labels from references. Numbers may only come from the referenced item or assigned times. Use the worked example for Teach, startingPoint for Starter, summary for Plenary. Materials: at most five short lines. Differentiation: support and earlyFinishers. Never write official outcome wording or a header.' },
+          { role: 'user', content: JSON.stringify({ guide: workbook.guide, references: lessonReferences(workbook).map(({ label, activity, questions }) => ({ label, situation: activity.situation, questions: questions.map((q) => ({ ...q, expectedAnswer: undefined, assessmentGuide: undefined })) })) }) },
+        ] });
+      return raw;
     },
     async generateWorkbookDraft(input, options) {
       // English: Muse writes the short items and writing tasks, which the studio checks; nothing is reworded.

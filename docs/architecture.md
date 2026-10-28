@@ -105,3 +105,11 @@ Remaining work includes the 38 other S1 outcomes, deeper exercise coverage withi
 
 ## Common-mistake diagnostics (Job 12)
 After normal draft validation, the generation service computes short-response diagnostics using pure shared functions. Only percentage-amount, sequence-term, missing-angle, algebra and common-factor tasks are currently supported. Other skills return no diagnostics. The optional ModelClient.explainMistakes seam makes one batched minimal-reasoning call with zero retries; the service parses its reply and validates each note independently. Failed calls, malformed replies and invalid notes keep fixed explanations with prepared provenance. Diagnostic text is never logged. Notes are rendered only in on-screen answers and the separate answer-key PDF.
+
+### Lesson plan (Job 11)
+
+`shared/src/lesson-plan.ts` fixes the five stages and their 5/10/10/10/5 minutes, builds the demo plan from the workbook and checks references, text bounds, expected-answer leaks, numbers and wording. `ModelClient.draftLessonPlan` returns untrusted text; the service keeps prepared text and reports a reason for rejected passages. No new dependencies or environment variables. Official outcome wording is resolved from the catalogue on the server.
+
+`POST /api/lesson-plans` uses the generation rate limit and the saved workbook provider. The mock client needs no credentials. The Meta adapter uses the existing JSON-schema transport with minimal reasoning and zero retries. `POST /api/lesson-plans/preview` draws the actual teacher PDF; `/export` requires `reviewed: true`. Both parse the edited plan and check changed passages. Student and answer-key rendering are untouched.
+
+The Export row owns its editor state, invalidates review and preview after edits, and preserves edits after failed requests. It uses `PdfPages` for preview. Name detection deliberately rejects unfamiliar capitalised words as well as personal-data patterns; it can reject legitimate subject terminology. British spelling checks catch common variants, not every possible wording error. Teachers still review every plan. Live Muse testing remains for the lead.

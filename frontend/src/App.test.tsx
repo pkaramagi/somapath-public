@@ -586,3 +586,9 @@ describe('Focus and accessible names', () => {
     expect(about.querySelectorAll('.about-coverage li').length).toBeGreaterThan(0);
   });
 });
+
+it('shows the lesson plan row on the Uganda Export step', async () => {
+  await openDraft();
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+  expect(await screen.findByText('Lesson plan (40 minutes)')).toBeTruthy();
+});

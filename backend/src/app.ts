@@ -1,3 +1,5 @@
+import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
+import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -94,6 +96,16 @@ export function buildApp(deps: Dependencies) {
     routes.post('/api/workbooks/review', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
       { const body = parseInput(ReviewWordingRequestSchema, request.body);
         return reviewWording(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider), logger: request.log }); });
+    routes.post('/api/lesson-plans', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const { workbook } = parseInput(LessonRequestSchema, request.body);
+      return draftLessonPlan(workbook, { curriculum: deps.curriculum, modelClient: clientFor(workbook.provider) });
+    });
+    for (const action of ['preview', 'export'] as const) routes.post(`/api/lesson-plans/${action}`, async (request, reply) => {
+      const { workbook, plan, reviewed } = parseInput(LessonPdfRequestSchema, request.body);
+      if (action === 'export' && !reviewed) throw new AppError('INVALID_INPUT', 'Review the lesson plan before downloading.');
+      const pdf = await exportLessonPlan(workbook, plan, reviewed, deps.curriculum);
+      return reply.type('application/pdf').header('cache-control', 'no-store').header('content-disposition', 'attachment; filename="lesson-plan.pdf"').send(pdf);
+    });
     routes.post('/api/workbooks/preview', async (request, reply) => {
       const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
       const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, deps);
