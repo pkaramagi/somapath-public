@@ -16,6 +16,7 @@ import type { PracticeContext } from '../../content/types.ts';
  * no child data.
  */
 export interface WorkbookGenerationInput extends PracticeContext {
+  adjust?: 'easier' | 'harder';
   preparedDraft: WorkbookDraft;
   requiredPhrases?: Readonly<Record<string, readonly string[]>>;
   /** Real Ugandan place names: Muse-written items may use them as settings but never give directions between them. */

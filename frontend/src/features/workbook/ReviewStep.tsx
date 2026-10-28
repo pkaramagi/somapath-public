@@ -108,7 +108,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           canUndo={review.undo?.activity.id === activity.id}
           onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
           onRevert={() => studio.dispatch({ type: 'revert', activityId: activity.id })}
-          onRegenerate={() => void studio.regenerate(activity)}
+          onRegenerate={(adjust) => void studio.regenerate(activity, adjust)}
           onUndo={() => studio.dispatch({ type: 'undo' })}
           onDismissError={studio.dismissRegenerationError} />)}
         <p className="mb-0 mt-4 border-t border-line-soft pt-3 text-sm text-ink-muted">Generated draft. Not an official curriculum resource. Scores and rubrics are proposals for teacher review.</p>

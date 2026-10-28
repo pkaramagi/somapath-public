@@ -301,6 +301,9 @@ describe('Choose step', () => {
     expect(screen.getAllByText(/Muse is writing the stories/).length).toBeGreaterThan(0);
     expect(screen.getAllByText('Muse writing…').length).toBeGreaterThan(0);
     expect(screen.queryByText('Prepared wording')).toBeNull();
+    for (const name of ['Easier version of Section C: Item 1', 'Harder version of Section C: Item 1']) {
+      expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
+    }
     expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(true);
     finish(generated({ ...base, provider: 'meta', museItems: ['extended-1'], activities: base.activities.map((activity) => activity.id === 'extended-1' ? { ...activity, title: 'A new situation from Muse' } : activity) }));
     expect(await screen.findByText('A new situation from Muse')).toBeTruthy();
@@ -374,6 +377,19 @@ describe('Review step', () => {
     fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^New version/ }));
     expect(await within(card('extended-1')).findByText('A new situation')).toBeTruthy();
     expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).toMatchObject({ focus: 'extended-1', sections: { guided: 2, short: 2, extended: 1, integration: false } });
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
+    expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
+  });
+
+  it.each(['easier', 'harder'] as const)('adjusts an extended item to %s and can undo it', async (adjust) => {
+    await openDraft();
+    const replacement = makeWorkbook();
+    const extended = replacement.activities.find((activity) => activity.id === 'extended-1');
+    if (!extended) throw new Error('Missing extended item.');
+    vi.mocked(api.generateDraft).mockResolvedValueOnce(generated({ ...replacement, activities: [{ ...extended, title: 'A new situation' }] }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: adjust === 'easier' ? 'Easier version of Section C: Item 1' : 'Harder version of Section C: Item 1' }));
+    expect(await within(card('extended-1')).findByText('A new situation')).toBeTruthy();
+    expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).toMatchObject({ focus: 'extended-1', adjust, sections: { guided: 2, short: 2, extended: 1, integration: false } });
     fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });

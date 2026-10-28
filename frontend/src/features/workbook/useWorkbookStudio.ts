@@ -113,7 +113,7 @@ export function useWorkbookStudio(confirm: Confirm) {
     }
   }
 
-  async function regenerate(activity: Activity) {
+  async function regenerate(activity: Activity, adjust?: 'easier' | 'harder') {
     if (retryInSeconds > 0 || !review) return;
     if (review.muse?.status === 'writing') { setRegenerating({ id: activity.id, error: 'Muse is still writing this draft. Wait for it to finish, or stop it, before asking for a new version.' }); return; }
     const workbook = review.workbook;
@@ -126,7 +126,7 @@ export function useWorkbookStudio(confirm: Confirm) {
     setRegenerating({ id: activity.id, error: null });
     try {
       const result = await generateDraft({ objectiveId: workbook.objectiveId, sections: planOf(workbook), difficulty: workbook.difficulty,
-        audience: 'teacher', language: 'en', variation: nextVariation(), focus: activity.id, provider: workbook.provider }, controller.signal);
+        audience: 'teacher', language: 'en', variation: nextVariation(), focus: activity.id, ...(adjust ? { adjust } : {}), provider: workbook.provider }, controller.signal);
       const replacement = result.workbook.activities[0];
       if (controller.signal.aborted) return;
       if (result.workbook.provider !== workbook.provider || replacement?.id !== activity.id) throw new RequestError('The new version did not match this draft.', 'MODEL_OUTPUT_INVALID');

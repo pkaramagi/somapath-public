@@ -206,6 +206,7 @@ export const GenerateWorkbookRequestSchema = z.strictObject({
   language: LanguageSchema,
   variation: z.int().min(0).max(100).optional(),
   /** Regenerate one activity: the server prepares the same plan and returns only this activity. */
+  adjust: z.enum(['easier', 'harder']).optional(),
   focus: z.string().regex(/^[a-z0-9][a-z0-9-]{0,39}$/).optional(),
   /** One line about the learners' surroundings, used by Muse to set the stories locally. No learner names. */
   localContext: z.string().trim().min(3).max(160).optional(),
@@ -216,7 +217,7 @@ export const GenerateWorkbookRequestSchema = z.strictObject({
    * the same request without a stage then returns the full draft. Ignored in demo mode.
    */
   stage: z.enum(['prepared', 'full']).optional(),
-});
+}).refine((r) => !r.adjust || !!r.focus, { message: 'Adjust requires focus.', path: ['adjust'] });
 export type GenerateWorkbookRequest = z.infer<typeof GenerateWorkbookRequestSchema>;
 
 export const WorkbookDraftSchema = WorkbookSchema.pick({ title: true, activities: true, guide: true });

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { EducationStageSchema, ListObjectivesResponseSchema, ObjectiveSchema } from './curriculum.ts';
-import { QuestionSchema } from './workbook.ts';
+import { GenerateWorkbookRequestSchema, QuestionSchema } from './workbook.ts';
 
 const baseObjective = {
   id: 'UG-ECD-MATH-001',
@@ -75,5 +75,17 @@ describe('QuestionSchema', () => {
       expectedAnswer: 3.5,
     });
     expect(result.success).toBe(false);
+  });
+});
+
+describe('focused difficulty adjustment', () => {
+  const request = { objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', audience: 'teacher',
+    sections: { guided: 2, short: 4, extended: 1, integration: false }, difficulty: 'medium', language: 'en' };
+  it('requires focus for either adjustment and rejects unknown adjustments', () => {
+    for (const adjust of ['easier', 'harder']) {
+      expect(GenerateWorkbookRequestSchema.safeParse({ ...request, adjust }).success).toBe(false);
+      expect(GenerateWorkbookRequestSchema.safeParse({ ...request, adjust, focus: 'extended-1' }).success).toBe(true);
+    }
+    expect(GenerateWorkbookRequestSchema.safeParse({ ...request, adjust: 'other', focus: 'extended-1' }).success).toBe(false);
   });
 });

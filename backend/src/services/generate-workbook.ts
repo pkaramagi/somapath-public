@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-  checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
+  DIFFICULTIES, checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
   type GenerateWorkbookRequest, type GenerateWorkbookResponse,
 } from '@somapath/shared';
 import type { CurriculumRepository } from '../adapters/curriculum/curriculum-repository.ts';
@@ -41,11 +41,15 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   if (objective.subject === 'English' && request.sections.integration) throw new AppError('INVALID_INPUT', 'A Situation of Integration is not available for English yet. Turn it off and generate again.');
   if (!isPracticeObjective(objective.id)) throw new AppError('INVALID_INPUT', 'This outcome is not ready for practice yet. Choose an available outcome.');
   const hierarchy = await curriculumContextFor(objective, deps.curriculum);
+  const index = DIFFICULTIES.indexOf(request.difficulty);
+  const difficulty = request.adjust
+    ? DIFFICULTIES[Math.max(0, Math.min(DIFFICULTIES.length - 1, index + (request.adjust === 'easier' ? -1 : 1)))] ?? request.difficulty
+    : request.difficulty;
   const context: PracticeContext = {
     objectiveId: objective.id, objectiveText: objective.objectiveText, countryCode: objective.countryCode,
     curriculumId: objective.curriculumId, gradeOrAgeBand: objective.gradeOrAgeBand,
     subject: objective.subject, topic: objective.topic, audience: request.audience,
-    sections: request.sections, difficulty: request.difficulty, language: request.language,
+    sections: request.sections, difficulty, language: request.language,
     promptVersion: deps.promptVersion, variation: request.variation ?? randomInt(0, 101),
     ...(request.localContext ? { localContext: request.localContext } : {}),
     ...(hierarchy ? { curriculumContext: { term: hierarchy.topic.term, theme: hierarchy.theme?.title ?? null, competency: hierarchy.topic.competency?.text ?? null } } : {}),
@@ -55,7 +59,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   if (!activities.length) throw new AppError('INVALID_INPUT', 'That part of the workbook is not in the chosen plan. Generate the whole workbook again.');
   const preparedDraft = { ...fullDraft, activities };
   const metadata = { id: randomUUID(), objectiveId: objective.id, countryCode: objective.countryCode,
-    audience: request.audience, difficulty: request.difficulty, language: request.language,
+    audience: request.audience, difficulty, language: request.language,
     provider: deps.modelClient.provider, promptVersion: deps.promptVersion, generatedAt: new Date().toISOString() };
   const prepared = WorkbookSchema.parse({ ...preparedDraft, ...metadata });
   const preparedErrors = checkWorkbook(prepared, objective.id).filter((issue) => issue.severity === 'error');
@@ -68,7 +72,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
       provider: deps.modelClient.provider, model: 'prepared', durationMs: 0, promptVersion: deps.promptVersion,
     } };
   }
-  const draft = await requestDraft(deps.modelClient, { ...context, preparedDraft, requiredPhrases: wordingPhrases(preparedDraft, { keepPlaces: !context.localContext }), placeNames: UGANDA_PLACES });
+  const draft = await requestDraft(deps.modelClient, { ...context, ...(request.adjust ? { adjust: request.adjust } : {}), preparedDraft, requiredPhrases: wordingPhrases(preparedDraft, { keepPlaces: !context.localContext }), placeNames: UGANDA_PLACES });
   const parsed = WorkbookDraftSchema.safeParse(draft.raw);
   if (!parsed.success || draft.provider !== deps.modelClient.provider) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft was incomplete. Your previous work is safe; try again.');
   const kept = draft.meta.kept ?? [];
