@@ -487,7 +487,7 @@ describe('Review step', () => {
     expect(screen.getByText(/1 item needs fixing/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     expect(screen.getAllByRole('button', { name: /^Download the/ }).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
-    expect(screen.getByText('Fix 1 item in Review first.')).toBeTruthy();
+    expect(screen.getByText('Fix 1 item in Check first.')).toBeTruthy();
   });
 
   it('regenerates one section in place, using the draft plan and a focus, and can undo it', async () => {

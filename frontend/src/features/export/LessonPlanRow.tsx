@@ -36,8 +36,8 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
     catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   }
-  return <div className="grid min-w-0 gap-3 rounded-control border-[1.5px] border-line-soft bg-surface-subtle p-3">
-    <div><strong>Lesson plan (40 minutes)</strong><small className="block">Teacher only. Five stages using this workbook. {workbook.provider === 'mock' ? 'Demo - prepared by code.' : 'Drafted by Muse, checked by the studio.'}</small></div>
+  return <div className="grid min-w-0 gap-3 rounded-card border-[1.5px] border-line-soft bg-surface p-5 shadow-panel">
+    <div><strong className="font-display text-md">Lesson plan (40 minutes)</strong><small className="block">Teacher only. Five stages using this workbook. {workbook.provider === 'mock' ? 'Demo - prepared by code.' : 'Drafted by Muse, checked by the studio.'}</small></div>
     <div className="button-row"><button className="button secondary" disabled={busy} onClick={() => { void load(); }}>Preview lesson plan</button>
       <button className="button secondary" disabled={!draft || !reviewed || busy} onClick={() => { void download(); }}>Download lesson plan</button></div>
     <p role="status" className="text-sm">{status}</p>

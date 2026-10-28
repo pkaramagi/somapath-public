@@ -68,7 +68,7 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
           : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} />)}
       {workbookPage && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}
-      {workbookPage && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} />}
+      {workbookPage && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} onNewWorkbook={() => go('choose')} />}
     </main>
     {confirmDialog}
   </StudioShell>;
