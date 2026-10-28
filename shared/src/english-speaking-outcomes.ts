@@ -72,4 +72,22 @@ export const ENGLISH_SPEAKING_OUTCOMES: Readonly<Record<string, EnglishDefinitio
   'UG-LS-ENG-2019-S4-T3-GLOBALISATION-C': { kind: 'speaking', label: 'Speaking cards', className: 'Senior 4', focus: [] },
 };
 /** TODO (lead): enable an ID only after adding reviewed Muse cards to ENGLISH_SPEAKING_BANK. */
-export const REVIEWED_SPEAKING_OUTCOME_IDS: readonly string[] = [];
+export const REVIEWED_SPEAKING_OUTCOME_IDS: readonly string[] = [
+  // Muse-written sets reviewed by the lead on 2026-10-28; the sets are in backend/src/content/english/speaking-bank.ts.
+  'UG-LS-ENG-2019-S1-T1-FOOD-D',
+  'UG-LS-ENG-2019-S1-T1-PERSONAL-LIFE-AND-FAMILY-C',
+  'UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-B',
+  'UG-LS-ENG-2019-S1-T2-CHILDREN-AT-WORK-D',
+  'UG-LS-ENG-2019-S1-T2-ENVIRONMENT-AND-POLLUTION-G',
+  'UG-LS-ENG-2019-S2-T1-MODERN-COMMUNICATION-TECHNOLOGY-H',
+  'UG-LS-ENG-2019-S2-T1-PARENTS-AND-CHILDREN-E',
+  'UG-LS-ENG-2019-S2-T3-APPEARANCE-AND-GROOMING-K',
+  'UG-LS-ENG-2019-S2-T3-LEISURE-I',
+  'UG-LS-ENG-2019-S3-T1-CHILDHOOD-MEMORIES-A',
+  'UG-LS-ENG-2019-S3-T1-SCHOOL-CLUBS-C',
+  'UG-LS-ENG-2019-S4-T1-LEADERSHIP-I',
+  'UG-LS-ENG-2019-S4-T1-THE-MEDIA-C',
+  'UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-G',
+  'UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-J',
+  'UG-LS-ENG-2019-S4-T2-CHOOSING-A-CAREER-H',
+];

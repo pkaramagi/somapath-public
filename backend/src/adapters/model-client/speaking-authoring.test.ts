@@ -14,8 +14,8 @@ const input: WorkbookGenerationInput = { objectiveId: SPEAKING_TEST_OUTCOME, obj
   sections: { guided: 0, short: 0, extended: 1, integration: false }, difficulty: 'medium', language: 'en', promptVersion: 'test',
   preparedDraft: { title: workbook.title, activities: workbook.activities } };
 const response = () => ({ short: [], writing: [{ id: 'extended-1', title: 'Test speaking cards only', ...speakingFixture() }] });
-it('has an empty prepared bank and reports speaking unavailable without making a model request', () => {
-  expect(ENGLISH_SPEAKING_BANK).toEqual({});
+it('reports a speaking outcome without a reviewed set as unavailable, without a model request', () => {
+  expect(ENGLISH_SPEAKING_BANK[input.objectiveId]).toBeUndefined();
   expect(() => buildEnglishDraft(input)).toThrow('not yet available');
 });
 it('accepts checked Muse speaking data, marks it authored and keeps teacher assessment explicit', () => {

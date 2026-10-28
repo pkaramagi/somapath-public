@@ -14,6 +14,8 @@ export const ZAMBIA_ECE_STARTER_COMPETENCE_ID = 'zm-ece-2024-pms-a-0.1.1.2.1' as
 export const ZAMBIA_ECE_SCENE_MAX_OBJECTS = 5;
 export const ZAMBIA_ECE_DEMO_LABEL = 'Demo content — not from live Muse' as const;
 export const ZAMBIA_ECE_PROMPT_VERSION = 'zambia_ece_scene_v2' as const;
+/** Wording mode: the scene stays prepared and Muse rewrites the story and spoken prompts. */
+export const ZAMBIA_ECE_WORDING_PROMPT_VERSION = 'zambia_ece_wording_v1' as const;
 
 export const ZambiaEceTaskKindSchema = z.enum(['count-and-circle', 'match-left-to-right', 'trace-number', 'picture-operation', 'trace-shape', 'trace-pattern', 'initial-sound', 'circle-pictures']);
 export type ZambiaEceTaskKind = z.infer<typeof ZambiaEceTaskKindSchema>;

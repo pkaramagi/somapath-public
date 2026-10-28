@@ -1,7 +1,7 @@
-import { useId, useMemo, useState, type ReactNode } from 'react';
+import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
 import { IconSparkles } from '@tabler/icons-react';
 import {
-  isPracticeObjective, periodsPerOutcome, periodTimeText, practiceLabel, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
+  englishPractice, isPracticeObjective, periodsPerOutcome, periodTimeText, practiceLabel, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
   type CurriculumCatalogue, type CurriculumTopic, type Difficulty, type Objective, type SectionPlan,
 } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
@@ -94,6 +94,13 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   const blocked = !selected ? 'Choose a learning outcome first.' : !isPracticeObjective(selected.id) ? 'Workbook practice is not available for this outcome yet. Its verified syllabus wording is shown below. Choose another outcome to generate a workbook.' : empty ? 'Choose at least one section to include.' : studio.retryInSeconds > 0 ? `The service is busy. Try again in ${studio.retryInSeconds} seconds.` : null;
   const failure = studio.session.phase === 'failed' ? describeError(studio.session.error) : null;
   const setPlan = (change: Partial<SectionPlan>) => studio.setSections({ ...studio.sections, ...change });
+  // Speaking outcomes print role cards only: each extended item is one A4 sheet of cut-out cards.
+  const speaking = selected ? englishPractice(selected.id)?.kind === 'speaking' : false;
+  const { guided, short, extended, integration } = studio.sections;
+  const setSections = studio.setSections;
+  useEffect(() => {
+    if (speaking && (guided || short || integration || !extended || extended > 3)) setSections({ guided: 0, short: 0, extended: Math.min(Math.max(extended, 1), 3), integration: false });
+  }, [speaking, guided, short, extended, integration, setSections]);
 
   const chooseTopic = (next: CurriculumTopic) => {
     setTopicId(next.id);
@@ -198,6 +205,10 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
         </Stage>
 
         <Stage number={4} title="Your workbook" headingId="sections-heading">
+          {speaking ? <div className="mb-5 grid gap-3">
+            <p className="m-0">Speaking cards: each set is one A4 sheet of four to six role cards to cut out, with listening criteria for you in the answer key.</p>
+            <div className="max-w-xs"><CountField label="Card sets" help="One A4 sheet each." value={studio.sections.extended} max={3} onChange={(count) => setPlan({ extended: count })} /></div>
+          </div> : <>
           <h3 className="mb-2 text-base">Size</h3>
           <div className="mb-5 grid gap-2 sm:grid-cols-3" role="group" aria-label="Quick workbook presets">
             {WORKBOOK_PRESETS.map((preset) => {
@@ -231,6 +242,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
               <span><strong>Situation of Integration</strong><small>A real-life task scored out of 10 (C1 to C4).</small></span>
             </label>}
           </details>
+          </>}
 
           <details className="border-t border-line-soft pt-2 open:grid open:gap-1" open={studio.localContext.length > 0}>
             <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold text-muse"><IconSparkles size={18} aria-hidden="true" />Make the stories local</summary>
@@ -251,7 +263,9 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 xl:px-6">
         <div className="min-w-0 flex-1 max-md:text-sm">
           <p className="m-0 truncate font-display font-bold">{selected ? practiceLabel(selected.id) ?? selected.topic : 'No outcome chosen'}</p>
-          <p className="m-0 truncate text-sm text-ink-muted"><span className="sr-only">Your workbook: </span>{sectionSummary(studio.sections)} · {DIFFICULTY_LABELS[studio.difficulty].label.toLowerCase()}</p>
+          <p className="m-0 truncate text-sm text-ink-muted"><span className="sr-only">Your workbook: </span>{speaking
+            ? `${studio.sections.extended} speaking-card ${studio.sections.extended === 1 ? 'set' : 'sets'}`
+            : `${sectionSummary(studio.sections)} · ${DIFFICULTY_LABELS[studio.difficulty].label.toLowerCase()}`}</p>
         </div>
         {generating && <button className="button quiet" onClick={studio.cancel}>Cancel</button>}
         <button className={`button button-lg ${aiMode ? 'muse' : 'primary'} max-xs:w-full`} disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined} onClick={generate}>

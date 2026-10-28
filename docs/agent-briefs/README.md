@@ -21,12 +21,13 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 16 | Accessibility and phone audit (review) | [16-accessibility-audit.md](16-accessibility-audit.md) | `docs/reviews/A11Y-AUDIT.md` |
 | 17 | Local load test (review) | [17-load-test.md](17-load-test.md) | `docs/reviews/LOAD-TEST.md` |
 | 18 | Submission pack and repository readiness | [18-submission-pack.md](18-submission-pack.md) | `docs/hackathon/*.md`, screenshots |
+| 19 | Muse chooses the pictures; code draws and checks them (code) | [19-muse-picture-scenes.md](19-muse-picture-scenes.md) | Branch `job19-picture-scenes` |
 
 **Jobs 8, 10, 11, 12 and 13 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. Muse writes all content; helper agents write code, prompts and tests only.
 
 **Jobs 14 to 18 are review, recording and documentation jobs**: they do not edit app code.
 
-**Ports** (so agents never collide): job 8 → 3101/5273, 10 → 3103/5275, 11 → 3104/5276, 13 → 3105/5277, 12 → 3106/5278, 14 → 3107/5279, 16 → 3108/5280, 17 → 3109, 18 → 3110/5282. The owner's own app uses 3001/5173: never stop it.
+**Ports** (so agents never collide): job 8 → 3101/5273, 10 → 3103/5275, 11 → 3104/5276, 13 → 3105/5277, 12 → 3106/5278, 14 → 3107/5279, 16 → 3108/5280, 17 → 3109, 18 → 3110/5282, 19 → 3111/5283. The owner's own app uses 3001/5173: never stop it.
 
 **Overlaps to know about:** jobs 8 and 12 both touch `ActivityCard.tsx` (12 only its `Answer` component); job 11 adds a row to `ExportStep.tsx`; job 13 touches the English builder and authoring. The lead merges in the order they finish and resolves conflicts.
 

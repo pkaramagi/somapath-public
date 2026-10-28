@@ -13,7 +13,7 @@ async function documentFor(kind: 'student' | 'answer-key') {
   const bytes = await createPdfRenderer().render({ workbook, objective, kind, reviewed: true });
   return getDocument({ data: new Uint8Array(bytes), useSystemFonts: true }).promise;
 }
-it('prints six cut-out cards in two columns and three rows on one A4 page at 12pt', async () => {
+it('prints six cut-out cards in two columns and three rows on one A4 page at the shared print size', async () => {
   const doc = await documentFor('student'); expect(doc.numPages).toBe(1);
   const page = await doc.getPage(1);
   expect(page.view[2]).toBeCloseTo(595.28, 1); expect(page.view[3]).toBeCloseTo(841.89, 1);

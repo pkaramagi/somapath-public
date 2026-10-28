@@ -1,7 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import { createMetaModelClient } from './meta-model-client.ts';
 import { loadConfig } from '../../config.ts';
-import type { MistakeNoteInput } from './mistake-notes.ts';
+import { MISTAKE_NOTES } from '@somapath/shared';
+import { mistakeNoteMessages, type MistakeNoteInput } from './mistake-notes.ts';
 
 const patterns: MistakeNoteInput[] = [{ id: 'short-1:percent-no-hundred', code: 'percent-no-hundred', wrongAnswer: '2000',
   task: { skill: 'percentage-amount', amount: 80, percent: 25, unit: 'number' } }];
@@ -16,4 +17,14 @@ describe('batched Muse mistake explanation call', () => {
     expect(request.messages[1].content).toContain('2000');
     expect(request.messages[0].content).toContain('Never solve');
   });
+});
+
+it('sends the studio meaning of each mistake code, so each hint fits its slip', () => {
+  const task = { skill: 'percentage-amount', amount: 480_000, percent: 25, unit: 'shillings' } as const;
+  const messages = mistakeNoteMessages([
+    { id: 'short-q1', code: 'percent-no-hundred', wrongAnswer: '12000000', task },
+    { id: 'short-q1', code: 'percent-divided', wrongAnswer: '19200', task },
+  ]);
+  const sent = JSON.parse(String(messages[1]?.content)) as { meaning: string }[];
+  expect(sent.map((pattern) => pattern.meaning)).toEqual([MISTAKE_NOTES['percent-no-hundred'], MISTAKE_NOTES['percent-divided']]);
 });

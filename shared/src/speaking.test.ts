@@ -7,14 +7,22 @@ describe('speaking checks', () => {
   it.each([4, 5, 6])('accepts %i clearly fake cards', (count) => {
     expect(speakingProblem(speakingFixture(count))).toBeNull();
   });
+  it('accepts command prompts whose verb is not in the verb list', () => {
+    const item = speakingFixture(); item.cards[0]!.prompts = ['Greet the seller politely.', 'Offer a lower price for the beans.', 'Thank the seller before you leave.'];
+    expect(speakingProblem(item)).toBeNull();
+  });
+  it('accepts situations whose verb follows a subject pronoun', () => {
+    const item = speakingFixture(); item.cards[0]!.situation = 'You sell fruit at a busy stall. You instruct your partner in order.';
+    expect(speakingProblem(item)).toBeNull();
+  });
   it('accepts a single place name and English in a situation', () => {
     const item = speakingFixture(); item.cards[0]!.situation = 'You sell tomatoes at Gulu market. A visitor speaks only English.';
     expect(speakingProblem(item)).toBeNull();
   });
-  it('keeps every mapped speaking outcome unavailable while the bank is empty', () => {
+  it('offers only reviewed speaking outcomes', () => {
     expect(Object.keys(ENGLISH_SPEAKING_OUTCOMES)).toHaveLength(69);
-    expect(REVIEWED_SPEAKING_OUTCOME_IDS).toEqual([]);
-    for (const id of Object.keys(ENGLISH_SPEAKING_OUTCOMES)) expect(isPracticeObjective(id)).toBe(false);
+    for (const id of REVIEWED_SPEAKING_OUTCOME_IDS) expect(ENGLISH_SPEAKING_OUTCOMES[id]).toBeDefined();
+    for (const id of Object.keys(ENGLISH_SPEAKING_OUTCOMES)) expect(isPracticeObjective(id)).toBe(REVIEWED_SPEAKING_OUTCOME_IDS.includes(id));
   });
   it.each([
     ['duplicate roles', (x: SpeakingItem) => { x.cards[1]!.role = ' test role a '; }],

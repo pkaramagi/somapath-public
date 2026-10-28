@@ -1,6 +1,29 @@
 # Speaking-card routing (Job 13)
 
-These 69 outcomes are classified as speaking in ENGLISH-COVERAGE.md and verified in the English catalogue. No listening, pronunciation, grammar or writing outcome was added. This is routing, not implemented coverage: all remain unavailable until reviewed Muse output is added to the empty speaking bank and availability list. Broad outcomes may need more than one card set. Personal topics must use fictional roles and invented responses, never learner disclosure. The catalogue has no item-type field; ENGLISH-COVERAGE.md is its existing classification record.
+These 69 outcomes are classified as speaking in ENGLISH-COVERAGE.md and verified in the English catalogue. No listening, pronunciation, grammar or writing outcome was added. This is routing. An outcome becomes available only when a reviewed Muse-written set is in the speaking bank (`backend/src/content/english/speaking-bank.ts`) and the outcome is in `REVIEWED_SPEAKING_OUTCOME_IDS`. Broad outcomes may need more than one card set. Personal topics must use fictional roles and invented responses, never learner disclosure. The catalogue has no item-type field; ENGLISH-COVERAGE.md is its existing classification record.
+
+## Available (16 of 69, reviewed 2026-10-28)
+
+One Muse-written set each, kept exactly as Muse wrote it and checked by the studio. Two further sets were left out on review (S2 tourism: it printed "oclock"; S3 identity: a situation sentence was too short). One set samples a broad outcome; it does not cover it fully.
+
+- `UG-LS-ENG-2019-S1-T1-FOOD-D`
+- `UG-LS-ENG-2019-S1-T1-PERSONAL-LIFE-AND-FAMILY-C`
+- `UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-B`
+- `UG-LS-ENG-2019-S1-T2-CHILDREN-AT-WORK-D`
+- `UG-LS-ENG-2019-S1-T2-ENVIRONMENT-AND-POLLUTION-G`
+- `UG-LS-ENG-2019-S2-T1-MODERN-COMMUNICATION-TECHNOLOGY-H`
+- `UG-LS-ENG-2019-S2-T1-PARENTS-AND-CHILDREN-E`
+- `UG-LS-ENG-2019-S2-T3-APPEARANCE-AND-GROOMING-K`
+- `UG-LS-ENG-2019-S2-T3-LEISURE-I`
+- `UG-LS-ENG-2019-S3-T1-CHILDHOOD-MEMORIES-A`
+- `UG-LS-ENG-2019-S3-T1-SCHOOL-CLUBS-C`
+- `UG-LS-ENG-2019-S4-T1-LEADERSHIP-I`
+- `UG-LS-ENG-2019-S4-T1-THE-MEDIA-C`
+- `UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-G`
+- `UG-LS-ENG-2019-S4-T2-APPLYING-FOR-A-JOB-J`
+- `UG-LS-ENG-2019-S4-T2-CHOOSING-A-CAREER-H`
+
+## All speaking outcomes
 
 | Outcome ID | Class | Exact syllabus wording | Catalogue source | Reason |
 |---|---|---|---|---|

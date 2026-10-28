@@ -271,6 +271,6 @@ describe('Senior 1 and Senior 2 workbook API', () => {
 it('refuses an unavailable speaking outcome before calling any model', async () => {
   let called = false;
   const app = await createApp({ ...createMockModelClient(), async generateWorkbookDraft() { called = true; throw new Error('Should not be called'); } });
-  const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId: 'UG-LS-ENG-2019-S1-T1-PERSONAL-LIFE-AND-FAMILY-C' } });
+  const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, objectiveId: 'UG-LS-ENG-2019-S1-T1-FINDING-INFORMATION-G' } });
   expect(response.statusCode).toBe(400); expect(response.json().error.message).toContain('not ready'); expect(called).toBe(false);
 });

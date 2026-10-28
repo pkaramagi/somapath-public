@@ -1,7 +1,6 @@
-import { LessonPlanSchema, lessonReferences } from '@somapath/shared';
+import { LessonPlanSchema, lessonReferences, TermPlanSchema, ZAMBIA_ECE_PROMPT_VERSION, ZAMBIA_ECE_WORDING_PROMPT_VERSION } from '@somapath/shared';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
-import { TermPlanSchema } from '@somapath/shared';
 import { termPlanMessages } from './term-plan-prompt.ts';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
@@ -201,7 +200,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       const wording = input.mode === 'wording';
       const { raw, durationMs } = await completeJson({
         messages: wording ? buildZambiaEceWordingMessages(input) : buildZambiaEceMuseMessages(input),
-        schemaName: wording ? 'zambia_ece_wording_v1' : 'zambia_ece_scene_v2',
+        schemaName: wording ? ZAMBIA_ECE_WORDING_PROMPT_VERSION : ZAMBIA_ECE_PROMPT_VERSION,
         schema: wording ? buildZambiaEceWordingSchema(input) : buildZambiaEceMuseResponseSchema(input),
         maxTokens: 1800,
         reasoning: 'minimal',

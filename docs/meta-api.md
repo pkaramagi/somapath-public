@@ -103,7 +103,25 @@ Running total: about 29 live calls.
 
 | 2026-10-27 | Zambia ECE re-test after the prompt-job fix (`zambia_ece_scene_v2`), same competence, AI mode, one request | 1 | HTTP 200 in about 6 s. Scene accepted: Chipata, Bwalya and Chanda, mangoes, groups of 2, 5 and 3 with three choices each; PDFs rendered and counts checked by hand. The story now shows counting; three prompts were accepted and kept their jobs (count from one to ten, touch and ask how many, trace each numeral). The circle prompt was refused only for not naming the object; that rule was dropped offline because the prompt's job is the numeral. No model text in the server log. |
 
-Running total: about 50 live calls of the approved ~50. Ask before any further paid call.
+Running total: about 50 live calls of the approved ~50.
+
+On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 50.
+
+| Date | Feature | Calls | Result |
+|---|---|---|---|
+| 2026-10-28 | S1 percentages (FPD-I) workbook, 2 guided, 4 short, 1 extended (`workbook_sections_v15`), with common-mistake notes | 3 | HTTP 200 in 13.6 s. Muse's extended item and mistake notes accepted; one guided passage kept its prepared wording. Slips: a part read "Calculate how much …?", and the notes gave the same hint for two different mistakes. Fixed offline: a command must end with a full stop (prompt v16 and a check), and each mistake code is now sent with its meaning. |
+| 2026-10-28 | Lesson plan on that workbook | 2 | First call: HTTP 502 after 10.7 s; the service hid the cause. Fixed: an unusable reply now keeps the prepared plan, labelled, and service failures carry the error kind. Second call: HTTP 200 in 6.3 s; clear British English stages that refer to real items; two lines kept prepared text for a wrong item reference; the plenary drifted to fraction operations from the topic summary. |
+| 2026-10-28 | Speaking cards, 6 outcomes (script `backend/scripts/speaking-cards.ts`) | 6 | All refused: the full-sentence check needs a listed verb, and command prompts ("Greet the seller politely.") have none. Raw replies were not saved. |
+| 2026-10-28 | Speaking cards, same 6, raw replies saved | 6 | Refused for the verb rule and the 13-line print budget. The sets were good. Fixed offline and re-checked against the saved replies with no new calls: command prompts, a verb after a subject pronoun, 11pt cards with 15 lines of 37 characters (measured), title-case role labels with a role word, and an exempt set title. All 6 then passed and were reviewed and added. |
+| 2026-10-28 | Term plan, S1 Mathematics term 1, 12 weeks × 5 | 1 | HTTP 200 in 17.8 s. 60 lessons in syllabus order; every Muse line passed; none kept prepared wording. |
+| 2026-10-28 | Harder version of the FPD-I extended item | 2 | HTTP 200 in 13.2 s, but wrong: the story stated part (a)'s answer as "in 4 months … Shs 384,000 in total", part (c) was built on it, and the decision flipped. Fixed: an item whose story states one of its own answers (100 or more) is refused. |
+| 2026-10-28 | Zambia wording mode, Nursery English 0.1.1.1.1 Tell own name | 1 | HTTP 200 in 5.8 s; story and 3 spoken prompts accepted and labelled. The pack carried the scene prompt version; fixed to `zambia_ece_wording_v1`. |
+| 2026-10-28 | Speaking cards through the app, S1 market role-play | 1 | HTTP 200 in 12.2 s; a new 4-card set accepted first time; no errors. |
+| 2026-10-28 | Harder retry with the new rule | 1 | HTTP 200 in 10.8 s; correct answers and a clear decision margin; commands still ended with "?". |
+| 2026-10-28 | Extended item with prompt v16 (app, then `backend/scripts/muse-probe.ts`) | 2 | App: Muse's item refused and the prepared item kept (reason not visible from the app). Probe: accepted; every command ends with a full stop; answers correct. |
+| 2026-10-28 | Speaking cards, 12 more outcomes | 12 | 10 accepted, 2 refused (a 3-word situation sentence; "Club Secretary" missing from the role words, since added). On review, 1 accepted set printed "oclock" and was left out; a check now refuses it. 16 speaking outcomes now have a reviewed Muse set. |
+
+Running total for this batch: about 37 of the approved 50.
 
 ## Zambia ECE scene authoring (Stage 3b)
 

@@ -75,8 +75,10 @@ describe('Muse-written extended items', () => {
     ['a missing number', { situation: item().situation.replace('12 monthly', 'monthly') }, {}, 'a part uses a number the situation does not give'],
     ['a method hint', { situation: `${item().situation} First find the deposit.` }, {}, 'told the learner the method'],
     ['no decision', {}, { prompt: 'Write the hire purchase price in words, as a cheque.' }, 'the last part is not a decision'],
-    ['a missing threshold', {}, { threshold: 5_000_000 }, 'the threshold is not in the situation'],
+    ['a missing threshold', { situation: item().situation.replace('6,600,000', '6,000,000') }, { threshold: 5_000_000 }, 'the threshold is not in the situation'],
     ['a gendered title', { situation: item().situation.replace('rides a boda boda', 'is a businessman') }, {}, 'used a gendered job title'],
+    ['an answer stated in the situation', { situation: `${item().situation.replace('6,600,000', '6,000,000')} The shop says Okello will pay Shs 6,600,000 in total.` }, { threshold: 6_000_000 }, 'the situation states the answer to a part'],
+    ['a command written as a question', { parts: [{ ...item().parts[0], prompt: 'Calculate the hire purchase price of the motorcycle?' }] }, { threshold: 6_000_000 }, 'a command ends with a question mark'],
     ['directions between real towns', { situation: `${item().situation} Gulu is 100 km north of Lira.` }, { threshold: 6_000_000 }, 'gave directions between real places'],
   ])('refuses an item with %s and keeps the prepared item', (_name, overrides, decision, rule) => {
     expect(acceptAuthoredItems(input, { items: [item(overrides, decision)] }).rejected).toEqual([{ id: 'extended-1', rule }]);

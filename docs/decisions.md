@@ -378,3 +378,13 @@ Short-response mathematics answers can show code-computed diagnostic wrong answe
 - 2026-10-28 (Job 11): Add a separate, teacher-only 40-minute lesson plan on Uganda Export. Code fixes stage order/times and official outcome wording. Demo text is assembled from the workbook; Muse drafts bounded teaching text in AI mode, with labelled prepared passages when checks reject it. Teacher review gates its separate PDF download. No paid calls made during implementation.
 
 - 2026-10-28 (Job 13): Add speaking-card structure, Muse checking, Review editing and a separate student cut-out grid / teacher rubric. Route only outcomes already classified as speaking. Keep the prepared speaking bank and availability list empty until the lead adds reviewed Muse output. All screenshots and new examples use explicitly fake test fixtures.
+
+## 2026-10-28: first live speaking sets, and checks corrected against real Muse output
+Muse wrote speaking-card sets for 18 outcomes in a live, reviewed batch (`backend/scripts/speaking-cards.ts`, raw replies saved for offline re-checks). The lead reviewed every set and added 16 to the speaking bank unchanged; those outcomes are now offered. The first runs showed that several checks were wrong for spoken cues rather than learner answers. Command prompts need no listed verb but must not open like a fragment. A word after a subject pronoun counts as a situation's verb. Title-case role labels pass when they contain a role word. The set title is a heading. The cards print at 11pt Courier: 15 lines of 37 characters, measured against the real sets. Each relaxation is tested, and names, titles, learner data, URLs and American spelling are still refused. On the Choose screen, a speaking outcome shows one "Card sets" count in place of the section controls.
+
+## 2026-10-28: live fixes to Muse-written items, lesson plans and mistake notes
+- An extended item is refused when its story states the answer to one of its own parts (values of 100 or more, other than the decision threshold). A live Harder item restated a monthly amount as a 4-month total, built a part on it and flipped the decision.
+- A part that is a command (Find, Calculate, Work out …) must end with a full stop; the prompt says so (`workbook_sections_v16`) and a check refuses "Calculate …?".
+- A lesson-plan reply that is malformed, refused or truncated keeps the prepared plan with a label instead of failing the request.
+- Muse's common-mistake notes now receive the studio's meaning of each mistake code, so each hint fits its slip.
+- Zambia wording-mode packs are stamped `zambia_ece_wording_v1`.

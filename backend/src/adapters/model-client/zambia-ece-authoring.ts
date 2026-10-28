@@ -3,6 +3,7 @@ import {
   ZAMBIA_ECE_COUNTABLE_ICON_KEYS,
   ZAMBIA_ECE_OBJECT_ICONS,
   ZAMBIA_ECE_PROMPT_VERSION,
+  ZAMBIA_ECE_WORDING_PROMPT_VERSION,
   ZambiaEcePackSchema,
   checkZambiaEcePack,
   type ZambiaEceObjectIconKey,
@@ -215,9 +216,9 @@ function teacherSteps(iconKey: ZambiaEceObjectIconKey, maxPicture: number): stri
   ];
 }
 
-function asMetaPack(prepared: ZambiaEcePack): Omit<ZambiaEcePack, 'demoLabel'> {
+function asMetaPack(prepared: ZambiaEcePack, promptVersion: string = ZAMBIA_ECE_PROMPT_VERSION): Omit<ZambiaEcePack, 'demoLabel'> {
   const { demoLabel: _demoLabel, ...withoutDemo } = prepared;
-  return { ...withoutDemo, provider: 'meta', promptVersion: ZAMBIA_ECE_PROMPT_VERSION };
+  return { ...withoutDemo, provider: 'meta', promptVersion };
 }
 
 type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable';
@@ -475,7 +476,7 @@ export function acceptZambiaEceWording(input: ZambiaEceGenerationInput, raw: unk
   });
 
   const candidate = ZambiaEcePackSchema.parse({
-    ...asMetaPack(prepared),
+    ...asMetaPack(prepared, ZAMBIA_ECE_WORDING_PROMPT_VERSION),
     scene: { ...prepared.scene, origin: 'prepared', statusLabel: 'Prepared scene and pictures; Muse wrote the story and prompts' },
     teacherCard: { ...prepared.teacherCard, readAloud, spokenPrompts },
   });

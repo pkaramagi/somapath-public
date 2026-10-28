@@ -56,7 +56,7 @@ export function buildAuthoringSchema(input: WorkbookGenerationInput) {
 const RULES = [
   'You are a Ugandan mathematics teacher writing assessment items for the new lower-secondary curriculum (NCDC/UNEB style), for the class and outcome given. Return only the requested JSON.',
   'Each item is one realistic Ugandan situation with named fictional people, followed by linked parts. The situation gives every number the parts need and ends with a sentence saying what the person does not know or must decide. It may serve two related needs in one setting, as UNEB items do.',
-  'parts: one to three calculation parts. Each part has a question (one clear command such as Find, Calculate, Work out, Determine; no hints about the method) and `task`, the exact data for that calculation in the given schema. Every number in `task` must be stated in the situation or the part. Do not solve anything and never write answers.',
+  'parts: one to three calculation parts. Each part has a question (one clear command such as Find, Calculate, Work out, Determine, ending with a full stop, not a question mark; no hints about the method) and `task`, the exact data for that calculation in the given schema. Every number in `task` must be stated in the situation or the part. Do not solve anything and never write answers.',
   'decision: the last part asks the learner to advise or decide ("Advise … whether …. Support your advice with calculations." or "Should … ? Justify your answer."). It compares the answer to one calculation part (`part`, counting from 1) with a threshold stated in the situation (a budget, target, limit or capacity) using `comparison`. Choose numbers so the answer is clearly on one side of the threshold, at least 10% away. `ifMet` and `ifNotMet` say what the person should do in each case.',
   'Write simple, clear British English, as used in Ugandan schools (colour, metre, centre, organise), for learners with limited English: short complete sentences, one idea at a time. Write money as "Shs 12,000". Use realistic Ugandan prices, quantities and settings (markets, farms, schools, health centres, SACCOs, boda boda stages, fishing landing sites), whole numbers of people and objects, and gender-neutral job titles.',
   'Real towns are settings only: never give a distance, bearing or direction between real places. Never present invented figures as real national facts. Never mention real organisations, armed groups or violence. No personal learner information.',
@@ -94,6 +94,7 @@ export function buildAuthoringMessages(input: WorkbookGenerationInput) {
 
 /** Job titles that fix a gender; story names are not linked to a gender, so these are refused. */
 const GENDERED_ROLE = /\b(matron|headmistress|headmaster|chairman|chairwoman|policeman|policewoman|businessman|businesswoman|salesman|saleswoman|waitress|landlady|landlord|fisherman)\b/i;
+const COMMAND_AS_QUESTION = /^(?:find|calculate|work out|determine|show|state|advise|explain|write|express|estimate|give)\b.*\?$/i;
 const DIRECTION = /\b(bearing|due (?:north|south|east|west)|(?:north|south|east|west)(?:-?(?:east|west))? of)\b/i;
 
 export interface AuthoredResult { activities: Map<string, Activity>; rejected: { id: string; rule: string }[] }
@@ -106,6 +107,8 @@ function acceptItem(item: Item, prepared: Activity, input: WorkbookGenerationInp
   if (GENDERED_ROLE.test(text)) return 'used a gendered job title';
   if ([item.situation, ...item.parts.map((part) => part.prompt)].some(hasMethodHint)) return 'told the learner the method';
   if (!isDecisionPart({ prompt: item.decision.prompt })) return 'the last part is not a decision';
+  // "Calculate how much ...?" is a command written as a question; exam papers end a command with a full stop.
+  if ([...item.parts.map((part) => part.prompt), item.decision.prompt].some((prompt) => COMMAND_AS_QUESTION.test(prompt.trim()))) return 'a command ends with a question mark';
   const places = (input.placeNames ?? []).filter((place) => new RegExp(`\\b${place}\\b`).test(text));
   if (places.length >= 2 && DIRECTION.test(text)) return 'gave directions between real places';
 
@@ -123,6 +126,12 @@ function acceptItem(item: Item, prepared: Activity, input: WorkbookGenerationInp
     questions.push(question);
   }
   if (new Set(item.parts.map((part) => JSON.stringify(part.task))).size !== item.parts.length) return 'two parts ask the same calculation';
+  // A story that states a part's answer gives it away, and a later part may then be built on that number with
+  // the wrong meaning (live 2026-10-28: a monthly amount restated as "in 4 months ... in total"). Numbers under
+  // 100 are skipped because small values often coincide; the decision threshold is judged by its own rule.
+  const stated = questions.flatMap((question) => question.kind === 'math-task' ? numbersInText(question.expectedAnswer) : [])
+    .filter((answer) => Math.abs(answer) >= 100 && answer !== item.decision.threshold && !missingFacts(item.situation, [answer]).length);
+  if (stated.length) return 'the situation states the answer to a part';
 
   const decision = item.decision;
   const basis = questions[decision.part - 1];

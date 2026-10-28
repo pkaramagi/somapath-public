@@ -1,6 +1,6 @@
 import { renderLessonPlan } from '../adapters/pdf/lesson-plan-document.tsx';
 import { LessonPlanSchema, checkLessonPlan, preparedLessonPlan, type Workbook, checkWorkbook, type LessonResponse } from '@somapath/shared';
-import type { ModelClient } from '../adapters/model-client/model-client.ts';
+import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
 import type { CurriculumRepository } from '../adapters/curriculum/curriculum-repository.ts';
 import { AppError } from '../errors.ts';
 
@@ -15,7 +15,14 @@ export async function draftLessonPlan(workbook: Workbook, deps: { curriculum: Cu
   if (deps.modelClient.provider === 'mock') return { plan: prepared, demo: true, kept: [], outcome: objective.objectiveText };
   let raw: unknown;
   try { raw = await deps.modelClient.draftLessonPlan(workbook); }
-  catch { throw new AppError('MODEL_UNAVAILABLE', 'The lesson plan could not be drafted. Your workbook is safe; try again.'); }
+  catch (error) {
+    // An unusable reply keeps the prepared plan, labelled; a service failure is an error the teacher can retry.
+    if (error instanceof ModelClientError && ['malformed', 'refused', 'truncated'].includes(error.kind)) return { plan: prepared, demo: false,
+      outcome: objective.objectiveText, kept: [{ field: 'all', reason: `Muse did not return a usable lesson plan (${error.kind}); prepared text kept.` }] };
+    if (error instanceof ModelClientError && error.kind === 'timeout') throw new AppError('MODEL_TIMEOUT', 'The lesson plan took too long. Your workbook is safe; try again.');
+    throw new AppError('MODEL_UNAVAILABLE', 'The lesson plan could not be drafted. Your workbook is safe; try again.', undefined,
+      error instanceof ModelClientError ? error.kind : 'unexpected');
+  }
   const parsed = LessonPlanSchema.safeParse(raw);
   if (!parsed.success) return { plan: prepared, demo: false, outcome: objective.objectiveText,
     kept: [{ field: 'all', reason: 'Muse returned an invalid lesson-plan structure; prepared text kept.' }] };
