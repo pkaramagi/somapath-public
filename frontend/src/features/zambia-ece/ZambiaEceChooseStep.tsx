@@ -3,11 +3,14 @@ import type { ModelProvider, ZambiaEceActivityPreview, ZambiaEceCatalogueRecord,
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
+import { focusSoon } from '../../lib/focus.ts';
 import { ObjectPicture } from './ObjectPicture.tsx';
 import { packPages } from './pack-pages.ts';
 
-/** The Nursery and Reception choice: taller than the Uganda pills, with the ages underneath. */
-const CLASS_OPTION = 'class-option flex min-h-[68px] min-w-[164px] flex-col items-start justify-center rounded-card text-md max-xs:min-w-0 max-xs:flex-1';
+type Level = 'class' | 'area' | 'activity' | 'pack';
+const QUESTIONS: Record<Exclude<Level, 'pack'>, string> = { class: 'Which class?', area: 'Which learning area?', activity: 'Which activity?' };
+/** A big tappable card for one answer to a question, as in the Uganda studio. */
+const PICK_CARD = 'flex min-h-20 w-full cursor-pointer flex-col items-start gap-1 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-panel transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-action aria-pressed:border-action aria-pressed:bg-action-tint max-md:p-4';
 const SUMMARY_BOX = 'rounded-control border border-line-soft bg-surface-subtle px-4 py-3 [&_h3]:mb-2 [&_h3]:text-md [&_h3]:text-official';
 
 export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: {
@@ -17,8 +20,22 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [chosenId, setChosenId] = useState<string | null>(null);
+  // One question per screen: class, learning area, activity, then the pack. An example pack is ready first.
+  const [level, setLevel] = useState<Level>('pack');
   const available = records.filter((record) => record.section === section);
-  const selected = available.find((record) => record.id === chosenId) ?? available[0];
+  const [area, setArea] = useState(available[0]?.learningArea ?? '');
+  const areas = [...new Set(available.map((record) => record.learningArea))];
+  const areaRecords = available.filter((record) => record.learningArea === area);
+  const selected = available.find((record) => record.id === chosenId) ?? areaRecords[0] ?? available[0];
+  const ask = (next: Level) => { setLevel(next); focusSoon(() => document.getElementById('question-heading')); };
+  const chooseClass = (next: 'A' | 'B') => {
+    setSection(next); setChosenId(null);
+    const options = [...new Set(records.filter((record) => record.section === next).map((record) => record.learningArea))];
+    // A class with one learning area skips that question.
+    if (options.length === 1 && options[0]) { setArea(options[0]); ask('activity'); } else { setArea(''); ask('area'); }
+  };
+  const chooseArea = (next: string) => { setArea(next); setChosenId(null); ask('activity'); };
+  const chooseActivity = (id: string) => { setChosenId(id); ask('pack'); };
   const previewFor = (id: string) => previews.find((item) => item.competenceId === id);
   const chosen = selected ? previewFor(selected.id) : undefined;
   const pages = packPages(chosen?.pictureSheet ?? true);
@@ -30,30 +47,63 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     catch (cause) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   };
+  const className = (value: 'A' | 'B') => value === 'A' ? 'Nursery' : 'Reception';
+  const trail: { level: Level; label: string }[] = [
+    { level: 'class', label: className(section) },
+    ...(level !== 'class' && level !== 'area' && area ? [{ level: areas.length > 1 ? 'area' as const : 'class' as const, label: area }] : []),
+    ...(level === 'pack' && selected ? [{ level: 'activity' as const, label: previewFor(selected.id)?.title ?? selected.exactCompetence }] : []),
+  ];
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick a class and an activity. You get pages to print for the lesson, the checklist and home.</p></div>
-    <section className="panel" aria-labelledby="section-heading">
-      <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">1</span><h2 id="section-heading" className="m-0 text-lg">Class</h2></div>
-      <div className="class-picker mb-0" role="group" aria-label="Class">
-        <button className={`${CLASS_OPTION}${section === 'A' ? ' selected' : ''}`} aria-pressed={section === 'A'} onClick={() => { setSection('A'); setChosenId(null); }}><strong>Nursery</strong><small className={section === 'A' ? 'text-on-action' : ''}>3–4 years</small></button>
-        <button className={`${CLASS_OPTION}${section === 'B' ? ' selected' : ''}`} aria-pressed={section === 'B'} onClick={() => { setSection('B'); setChosenId(null); }}><strong>Reception</strong><small className={section === 'B' ? 'text-on-action' : ''}>4–5 years</small></button>
-      </div>
-    </section>
-    {!selected ? <section className="panel"><h2>Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
-      <section className="panel" aria-labelledby="pack-choice-heading">
-        <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">2</span><h2 id="pack-choice-heading" className="m-0 text-lg">Activity</h2></div>
-        <div className="grid gap-3" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>{level === 'pack' ? 'An example is ready. Press Create activity pack, or change any choice above.' : 'One question at a time: class, learning area and activity.'} You get pages to print for the lesson, the checklist and home.</p></div>
+    <nav aria-label="Your choices" className="mb-5">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
+        {trail.map((step, index) => <li key={`${step.level}-${index}`} className="flex items-center gap-2">
+          {index > 0 && <span className="text-line" aria-hidden="true">›</span>}
+          <button type="button" className="min-h-10 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
+            aria-label={`Change ${step.level}: ${step.label}`} onClick={() => ask(step.level)}>{step.label}</button>
+        </li>)}
+      </ol>
+    </nav>
+
+    {level !== 'pack' && <section aria-labelledby="question-heading">
+      <h2 id="question-heading" tabIndex={-1} className="mb-4 text-xl max-md:text-lg">{QUESTIONS[level]}</h2>
+      {level === 'class' && <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Class">
+        {(['A', 'B'] as const).map((value) => {
+          const count = records.filter((record) => record.section === value).length;
+          return <button key={value} type="button" className={PICK_CARD} aria-pressed={value === section} onClick={() => chooseClass(value)}>
+            <strong className="font-display text-lg">{className(value)}</strong><span className="text-sm text-ink-muted">{value === 'A' ? '3–4 years' : '4–5 years'} · {count} activity {count === 1 ? 'pack' : 'packs'}</span>
+          </button>;
+        })}
+      </div>}
+      {level === 'area' && <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Learning area">
+        {areas.map((value) => {
+          const count = available.filter((record) => record.learningArea === value).length;
+          return <button key={value} type="button" className={PICK_CARD} aria-pressed={value === area} onClick={() => chooseArea(value)}>
+            <strong className="font-display text-lg">{value}</strong><span className="text-sm text-ink-muted">{count} activity {count === 1 ? 'pack' : 'packs'}</span>
+          </button>;
+        })}
+      </div>}
+      {level === 'activity' && <div className="grid gap-3 md:grid-cols-2" role="group" aria-label="Activity">
+        {areaRecords.map((record) => {
           const preview = previewFor(record.id);
-          const isSelected = record.id === selected.id;
-          return <label key={record.id} className={`flex min-h-[92px] cursor-pointer items-center gap-4 rounded-card border-[1.5px] px-4 py-3 transition-[border-color,background-color,box-shadow] duration-150 hover:border-action hover:bg-surface-subtle has-[input:focus-visible]:outline-3 has-[input:focus-visible]:outline-offset-2 has-[input:focus-visible]:outline-focus max-xs:items-start max-xs:gap-3 max-xs:p-3 ${isSelected ? 'border-[2.5px] border-action bg-action-tint shadow-[0_4px_12px_rgb(10_107_107_/_0.1)]' : 'border-line-soft bg-surface'}`}>
-            <input type="radio" className="sr-only" name="zambia-competence" checked={isSelected} onChange={() => setChosenId(record.id)} />
-            <span className="flex shrink-0 gap-1 rounded-control bg-official-bg p-2 text-official empty:hidden">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={42} />)}</span>
-            <span className="flex min-w-0 flex-col gap-0.5"><strong className="text-md">{preview?.title ?? record.exactCompetence}</strong><small>{preview?.purpose ?? record.learningArea}</small><small className="text-sm font-semibold text-official">{record.learningArea}</small></span>
-          </label>;
-        })}</div>
+          return <button key={record.id} type="button" className={`${PICK_CARD} flex-row! items-center! gap-4!`} aria-pressed={record.id === selected?.id} onClick={() => chooseActivity(record.id)}>
+            <span className="flex shrink-0 gap-1 rounded-control bg-official-bg p-2 text-official empty:hidden">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={40} />)}</span>
+            <span className="flex min-w-0 flex-col gap-0.5"><strong className="font-display text-md">{preview?.title ?? record.exactCompetence}</strong><small>{preview?.purpose ?? record.learningArea}</small></span>
+          </button>;
+        })}
+      </div>}
+    </section>}
+
+    {level === 'pack' && (!selected ? <section className="panel"><h2>Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
+      <section className="panel" aria-labelledby="pack-title">
+        <div className="flex flex-wrap items-center gap-4">
+          <span className="flex shrink-0 gap-1 rounded-control bg-official-bg p-2 text-official empty:hidden">{(chosen?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={48} />)}</span>
+          <div className="min-w-0 flex-1"><h2 id="pack-title" className="mb-1 text-lg">{chosen?.title ?? selected.exactCompetence}</h2><p className="m-0 text-ink-muted">{chosen?.purpose ?? selected.learningArea}</p></div>
+          <button type="button" className="button quiet" onClick={() => ask('activity')}>Choose another activity</button>
+        </div>
       </section>
       <section className="panel grid gap-3" aria-labelledby="pack-contents-heading">
-        <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">3</span><h2 id="pack-contents-heading" className="m-0 text-lg">What you get and what you need</h2></div>
+        <h2 id="pack-contents-heading" className="m-0 text-lg">What you get and what you need</h2>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={SUMMARY_BOX}>
             <h3>You will get {pages.length} pages to print</h3>
@@ -83,7 +133,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}
         {error && <p className="message message-error" role="alert">{error}</p>}
       </section>
-    </>}
+    </>)}
   </div>;
 }
 

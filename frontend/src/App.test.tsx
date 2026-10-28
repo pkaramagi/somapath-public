@@ -232,7 +232,9 @@ describe('Zambia ECE studio', () => {
     render(<App />);
     await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
-    fireEvent.click(screen.getByRole('button', { name: /Reception/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Change class: Nursery' }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Class' })).getByRole('button', { name: /Reception/ }));
+    fireEvent.click(within(screen.getByRole('group', { name: 'Activity' })).getAllByRole('button')[0] as HTMLElement);
     fireEvent.click(screen.getByText('Syllabus details'));
     expect(screen.getByText('Numbers 1-20 recognised correctly')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
@@ -254,7 +256,7 @@ describe('Zambia ECE studio', () => {
     render(<App />);
     await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
-    expect(screen.getByText(zambiaPreviewFixture().title)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: zambiaPreviewFixture().title })).toBeTruthy();
     expect(screen.getByText('You will get 4 pages to print')).toBeTruthy();
     expect(screen.getByText(zambiaPreviewFixture().materials[0]!)).toBeTruthy();
   });
