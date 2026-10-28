@@ -14,6 +14,8 @@ import {
 } from '@react-pdf/renderer';
 import * as React from 'react';
 import {
+  OPENMOJI_CREDIT,
+  usesOpenMoji,
   ZAMBIA_ECE_NUMERAL_TRACES,
   ZAMBIA_ECE_PATTERN_TRACES,
   ZAMBIA_ECE_SHAPE_TRACES,
@@ -113,8 +115,14 @@ function BulletList({ items, numbered = false }: { items: readonly string[]; num
 }
 
 function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEceObjectIconKey; strokeWidth?: number; transform?: string }) {
-  const line = (fill?: 'ink') => ({ fill: fill === 'ink' ? INK : 'none', stroke: INK, strokeWidth, strokeLinecap: 'round', strokeLinejoin: 'round' } as const);
-  return <G {...(transform ? { transform } : {})}>{(ZAMBIA_ECE_OBJECT_ICONS[iconKey].shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
+  // Every drawing is placed in a 64 box. OpenMoji drawings (72 box) are scaled down, with the line weight
+  // scaled up by the same factor, so they print as heavily as the studio's own drawings.
+  const icon = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
+  const box = 'box' in icon ? icon.box : 64;
+  const scaled = box === 64 ? transform : `${transform ?? ''} scale(${64 / box})`.trim();
+  const width = strokeWidth * box / 64;
+  const line = (fill?: 'ink') => ({ fill: fill === 'ink' ? INK : 'none', stroke: INK, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' } as const);
+  return <G {...(scaled ? { transform: scaled } : {})}>{(icon.shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
     if (shape.kind === 'path') return <Path key={index} d={shape.d} {...line(shape.fill)} />;
     if (shape.kind === 'circle') return <Circle key={index} cx={shape.cx} cy={shape.cy} r={shape.r} {...line(shape.fill)} />;
     if (shape.kind === 'text') return <Text key={index} x={shape.x} y={shape.y} textAnchor="middle" fill={INK} style={{ fontSize: shape.size, fontFamily: 'Helvetica-Bold' }}>{shape.value}</Text>;
@@ -173,15 +181,21 @@ function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'rev
   return <View fixed style={styles.footer}>
     <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'].join(' | ')}</Text>
     <Text>{printable(originLabel)} | Not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
+    <PictureCredit pack={pack} />
   </View>;
 }
 
+/** CC BY-SA 4.0 asks for credit wherever OpenMoji drawings are printed. */
+function PictureCredit({ pack }: { pack: ZambiaEcePack }) {
+  return usesOpenMoji(pack) ? <Text>{OPENMOJI_CREDIT}</Text> : null;
+}
+
 function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
-  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text></View>;
+  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text><PictureCredit pack={pack} /></View>;
 }
 
 function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
-  return <View fixed style={styles.footer}><Text>{pack.id} | Learner picture sheet</Text></View>;
+  return <View fixed style={styles.footer}><Text>{pack.id} | Learner picture sheet</Text><PictureCredit pack={pack} /></View>;
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {

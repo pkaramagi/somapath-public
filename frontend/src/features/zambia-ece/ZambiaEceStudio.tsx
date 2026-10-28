@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import type { ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import { OPENMOJI_CREDIT, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
 import { ContextBar } from '../../components/ContextBar.tsx';
 import { DemoBanner } from '../../components/DemoBanner.tsx';
 import { PAGE } from '../../components/layout.ts';
@@ -58,6 +58,8 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
           : <ZambiaEceChooseStep records={catalogue.records} previews={catalogue.previews} provider={provider} onCreated={setGenerated} />)}
       {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onContinue={() => go('export')} />}
       {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onBackToReview={() => go('review')} />}
+      {/* CC BY-SA 4.0 credit for the OpenMoji pictures shown on these screens. */}
+      <p className="mt-8 text-sm text-ink-muted">{OPENMOJI_CREDIT}.</p>
     </main>
   </>;
 }

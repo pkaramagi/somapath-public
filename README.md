@@ -86,3 +86,7 @@ node --import tsx scripts/decision-audit.ts                                   # 
 - [docs/curriculum/](docs/curriculum/) — coverage per class and the studies of real Ugandan papers (`UGANDA-PAPER-STYLE.md`, `ENGLISH-PAPER-STYLE.md`, `ENGLISH-ITEM-DESIGN.md`).
 - [docs/demo/VIDEO-SCRIPT.md](docs/demo/VIDEO-SCRIPT.md) and [docs/demo/screenshots/](docs/demo/screenshots/) — demo material.
 - `AGENTS.md` — rules for coding agents working on this repository.
+
+## Credits
+
+Zambia ECE pictures: all emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0. See [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).

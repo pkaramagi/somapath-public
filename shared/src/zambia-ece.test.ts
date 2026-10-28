@@ -252,14 +252,17 @@ describe('Zambia ECE new task checks', () => {
 describe('Zambia ECE picture library', () => {
   const keys = Object.keys(ZAMBIA_ECE_OBJECT_ICONS) as Array<keyof typeof ZAMBIA_ECE_OBJECT_ICONS>;
 
-  it('draws every picture inside its 64 x 64 box', () => {
+  it('draws every picture inside its box (64 for studio drawings, 72 for OpenMoji)', () => {
     for (const key of keys) {
-      for (const shape of ZAMBIA_ECE_OBJECT_ICONS[key].shapes) {
-        const numbers = shape.kind === 'path' ? (shape.d.match(/-?\d+(?:\.\d+)?/g) ?? []).map(Number)
+      const icon = ZAMBIA_ECE_OBJECT_ICONS[key];
+      const box = 'box' in icon ? icon.box : 64;
+      for (const shape of icon.shapes) {
+        // OpenMoji paths use relative moves, so only their absolute starting point is checked.
+        const numbers = shape.kind === 'path' ? (box === 64 ? shape.d.match(/-?\d+(?:\.\d+)?/g) ?? [] : /^\s*m\s*(-?[\d.]+)[\s,]+(-?[\d.]+)/i.exec(shape.d)?.slice(1) ?? ['NaN']).map(Number)
           : shape.kind === 'circle' ? [shape.cx - shape.r, shape.cx + shape.r, shape.cy - shape.r, shape.cy + shape.r]
             : shape.kind === 'text' ? [shape.x, shape.y]
               : [shape.cx - shape.rx, shape.cx + shape.rx, shape.cy - shape.ry, shape.cy + shape.ry];
-        expect(numbers.every((value) => value >= 0 && value <= 64), key).toBe(true);
+        expect(numbers.every((value) => value >= 0 && value <= box), key).toBe(true);
       }
     }
   });

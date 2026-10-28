@@ -394,3 +394,7 @@ Muse wrote speaking-card sets for 18 outcomes in a live, reviewed batch (`backen
 - A lesson-plan reply that is malformed, refused or truncated keeps the prepared plan with a label instead of failing the request.
 - Muse's common-mistake notes now receive the studio's meaning of each mistake code, so each hint fits its slip.
 - Zambia wording-mode packs are stamped `zambia_ece_wording_v1`.
+
+## 2026-10-28: OpenMoji pictures for Zambia ECE
+The owner chose OpenMoji (CC BY-SA 4.0) over EmojiOne, whose only free version is dated and whose successor's licence is restrictive. 31 pictures were replaced with OpenMoji black outline drawings, each checked to show exactly one object so counting tasks stay correct (a single rooster, not a chicken face; an open book; a ladybird for "insect"). Our own drawings stay where OpenMoji has no single-object match or no local item: groundnut (the emoji shows two), maize, cassava, bottle top, plate (the emoji adds cutlery), stick, pot, leaf (the emoji shows two), banana peel, empty tin (the emoji has a food label), crumpled paper and the shapes. The drawings are converted, not redrawn, by `backend/scripts/openmoji-import.ts`, and keep OpenMoji's 72 box; renderers scale them and match the studio's line weight. Every Zambia PDF page that prints one, and the Zambia studio screen, carries the credit. See `docs/THIRD-PARTY.md`.
+

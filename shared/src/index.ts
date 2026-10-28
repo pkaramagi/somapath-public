@@ -31,3 +31,4 @@ export * from './term-plan.ts';
 export * from './term-test.ts';
 export * from './speaking.ts';
 export * from './english-speaking-outcomes.ts';
+export * from './openmoji-icons.ts';
