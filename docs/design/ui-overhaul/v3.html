@@ -1,0 +1,476 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SomaPath UI v3</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700;800&family=Atkinson+Hyperlegible:wght@400;700&family=Andika:wght@400;700&display=swap" rel="stylesheet">
+<!-- Tailwind 4 in the browser, pinned. One @theme for the whole product: colours taken from the SomaPath logo,
+     darkened only where white text must stay readable (WCAG AA). -->
+<script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4.1.11"></script>
+<style type="text/tailwindcss">
+  @theme {
+    /* Logo navy (wordmark "Soma", book spine): text and headings. 10.5:1 on the page background. */
+    --color-ink: #0e3978; --color-ink-muted: #4a5d7e; --color-ink-soft: #7486a6;
+    /* Cool white page; white surfaces; soft lines. */
+    --color-page: #f5f8fc; --color-surface: #ffffff; --color-subtle: #eef3f9; --color-line: #c5d0df; --color-line-soft: #e2e9f2;
+    /* Logo green ("Path", pages #359d3b). Buttons use the 700 shade so white text passes (5.75:1). */
+    --color-brand: #23752a; --color-brand-strong: #1d6524; --color-brand-logo: #359d3b; --color-brand-tint: #e8f5e6;
+    /* Logo blue (pages #0093f6). Links and syllabus wording use the 700 shade (6.3:1). */
+    --color-sky: #005fb8; --color-sky-logo: #0093f6; --color-sky-tint: #e5f1fd;
+    /* Logo sun and lime: highlights only, always with navy text. */
+    --color-sun: #fec80f; --color-sun-deep: #f9b418; --color-sun-tint: #fff6d4; --color-lime: #8acd37; --color-lime-tint: #f0f9e4;
+    /* Muse keeps its own colour so the AI's work is always easy to spot. */
+    --color-muse: #4f46e5; --color-muse-tint: #eeedfd;
+    --color-alert: #b42318; --color-alert-tint: #fdecea;
+    --font-display: 'Plus Jakarta Sans', system-ui, sans-serif; --font-sans: 'Atkinson Hyperlegible', system-ui, sans-serif; --font-sheet: 'Andika', system-ui, sans-serif;
+    --radius-card: 16px; --radius-control: 12px;
+    --shadow-card: 0 1px 2px rgb(14 57 120 / .06), 0 8px 24px rgb(14 57 120 / .07);
+    --shadow-sheet: 0 2px 6px rgb(14 57 120 / .08), 0 18px 40px rgb(14 57 120 / .12);
+    --shadow-device: 0 24px 70px rgb(14 57 120 / .25);
+  }
+  @layer components {
+    /* The same few components on every page. */
+    .btn { @apply inline-flex min-h-12 cursor-pointer items-center justify-center gap-2 rounded-full border-[1.5px] border-brand bg-surface px-5 font-bold text-brand transition-colors hover:bg-brand-tint disabled:cursor-not-allowed disabled:opacity-45; }
+    .btn-primary { @apply bg-brand text-white hover:bg-brand-strong; }
+    .btn-muse { @apply border-muse bg-muse text-white hover:bg-[#4338ca]; }
+    .btn-sm { @apply min-h-10 px-4 text-sm; }
+    .btn-ghost { @apply border-transparent bg-transparent; }
+    .card { @apply rounded-card border border-line-soft bg-surface shadow-card; }
+    .pick { @apply flex cursor-pointer flex-col gap-2 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-card transition hover:-translate-y-0.5 hover:border-brand; }
+    .chip { @apply cursor-pointer rounded-full border-[1.5px] border-line-soft bg-surface px-3.5 py-1.5 text-sm font-bold text-ink hover:border-brand aria-pressed:border-brand aria-pressed:bg-brand-tint aria-pressed:text-brand; }
+    .eyebrow { @apply font-display text-xs font-bold uppercase tracking-wider text-ink-muted; }
+    .h1 { @apply font-display text-[30px] font-extrabold leading-tight @max-[700px]:text-[24px]; }
+    .syllabus { @apply rounded-control border border-sky/25 bg-sky-tint px-3 py-2 text-sm text-ink; }
+    /* The syllabus code, k, u, s, gs, v/a, shown as words with the letters kept. */
+    .kind { @apply ml-1 inline-flex items-center whitespace-nowrap rounded-full bg-surface px-2 py-0.5 align-middle text-xs font-bold text-sky ring-1 ring-sky/30; }
+    .icon { @apply size-5 shrink-0 fill-none stroke-current stroke-2 [stroke-linecap:round] [stroke-linejoin:round]; }
+    .navitem { @apply flex w-full cursor-pointer items-center gap-3 rounded-control px-3 py-2.5 text-left font-bold text-ink-muted hover:bg-subtle hover:text-ink aria-[current=page]:bg-brand-tint aria-[current=page]:text-brand; }
+  }
+</style>
+</head>
+<body class="bg-[#dfe7f1] font-sans text-ink antialiased">
+<svg width="0" height="0" class="absolute" aria-hidden="true">
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M3 19a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6a9 9 0 0 1 9 0a9 9 0 0 1 9 0M3 6v13M12 6v13M21 6v13"/></symbol>
+  <symbol id="i-calendar" viewBox="0 0 24 24"><path d="M4 7a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM16 3v4M8 3v4M4 11h16"/></symbol>
+  <symbol id="i-test" viewBox="0 0 24 24"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2M9 3h6v4H9zM9 12h6M9 16h4"/></symbol>
+  <symbol id="i-folder" viewBox="0 0 24 24"><path d="M5 4h4l3 3h7a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="M5 12H3l9-9l9 9h-2M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7M9 21v-6h6v6"/></symbol>
+  <symbol id="i-info" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0M12 9h.01M11 12h1v4h1"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 1 0-8 0M3 21v-2a4 4 0 0 1 4-4h4a4 4 0 0 1 4 4v2M16 3.13a4 4 0 0 1 0 7.75M21 21v-2a4 4 0 0 0-3-3.85"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24"><path d="M12 17v.01M12 13.5a1.5 1.5 0 0 1 1-1.5a2.6 2.6 0 1 0-3-4M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="M16 18a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM16 6a2 2 0 0 1 2 2a2 2 0 0 1 2-2a2 2 0 0 1-2-2a2 2 0 0 1-2 2zM9 18a6 6 0 0 1 6-6a6 6 0 0 1-6-6a6 6 0 0 1-6 6a6 6 0 0 1 6 6z"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12l5 5L20 7"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M5 12h14M13 18l6-6M13 6l6 6"/></symbol>
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6L6 18M6 6l12 12"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0-4 0M21 12c-2.4 4-5.4 6-9 6s-6.6-2-9-6c2.4-4 5.4-6 9-6s6.6 2 9 6"/></symbol>
+  <symbol id="i-print" viewBox="0 0 24 24"><path d="M17 17h2a2 2 0 0 0 2-2v-4a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v4a2 2 0 0 0 2 2h2M17 9V5a2 2 0 0 0-2-2H9a2 2 0 0 0-2 2v4M7 15h10v6H7z"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><path d="M12 7v5l3 3M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0-14 0M21 21l-6-6"/></symbol>
+</svg>
+
+<div class="mx-auto max-w-[1400px] px-4 pb-12 pt-6">
+  <header class="mb-4 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <p class="eyebrow text-brand">Design proposal v3 · 28 October 2026 · earlier: <a class="text-sky underline" href="index.html">v1</a>, <a class="text-sky underline" href="v2.html">v2</a></p>
+      <h1 class="font-display text-3xl font-extrabold">One SomaPath, in the logo's colours</h1>
+      <p class="mt-1 max-w-[76ch] text-ink-muted">The same sidebar, colours and components on every page, public pages included. Choose follows the syllabus: country, class, subject, term, topic, outcome. Click anything in the frame; on the phone the sidebar opens from the menu button.</p>
+    </div>
+    <div class="flex flex-wrap gap-2">
+      <div class="inline-flex flex-wrap rounded-full border border-line-soft bg-surface p-1" role="group" aria-label="Screen" id="switcher"></div>
+      <div class="inline-flex rounded-full border border-line-soft bg-surface p-1" role="group" aria-label="Device">
+        <button data-device="desktop" aria-pressed="true" class="cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold text-ink-muted aria-pressed:bg-ink aria-pressed:text-white">Desktop</button>
+        <button data-device="phone" aria-pressed="false" class="cursor-pointer rounded-full px-3.5 py-1.5 text-sm font-bold text-ink-muted aria-pressed:bg-ink aria-pressed:text-white">Phone</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="grid place-items-center">
+    <div id="device" class="@container relative h-[820px] w-full max-w-[1280px] overflow-hidden rounded-2xl bg-page shadow-device data-[phone]:h-[844px] data-[phone]:max-w-[390px] data-[phone]:rounded-[40px] data-[phone]:border-[10px] data-[phone]:border-[#101828]">
+      <div class="flex h-full">
+
+        <!-- ============ THE SIDEBAR: the same on every page ============ -->
+        <aside id="sidebar" class="z-20 flex w-[248px] shrink-0 flex-col gap-1 border-r border-line-soft bg-surface px-3 py-4 @max-[900px]:absolute @max-[900px]:inset-y-0 @max-[900px]:left-0 @max-[900px]:-translate-x-full @max-[900px]:shadow-device @max-[900px]:transition-transform data-[open]:translate-x-0" aria-label="SomaPath">
+          <div class="flex items-center gap-2 px-2 pb-3">
+            <img src="assets/logo-mark.png" alt="" class="h-9 w-auto">
+            <span class="font-display text-[21px] font-extrabold tracking-tight">Soma<span class="text-brand-logo">Path</span></span>
+            <button data-close class="ml-auto hidden rounded-full p-1.5 hover:bg-subtle @max-[900px]:block" aria-label="Close menu"><svg class="icon"><use href="#i-x"/></svg></button>
+          </div>
+          <button data-nav="landing" class="mx-1 mb-3 flex items-center justify-between rounded-control border border-line-soft bg-subtle px-3 py-2 text-left font-bold" title="Change country">
+            <span><span id="side-country">Uganda</span><small id="side-country-note" class="block text-xs font-normal text-ink-muted">Lower secondary · NCDC</small></span><span class="text-ink-muted" aria-hidden="true">⇄</span>
+          </button>
+          <p class="eyebrow px-3 pb-1 pt-1">Make</p>
+          <button class="navitem" data-nav="pick"><svg class="icon"><use href="#i-book"/></svg>New workbook</button>
+          <button class="navitem" data-nav="plan"><svg class="icon"><use href="#i-calendar"/></svg>Term plan</button>
+          <button class="navitem" data-nav="test"><svg class="icon"><use href="#i-test"/></svg>Term test</button>
+          <p class="eyebrow px-3 pb-1 pt-3">Your work</p>
+          <button class="navitem" data-nav="mywork"><svg class="icon"><use href="#i-folder"/></svg>My work<span class="ml-auto rounded-full bg-sun px-2 text-xs font-bold text-ink">2</span></button>
+          <p class="eyebrow px-3 pb-1 pt-3">SomaPath</p>
+          <button class="navitem" data-nav="landing"><svg class="icon"><use href="#i-home"/></svg>Home</button>
+          <button class="navitem" data-nav="about"><svg class="icon"><use href="#i-info"/></svg>About</button>
+          <button class="navitem" data-nav="team"><svg class="icon"><use href="#i-users"/></svg>Team</button>
+          <button class="navitem" data-nav="help"><svg class="icon"><use href="#i-help"/></svg>Help</button>
+          <div class="flex-1"></div>
+          <div class="rounded-card bg-muse-tint p-3">
+            <p class="flex items-center gap-2 font-bold text-muse"><span class="size-2 rounded-full bg-muse"></span>Muse is on</p>
+            <p class="mt-0.5 text-xs text-ink-muted">Muse writes. The studio checks every answer.</p>
+          </div>
+        </aside>
+        <div id="scrim" class="absolute inset-0 z-10 hidden bg-ink/40"></div>
+
+        <div class="flex min-w-0 flex-1 flex-col">
+          <!-- Phone and tablet: a slim bar with the menu button -->
+          <div class="hidden items-center gap-3 border-b border-line-soft bg-surface px-3.5 py-2.5 @max-[900px]:flex">
+            <button data-open class="rounded-full p-1.5 hover:bg-subtle" aria-label="Open menu"><svg class="icon size-6"><use href="#i-menu"/></svg></button>
+            <img src="assets/logo-mark.png" alt="" class="h-7 w-auto"><span class="font-display text-lg font-extrabold">Soma<span class="text-brand-logo">Path</span></span>
+            <span class="ml-auto flex items-center gap-1.5 rounded-full bg-muse-tint px-2.5 py-1 text-xs font-bold text-muse"><span class="size-2 rounded-full bg-muse"></span>Muse on</span>
+          </div>
+
+          <!-- Workbook steps: shown on Choose, Set up, Check and Print -->
+          <div id="steps" class="hidden items-center justify-center gap-2 border-b border-line-soft bg-surface px-6 py-2.5 text-sm @max-[700px]:px-3">
+            <span data-step="1" class="flex items-center gap-2 font-bold text-ink-muted"><span class="grid size-7 place-items-center rounded-full border-2 border-line-soft">1</span>Choose</span>
+            <span class="h-0.5 w-10 bg-line-soft @max-[700px]:w-5"></span>
+            <span data-step="2" class="flex items-center gap-2 font-bold text-ink-muted"><span class="grid size-7 place-items-center rounded-full border-2 border-line-soft">2</span>Check</span>
+            <span class="h-0.5 w-10 bg-line-soft @max-[700px]:w-5"></span>
+            <span data-step="3" class="flex items-center gap-2 font-bold text-ink-muted"><span class="grid size-7 place-items-center rounded-full border-2 border-line-soft">3</span>Print</span>
+          </div>
+
+          <main id="main" class="min-h-0 flex-1 overflow-auto">
+
+            <!-- ================= HOME (landing) ================= -->
+            <section class="screen" data-screen="landing">
+              <div class="bg-[radial-gradient(900px_380px_at_85%_-10%,var(--color-sun-tint),transparent),radial-gradient(700px_380px_at_0%_0%,var(--color-sky-tint),transparent)]">
+                <div class="mx-auto grid max-w-[1000px] grid-cols-[1.1fr_1fr] items-center gap-10 px-8 py-12 @max-[900px]:grid-cols-1 @max-[700px]:px-4 @max-[700px]:py-7">
+                  <div>
+                    <p class="mb-3 inline-flex items-center gap-2 rounded-full bg-muse-tint px-3 py-1 text-sm font-bold text-muse"><svg class="icon size-4"><use href="#i-spark"/></svg>Built with Muse by Meta</p>
+                    <h1 class="font-display text-[44px] font-extrabold leading-[1.06] @max-[700px]:text-[32px]">Find the path.<br><span class="text-brand-logo">Unlock the learning.</span></h1>
+                    <p class="mt-4 max-w-[46ch] text-lg text-ink-muted">Printed practice from the syllabus, set in places your learners know. Muse writes it; SomaPath checks every answer; you check the page and print.</p>
+                    <p class="mt-6 font-bold">Where do you teach?</p>
+                    <div class="mt-2 grid grid-cols-2 gap-3 @max-[700px]:grid-cols-1">
+                      <button data-country="UG" class="pick p-4"><span class="eyebrow text-brand">Uganda</span><b class="font-display text-lg">Lower secondary</b><span class="text-sm text-ink-muted">S1–S4 · Maths and English</span></button>
+                      <button data-country="ZM" class="pick p-4"><span class="eyebrow text-[#9a6b00]">Zambia</span><b class="font-display text-lg">Early childhood</b><span class="text-sm text-ink-muted">Nursery and Reception</span></button>
+                    </div>
+                  </div>
+                  <div class="relative mx-auto w-full max-w-[360px] @max-[700px]:hidden">
+                    <div class="rotate-[-2deg] rounded-md bg-white p-6 font-sheet text-sm shadow-sheet">
+                      <p class="font-bold text-sky">S1 · Mathematics</p><p class="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Convert between bases</p>
+                      <p class="mb-2">1. Lydia makes bricks near Isingiro. Her record shows 1222₄ bricks. How many bricks is that in base ten?</p>
+                      <div class="mb-3 h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]"></div>
+                      <p class="mb-2">2. Bwambale counts 19 chickens on a farm in Nwoya…</p>
+                      <div class="h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]"></div>
+                    </div>
+                    <span class="absolute -bottom-3 -left-3 flex items-center gap-2 rounded-full bg-surface px-3 py-1.5 text-sm font-bold shadow-card"><span class="grid size-5 place-items-center rounded-full bg-brand text-white"><svg class="icon size-3.5 stroke-[3]"><use href="#i-check"/></svg></span>Answers checked</span>
+                    <span class="absolute -right-2 -top-3 rounded-full bg-muse px-3 py-1.5 text-sm font-bold text-white shadow-card">✦ Story by Muse</span>
+                  </div>
+                </div>
+              </div>
+              <div class="mx-auto max-w-[1000px] px-8 py-8 @max-[700px]:px-4">
+                <div class="grid grid-cols-3 gap-4 @max-[700px]:grid-cols-1">
+                  <div class="card p-5"><span class="grid size-9 place-items-center rounded-full bg-sun font-display font-extrabold">1</span><b class="mt-3 block font-display text-lg">Choose</b><p class="text-sm text-ink-muted">Class, term, topic and the exact syllabus outcome.</p></div>
+                  <div class="card p-5"><span class="grid size-9 place-items-center rounded-full bg-sun font-display font-extrabold">2</span><b class="mt-3 block font-display text-lg">Check</b><p class="text-sm text-ink-muted">Read the page as it prints. Change any sentence.</p></div>
+                  <div class="card p-5"><span class="grid size-9 place-items-center rounded-full bg-sun font-display font-extrabold">3</span><b class="mt-3 block font-display text-lg">Print</b><p class="text-sm text-ink-muted">A learners' copy without answers; a teacher's copy with working.</p></div>
+                </div>
+                <p class="mt-6 text-center text-sm text-ink-muted">Independent project; not reviewed or approved by NCDC or the Zambian Ministry of Education. Pictures: OpenMoji, CC BY-SA 4.0.</p>
+              </div>
+            </section>
+
+            <!-- ================= 1 CHOOSE ================= -->
+            <section class="screen hidden mx-auto max-w-[1000px] px-8 py-7 @max-[700px]:px-4 @max-[700px]:py-4" data-screen="pick">
+              <div id="trail" class="mb-5 flex flex-wrap items-center gap-2 text-sm" aria-label="Your choices"></div>
+              <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
+                <div><h1 id="pick-q" class="h1">Which class?</h1><p id="pick-hint" class="mt-1 text-ink-muted"></p></div>
+                <button class="flex items-center gap-2 rounded-full border border-line-soft bg-surface px-4 py-2 text-sm text-ink-muted hover:border-brand"><svg class="icon size-4"><use href="#i-search"/></svg>Search outcomes</button>
+              </div>
+              <div id="pick-resume"></div>
+              <div id="pick-grid" class="grid grid-cols-3 gap-3 @max-[900px]:grid-cols-2 @max-[700px]:grid-cols-1"></div>
+            </section>
+
+            <!-- ================= 1b SET UP ================= -->
+            <section class="screen hidden mx-auto max-w-[1060px] px-8 py-7 @max-[700px]:px-4 @max-[700px]:py-4" data-screen="setup">
+              <div class="grid grid-cols-[minmax(0,1fr)_320px] gap-6 @max-[900px]:grid-cols-1">
+                <div class="card">
+                  <div class="border-b border-line-soft p-5 @max-[700px]:p-4">
+                    <p id="setup-path" class="eyebrow">Senior 1 · Mathematics · Term 1 · Number Bases</p>
+                    <h1 id="setup-title" class="h1 mt-1">Convert between bases</h1>
+                    <p class="syllabus mt-3"><b>From the syllabus:</b> <span id="setup-syllabus"></span></p>
+                    <button data-nav="pick" class="mt-3 text-sm font-bold text-sky underline">Choose a different outcome</button>
+                  </div>
+                  <div class="grid gap-5 p-5 @max-[700px]:p-4">
+                    <div><p class="mb-2 flex items-center gap-2 font-bold"><svg class="icon text-ink-muted"><use href="#i-clock"/></svg>How long is your lesson?</p>
+                      <div class="flex flex-wrap gap-2" data-group="time"><button class="chip" aria-pressed="false" data-plan="1 worked story and 3 quick questions">20 min</button><button class="chip" aria-pressed="true" data-plan="2 worked stories, 4 quick questions and 1 longer problem">40 min</button><button class="chip" aria-pressed="false" data-plan="2 worked stories, 6 quick questions, 2 longer problems and a real-life task">80 min</button></div>
+                      <p class="mt-2 text-sm text-ink-muted">You get: <b id="plan-text" class="text-ink">2 worked stories, 4 quick questions and 1 longer problem</b>. <button class="font-bold text-sky underline">Adjust</button></p></div>
+                    <div><p class="mb-2 font-bold">How hard?</p><div class="flex flex-wrap gap-2" data-group="level"><button class="chip" aria-pressed="false">Easier</button><button class="chip" aria-pressed="true">Typical</button><button class="chip" aria-pressed="false">Harder</button></div></div>
+                    <div><p class="mb-2 font-bold">Where do your learners live? <span class="font-normal text-ink-muted">(optional)</span></p><input class="w-full rounded-control border-[1.5px] border-line-soft px-3 py-2.5" placeholder="For example: near Lake Bunyonyi; families farm and fish"><p class="mt-1 text-xs text-ink-muted">Muse sets the stories there. No learner names.</p></div>
+                  </div>
+                </div>
+                <aside class="grid content-start gap-3">
+                  <p class="text-sm font-bold text-ink-muted">Page 1 will look like this</p>
+                  <div class="aspect-[1/1.3] rounded-md bg-white p-5 font-sheet text-[11px] leading-snug shadow-sheet @max-[900px]:hidden">
+                    <p class="mb-1 font-bold text-sky">S1 · Mathematics</p><p class="mb-2 border-b-2 border-ink pb-1 text-base font-bold">Convert between bases</p>
+                    <p class="mb-1 font-bold">Learn the idea</p><p class="mb-2 text-ink-muted">A base tells us when to make a new group…</p>
+                    <p class="mb-1 font-bold">Section A: Guided practice</p><p class="mb-1">1. Lydia makes bricks near Isingiro…</p>
+                    <div class="h-8 bg-[repeating-linear-gradient(to_bottom,transparent_0_9px,var(--color-line-soft)_9px_10px)]"></div>
+                  </div>
+                  <button class="btn btn-muse w-full" data-nav="check"><svg class="icon"><use href="#i-spark"/></svg>Make my workbook</button>
+                  <p class="text-center text-xs text-ink-muted">Muse writes the stories. The studio works out every answer.</p>
+                </aside>
+              </div>
+            </section>
+
+            <!-- ================= 2 CHECK ================= -->
+            <section class="screen hidden px-8 py-6 @max-[700px]:px-3 @max-[700px]:py-3" data-screen="check">
+              <div class="mx-auto grid max-w-[1100px] grid-cols-[220px_minmax(0,1fr)] gap-6 @max-[1100px]:grid-cols-1">
+                <aside class="sticky top-0 grid content-start gap-3 self-start @max-[1100px]:static">
+                  <div class="card p-4">
+                    <p class="font-display font-bold">Check each part</p>
+                    <div class="mt-2 h-2 rounded-full bg-subtle"><div id="bar" class="h-2 rounded-full bg-lime transition-all" style="width:50%"></div></div>
+                    <p id="count" class="mt-1 text-sm text-ink-muted">2 of 4 parts checked</p>
+                    <ol id="parts" class="mt-3 grid gap-1 text-sm"></ol>
+                  </div>
+                  <label class="card flex cursor-pointer items-center justify-between px-4 py-3 font-bold"><span class="flex items-center gap-2"><svg class="icon"><use href="#i-eye"/></svg>Show answers</span><input id="answers" type="checkbox" class="size-5 accent-[#23752a]"></label>
+                  <button id="to-print" class="btn btn-primary w-full" data-nav="print" disabled>Print<svg class="icon"><use href="#i-arrow"/></svg></button>
+                  <p id="to-print-why" class="text-center text-xs text-ink-muted">Check every part first.</p>
+                </aside>
+                <article id="paper" class="mx-auto w-full max-w-[760px] rounded-md bg-white px-12 py-10 font-sheet shadow-sheet @max-[700px]:px-4 @max-[700px]:py-5">
+                  <p class="text-sm font-bold text-sky">S1 · Mathematics · Number Bases</p>
+                  <h2 class="mb-6 border-b-2 border-ink pb-2 text-2xl font-bold">Convert between bases</h2>
+                  <p class="mb-5 rounded-control bg-sun-tint px-3 py-2 font-sans text-sm">Tap any sentence to change it. The studio re-checks the numbers.</p>
+                  <section class="mb-6" data-part="learn"><h3 class="mb-2 text-lg font-bold">Learn the idea</h3><p contenteditable="true" class="rounded px-1 outline-none focus:bg-brand-tint">A base tells us when to make a new group. In base five, we make a new group each time we count five.</p></section>
+                  <section class="mb-6" data-part="a"><h3 class="mb-2 text-lg font-bold">Section A: Guided practice</h3>
+                    <p class="mb-1" contenteditable="true">1. Lydia makes bricks near Isingiro. Her record shows 1222₄ bricks. How many bricks is that in base ten?</p><p class="answer mb-3 hidden rounded bg-brand-tint px-2 py-1 font-sans text-sm">1 × 64 + 2 × 16 + 2 × 4 + 2 = 106 bricks.</p>
+                    <p class="mb-1" contenteditable="true">2. Bwambale counts 19 chickens on a farm in Nwoya. Write the number of chickens in base two.</p><p class="answer hidden rounded bg-brand-tint px-2 py-1 font-sans text-sm">19 = 10011₂.</p></section>
+                  <section class="mb-6" data-part="b"><div class="flex items-center justify-between"><h3 class="mb-2 text-lg font-bold">Section B: Quick questions</h3><span class="font-sans text-sm text-ink-muted">16 marks</span></div>
+                    <ol class="list-decimal space-y-2 pl-6"><li>Convert 276₈ to base ten. <span class="answer hidden font-sans text-sm text-brand">190</span></li><li>Convert 25₁₀ to base two. <span class="answer hidden font-sans text-sm text-brand">11001₂</span></li><li>Convert 1100₂ to base ten. <span class="answer hidden font-sans text-sm text-brand">12</span></li><li>Convert 178₁₀ to base five. <span class="answer hidden font-sans text-sm text-brand">1203₅</span></li></ol>
+                    <button class="mark btn btn-sm mt-3 font-sans" data-mark="b"><svg class="icon size-4"><use href="#i-check"/></svg>This part is right</button></section>
+                  <section data-part="c"><div class="flex items-center justify-between"><h3 class="mb-2 text-lg font-bold">Section C: Longer problem</h3><span class="rounded-full bg-muse-tint px-2.5 py-0.5 font-sans text-xs font-bold text-muse">Written by Muse</span></div>
+                    <p class="mb-2 rounded-control border border-sun/60 bg-sun-tint px-3 py-2">Lubega keeps the records for a coffee cooperative in Nwoya. The store holds at most 40 bags. In March the record shows 1010₂ bags, and in April 1101₂ bags…</p>
+                    <p class="mb-1">(a) Find how many bags were collected in March. <span class="answer hidden font-sans text-sm text-brand">10 bags</span></p>
+                    <p class="mb-1">(b) Find the total for March and April. <span class="answer hidden font-sans text-sm text-brand">10 + 13 = 23 bags</span></p>
+                    <p>(c) Advise Lubega whether the store has enough space.</p>
+                    <div class="mt-3 flex flex-wrap gap-2 font-sans"><button class="mark btn btn-sm" data-mark="c"><svg class="icon size-4"><use href="#i-check"/></svg>This part is right</button><button class="btn btn-ghost btn-sm">Make it easier</button><button class="btn btn-ghost btn-sm">Write a new one</button></div></section>
+                </article>
+              </div>
+            </section>
+
+            <!-- ================= 3 PRINT ================= -->
+            <section class="screen hidden mx-auto max-w-[860px] px-8 py-8 @max-[700px]:px-4 @max-[700px]:py-5" data-screen="print">
+              <div class="flex items-center gap-3"><span class="grid size-12 place-items-center rounded-full bg-brand text-white"><svg class="icon size-7 stroke-[2.5]"><use href="#i-check"/></svg></span><div><h1 class="h1">Your workbook is ready</h1><p class="text-ink-muted">S1 · Convert between bases · 40-minute lesson</p></div></div>
+              <div class="mt-6 grid grid-cols-2 gap-4 @max-[700px]:grid-cols-1">
+                <div class="card border-2 border-brand p-5"><span class="mb-3 block h-24 w-[68px] rounded-md border border-line bg-[repeating-linear-gradient(to_bottom,#fff_0_9px,var(--color-line-soft)_9px_10px)] shadow-sheet"></span><b class="font-display text-lg">Learners' copy</b><p class="mb-4 text-sm text-ink-muted">4 pages. Questions and space to write. No answers.</p><div class="flex gap-2"><button class="btn btn-sm flex-1"><svg class="icon size-4"><use href="#i-eye"/></svg>Look</button><button class="btn btn-primary btn-sm flex-1"><svg class="icon size-4"><use href="#i-print"/></svg>Print</button></div></div>
+                <div class="card p-5"><span class="mb-3 block h-24 w-[68px] rounded-md border border-line bg-[repeating-linear-gradient(to_bottom,var(--color-brand-tint)_0_9px,var(--color-line-soft)_9px_10px)] shadow-sheet"></span><b class="font-display text-lg">Teacher's copy</b><p class="mb-4 text-sm text-ink-muted">Answers with full working, and a marks guide.</p><div class="flex gap-2"><button class="btn btn-sm flex-1"><svg class="icon size-4"><use href="#i-eye"/></svg>Look</button><button class="btn btn-sm flex-1"><svg class="icon size-4"><use href="#i-print"/></svg>Print</button></div></div>
+              </div>
+              <p class="mt-4 rounded-control bg-subtle px-4 py-3 text-sm"><b>One thing to know:</b> you mark the learner's advice in Section C yourself, using the marks guide.</p>
+              <h2 class="mb-2 mt-7 font-display text-lg font-bold">Also useful</h2>
+              <div class="grid grid-cols-3 gap-3 @max-[700px]:grid-cols-1"><button class="pick p-4"><b>A lesson plan</b><span class="text-sm text-ink-muted">40 minutes, from this workbook</span></button><button class="pick p-4"><b>Another version</b><span class="text-sm text-ink-muted">Same skill, new stories</span></button><button class="pick p-4" data-nav="pick"><b>Something new</b><span class="text-sm text-ink-muted">Choose another outcome</span></button></div>
+            </section>
+
+            <!-- ================= MY WORK ================= -->
+            <section class="screen hidden mx-auto max-w-[900px] px-8 py-8 @max-[700px]:px-4 @max-[700px]:py-5" data-screen="mywork">
+              <h1 class="h1">My work</h1><p class="mt-1 text-ink-muted">Saved in this browser only.</p>
+              <div class="mt-5 grid gap-3">
+                <button class="card flex items-center gap-4 p-4 text-left hover:border-brand" data-nav="check"><span class="h-14 w-11 shrink-0 rounded-md border border-line bg-[repeating-linear-gradient(to_bottom,#fff_0_8px,var(--color-line-soft)_8px_9px)]"></span><span class="min-w-0"><b class="block">S1 · Convert between bases</b><span class="text-sm text-ink-muted">Workbook · 2 of 4 parts checked · yesterday</span></span><span class="ml-auto flex items-center gap-1 font-bold text-brand">Continue<svg class="icon"><use href="#i-arrow"/></svg></span></button>
+                <button class="card flex items-center gap-4 p-4 text-left hover:border-brand"><span class="grid size-11 shrink-0 place-items-center rounded-md bg-sun-tint text-[#9a6b00]"><svg class="icon"><use href="#i-calendar"/></svg></span><span class="min-w-0"><b class="block">S1 Mathematics · Term 1 plan</b><span class="text-sm text-ink-muted">Term plan · 12 weeks · last week</span></span><span class="ml-auto flex items-center gap-1 font-bold text-brand">Open<svg class="icon"><use href="#i-arrow"/></svg></span></button>
+              </div>
+            </section>
+
+            <!-- ================= ABOUT ================= -->
+            <section class="screen hidden mx-auto max-w-[860px] px-8 py-8 @max-[700px]:px-4 @max-[700px]:py-5" data-screen="about">
+              <p class="eyebrow text-brand">About SomaPath</p>
+              <h1 class="h1 mt-1">Good practice should not take a whole evening to write.</h1>
+              <p class="mt-3 text-lg text-ink-muted">Teachers in Uganda and Zambia often have large classes, few textbooks and little time. SomaPath turns a few choices into printed practice that follows the syllabus, uses places learners know, and has answers you can trust.</p>
+              <div class="mt-6 grid grid-cols-2 gap-4 @max-[700px]:grid-cols-1">
+                <div class="card p-5"><b class="font-display text-lg">Grounded in the syllabus</b><p class="mt-1 text-sm text-ink-muted">Every outcome is shown in its exact words, with the page it comes from. Muse never invents one.</p></div>
+                <div class="card p-5"><b class="font-display text-lg">Checked, not guessed</b><p class="mt-1 text-sm text-ink-muted">The studio works out every maths answer. If Muse changes a number, its story is not used.</p></div>
+                <div class="card p-5"><b class="font-display text-lg">The teacher decides</b><p class="mt-1 text-sm text-ink-muted">Nothing prints until a teacher has checked every part. Marks are proposals, not an official scheme.</p></div>
+                <div class="card p-5"><b class="font-display text-lg">No learner data</b><p class="mt-1 text-sm text-ink-muted">SomaPath never asks for learners' names or details. Drafts stay in your browser.</p></div>
+              </div>
+              <h2 class="mt-8 font-display text-xl font-bold">Sources and credits</h2>
+              <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><li>Uganda: NCDC lower-secondary Mathematics and English syllabuses (copyright 2019). SomaPath is independent; NCDC has not reviewed it.</li><li>Zambia: Early Childhood Education syllabi (2024).</li><li>Writing: Muse by Meta, through the Meta API.</li><li>Pictures: OpenMoji, the open-source emoji and icon project, CC BY-SA 4.0.</li></ul>
+            </section>
+
+            <!-- ================= TEAM ================= -->
+            <section class="screen hidden mx-auto max-w-[900px] px-8 py-8 @max-[700px]:px-4 @max-[700px]:py-5" data-screen="team">
+              <p class="eyebrow text-brand">Team</p>
+              <h1 class="h1 mt-1">Built for the classrooms we know.</h1>
+              <div class="mt-6 grid grid-cols-[1.3fr_1fr] gap-4 @max-[700px]:grid-cols-1">
+                <div class="card flex gap-4 p-5 @max-[700px]:flex-col"><div class="grid size-24 shrink-0 place-items-center rounded-card border-2 border-dashed border-line text-center text-xs text-ink-muted">Photo<br>(to add)</div><div><b class="font-display text-xl">[Your name]</b><p class="text-sm font-bold text-brand">Founder and developer</p><p class="mt-2 text-sm text-ink-muted">[Two or three sentences in your own words: where you are from, why you built SomaPath, and your link to teaching in Uganda and Zambia.]</p><p class="mt-2 text-sm"><a href="#" class="font-bold text-sky">[Contact or profile link]</a></p></div></div>
+                <div class="rounded-card bg-ink p-5 text-white shadow-card"><p class="flex items-center gap-2 font-bold text-[#c7c4ff]"><svg class="icon"><use href="#i-spark"/></svg>AI partner</p><b class="mt-2 block font-display text-xl">Muse by Meta</b><p class="mt-1 text-sm text-white/80">Writes stories, questions, speaking cards and plans. The studio checks every answer; a teacher checks every page.</p></div>
+              </div>
+              <h2 class="mt-8 font-display text-xl font-bold">With thanks</h2>
+              <div class="mt-3 grid grid-cols-3 gap-3 @max-[700px]:grid-cols-1"><div class="rounded-card border-2 border-dashed border-line-soft p-4 text-sm text-ink-muted"><b class="block text-ink">[Teacher reviewers]</b>Add teachers who tried SomaPath, with their permission.</div><div class="rounded-card border-2 border-dashed border-line-soft p-4 text-sm text-ink-muted"><b class="block text-ink">[Schools]</b>Only with their permission.</div><div class="card p-4 text-sm"><b class="block">Open source</b>OpenMoji, Tailwind CSS, React, Fastify and the open-source community.</div></div>
+            </section>
+
+            <!-- Term plan, term test and help use the same shell and components; shown as stubs here -->
+            <section class="screen hidden mx-auto max-w-[860px] px-8 py-8 @max-[700px]:px-4" data-screen="plan"><h1 class="h1">Term plan</h1><p class="mt-2 text-ink-muted">Same layout: choose class, subject and term with the same cards and trail, then a week-by-week plan to check and print.</p></section>
+            <section class="screen hidden mx-auto max-w-[860px] px-8 py-8 @max-[700px]:px-4" data-screen="test"><h1 class="h1">Term test</h1><p class="mt-2 text-ink-muted">Same layout: class and term, then Muse plans the paper, you check it, and print a learners' copy and a marks guide.</p></section>
+            <section class="screen hidden mx-auto max-w-[860px] px-8 py-8 @max-[700px]:px-4" data-screen="help"><h1 class="h1">Help</h1><p class="mt-2 text-ink-muted">Short answers in plain words: how to make a workbook, what Muse does, how marks work, printing tips.</p></section>
+          </main>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="mt-6 grid gap-4 [grid-template-columns:repeat(auto-fit,minmax(300px,1fr))]">
+    <section class="card p-5">
+      <h2 class="mb-2 font-display text-[17px] font-bold">Colours from the logo</h2>
+      <div class="grid grid-cols-[28px_1fr] items-center gap-x-3 gap-y-2 text-sm">
+        <span class="size-7 rounded-md bg-ink"></span><span><b>Navy #0e3978</b>, the "Soma" wordmark: all text and headings (10.5:1).</span>
+        <span class="size-7 rounded-md bg-brand"></span><span><b>Green #23752a</b>, the logo's #359d3b deepened so white button text passes (5.75:1).</span>
+        <span class="size-7 rounded-md bg-sky"></span><span><b>Blue #005fb8</b>, from the logo's #0093f6: links and syllabus wording (6.3:1).</span>
+        <span class="size-7 rounded-md bg-sun"></span><span><b>Sun #fec80f</b>: numbers, highlights and badges, always with navy text (7.2:1).</span>
+        <span class="size-7 rounded-md bg-lime"></span><span><b>Lime #8acd37</b>: progress and decoration only, never behind text.</span>
+        <span class="size-7 rounded-md bg-muse"></span><span><b>Muse indigo #4f46e5</b>: kept apart so the AI's work is always visible.</span>
+      </div>
+    </section>
+    <section class="card p-5">
+      <h2 class="mb-2 font-display text-[17px] font-bold">Uniform everywhere</h2>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li><b>One sidebar on every page</b>, public pages included: country, Make, Your work, then Home, About, Team, Help, with "Muse is on" at the foot.</li>
+        <li><b>On phones and tablets</b> the same sidebar slides in from the menu button. No second navigation to learn.</li>
+        <li><b>One set of components:</b> cards, choice cards, chips, buttons, the syllabus box and the sheet. Term plan, term test and Zambia packs reuse them.</li>
+        <li><b>One type scale:</b> Plus Jakarta Sans for headings, Atkinson Hyperlegible for reading, Andika on the printed sheet.</li>
+      </ul>
+    </section>
+    <section class="card p-5">
+      <h2 class="mb-2 font-display text-[17px] font-bold">The path</h2>
+      <ul class="list-disc space-y-1 pl-5 text-sm">
+        <li><b>Syllabus codes in words:</b> "(u)" becomes a tag "Understanding (u)". The letters are the syllabus's own: knowledge (k), understanding (u), skills (s), generic skills (gs), values and attitudes (v/a). The wording itself is unchanged.</li>
+        <li><b>Boxes:</b> no coloured side stripes; notes and the syllabus box are tinted with a thin border all round.</li>
+        <li><b>Uganda:</b> class, subject, term, topic, outcome. <b>Zambia:</b> class, learning area, activity.</li>
+        <li>One question per screen; the trail of chips at the top goes back to any choice.</li>
+        <li>Then lesson length and level, then Check (every part), then Print.</li>
+      </ul>
+    </section>
+  </div>
+</div>
+
+<script>
+const SCREENS = [['landing', 'Home'], ['pick', '1 Choose'], ['setup', 'Set up'], ['check', '2 Check'], ['print', '3 Print'], ['mywork', 'My work'], ['about', 'About'], ['team', 'Team']];
+const device = document.getElementById('device');
+const switcher = document.getElementById('switcher');
+switcher.innerHTML = SCREENS.map(([id, label]) => `<button data-nav="${id}" aria-pressed="false" class="cursor-pointer rounded-full px-3 py-1.5 text-sm font-bold text-ink-muted aria-pressed:bg-ink aria-pressed:text-white">${label}</button>`).join('');
+const STEP = { pick: 1, setup: 1, check: 2, print: 3 };
+const NAV = { pick: 'pick', setup: 'pick', check: 'pick', print: 'pick', landing: 'landing', mywork: 'mywork', about: 'about', team: 'team', plan: 'plan', test: 'test', help: 'help' };
+function closeMenu() { document.getElementById('sidebar').removeAttribute('data-open'); document.getElementById('scrim').classList.add('hidden'); }
+function go(screen) {
+  document.querySelectorAll('section.screen').forEach((s) => s.classList.toggle('hidden', s.dataset.screen !== screen));
+  switcher.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nav === screen)));
+  document.querySelectorAll('#sidebar [data-nav]').forEach((b) => { if (b.classList.contains('navitem') && b.dataset.nav === NAV[screen]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
+  const at = STEP[screen]; const steps = document.getElementById('steps');
+  steps.classList.toggle('hidden', !at); steps.classList.toggle('flex', !!at);
+  steps.querySelectorAll('[data-step]').forEach((el) => {
+    const n = Number(el.dataset.step); const dot = el.firstElementChild;
+    el.className = 'flex items-center gap-2 font-bold ' + (n === at ? 'text-ink' : 'text-ink-muted');
+    dot.className = 'grid size-7 place-items-center rounded-full border-2 ' + (n < at ? 'border-brand bg-brand text-white' : n === at ? 'border-sun bg-sun text-ink' : 'border-line-soft');
+    dot.textContent = n < at ? '✓' : String(n);
+  });
+  document.getElementById('main').scrollTop = 0; closeMenu();
+}
+document.addEventListener('click', (event) => { const el = event.target.closest('[data-nav]'); if (el) { event.preventDefault(); go(el.dataset.nav); } });
+document.querySelector('[data-open]').addEventListener('click', () => { document.getElementById('sidebar').setAttribute('data-open', ''); document.getElementById('scrim').classList.remove('hidden'); });
+document.querySelector('[data-close]').addEventListener('click', closeMenu);
+document.getElementById('scrim').addEventListener('click', closeMenu);
+document.querySelectorAll('[data-device]').forEach((b) => b.addEventListener('click', () => { b.parentElement.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); device.toggleAttribute('data-phone', b.dataset.device === 'phone'); closeMenu(); }));
+document.querySelectorAll('[data-group]').forEach((group) => group.addEventListener('click', (event) => {
+  const b = event.target.closest('button'); if (!b) return;
+  group.querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  if (b.dataset.plan) document.getElementById('plan-text').textContent = b.dataset.plan;
+}));
+
+// ---------- Choose: country, class, subject, term, topic, outcome (Uganda) or class, area, activity (Zambia) ----------
+const T1 = [
+  { label: 'Number Bases', note: '4 of 4 outcomes ready', children: [
+    { label: 'Read an abacus', syllabus: 'identify numbers in any base using abacus. (k)' },
+    { label: 'Convert between bases', syllabus: 'convert numbers from one base to another. (u)' },
+    { label: 'Calculate in other bases', syllabus: 'manipulate numbers in different bases with respect to all four operations. (u s)' },
+    { label: 'Explore place value', syllabus: 'identify place value in different bases. (u)' } ] },
+  { label: 'Working with Integers', note: '9 of 9 outcomes ready', children: [
+    { label: 'Read and write large numbers', syllabus: 'identify, read and write natural numbers as numerals and words in million, billion and trillion. (u s)' },
+    { label: 'Read positive and negative numbers', syllabus: 'identify directed numbers. (k)' },
+    { label: 'Work out steps in the right order', syllabus: 'use the hierarchy of operations to carry out the four mathematical operations on integers. (u)' } ] },
+  { label: 'Fractions, Percentages and Decimals', note: '4 outcomes ready' },
+  { label: 'Rectangular Cartesian Coordinates in 2- Dimensions', note: '1 outcome ready' } ];
+const S1_TERMS = [{ label: 'Term 1', note: '4 topics', children: T1 }, { label: 'Term 2', note: '5 topics' }, { label: 'Term 3', note: '5 topics' }];
+const ugClass = (label, maths) => ({ label, note: `${maths} maths outcomes ready · English too`, children: [
+  { label: 'Mathematics', note: `${maths} outcomes ready`, children: label === 'Senior 1' ? S1_TERMS : undefined },
+  { label: 'English', note: 'Workbooks and speaking cards' } ] });
+const zmArea = (label, names) => ({ label, note: `${names.length} activity ${names.length === 1 ? 'pack' : 'packs'}`, children: names.map((name) => ({ label: name, syllabus: name })) });
+const COUNTRIES = {
+  UG: { name: 'Uganda', note: 'Lower secondary · NCDC', questions: ['Which class?', 'Which subject?', 'Which term?', 'Which topic?', 'Which learning outcome?'],
+    hints: ['Lower secondary, NCDC syllabus.', '', 'Topics follow the syllabus term plan.', 'The number shows how many outcomes have practice ready.', 'The blue box is the exact syllabus wording. The tag says what kind of learning it is, as the syllabus marks it: knowledge (k), understanding (u), skills (s), generic skills (gs), or values and attitudes (v/a).'],
+    root: [ugClass('Senior 1', 31), ugClass('Senior 2', 57), ugClass('Senior 3', 19), ugClass('Senior 4', 5)] },
+  ZM: { name: 'Zambia', note: 'Early childhood · 2024 syllabi', questions: ['Which class?', 'Which learning area?', 'Which activity?'],
+    hints: ['Early childhood, 2024 syllabus.', '', 'Each pack: a teacher card, a picture sheet, a checklist and a page for home.'],
+    root: [
+      { label: 'Nursery', note: 'Ages 3 to 4 · 15 activity packs', children: [
+        zmArea('Pre-Mathematics and Science', ['Recognise numbers', 'Use mathematical operations in everyday life', 'Create simple shapes', 'Grouping things according to their characteristics', 'Recognise money', 'Manage waste', 'Care for external parts of the human body', 'Tell time by activities of the day']),
+        zmArea('English Language', ['Demonstrate left to right eye movement', 'Trace lines and patterns using templates', 'Tell own name', 'Listen and respond to commands', 'Describe things according to attributes', 'Use appropriate language to talk about food hygiene', 'Demonstrate correct book handling habits']) ] },
+      { label: 'Reception', note: 'Ages 4 to 5 · 9 activity packs', children: [
+        zmArea('Pre-Mathematics and Science', ['Recognise numbers', 'Recognise money', 'Grouping things according to their characteristic', 'Manage waste in everyday life', 'Care for parts of the human body associated with the five senses', 'Tell time by activities of the day', 'Create simple shapes', 'Use mathematical operations in everyday life']),
+        zmArea('English Language', ['Sound out initial sounds in words']) ] } ] },
+};
+let country = 'UG'; let path = [];
+// The syllabus ends each outcome with letters for the kind of learning (Mathematics syllabus: "k, u, s & v/a"; English adds gs).
+const KINDS = { k: 'Knowledge', u: 'Understanding', s: 'Skills', gs: 'Generic skills', 'v/a': 'Values and attitudes', v: 'Values', a: 'Attitudes', 'kgs': 'Knowledge, generic skills' };
+function syllabusHtml(text) {
+  const match = /\s*\(([a-z/ ,]+)\)\s*\.?\s*$/i.exec(text);
+  if (!match) return text;
+  const tags = match[1].split(/[ ,]+/).filter(Boolean).map((code) => `<span class="kind" title="(${code}) in the syllabus">${KINDS[code.toLowerCase()] ?? code} (${code})</span>`).join('');
+  return `${text.slice(0, match.index).trim()}${tags}`;
+}
+const cardHtml = (node, index, leaf) => `<button data-pick="${index}" class="pick min-h-[118px] @max-[700px]:min-h-0 @max-[700px]:p-4 ${!leaf && !node.children ? 'opacity-60' : ''}">
+  <b class="font-display text-lg leading-snug">${node.label}</b>
+  ${node.syllabus && node.syllabus !== node.label ? `<span class="syllabus py-1.5">${syllabusHtml(node.syllabus)}</span>` : ''}
+  ${node.note ? `<span class="text-sm text-ink-muted">${node.note}</span>` : ''}
+  ${!leaf && !node.children ? '<span class="text-xs font-bold text-ink-muted">Shown in full for S1 Mathematics, Term 1 in this mock-up</span>' : ''}
+  <span class="mt-auto flex items-center gap-1 text-sm font-bold text-brand">${leaf ? 'Use this' : 'Choose'}<svg class="icon size-4"><use href="#i-arrow"/></svg></span></button>`;
+function renderPick() {
+  const c = COUNTRIES[country]; const level = path.length; const leaf = level === c.questions.length - 1;
+  const options = level === 0 ? c.root : path[level - 1].children ?? [];
+  document.getElementById('side-country').textContent = c.name; document.getElementById('side-country-note').textContent = c.note;
+  document.getElementById('pick-q').textContent = c.questions[level];
+  document.getElementById('pick-hint').textContent = c.hints[level] || '';
+  document.getElementById('trail').innerHTML = [`<button data-trail="-1" class="rounded-full border border-line-soft bg-surface px-3 py-1.5 font-bold hover:border-brand">${c.name} <span class="text-ink-muted">⇄</span></button>`]
+    .concat(path.map((node, i) => `<span class="text-ink-soft">›</span><button data-trail="${i}" class="rounded-full border-[1.5px] border-brand bg-brand-tint px-3 py-1.5 font-bold text-brand hover:bg-surface">${node.label}</button>`))
+    .concat([`<span class="text-ink-soft">›</span><span class="rounded-full border-[1.5px] border-dashed border-line px-3 py-1.5 text-ink-muted">${c.questions[level].replace('Which ', '').replace('?', '')}</span>`]).join('');
+  document.getElementById('pick-resume').innerHTML = level === 0 && country === 'UG'
+    ? '<button data-resume class="mb-4 flex w-full flex-wrap items-center gap-x-3 gap-y-1 rounded-card border-[1.5px] border-sun bg-sun-tint px-4 py-3 text-left"><b>Welcome back.</b><span class="text-ink-muted">Carry on with Senior 1 · Mathematics · Term 1?</span><span class="ml-auto font-bold text-brand">Yes</span></button>' : '';
+  document.getElementById('pick-grid').innerHTML = options.map((node, i) => cardHtml(node, i, leaf)).join('');
+}
+document.getElementById('pick-grid').addEventListener('click', (event) => {
+  const b = event.target.closest('[data-pick]'); if (!b) return;
+  const c = COUNTRIES[country]; const level = path.length;
+  const node = (level === 0 ? c.root : path[level - 1].children)[Number(b.dataset.pick)];
+  if (level === c.questions.length - 1) {
+    document.getElementById('setup-title').textContent = node.label; document.getElementById('setup-syllabus').innerHTML = syllabusHtml(node.syllabus);
+    document.getElementById('setup-path').textContent = path.map((n) => n.label).join(' · '); go('setup'); return;
+  }
+  if (!node.children) return; path.push(node); renderPick();
+});
+document.getElementById('trail').addEventListener('click', (event) => {
+  const b = event.target.closest('[data-trail]'); if (!b) return; const i = Number(b.dataset.trail);
+  if (i < 0) { go('landing'); return; } path = path.slice(0, i); renderPick();
+});
+document.getElementById('pick-resume').addEventListener('click', () => { const s1 = COUNTRIES.UG.root[0]; path = [s1, s1.children[0], s1.children[0].children[0]]; renderPick(); });
+document.querySelectorAll('[data-country]').forEach((el) => el.addEventListener('click', () => { country = el.dataset.country; path = []; renderPick(); go('pick'); }));
+
+// ---------- Check ----------
+const PARTS = [['learn', 'Learn the idea'], ['a', 'Guided practice'], ['b', 'Quick questions'], ['c', 'Longer problem']];
+const checked = new Set(['learn', 'a']);
+function refresh() {
+  document.getElementById('count').textContent = `${checked.size} of 4 parts checked`;
+  document.getElementById('bar').style.width = `${checked.size * 25}%`;
+  document.getElementById('parts').innerHTML = PARTS.map(([id, label]) => `<li class="flex items-center gap-2 rounded-lg px-2 py-1.5 font-bold">${checked.has(id) ? '<span class="grid size-5 place-items-center rounded-full bg-brand text-white"><svg class="icon size-3.5 stroke-[3]"><use href="#i-check"/></svg></span>' : '<span class="size-5 rounded-full border-2 border-line-soft"></span>'}${label}</li>`).join('');
+  const ready = checked.size === 4;
+  document.getElementById('to-print').disabled = !ready;
+  document.getElementById('to-print-why').textContent = ready ? 'Every part is checked.' : 'Check every part first.';
+}
+document.querySelectorAll('[data-mark]').forEach((b) => b.addEventListener('click', () => { checked.add(b.dataset.mark); b.classList.add('btn-primary'); b.lastChild.textContent = 'Checked'; refresh(); }));
+document.getElementById('answers').addEventListener('change', (event) => document.querySelectorAll('#paper .answer').forEach((a) => a.classList.toggle('hidden', !event.target.checked)));
+document.getElementById('setup-syllabus').innerHTML = syllabusHtml('convert numbers from one base to another. (u)');
+refresh(); renderPick(); go('landing');
+</script>
+</body>
+</html>
