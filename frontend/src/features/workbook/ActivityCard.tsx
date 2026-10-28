@@ -201,7 +201,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   const openEditor = (from: 'edit-top' | 'edit-footer') => { openedFrom.current = from; setEditing(true); };
   const closeEditor = () => { focusNext.current = openedFrom.current; setEditing(false); };
   const english = workbook.objectiveId.startsWith('UG-LS-ENG-');
-  return <article className={`activity-card mb-4 scroll-mt-4 rounded-control border-[1.5px] border-t-4 p-4 shadow-panel print:border-0 print:p-0 ${edited ? 'border-edited bg-edited-tint' : 'border-line-soft border-t-action bg-surface'}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
+  return <article className={`activity-card mb-5 scroll-mt-24 rounded-card border-[1.5px] border-t-4 p-5 shadow-panel max-md:p-4 print:border-0 print:p-0 ${edited ? 'border-edited bg-edited-tint' : 'border-line-soft border-t-action bg-surface'}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
     <header className="mb-3 flex flex-wrap justify-between gap-2 border-b-[1.5px] border-line-soft pb-3">
       <div>
         <h2 id={`${activity.id}-heading`} ref={headingRef} tabIndex={-1} className="m-0 text-md text-ink">{heading}</h2>
@@ -209,9 +209,9 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {edited ? <Badge kind="edited">Edited</Badge>
-          : pending ? <Badge kind="draft"><span className="spinner" aria-hidden="true" />Muse writing…</Badge>
-            : workbook.museItems?.includes(activity.id) ? <Badge kind="draft">Written by Muse</Badge>
-              : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
+          : pending ? <Badge kind="muse"><span className="spinner border-muse-border border-t-muse" aria-hidden="true" />Muse writing…</Badge>
+            : workbook.museItems?.includes(activity.id) ? <Badge kind="muse">Written by Muse</Badge>
+              : <Badge kind={provider === 'mock' ? 'demo' : 'muse'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
         {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
@@ -235,9 +235,9 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           </section>}
           {activity.passage && <section className="my-3 border-l-[3px] border-line bg-surface-subtle px-3 py-2 leading-[1.6] [&_p]:mb-2 [&_p:last-child]:mb-0" aria-label={`Passage: ${activity.passage.title}`}><h3 className="mb-2 text-center text-base">{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
-          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{english
-            ? 'Muse wrote these items. SomaPath checked their structure (for example, a punctuation answer keeps every word and a rewrite uses the required structure). It cannot prove an answer key is complete: check the keys before marking.'
-            : 'Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.'}</p>}
+          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help rounded-control bg-muse-tint px-3 py-2">{english
+            ? 'Muse wrote these items; SomaPath checked their structure. Check the answer keys before marking.'
+            : 'Muse wrote this story and its numbers. SomaPath calculated every answer.'}</p>}
           {activity.section === 'extended' && <p className="mb-1"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
             {showAnswers && activity.questions[0] && <div className={ANSWER_BLOCK}><p className={ANSWER_LINE}><strong>Expected solution outline</strong></p><div className={WORKING}><MathText text={explainAnswer(activity.questions[0])} /></div></div>}

@@ -1,9 +1,10 @@
 @import 'tailwindcss';
 
 /*
- * Design tokens from the ui-design-system skill. Contrast >= 4.5:1 for text, >= 3:1 for UI borders.
- * The default palette, type scale, radii and shadows are replaced, so every utility maps to a token:
- * nothing smaller than 14px can be written, and no colour outside the system exists.
+ * SomaPath design tokens. Clean and modern in structure, warm like a friendly classroom, and rooted in
+ * East and Southern Africa: cream paper, a deep green for actions, sun yellow and terracotta accents, and
+ * indigo for anything Muse does. Every text pair meets WCAG AA (4.5:1) and UI borders meet 3:1.
+ * The default palette, type scale, radii and shadows are replaced, so nothing off-system or under 14px can be written.
  */
 @theme {
   --breakpoint-*: initial;
@@ -16,27 +17,43 @@
 
   --color-*: initial;
   --color-white: #ffffff;
-  --color-paper: #eef2f6;
-  --color-paper-warm: #f7f5f0;
+  /* Surfaces: warm cream paper, white cards */
+  --color-paper: #fbf7f0;
+  --color-paper-warm: #fdf6e7;
   --color-surface: #ffffff;
-  --color-surface-subtle: #f8fafc;
-  --color-ink: #16202e;
-  --color-ink-muted: #465365;
-  --color-line: #687588;
-  --color-line-soft: #d1d8e2;
-  --color-action: #0a6b6b;
-  --color-action-hover: #085656;
-  --color-action-press: #064343;
-  --color-action-tint: #e4f3f3;
-  --color-action-border: #7bc0c0;
+  --color-surface-subtle: #fdfaf4;
+  /* Text */
+  --color-ink: #14213d;
+  --color-ink-muted: #5b5348;
+  /* Lines: line meets 3:1 on cream and white for controls; line-soft is for quiet dividers */
+  --color-line: #8c8273;
+  --color-line-soft: #ebe4d8;
+  /* Action: deep green */
+  --color-action: #0b7a55;
+  --color-action-hover: #08623f;
+  --color-action-press: #064c31;
+  --color-action-tint: #e3f4ec;
+  --color-action-border: #8fcdb2;
+  /* Accents: sun yellow (fills only; ink text on it) and terracotta */
+  --color-sun: #ffc53d;
+  --color-sun-tint: #fff3cf;
+  --color-terracotta: #b5401c;
+  --color-terracotta-bright: #e2602f;
+  --color-terracotta-tint: #fdebe4;
+  /* Muse: indigo, used only where Muse does the work */
+  --color-muse: #4f46e5;
+  --color-muse-hover: #4338ca;
+  --color-muse-tint: #eeedfd;
+  --color-muse-border: #c7c3fa;
+  /* Meaning colours */
   --color-official: #1b3664;
   --color-official-bg: #ebf0fa;
   --color-official-border: #c5d4ee;
-  --color-draft: #465365;
-  --color-edited: #4b2f8f;
-  --color-edited-bg: #f1ecfa;
-  --color-edited-border: #d3c4f3;
-  --color-edited-tint: #fdfbff;
+  --color-draft: #5b5348;
+  --color-edited: #6d28d9;
+  --color-edited-bg: #f3ecfd;
+  --color-edited-border: #d9c6fb;
+  --color-edited-tint: #fcf9ff;
   --color-warn: #7a4f00;
   --color-warn-bg: #fff4d6;
   --color-warn-border: #f0d28c;
@@ -47,10 +64,11 @@
   --color-success-bg: #e6f4ec;
   --color-success-border: #b5dfc5;
   --color-success-tick: #7ce8c8;
-  --color-focus: #1b3664;
+  --color-focus: #4f46e5;
   --color-on-action: #ffffff;
 
   --font-sans: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-display: 'Plus Jakarta Sans', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   --font-sheet: 'Andika', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 
   /* 14px is the smallest text in the app; the scale has no text-xs. */
@@ -58,35 +76,38 @@
   --text-sm: 14px;
   --text-sm--line-height: 1.5;
   --text-base: 16px;
-  --text-base--line-height: 1.5;
+  --text-base--line-height: 1.55;
   --text-md: 18px;
   --text-md--line-height: 1.45;
   --text-lg: 22px;
-  --text-lg--line-height: 1.2;
+  --text-lg--line-height: 1.25;
   --text-xl: 28px;
   --text-xl--line-height: 1.2;
-  --text-2xl: 34px;
-  --text-2xl--line-height: 1.15;
+  --text-2xl: 36px;
+  --text-2xl--line-height: 1.12;
+  --text-3xl: 52px;
+  --text-3xl--line-height: 1.05;
 
   --radius-*: initial;
   --radius-sm: 4px;
-  --radius-md: 6px;
-  --radius-sheet: 3px;
-  --radius-control: 8px;
-  --radius-card: 12px;
+  --radius-md: 8px;
+  --radius-sheet: 6px;
+  --radius-control: 12px;
+  --radius-card: 20px;
   --radius-pill: 999px;
   --radius-full: 9999px;
 
   --shadow-*: initial;
-  --shadow-panel: 0 1px 3px rgb(22 32 46 / 0.05);
-  --shadow-card: 0 4px 14px rgb(22 32 46 / 0.07), 0 1px 3px rgb(22 32 46 / 0.05);
-  --shadow-sheet: 0 2px 6px rgb(22 32 46 / 0.08), 0 12px 32px rgb(22 32 46 / 0.08);
-  --shadow-bar: 0 -4px 16px rgb(22 32 46 / 0.1);
-  --shadow-header: 0 2px 8px rgb(22 32 46 / 0.14);
-  --shadow-lift: 0 8px 24px rgb(10 107 107 / 0.14);
-  --shadow-menu: 0 4px 12px rgb(27 36 51 / 0.12);
-  --shadow-action: 0 1px 2px rgb(10 107 107 / 0.25);
-  --shadow-selected: 0 2px 6px rgb(10 107 107 / 0.08);
+  --shadow-panel: 0 1px 2px rgb(60 45 20 / 0.05), 0 2px 8px rgb(60 45 20 / 0.04);
+  --shadow-card: 0 2px 4px rgb(60 45 20 / 0.04), 0 12px 32px rgb(60 45 20 / 0.08);
+  --shadow-sheet: 0 2px 6px rgb(60 45 20 / 0.06), 0 16px 40px rgb(60 45 20 / 0.1);
+  --shadow-bar: 0 -8px 24px rgb(60 45 20 / 0.1);
+  --shadow-header: 0 1px 0 rgb(60 45 20 / 0.08);
+  --shadow-lift: 0 16px 40px rgb(11 122 85 / 0.18);
+  --shadow-menu: 0 8px 24px rgb(60 45 20 / 0.14);
+  --shadow-action: 0 4px 14px rgb(11 122 85 / 0.3);
+  --shadow-muse: 0 4px 14px rgb(79 70 229 / 0.3);
+  --shadow-selected: 0 4px 14px rgb(11 122 85 / 0.12);
 
   --container-content: 1200px;
 
@@ -96,8 +117,8 @@
 @layer base {
   html { -webkit-text-size-adjust: 100%; }
   body { @apply bg-paper text-ink font-sans text-base; }
-  h1, h2, h3 { @apply mb-3 font-bold leading-tight; }
-  h1 { @apply text-xl; }
+  h1, h2, h3 { @apply mb-3 font-display font-bold leading-tight tracking-[-0.01em]; }
+  h1 { @apply text-xl tracking-[-0.02em]; }
   h2 { @apply text-lg; }
   h3 { @apply text-md; }
   p { @apply mb-3; }
@@ -113,10 +134,11 @@
 
   input, select, textarea, button { font: inherit; color: inherit; }
   input[type='search'], input:not([type]), input[type='text'], select, textarea {
-    @apply min-h-11 w-full rounded-control border-[1.5px] border-line bg-surface px-3 py-2;
+    @apply min-h-11 w-full rounded-control border-[1.5px] border-line bg-surface px-3 py-2 transition-colors;
   }
+  input:hover:not(:disabled), select:hover:not(:disabled), textarea:hover:not(:disabled) { @apply border-action; }
   textarea { @apply min-h-[88px] resize-y leading-normal; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible { @apply border-official; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible { @apply border-muse; }
   input[type='checkbox'], input[type='radio'] { @apply m-0 h-[22px] w-[22px] flex-none accent-action; }
 
   .math-expression .katex { font-size: 1.05em; }
@@ -131,22 +153,22 @@
 
 /* Primitives used across every screen. Layout and one-off blocks are utilities in the components. */
 @layer components {
-  /* Buttons: one primary per view. Labels state the result. */
+  /* Buttons: one primary per view. Labels state the result. Pill-shaped and friendly. */
   .button {
-    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-control border-2 border-transparent bg-transparent px-5 font-semibold no-underline;
-    @apply transition-[background-color,border-color] duration-150;
+    @apply inline-flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-pill border-2 border-transparent bg-transparent px-5 font-display font-bold no-underline;
+    @apply transition-[background-color,border-color,transform,box-shadow] duration-150;
   }
-  .button.button-lg { @apply min-h-12 px-6 text-md; }
+  .button.button-lg { @apply min-h-13 px-7 text-md; }
   .button.primary { @apply bg-action text-on-action shadow-action; }
-  .button.primary:hover:not(:disabled) { @apply bg-action-hover; }
-  .button.primary:active:not(:disabled) { @apply bg-action-press; }
+  .button.primary:hover:not(:disabled) { @apply -translate-y-px bg-action-hover; }
+  .button.primary:active:not(:disabled) { @apply translate-y-0 bg-action-press; }
+  .button.muse { @apply bg-muse text-on-action shadow-muse; }
+  .button.muse:hover:not(:disabled) { @apply -translate-y-px bg-muse-hover; }
   .button.secondary { @apply border-action bg-surface text-action; }
   .button.secondary:hover:not(:disabled) { @apply bg-action-tint; }
-  .button.quiet { @apply px-2 text-action; }
-  .button.quiet:hover:not(:disabled) { @apply bg-action-tint underline; }
-  .button.quiet.on-dark { @apply text-on-action; }
-  .button.quiet.on-dark:hover:not(:disabled) { @apply bg-white/15; }
-  .button:disabled { @apply cursor-not-allowed opacity-55; }
+  .button.quiet { @apply px-3 text-action; }
+  .button.quiet:hover:not(:disabled) { @apply bg-action-tint; }
+  .button:disabled { @apply cursor-not-allowed opacity-50 shadow-none; }
   .button-row { @apply flex flex-wrap items-center gap-2; }
 
   /* Fields */
@@ -157,48 +179,48 @@
   .switch { @apply flex min-h-11 cursor-pointer items-center gap-3 font-semibold; }
 
   /* Badges: colour and a word together, so they survive greyscale and colour blindness. */
-  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-control px-2 py-[3px] text-sm font-semibold; }
+  .badge { @apply inline-flex items-center gap-1 whitespace-nowrap rounded-pill px-2.5 py-[3px] text-sm font-semibold; }
   .badge-official { @apply border border-official-border bg-official-bg text-official; }
   .badge-draft { @apply border-[1.5px] border-dashed border-draft bg-surface text-draft; }
   .badge-edited { @apply border border-edited-border bg-edited-bg text-edited; }
   .badge-reviewed { @apply border border-success-border bg-success-bg text-success; }
   .badge-warn { @apply border border-warn-border bg-warn-bg text-warn; }
   .badge-error { @apply border border-error-border bg-error-bg text-error; }
-  .badge-demo { @apply border-2 border-ink bg-warn-bg text-ink; }
+  .badge-demo { @apply border border-sun bg-sun-tint text-ink; }
+  .badge-muse { @apply border border-muse-border bg-muse-tint text-muse; }
   .badge .spinner { @apply h-3 w-3 border-2; }
 
   /* Messages */
   .message { @apply my-3 rounded-control border-l-4 px-4 py-3; }
   .message p:last-child { @apply mb-0; }
   .message-info { @apply border-official bg-official-bg; }
-  .message-warn, .message-demo { @apply border-warn bg-warn-bg text-ink; }
-  /* On a phone the demo notice stays short so the work fills the first screen. */
-  .message-demo { @apply max-md:my-2 max-md:px-3 max-md:py-2 max-md:text-sm; }
+  .message-muse { @apply border-muse bg-muse-tint; }
+  .message-warn { @apply border-warn bg-warn-bg text-ink; }
   .message-error { @apply border-error bg-error-bg; }
   .message-success { @apply border-success bg-success-bg; }
 
   /* Official curriculum text: the heavy left rule carries the meaning in greyscale. */
-  .provenance { @apply rounded-r-md border-l-6 border-official bg-official-bg px-4 py-3 text-official; }
+  .provenance { @apply rounded-r-control border-l-6 border-official bg-official-bg px-4 py-3 text-official; }
   .provenance-label { @apply mb-1 block text-sm font-bold; }
   .provenance p { @apply m-0 text-ink; }
   .source-line { @apply mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm; }
 
   /* Panels and the step heading above them */
-  .panel { @apply mb-4 rounded-card border border-line-soft bg-surface px-5 py-4 shadow-panel max-md:p-4; }
-  .panel > h2, .panel-step-head h2 { @apply m-0 text-md; }
-  .panel-step-head { @apply mb-3 flex items-center gap-2 border-b border-line-soft pb-2; }
-  .step-badge { @apply inline-flex items-center rounded-md bg-official-bg px-2 py-0.5 text-sm font-bold text-official; }
+  .panel { @apply mb-4 rounded-card border border-line-soft bg-surface p-6 shadow-panel max-md:p-4; }
+  .panel > h2 { @apply m-0 text-md; }
   .step-heading { @apply mb-6; }
-  .step-heading h1 { @apply mb-1 tracking-[-0.015em]; }
-  .step-heading p { @apply m-0 max-w-[70ch] text-ink-muted; }
+  .step-heading h1 { @apply mb-1 text-2xl max-md:text-xl; }
+  .step-heading p { @apply m-0 max-w-[62ch] text-md text-ink-muted max-md:text-base; }
+  /* A large number in a soft circle: the flow through a screen, read top to bottom. */
+  .step-dot { @apply inline-grid h-9 w-9 flex-none place-items-center rounded-full bg-sun font-display text-base font-extrabold text-ink; }
 
   /* Pill choices (subject, class) shared by both studios */
   .class-picker { @apply mb-4 flex flex-wrap gap-2; }
   .class-option {
-    @apply min-h-11 cursor-pointer rounded-pill border-[1.5px] border-line-soft bg-surface px-4 py-2 font-semibold text-ink transition-colors duration-150;
+    @apply min-h-11 cursor-pointer rounded-pill border-[1.5px] border-line-soft bg-surface px-5 py-2 font-display font-bold text-ink transition-colors duration-150;
   }
-  .class-option:hover { @apply border-action bg-surface-subtle; }
-  .class-option.selected { @apply border-action bg-action text-on-action shadow-[0_2px_6px_rgb(10_107_107_/_0.2)]; }
+  .class-option:hover { @apply border-action bg-action-tint; }
+  .class-option.selected { @apply border-action bg-action text-on-action shadow-selected; }
 
   /* Progress */
   .generating { @apply my-3 flex items-center gap-3 text-ink-muted; }
@@ -214,6 +236,14 @@
   .scoring caption { @apply mb-1 pb-1 text-left font-bold; }
   .scoring th, .scoring td { @apply border border-line p-2 text-left align-top leading-snug; }
   .scoring td:first-child { @apply w-[72px]; }
+
+  /* A kitenge-style band: triangles in green, sun and terracotta. Decorative. */
+  .kitenge {
+    background-color: var(--color-ink);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='48' height='12' viewBox='0 0 48 12'%3E%3Cpath d='M0 12 6 0 12 12Z' fill='%23ffc53d'/%3E%3Cpath d='M12 0 18 12 24 0Z' fill='%230b7a55'/%3E%3Cpath d='M24 12 30 0 36 12Z' fill='%23e2602f'/%3E%3Cpath d='M36 0 42 12 48 0Z' fill='%23fbf7f0'/%3E%3C/svg%3E");
+    background-size: 48px 12px;
+    background-repeat: repeat-x;
+  }
 
   /* Skip links: shown only when focused, for keyboard users */
   .skip-link { @apply absolute left-4 top-[-48px] z-20 min-h-11 rounded-control bg-surface px-3 py-2 focus:top-2; }

@@ -31,23 +31,17 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     finally { setBusy(false); }
   };
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick the class, then an activity. Each pack gives you pages to print for the lesson, the checklist and home.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick a class and an activity. You get pages to print for the lesson, the checklist and home.</p></div>
     <section className="panel" aria-labelledby="section-heading">
-      <div className="panel-step-head">
-        <span className="step-badge" aria-hidden="true">Step 1</span>
-        <h2 id="section-heading">1. Class</h2>
-      </div>
+      <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">1</span><h2 id="section-heading" className="m-0 text-lg">Class</h2></div>
       <div className="class-picker mb-0" role="group" aria-label="Class">
         <button className={`${CLASS_OPTION}${section === 'A' ? ' selected' : ''}`} aria-pressed={section === 'A'} onClick={() => { setSection('A'); setChosenId(null); }}><strong>Nursery</strong><small className={section === 'A' ? 'text-on-action' : ''}>3–4 years</small></button>
         <button className={`${CLASS_OPTION}${section === 'B' ? ' selected' : ''}`} aria-pressed={section === 'B'} onClick={() => { setSection('B'); setChosenId(null); }}><strong>Reception</strong><small className={section === 'B' ? 'text-on-action' : ''}>4–5 years</small></button>
       </div>
     </section>
-    {!selected ? <section className="panel"><h2>2. Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
+    {!selected ? <section className="panel"><h2>Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
       <section className="panel" aria-labelledby="pack-choice-heading">
-        <div className="panel-step-head">
-          <span className="step-badge" aria-hidden="true">Step 2</span>
-          <h2 id="pack-choice-heading">2. Activity</h2>
-        </div>
+        <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">2</span><h2 id="pack-choice-heading" className="m-0 text-lg">Activity</h2></div>
         <div className="grid gap-3" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
           const preview = previewFor(record.id);
           const isSelected = record.id === selected.id;
@@ -59,10 +53,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         })}</div>
       </section>
       <section className="panel grid gap-3" aria-labelledby="pack-contents-heading">
-        <div className="panel-step-head mb-0">
-          <span className="step-badge" aria-hidden="true">Step 3</span>
-          <h2 id="pack-contents-heading">3. What you get and what you need</h2>
-        </div>
+        <div className="mb-4 flex items-center gap-3"><span className="step-dot" aria-hidden="true">3</span><h2 id="pack-contents-heading" className="m-0 text-lg">What you get and what you need</h2></div>
         <div className="grid gap-4 lg:grid-cols-2">
           <div className={SUMMARY_BOX}>
             <h3>You will get {pages.length} pages to print</h3>

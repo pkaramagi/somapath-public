@@ -67,7 +67,7 @@ describe('Welcome screen', () => {
   it('opens on the welcome screen when no country is remembered, and starting Zambia goes to its studio', async () => {
     localStorage.removeItem('somapath.country');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Printable practice from the exact syllabus' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Exam-ready practice, in minutes.' })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'What Muse does here' })).toBeTruthy();
     expect(await screen.findByText('This server runs in demo mode: no Meta API key is set.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
@@ -78,7 +78,7 @@ describe('Welcome screen', () => {
   it('returns to the welcome screen from the header and keeps the Uganda draft', async () => {
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
-    expect(screen.getByRole('heading', { name: 'Printable practice from the exact syllabus' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Exam-ready practice, in minutes.' })).toBeTruthy();
     expect(localStorage.getItem('somapath.country')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
     expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
@@ -524,7 +524,7 @@ describe('Focus and accessible names', () => {
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     await screen.findByText(/the file you choose is not sent to Muse/);
     fireEvent.click(screen.getByRole('link', { name: 'Skip to learning outcomes' }));
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: '3. Learning outcome' }));
+    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Learning outcome' }));
     fireEvent.click(screen.getByRole('button', { name: /Algebra 1/ }));
     fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;

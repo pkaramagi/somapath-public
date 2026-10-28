@@ -342,3 +342,14 @@ The UI agent's redesign (commit 965cf35) installed Tailwind but styled the scree
 - **Accessibility rules enforced while migrating:** every control is at least 44px tall and no visible text is under 14px (the audit now reports only native checkboxes inside 44px labels and KaTeX internals). The per-question Edit control moved below each question so phone-width questions keep the full width. The on-screen "Learner name" line, which the PDF does not print, was removed.
 - **Print:** elements that should not print carry `print:hidden`; the body prints white.
 - Tests that need a DOM hook keep a semantic class (`paper-upload`, `about-coverage`, `math-text-multiline`, `pdf-page`); the hook carries no styling.
+
+## 2026-10-28: A warmer, clearer look
+
+The user found the UI dull, wordy and unclear, and asked for a blend of modern SaaS, a friendly education app and an East African feel.
+
+- **Palette** (all text pairs WCAG AA): cream paper, deep green for actions, sun yellow and terracotta accents, ink navy for text. **Indigo is reserved for Muse**, with a sparkle icon, so judges see where Muse works (mode switch, badges, past paper, local stories, Generate in AI mode).
+- **Type:** Plus Jakarta Sans for headings and buttons; Atkinson Hyperlegible stays for body text; Andika for printed-sheet titles.
+- **Local feel:** a kitenge-style triangle band (green, sun, terracotta) along the top of every page.
+- **Landing page:** one headline ("Exam-ready practice, in minutes."), two start buttons, a sample sheet showing a Muse-written item and a code-checked answer, "How it works" in three steps, two country cards, and a dark Muse strip.
+- **Flow:** a white sticky header; a stepper with ticks for done steps; numbered sun dots for each stage of the Choose screens; on the Uganda Choose screen the size presets and difficulty come first, the exact counts sit under "Fine-tune the questions", and Generate lives in a bar fixed to the bottom of the screen.
+- **Less text:** demo notice, headings, help text and Muse notes cut to one line where possible; the Review screen has one Muse notice instead of three.

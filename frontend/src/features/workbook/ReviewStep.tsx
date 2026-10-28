@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { IconSparkles } from '@tabler/icons-react';
 import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
@@ -37,12 +38,11 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   const museItems = workbook.museItems ?? [];
   const preparedPassages = museWriting ? [] : workbook.preparedPassages ?? [];
   const outcomeTitle = practiceLabel(workbook.objectiveId) ?? objective?.topic ?? 'Practice workbook';
-  const difficultyLabel = workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging';
-
+  
   return <div>
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Review and edit</h1>
-      <p>Read every item before printing. The studio checked the answers; you check the wording and that it suits your class.</p>
+      <p>The studio checked every answer. You check the wording suits your class.</p>
     </div>
 
     <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
@@ -50,10 +50,10 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
           <p>{objective.objectiveText}</p>
         </ProvenanceBlock>}
-        <section className="rounded-control border-l-4 border-official bg-official-bg px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
-          <h2 id="muse-summary-heading" className="mb-2 text-sm font-bold text-official">Muse in this draft</h2>
+        <section className="rounded-control border-l-4 border-muse bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
+          <h2 id="muse-summary-heading" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-muse"><IconSparkles size={16} aria-hidden="true" />Muse in this draft</h2>
           {workbook.provider === 'mock'
-            ? <p>Demo draft: every story and item is prepared content, checked by the studio. To have Muse write the extended items and stories, choose AI (Muse) in the header and generate again.</p>
+            ? <p>Demo draft: every story and item is prepared content, checked by the studio. Switch to AI (Muse) to have Muse write them.</p>
             : museWriting
               ? <p>Muse is writing the stories and extended items now. You can read and edit the checked prepared draft while you wait; cards you edit are kept.</p>
               : muse?.status === 'failed'
@@ -63,8 +63,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
                     ? `Muse wrote ${museItems.length} extended ${museItems.length === 1 ? 'item' : 'items'}: the situation, the numbers and the linked parts.`
                     : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
                   {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
-                  <li>The other stories and situations were reworded by Muse and checked by the studio.</li>
-                  <li>Every answer was calculated and checked by SomaPath, never by Muse.</li>
+                  <li>Muse reworded the other stories; SomaPath calculated every answer.</li>
                 </ul>}
         </section>
         <label className="switch rounded-control border-[1.5px] border-action-border bg-action-tint px-3 py-2 text-ink">
@@ -79,19 +78,17 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           })}</ul>
         </nav>
         <WordingReview workbook={workbook} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
-        <p className="field-help">{outcomeTitle} · {difficultyLabel}</p>
+        
       </aside>
 
       {/* The draft reads like an A4 sheet on a studio desk. */}
       <div className="min-w-0 rounded-sheet border border-t-[6px] border-line border-t-official bg-surface p-6 shadow-sheet max-md:px-3 max-md:py-4" aria-busy={busy || museWriting}>
         {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
-        {museWriting && <div className="message message-info" role="status">
+        {museWriting && <div className="message message-muse" role="status">
           <p className="flex flex-wrap items-center gap-2"><span className="spinner" aria-hidden="true" /><span><strong>Muse is writing the stories and extended items.</strong> This checked prepared draft is ready to read and edit now; cards you edit are kept.</span></p>
           <button type="button" className="button secondary" onClick={studio.stopMuse}>Keep prepared wording</button>
         </div>}
         {muse?.status === 'failed' && <p className="message message-warn" role="status"><strong>Muse could not reword this draft.</strong> {muse.message} The checked prepared wording is kept below.</p>}
-        {workbook.provider === 'meta' && !museWriting && muse?.status !== 'failed' && preparedPassages.length > 0 && <p className="message message-info">The AI reworded most passages. {preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version failed a studio check (for example, it changed a number or its answer could not be verified). These are labelled “Prepared wording”.</p>}
-        {(workbook.museItems?.length ?? 0) > 0 && <p className="message message-info">Muse wrote {workbook.museItems?.length} extended {workbook.museItems?.length === 1 ? 'item' : 'items'} for this draft. SomaPath calculated every answer from the item&apos;s data and checked it before showing it here.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
 
         <div className="mb-4 border-b-2 border-ink pb-4" aria-hidden="true">
