@@ -125,3 +125,15 @@ After normal draft validation, the generation service computes short-response di
 `POST /api/lesson-plans` uses the generation rate limit and the saved workbook provider. The mock client needs no credentials. The Meta adapter uses the existing JSON-schema transport with minimal reasoning and zero retries. `POST /api/lesson-plans/preview` draws the actual teacher PDF; `/export` requires `reviewed: true`. Both parse the edited plan and check changed passages. Student and answer-key rendering are untouched.
 
 The Export row owns its editor state, invalidates review and preview after edits, and preserves edits after failed requests. It uses `PdfPages` for preview. Name detection deliberately rejects unfamiliar capitalised words as well as personal-data patterns; it can reject legitimate subject terminology. British spelling checks catch common variants, not every possible wording error. Teachers still review every plan. Live Muse testing remains for the lead.
+
+### Speaking cards (Job 13)
+
+Speaking is an English routing kind with a strict `SpeakingItemSchema`, stored on `Activity.speaking`. It carries four to six cards, three listen-for criteria and a fixed ten-score proposed rubric (content 3, fluency 2, language accuracy 3, interaction 2). Teacher guidance and question scoring are derived from that payload. `checkWorkbook` checks the payload, outcome routing and derived guidance after edits. These are structural checks, never automatic assessment of speech.
+
+`ENGLISH_SPEAKING_OUTCOMES` maps only the 69 speaking classifications in the existing coverage record to verified catalogue IDs. `ENGLISH_SPEAKING_BANK` is empty with a lead TODO; `REVIEWED_SPEAKING_OUTCOME_IDS` is empty too. Mapped outcomes are therefore not available and the API refuses generation before calling a provider. To enable an outcome, the lead must add reviewed Muse content and its ID to the availability list; speaking uses extended sections only. No fake fixture is imported by production code.
+
+The existing English Muse schema accepts speaking sets in extended items. Failed wording keeps the prepared set and its reason; no bank means no generation. The existing bounded server-only Meta transport is reused without a new endpoint or dependency.
+
+Student speaking pages have a dedicated two-column, three-row A4 grid with dashed cuts. The shared 12pt Courier line budget rejects overfilled cards rather than reducing the type or clipping text. Four/five-card sets leave unused grid positions empty. The answer key renders listen-for criteria and the rubric separately; the learner renderer never reads those fields. Review displays editable cards; edited teacher guidance is derived again and checked.
+
+Safety checks reject personal-data requests, URLs, common American spellings and proper-name patterns. These conservative heuristics can reject legitimate capitalised terms and do not prove semantic safety or correctness. A teacher reviews every set.

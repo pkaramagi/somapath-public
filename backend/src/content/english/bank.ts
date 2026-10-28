@@ -1902,3 +1902,6 @@ export const ENGLISH_BANK: Readonly<Record<string, EnglishBank>> = {
     ],
   },
 };
+
+/** TODO (lead): add only reviewed Muse-written card sets. No prepared speaking content exists yet. */
+export const ENGLISH_SPEAKING_BANK: Readonly<Record<string, readonly import('@somapath/shared').SpeakingItem[]>> = {};

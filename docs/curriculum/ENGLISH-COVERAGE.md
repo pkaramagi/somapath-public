@@ -376,3 +376,8 @@ Priority reflects the reviewed paper set: high for skills repeatedly assessed (r
 | `UG-LS-ENG-2019-S4-T3-GLOBALISATION-D` | S4 | Globalization | comprehension | high |
 | `UG-LS-ENG-2019-S4-T3-GLOBALISATION-E` | S4 | Globalization | functional | high |
 | `UG-LS-ENG-2019-S4-T3-GLOBALISATION-F` | S4 | Globalization | comprehension | high |
+
+
+## Speaking-card routing (Job 13)
+
+The 69 speaking classifications above now have a structural card-set route, but no reviewed bank content. They remain not yet available (`isPracticeObjective` is false). This adds no implemented outcome coverage. See [the exact wording, source references and mapping reasons](ENGLISH-SPEAKING-CARDS.md).

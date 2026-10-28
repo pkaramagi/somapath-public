@@ -1,3 +1,4 @@
+import { SpeakingItemSchema } from './speaking.ts';
 import { z } from 'zod';
 import { MistakeSchema } from './common-mistakes.ts';
 import { CONTENT_LIMITS } from './content-limits.ts';
@@ -112,6 +113,7 @@ export const IntegrationSchema = z.strictObject({
 export type Integration = z.infer<typeof IntegrationSchema>;
 
 export const ActivitySchema = z.strictObject({
+  speaking: SpeakingItemSchema.optional(),
   id: IdSchema,
   section: SectionSchema,
   title: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxTitleLength),

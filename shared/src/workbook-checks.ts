@@ -1,3 +1,4 @@
+import { speakingProblem, speakingGuide } from './speaking.ts';
 import { WorkbookSchema, RUBRIC_CRITERIA, RUBRIC_MARKS, WORKBOOK_LIMITS, type Activity, type Workbook, type Question } from './workbook.ts';
 import { calculateBaseAnswer, readBaseNumber } from './number-bases.ts';
 import { calculateIntegerAnswer, describeSignedSituation, formatIntegerExpression, integerAnswerUnit, readIntegerAnswer } from './integers.ts';
@@ -7,7 +8,7 @@ import type { ValidationIssue } from './validation.ts';
 import { BLENDED_BUSINESS_OBJECTIVE } from './business-case.ts';
 import { hasMethodHint, missingFacts } from './wording.ts';
 import { activityTables, questionTable, tableText } from './data-tables.ts';
-import { isEnglishObjective } from './english.ts';
+import { isEnglishObjective, englishPractice } from './english.ts';
 import { keyNumbers } from './item-text.ts';
 
 type Report = (code: ValidationIssue['code'], message: string, activityId: string | null, questionId: string | null, severity?: ValidationIssue['severity']) => void;
@@ -137,7 +138,7 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
         if (!linked && ((topic === 'constructions' && question.visual?.kind !== 'construction') || (topic === 'data' && question.visual?.kind !== 'data-chart'))) issue('QUESTION_TYPE_MISMATCH', 'The drawing or data task does not match this outcome.', activityId, question.id);
         // English: one note per section, not per item, because every English answer is teacher-marked.
         if (isEnglishObjective(objectiveId)) {
-          if (question === activity.questions?.[0]) issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'guided' || activity.section === 'short'
+          if (question === activity.questions?.[0] && !('speaking' in activity)) issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'guided' || activity.section === 'short'
             ? 'A teacher marks these answers against the guide. The keys are proposals: accept other correct answers.'
             : 'A teacher marks this writing with the rubric. Automatic checks do not assess the learner’s writing.', activityId, null, 'warning');
           return;
@@ -152,6 +153,14 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
   for (const activity of parsed.data.activities) {
     if (ids.has(activity.id)) issue('DUPLICATE_ID', 'Two activities have the same identifier.', activity.id, null);
     ids.add(activity.id);
+    if (activity.speaking) {
+      const problem = speakingProblem(activity.speaking, activity.title);
+      if (problem) issue('SECTION_STRUCTURE', problem, activity.id, null);
+      if (englishPractice(objectiveId)?.kind !== 'speaking' || activity.section !== 'extended' || activity.questions.length !== 1 || activity.questions[0]?.kind !== 'open') issue('QUESTION_TYPE_MISMATCH', 'Speaking cards need a mapped English speaking outcome and one extended oral task.', activity.id, null);
+      const question = activity.questions[0];
+      if (question?.kind === 'open' && (question.assessmentGuide !== speakingGuide(activity.speaking) || JSON.stringify(question.criteria) !== JSON.stringify(activity.speaking.rubric.map((c) => ({ marks: c.marks, evidence: `${c.category}: ${c.evidence}` }))))) issue('SECTION_STRUCTURE', 'The speaking guidance and scores must match the card rubric.', activity.id, null);
+      issue('MANUAL_ASSESSMENT_REQUIRED', 'The teacher assesses speaking by listening. The 10-score rubric is a proposal, not an official scheme.', activity.id, null, 'warning');
+    } else if (englishPractice(objectiveId)?.kind === 'speaking') issue('QUESTION_TYPE_MISMATCH', 'This speaking outcome needs speaking cards.', activity.id, null);
     checkSection(activity, objectiveId, issue);
     for (const question of activity.questions) checkQuestion(question, activity, true);
   }

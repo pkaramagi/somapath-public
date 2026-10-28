@@ -1,0 +1,70 @@
+import { z } from 'zod';
+import { commonProblems, sentenceProblem, wordCount, wordsOf } from './english.ts';
+export const SPEAKING_PRINT = { fontSize: 12, columns: 2, rows: 3, cardHeight: 220, textColumns: 34, maxLines: 13, lineHeight: 1.15 } as const;
+const text = (max: number) => z.string().trim().min(1).max(max);
+export const SPEAKING_RUBRIC = [
+  { category: 'Content', marks: 3 }, { category: 'Fluency', marks: 2 },
+  { category: 'Language accuracy', marks: 3 }, { category: 'Interaction', marks: 2 },
+] as const;
+const criterion = <T extends string, N extends number>(category: T, marks: N) => z.strictObject({ category: z.literal(category), marks: z.literal(marks), evidence: text(160) });
+export const SpeakingCardSchema = z.strictObject({ role: text(50), situation: text(140),
+  prompts: z.array(text(80)).length(3), phrases: z.array(text(48)).min(2).max(5) });
+export const SpeakingItemSchema = z.strictObject({ kind: z.literal('speaking'), cards: z.array(SpeakingCardSchema).min(4).max(6),
+  listenFor: z.array(text(120)).length(3), rubric: z.tuple([
+    criterion(SPEAKING_RUBRIC[0].category, SPEAKING_RUBRIC[0].marks), criterion(SPEAKING_RUBRIC[1].category, SPEAKING_RUBRIC[1].marks),
+    criterion(SPEAKING_RUBRIC[2].category, SPEAKING_RUBRIC[2].marks), criterion(SPEAKING_RUBRIC[3].category, SPEAKING_RUBRIC[3].marks),
+  ]) });
+export type SpeakingItem = z.infer<typeof SpeakingItemSchema>;
+export type SpeakingCard = z.infer<typeof SpeakingCardSchema>;
+
+/** Courier at 12pt has a fixed character width; this shares the PDF's line budget. */
+function printedLines(text: string): number {
+  return text.split('\n').reduce((total, paragraph) => {
+    let lines = 1; let width = 0;
+    for (const word of paragraph.split(/\s+/).filter(Boolean)) {
+      if (width && width + 1 + word.length > SPEAKING_PRINT.textColumns) { lines++; width = 0; }
+      const full = Math.floor((word.length - 1) / SPEAKING_PRINT.textColumns);
+      lines += full;
+      width = full ? word.length - full * SPEAKING_PRINT.textColumns : width + (width ? 1 : 0) + word.length;
+    }
+    return total + lines;
+  }, 0);
+}
+
+/** Structural and wording checks only. A teacher assesses speaking by listening. */
+export function speakingProblem(raw: unknown, title?: string): string | null {
+  const parsed = SpeakingItemSchema.safeParse(raw);
+  if (!parsed.success) return 'The speaking cards do not meet the required shape, counts or text limits.';
+  const item = parsed.data;
+  if (new Set(item.cards.map((card) => wordsOf(card.role).join(' '))).size !== item.cards.length) return 'Every card must have a different role.';
+  for (const card of item.cards) {
+    const sentences = card.situation.match(/[^.!?]+[.!?]+/g) ?? [];
+    if (sentences.length < 1 || sentences.length > 2 || sentences.join('').trim() !== card.situation.trim()) return 'A situation needs one or two complete sentences.';
+    for (const sentence of [...sentences, ...card.prompts]) {
+      const problem = sentenceProblem(sentence);
+      if (problem) return `A speaking situation or prompt is incomplete: ${problem}.`;
+    }
+    if (card.phrases.some((phrase) => wordCount(phrase) < 2 || wordCount(phrase) > 8)) return 'A useful phrase needs two to eight words.';
+    const lines = [card.role, card.situation, ...card.prompts.map((prompt, i) => `${i + 1}. ${prompt}`), `Useful phrases: ${card.phrases.join(' / ')}`].reduce((sum, line) => sum + printedLines(line), 0);
+    if (lines > SPEAKING_PRINT.maxLines || [card.role, card.situation, ...card.prompts, ...card.phrases].join(' ').length > 420) return 'A card has too much text for the A4 cut-out grid.';
+  }
+  const texts = item.cards.flatMap((card) => [card.role, card.situation, ...card.prompts, ...card.phrases])
+    .concat(item.listenFor, item.rubric.map((c) => c.evidence));
+  if (title) texts.push(title);
+  const roles = new Set(item.cards.map((card) => card.role));
+  for (const value of texts) {
+    const common = commonProblems(value); if (common) return common;
+    if (/(?:https?:|www\.|[\w.-]+\.(?:com|org|net|ug)\b|\w+@\w+)/i.test(value)) return 'URLs and contact details are not allowed.';
+    if (/\b(?:color(?:s|ed|ful)?|center(?:s|ed)?|analyz\w*|organiz\w*|favor(?:ite)?|neighbor\w*|traveling|traveled|license|defense)\b/i.test(value)) return 'Use British spelling.';
+    if (/\b(?:where (?:do|did) you live|what is your (?:name|address|phone|telephone|email)|how old are you|your (?:home address|phone number|family income|medical history|date of birth)|tell .*your (?:family|parents|home))\b/i.test(value)) return 'Do not ask for personal information about a learner.';
+    // A full name: two capitalised words in a row anywhere in a role label, or not opening a sentence elsewhere.
+    // Single capitalised words (places, "English", sentence openings) are allowed; the teacher reviews the rest.
+    const fullName = roles.has(value) ? /\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/ : /(?<!(?:^|[.!?:])\s*)\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/;
+    if (fullName.test(value.replace(/British English/g, '')) || /\b(?:Mr|Mrs|Ms|Dr|President|Professor)\.?\s/i.test(value)) return 'Use fictional role labels, without people\'s names.';
+  }
+  return null;
+}
+export function speakingGuide(item: SpeakingItem): string {
+  return ['Teacher assesses by listening. Automatic checks do not assess speech.', 'Listen for:', ...item.listenFor,
+    'Proposed rubric (10 scores), not an official marking scheme:', ...item.rubric.map((c) => `${c.category} (${c.marks}): ${c.evidence}`)].join('\n');
+}

@@ -42,7 +42,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   return <div>
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Review and edit</h1>
-      <p>The studio checked every answer. You check the wording suits your class.</p>
+      <p>{workbook.activities.some((activity) => activity.speaking) ? 'The studio checked the card structure. You assess speaking by listening and check the wording suits your class.' : 'The studio checked every answer. You check the wording suits your class.'}</p>
     </div>
 
     <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">

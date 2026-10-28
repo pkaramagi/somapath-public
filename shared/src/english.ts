@@ -1,3 +1,4 @@
+import { ENGLISH_SPEAKING_OUTCOMES, REVIEWED_SPEAKING_OUTCOME_IDS } from './english-speaking-outcomes.ts';
 import { isSupportedPracticeObjective, practiceDefinition } from './practice-objectives.ts';
 
 /**
@@ -8,7 +9,7 @@ import { isSupportedPracticeObjective, practiceDefinition } from './practice-obj
  * cannot prove a key is the only correct answer, so every key is labelled a proposal for the teacher.
  */
 
-export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative' | 'comprehension' | 'summary' | 'listening';
+export type EnglishKind = 'punctuation' | 'transform' | 'functional' | 'creative' | 'comprehension' | 'summary' | 'listening' | 'speaking';
 export interface EnglishDefinition {
   kind: EnglishKind; label: string; className: 'Senior 1' | 'Senior 2' | 'Senior 3' | 'Senior 4';
   /** transform: the structures an item may require; punctuation: the marks the outcome names. */
@@ -18,6 +19,7 @@ export interface EnglishDefinition {
 const define = (kind: EnglishKind, label: string, className: EnglishDefinition['className'], focus: readonly string[] = []): EnglishDefinition => ({ kind, label, className, focus });
 
 export const ENGLISH_PRACTICE: Readonly<Record<string, EnglishDefinition>> = {
+  ...ENGLISH_SPEAKING_OUTCOMES,
   'UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-I': define('punctuation', 'Punctuate sentences', 'Senior 1', ['full stop', 'comma', 'question mark', 'capital letter']),
   'UG-LS-ENG-2019-S1-T3-TRAVEL-P': define('transform', 'Join sentences with conjunctions', 'Senior 1', ['and', 'but', 'because', 'so', 'although', 'when']),
   'UG-LS-ENG-2019-S1-T3-TRAVEL-Q': define('functional', 'Write a formal letter', 'Senior 1', ['formal letter']),
@@ -136,7 +138,7 @@ export function writingProblem(className: EnglishDefinition['className'], task: 
 // A sentence may end with a preposition ("nothing to be proud of."), but not with a conjunction or an article.
 const ENDS_UNFINISHED = /\b(and|but|or|because|the|a|an|whose|than)\s*[.?!]["”’']?$/i;
 /** A small set of verbs and verb endings; a sentence with none of them is almost always a fragment ("At Lira market."). */
-const VERB = /\b(am|is|are|was|were|be|been|being|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|let|let's|said|told|asked|went|came|got|made|took|gave|saw|knew|thought|felt|left|kept|met|paid|sold|bought|brought|taught|caught|found|put|set|ran|sat|stood|wrote|read|spoke|ate|drank|grew|began|became|won|lost|built|sent|spent|meant|heard|held)\b|\b\w{2,}(ed|es|s|ing)\b/i;
+const VERB = /\b(am|is|are|was|were|be|been|being|has|have|had|do|does|did|will|would|can|could|shall|should|may|might|must|let|let's|ask|tell|give|say|describe|explain|discuss|listen|compare|respond|said|told|asked|went|came|got|made|took|gave|saw|knew|thought|felt|left|kept|met|paid|sold|bought|brought|taught|caught|found|put|set|ran|sat|stood|wrote|read|spoke|ate|drank|grew|began|became|won|lost|built|sent|spent|meant|heard|held)\b|\b\w{2,}(ed|es|s|ing)\b/i;
 
 /**
  * A full English sentence: a capital letter at the start, a full stop, question mark or exclamation
@@ -252,7 +254,8 @@ export function listeningProblem(className: EnglishDefinition['className'], scri
 
 /** True when the outcome has practice in either subject. */
 export function isPracticeObjective(objectiveId: string): boolean {
-  return isSupportedPracticeObjective(objectiveId) || englishPractice(objectiveId) !== null;
+  const english = englishPractice(objectiveId);
+  return isSupportedPracticeObjective(objectiveId) || (english !== null && (english.kind !== 'speaking' || REVIEWED_SPEAKING_OUTCOME_IDS.includes(objectiveId)));
 }
 /** The short practice label shown for an outcome in either subject. */
 export function practiceLabel(objectiveId: string): string | null {

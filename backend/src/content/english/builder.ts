@@ -1,8 +1,8 @@
-import { englishPractice, WorkbookDraftSchema, type Activity, type EnglishDefinition, type PassageQuestion, type Question, type WorkbookDraft } from '@somapath/shared';
+import { speakingGuide, speakingProblem, type SpeakingItem, englishPractice, WorkbookDraftSchema, type Activity, type EnglishDefinition, type PassageQuestion, type Question, type WorkbookDraft } from '@somapath/shared';
 import type { PracticeContext } from '../types.ts';
 import { createRng, hashText, type Rng } from '../random.ts';
 import type { EnglishBank, FormatQuestion, ListeningScript, MiniPassage, PunctuationEntry, ReadingPassage, SummaryTask, TransformEntry, WritingTask } from './bank-types.ts';
-import { ENGLISH_BANK } from './bank.ts';
+import { ENGLISH_BANK, ENGLISH_SPEAKING_BANK } from './bank.ts';
 
 /**
  * English drafts from prepared, checked content. Short items are open questions whose guide lists the
@@ -150,8 +150,27 @@ export function summaryActivity(task: SummaryTask, id: string): Activity {
         { marks: 1, evidence: `One clear paragraph in the learner's own words, of about ${task.words} words, that keeps to the task.` }] }] };
 }
 
+export function speakingActivity(item: SpeakingItem, id: string, title = 'Speaking cards'): Activity {
+  const problem = speakingProblem(item, title);
+  if (problem) throw new Error(problem);
+  return { id, section: 'extended', title, instructions: 'Use the role cards in pairs or small groups. Take turns speaking and listening.',
+    situation: 'Use the situation and prompts on each role card.', speaking: item,
+    questions: [{ id: `${id}-a`, kind: 'open', prompt: 'Use the speaking cards with your group.', assessmentGuide: speakingGuide(item),
+      criteria: item.rubric.map((c) => ({ marks: c.marks, evidence: `${c.category}: ${c.evidence}` })) }] };
+}
+
 export function buildEnglishDraft(context: PracticeContext): WorkbookDraft {
   const definition = englishPractice(context.objectiveId);
+  if (definition?.kind === 'speaking') {
+    const sets = ENGLISH_SPEAKING_BANK[context.objectiveId];
+    if (!sets?.length) throw new Error('Speaking cards are not yet available: reviewed Muse content is needed.');
+    if (context.sections.guided || context.sections.short || context.sections.integration || !context.sections.extended) throw new Error('Speaking cards use extended items only.');
+    return WorkbookDraftSchema.parse({ title: definition.label, activities: Array.from({ length: context.sections.extended }, (_, index) => {
+      const item = sets[index % sets.length];
+      if (!item) throw new Error('Speaking cards are not yet available.');
+      return speakingActivity(item, `extended-${index + 1}`);
+    }) });
+  }
   const bank = ENGLISH_BANK[context.objectiveId];
   if (!definition || !bank) throw new Error('No prepared English practice for the selected outcome.');
   const rng = createRng(hashText(`${context.objectiveId}:${context.difficulty}`) ^ Math.imul(context.variation ?? 0, 2654435761));
