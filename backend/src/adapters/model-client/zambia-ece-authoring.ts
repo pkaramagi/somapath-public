@@ -220,13 +220,10 @@ function asMetaPack(prepared: ZambiaEcePack): Omit<ZambiaEcePack, 'demoLabel'> {
   return { ...withoutDemo, provider: 'meta', promptVersion: ZAMBIA_ECE_PROMPT_VERSION };
 }
 
-export const ZAMBIA_ECE_NOT_SUPPORTED_REASON = 'Muse does not write this activity yet';
-
-type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable' | 'not-supported';
+type PreparedFallbackCause = 'response-rejected' | 'muse-unavailable';
 
 /** The visible label for prepared content kept in AI mode. */
 function fallbackLabel(part: 'scene' | 'wording', reason: string, cause: PreparedFallbackCause): string {
-  if (cause === 'not-supported') return `Prepared ${part} — ${reason}`;
   return cause === 'muse-unavailable' ? `Prepared ${part} — Muse was not available: ${reason}` : `Prepared ${part} — Muse version rejected: ${reason}`;
 }
 
@@ -379,4 +376,113 @@ export function acceptZambiaEceMuseResponse(input: ZambiaEceGenerationInput, raw
       rejectedTextSlots: ['story', ...input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId)], wholeResponseRejected: true };
   }
   return { pack: candidate, rejectedScene: !acceptedScene, rejectedTextSlots, wholeResponseRejected: false };
+}
+
+/* ---------- Wording mode: every other pack. The scene and the sheet stay prepared; Muse rewrites the words. ---------- */
+
+/** Words that say what a learner does. A rewritten prompt keeps every one its prepared prompt used. */
+const ACTION_WORDS = ['circle', 'count', 'trace', 'match', 'touch', 'point', 'say', 'draw', 'wash', 'cover', 'drink', 'turn', 'hold', 'clap', 'raise', 'jump', 'sit', 'stand', 'find', 'put', 'roll', 'name'];
+
+/** Phrases a prepared prompt quotes ("My name is ...") are language targets: they must survive word for word. */
+function quotedPhrases(text: string): string[] {
+  return [...text.matchAll(/["“]([^"”]{2,80})["”]/g)].map((match) => match[1]!.trim());
+}
+
+function normalisePhrase(text: string): string {
+  return text.toLocaleLowerCase('en').replace(/[.!?,…]+$/u, '').replace(/\s+/g, ' ').trim();
+}
+
+/** Every number (digit or word up to twenty) in a text, so a rewrite may keep but never add one. */
+function numbersIn(text: string): Set<number> {
+  const words = text.toLocaleLowerCase('en').match(/\b[a-z]+\b|\b\d+\b/g) ?? [];
+  return new Set(words.flatMap((word) => /^\d+$/.test(word) ? [Number(word)] : NUMBER_WORDS.has(word) ? [NUMBER_WORDS.get(word)!] : []));
+}
+
+function keepWords(text: string): string[] {
+  return ACTION_WORDS.filter((word) => new RegExp(`\\b${word}`, 'i').test(text));
+}
+
+export function buildZambiaEceWordingSchema(input: ZambiaEceGenerationInput) {
+  const promptIds = input.preparedPack.teacherCard.spokenPrompts.map((prompt) => prompt.slotId);
+  if (!promptIds[0]) throw new Error('The prepared ECE pack has no spoken prompts.');
+  return z.strictObject({
+    story: z.string().min(40).max(1_200),
+    prompts: z.array(z.strictObject({ slotId: z.enum(promptIds as [string, ...string[]]), text: z.string().min(4).max(240) })).length(promptIds.length),
+  });
+}
+
+export const ZAMBIA_ECE_WORDING_SYSTEM_PROMPT = [
+  'You rewrite the read-aloud story and the spoken prompts of a Zambia early-childhood teacher activity pack.',
+  'Write in British English for young children. Use short sentences, familiar words, one idea at a time, and a warm, lively voice.',
+  'Return only the requested JSON.',
+  'Keep the place, every fictional name and the activity exactly as given. Do not add people, places, objects or numbers.',
+  'Each spoken prompt has a job. Keep every phrase listed in keepPhrases word for word, and keep every word listed in keepWords.',
+  'Make no claims about real people or businesses. Do not ask for personal information.',
+  'Do not include URLs, HTML, unsafe handling, answers, marks or scores.',
+].join('\n');
+
+export function buildZambiaEceWordingMessages(input: ZambiaEceGenerationInput) {
+  const pack = input.preparedPack;
+  const names = pack.scene.characters.map((character) => character.name);
+  return [
+    { role: 'system', content: ZAMBIA_ECE_WORDING_SYSTEM_PROMPT },
+    { role: 'user', content: JSON.stringify({
+      audience: { age: input.catalogue.ageBand, delivery: 'read aloud by a teacher' },
+      competence: input.catalogue.exactCompetence,
+      activity: pack.teacherCard.title,
+      place: pack.scene.setting.place,
+      fictionalNames: names,
+      story: { text: pack.teacherCard.readAloud.text, mustMention: [pack.scene.setting.place, ...names] },
+      prompts: pack.teacherCard.spokenPrompts.map((prompt) => ({ slotId: prompt.slotId, text: prompt.text, keepPhrases: quotedPhrases(prompt.text), keepWords: keepWords(prompt.text) })),
+    }) },
+  ];
+}
+
+/** Checks Muse's wording for a pack whose scene and sheet stay prepared. Each text that fails keeps its prepared wording. */
+export function acceptZambiaEceWording(input: ZambiaEceGenerationInput, raw: unknown): ZambiaEceAcceptance {
+  const prepared = input.preparedPack;
+  const promptIds = prepared.teacherCard.spokenPrompts.map((prompt) => prompt.slotId);
+  const parsed = buildZambiaEceWordingSchema(input).safeParse(raw);
+  const returnedIds = parsed.success ? parsed.data.prompts.map((prompt) => prompt.slotId) : [];
+  if (!parsed.success || new Set(returnedIds).size !== returnedIds.length || promptIds.some((id) => !returnedIds.includes(id))) {
+    return { pack: keepWholePreparedZambiaEcePack(input, 'the response did not match the required structure'), rejectedScene: true,
+      rejectedTextSlots: ['story', ...promptIds], wholeResponseRejected: true };
+  }
+  const response = parsed.data;
+  const place = prepared.scene.setting.place;
+  const names = prepared.scene.characters.map((character) => character.name);
+  const rejectedTextSlots: string[] = [];
+
+  const storyReason = textRule(response.story, numbersIn(prepared.teacherCard.readAloud.text), 'it added a number the story did not have')
+    ?? (!containsTerm(response.story, place) || names.some((name) => !containsTerm(response.story, name)) ? 'it did not use the checked place and names' : null);
+  const readAloud = storyReason
+    ? (rejectedTextSlots.push('story'), rejectedText('story', prepared.teacherCard.readAloud.text, storyReason))
+    : { slotId: 'story', text: response.story, origin: 'muse' as const, statusLabel: 'Written by Muse' };
+
+  const returned = new Map(response.prompts.map((prompt) => [prompt.slotId, prompt.text]));
+  const spokenPrompts = prepared.teacherCard.spokenPrompts.map((preparedPrompt) => {
+    const text = returned.get(preparedPrompt.slotId)!;
+    const lostPhrase = quotedPhrases(preparedPrompt.text).find((phrase) => !normalisePhrase(text).includes(normalisePhrase(phrase)));
+    const lostWord = keepWords(preparedPrompt.text).find((word) => !new RegExp(`\\b${word}`, 'i').test(text));
+    const reason = textRule(text, numbersIn(preparedPrompt.text), 'it added a number the prompt did not have')
+      ?? (lostPhrase ? `it changed the phrase learners practise ("${lostPhrase}")` : null)
+      ?? (lostWord ? 'it changed what this prompt asks learners to do' : null);
+    if (reason) {
+      rejectedTextSlots.push(preparedPrompt.slotId);
+      return rejectedText(preparedPrompt.slotId, preparedPrompt.text, reason);
+    }
+    return { slotId: preparedPrompt.slotId, text, origin: 'muse' as const, statusLabel: 'Written by Muse' };
+  });
+
+  const candidate = ZambiaEcePackSchema.parse({
+    ...asMetaPack(prepared),
+    scene: { ...prepared.scene, origin: 'prepared', statusLabel: 'Prepared scene and pictures; Muse wrote the story and prompts' },
+    teacherCard: { ...prepared.teacherCard, readAloud, spokenPrompts },
+  });
+  const issues = checkZambiaEcePack(candidate, input.catalogue);
+  if (issues.length) {
+    return { pack: keepWholePreparedZambiaEcePack(input, 'the assembled pack failed its deterministic checks'), rejectedScene: true,
+      rejectedTextSlots: ['story', ...promptIds], wholeResponseRejected: true };
+  }
+  return { pack: candidate, rejectedScene: false, rejectedTextSlots, wholeResponseRejected: false };
 }

@@ -5,7 +5,7 @@ import {
   type ZambiaEcePack,
 } from '@somapath/shared';
 import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
-import { ZAMBIA_ECE_NOT_SUPPORTED_REASON, acceptZambiaEceMuseResponse, keepWholePreparedZambiaEcePack } from '../adapters/model-client/zambia-ece-authoring.ts';
+import { acceptZambiaEceMuseResponse, acceptZambiaEceWording, keepWholePreparedZambiaEcePack } from '../adapters/model-client/zambia-ece-authoring.ts';
 import { ZAMBIA_ECE_IMPLEMENTED_IDS, ZAMBIA_ECE_MUSE_AUTHORED_IDS, buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { AppError } from '../errors.ts';
@@ -43,11 +43,9 @@ export async function generateZambiaEcePack(
   const catalogue = findZambiaEceRecord(competenceId);
   if (!catalogue || !ZAMBIA_ECE_IMPLEMENTED_IDS.includes(competenceId)) throw new AppError('NOT_FOUND', 'Choose an available Zambia ECE competence.');
   const preparedPack = buildPreparedZambiaEcePack(competenceId);
-  const input = { catalogue, preparedPack };
-  if (deps.modelClient.provider === 'meta' && !ZAMBIA_ECE_MUSE_AUTHORED_IDS.includes(competenceId)) {
-    // AI mode was chosen, but Muse does not yet write this activity: say so on every field rather than imply it did.
-    return { pack: withServerIdentity(keepWholePreparedZambiaEcePack(input, ZAMBIA_ECE_NOT_SUPPORTED_REASON, 'not-supported')) };
-  }
+  // Counting packs: Muse also chooses the scene and counts. Every other pack: Muse rewrites the story and prompts.
+  const mode = ZAMBIA_ECE_MUSE_AUTHORED_IDS.includes(competenceId) ? 'scene' as const : 'wording' as const;
+  const input = { catalogue, preparedPack, mode };
   let draft;
   try {
     draft = await deps.modelClient.generateZambiaEcePack(input);
@@ -64,9 +62,10 @@ export async function generateZambiaEcePack(
     deps.logger?.info({ provider: 'mock', durationMs: draft.meta.durationMs }, 'Prepared Zambia ECE demo pack generated');
     return { pack: preparedPack, demoLabel: ZAMBIA_ECE_DEMO_LABEL };
   }
-  const accepted = acceptZambiaEceMuseResponse(input, draft.raw);
+  const accepted = mode === 'scene' ? acceptZambiaEceMuseResponse(input, draft.raw) : acceptZambiaEceWording(input, draft.raw);
   deps.logger?.info({
     provider: 'meta',
+    mode,
     durationMs: draft.meta.durationMs,
     rejectedScene: accepted.rejectedScene,
     rejectedTextSlots: accepted.rejectedTextSlots,

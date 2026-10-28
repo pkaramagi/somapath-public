@@ -353,3 +353,10 @@ The user found the UI dull, wordy and unclear, and asked for a blend of modern S
 - **Landing page:** one headline ("Exam-ready practice, in minutes."), two start buttons, a sample sheet showing a Muse-written item and a code-checked answer, "How it works" in three steps, two country cards, and a dark Muse strip.
 - **Flow:** a white sticky header; a stepper with ticks for done steps; numbered sun dots for each stage of the Choose screens; on the Uganda Choose screen the size presets and difficulty come first, the exact counts sit under "Fine-tune the questions", and Generate lives in a bar fixed to the bottom of the screen.
 - **Less text:** demo notice, headings, help text and Muse notes cut to one line where possible; the Review screen has one Muse notice instead of three.
+
+## 2026-10-28: Muse writes the wording of every Zambia pack
+
+In AI mode, Muse used to write only the two count-and-trace packs; the other 22 said "Muse does not write this activity yet". Now every pack is Muse-written in one of two modes (`ZambiaEceGenerationInput.mode`):
+
+- **Scene mode** (the two counting packs, unchanged): Muse also chooses the place, names, counting object and counts; code checks every count and choice.
+- **Wording mode** (every other pack): the scene, pictures and learner sheet stay prepared and checked. Muse rewrites the read-aloud story and the spoken prompts. Code checks that the story keeps the place and every name; that no story or prompt adds a number its prepared text did not have; that every quoted phrase a prompt practises ("My name is ...", "Wash the fruit!") survives word for word; that every action word (circle, trace, wash, …) is kept; and the usual URL, personal-data, safety, answer-hint and British-spelling rules. A text that fails keeps its prepared wording with the reason shown; a malformed reply keeps the whole prepared pack, labelled.

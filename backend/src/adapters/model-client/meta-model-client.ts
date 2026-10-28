@@ -6,7 +6,7 @@ import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passa
 import { acceptEnglishItems, buildEnglishMessages, buildEnglishSchema, isEnglishInput } from './english-authoring.ts';
 import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
-import { buildZambiaEceMuseMessages, buildZambiaEceMuseResponseSchema } from './zambia-ece-authoring.ts';
+import { buildZambiaEceMuseMessages, buildZambiaEceMuseResponseSchema, buildZambiaEceWordingMessages, buildZambiaEceWordingSchema } from './zambia-ece-authoring.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
 const MAX_RETRY_WAIT_MS = 10_000;
@@ -174,10 +174,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
         meta: { model: config.modelId, durationMs: Date.now() - started, kept, authored: [...(authoring?.activities.keys() ?? [])] } };
     },
     async generateZambiaEcePack(input, options) {
+      const wording = input.mode === 'wording';
       const { raw, durationMs } = await completeJson({
-        messages: buildZambiaEceMuseMessages(input),
-        schemaName: 'zambia_ece_scene_v2',
-        schema: buildZambiaEceMuseResponseSchema(input),
+        messages: wording ? buildZambiaEceWordingMessages(input) : buildZambiaEceMuseMessages(input),
+        schemaName: wording ? 'zambia_ece_wording_v1' : 'zambia_ece_scene_v2',
+        schema: wording ? buildZambiaEceWordingSchema(input) : buildZambiaEceMuseResponseSchema(input),
         maxTokens: 1800,
         reasoning: 'minimal',
         maxRetries: 0,

@@ -187,15 +187,52 @@ describe('Zambia ECE Stage 3b API', () => {
     }
   }, 120_000);
 
-  it('labels every field when AI mode is chosen for a pack Muse does not write yet', async () => {
-    const meta: ModelClient = { ...createMockModelClient(), provider: 'meta', async generateZambiaEcePack() { throw new Error('Muse must not be called for this pack.'); } };
-    const app = await createApp(meta);
-    const created = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: 'zm-ece-2024-eng-b-0.2.8.2.1', provider: 'meta' } });
-    expect(created.statusCode).toBe(200);
-    const pack = GenerateZambiaEcePackResponseSchema.parse(created.json()).pack;
-    expect(pack.provider).toBe('meta');
-    expect(pack.scene.statusLabel).toBe('Prepared scene — Muse does not write this activity yet');
-    expect([pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts].every((text) => text.statusLabel === 'Prepared wording — Muse does not write this activity yet')).toBe(true);
+  describe('Muse rewrites the story and prompts of every other pack', () => {
+    const ownName = 'zm-ece-2024-eng-a-0.1.1.1.1';
+    const wordingClient = (respond: (prompts: Array<{ slotId: string; text: string }>) => unknown): { client: ModelClient; modes: Array<string | undefined> } => {
+      const modes: Array<string | undefined> = [];
+      return { modes, client: { ...createMockModelClient(), provider: 'meta', async generateZambiaEcePack(input) {
+        modes.push(input.mode);
+        return { provider: 'meta', raw: respond(input.preparedPack.teacherCard.spokenPrompts.map((prompt) => ({ slotId: prompt.slotId, text: prompt.text }))), meta: { model: 'test', durationMs: 1, demo: false } };
+      } } };
+    };
+    const generate = async (client: ModelClient) => {
+      const app = await createApp(client);
+      const created = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/generate', payload: { competenceId: ownName, provider: 'meta' } });
+      expect(created.statusCode, created.body.slice(0, 200)).toBe(200);
+      return GenerateZambiaEcePackResponseSchema.parse(created.json()).pack;
+    };
+    const story = 'Chileshe and Tandi sit on a bright mat in Livingstone. The teacher rolls a soft ball to Chileshe, who smiles and says her name. Tandi catches the ball next and says her name too.';
+
+    it('accepts warmer wording that keeps the place, names, practised phrases and actions', async () => {
+      const { client, modes } = wordingClient((prompts) => ({ story, prompts: prompts.map((prompt) => ({ ...prompt, text: `Well done, everyone! ${prompt.text}` })) }));
+      const pack = await generate(client);
+      expect(modes).toEqual(['wording']);
+      expect(pack.provider).toBe('meta');
+      expect(pack.teacherCard.readAloud).toMatchObject({ origin: 'muse', text: story });
+      expect(pack.teacherCard.spokenPrompts.every((prompt) => prompt.origin === 'muse' && prompt.text.startsWith('Well done'))).toBe(true);
+      expect(pack.scene.statusLabel).toMatch(/Muse wrote the story and prompts/);
+    });
+
+    it('keeps the prepared wording, with a reason, for a prompt that drops its practised phrase or a story that adds a number', async () => {
+      const { client } = wordingClient((prompts) => ({
+        story: `${story} They count three friends.`,
+        prompts: prompts.map((prompt) => prompt.slotId === 'prompt-ask-name' ? { ...prompt, text: 'What do people call you?' } : prompt),
+      }));
+      const pack = await generate(client);
+      expect(pack.teacherCard.readAloud).toMatchObject({ origin: 'rejected-with-reason', rejectedMuseReason: 'it added a number the story did not have' });
+      const askName = pack.teacherCard.spokenPrompts.find((prompt) => prompt.slotId === 'prompt-ask-name')!;
+      expect(askName.origin).toBe('rejected-with-reason');
+      expect(askName.rejectedMuseReason).toMatch(/changed the phrase learners practise/);
+      expect(askName.text).toMatch(/My name is/);
+      expect(pack.teacherCard.spokenPrompts.filter((prompt) => prompt.origin === 'muse').length).toBeGreaterThan(0);
+    });
+
+    it('keeps the whole prepared pack, labelled, when the reply has the wrong shape', async () => {
+      const pack = await generate(wordingClient(() => ({ story: 'Too short.' })).client);
+      expect([pack.teacherCard.readAloud, ...pack.teacherCard.spokenPrompts].every((text) => text.origin === 'rejected-with-reason')).toBe(true);
+      expect(pack.scene.statusLabel).toMatch(/Muse version rejected/);
+    });
   });
 
   it('previews and exports every part as one correctly oriented A4 PDF', async () => {

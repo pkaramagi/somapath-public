@@ -36,6 +36,8 @@ export interface ModelDraft {
 export interface ZambiaEceGenerationInput {
   catalogue: ZambiaEceCatalogueRecord;
   preparedPack: ZambiaEcePack;
+  /** 'scene': Muse also chooses the counting scene (count-and-trace packs). 'wording': the scene stays prepared; Muse rewrites the story and prompts. */
+  mode?: 'scene' | 'wording';
 }
 
 export interface ZambiaEceModelDraft {
