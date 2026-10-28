@@ -110,7 +110,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
           {chosen && !chosen.pictureSheet && <p className="field-help">This activity is done by speaking and doing, so there is no picture sheet.</p>}
           <ol className="m-0 grid list-none gap-2 p-0">{pages.map((page, index) => <li key={page.part} className="flex items-start gap-2"><span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-action text-sm font-bold text-on-action" aria-hidden="true">{index + 1}</span><div><strong>{page.name}</strong> <span>{page.help}</span></div></li>)}</ol>
         </details>
-        <details className="border-t border-line-soft pt-3 open:grid open:gap-3 [&_.provenance]:m-0">
+        <details className="rounded-control border border-line-soft bg-surface-subtle px-4 open:grid open:gap-3 open:pb-4 [&_.provenance]:m-0">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Syllabus details</summary>
           <dl className="m-0 grid gap-2"><Detail term="Learning area">{selected.learningArea}</Detail><Detail term="Topic">{selected.topic.code} {selected.topic.exactName}</Detail><Detail term="Sub-topic">{selected.subTopic.code} {selected.subTopic.exactName}</Detail></dl>
           <ProvenanceBlock kind="official" label="Specific competence — exact syllabus wording" source={<span>{selected.source.title} ({selected.source.year}), printed pages {selected.source.printedPages.join('–')}</span>}><p>{selected.canonicalCode} {selected.exactCompetence}</p></ProvenanceBlock>

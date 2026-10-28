@@ -236,7 +236,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
             {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
           </fieldset>
           {topic && outcomes.length < topic.totalOutcomes && <p className="field-help m-0">{outcomes.length} of {topic.totalOutcomes} outcomes in this topic are ready.</p>}
-          {selected && topic && <details className="[&_.provenance]:mb-3">
+          {selected && topic && <details className="rounded-control border border-line-soft bg-surface-subtle px-4 open:pb-4 [&_.provenance]:mb-3">
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-action">Syllabus details for this outcome</summary>
             <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC {selected.subject} Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
               <p><SyllabusText text={selected.objectiveText} /></p>

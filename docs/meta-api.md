@@ -129,7 +129,9 @@ On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 5
 
 | 2026-10-28 | End-of-term test blueprint (`term_test_blueprint_v1`), S1 term 1, 3 items, 90 minutes | 1 | HTTP 200 in 3.8 s; accepted first time ("Muse planned this paper"). Easy short item on directed numbers (10), medium extended item on converting bases (20), challenging extended item on fraction problems (30); total 60; three topics; clear one-line reasons. The studio built every item from prepared, checked content. |
 
-Running total for this batch: about 38 of the approved 50.
+| 2026-10-28 | Zambia pack, Nursery 0.1.1.2.1 Recognise numbers, AI mode (made by a browser check of the new Check page; not planned) | 1 | Accepted: "Scene chosen by Muse; pictures and counts checked" (mangoes). |
+
+Running total for this batch: about 39 of the approved 50.
 
 ## Zambia ECE scene authoring (Stage 3b)
 
