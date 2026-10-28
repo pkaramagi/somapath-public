@@ -1,3 +1,4 @@
+import { attachCommonMistakes } from './common-mistakes.ts';
 import { randomInt, randomUUID } from 'node:crypto';
 import {
   checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
@@ -82,7 +83,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   if (workbook.activities.length !== (request.focus ? 1 : plannedActivityCount(request.sections))) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft did not contain the requested sections.');
   const errors = issues.filter((issue) => issue.severity === 'error');
   if (errors.length) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft failed its maths checks. Your previous work is safe; try again.', undefined, `Checks failed: ${errors.slice(0, 5).map((issue) => `${issue.code} ${issue.questionId ?? issue.activityId ?? ''}`).join(', ')}.`);
-  return { workbook, validation: { issues }, generation: {
+  return { workbook: await attachCommonMistakes(workbook, deps.modelClient), validation: { issues }, generation: {
     provider: draft.provider, model: draft.meta.model, durationMs: draft.meta.durationMs, promptVersion: deps.promptVersion,
   } };
 }

@@ -48,6 +48,7 @@ export interface ZambiaEceModelDraft {
 }
 
 export interface ModelClient {
+  explainMistakes?(patterns: import('./mistake-notes.ts').MistakeNoteInput[]): Promise<unknown>;
   readonly provider: ModelProvider;
   generateWorkbookDraft(input: WorkbookGenerationInput, options?: { signal?: AbortSignal }): Promise<ModelDraft>;
   /** Generates only the bounded Zambia ECE scene, story and spoken-prompt response. */

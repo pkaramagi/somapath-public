@@ -378,6 +378,26 @@ describe('Review step', () => {
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });
 
+
+  it('shows common mistakes only when answers are visible', async () => {
+    const workbook = makeWorkbook();
+    const source = workbook.activities.find((a) => a.section === 'short')?.questions[0];
+    if (!source) throw new Error('Missing fixture question.');
+    const task = { skill: 'percentage-amount' as const, amount: 80, percent: 25, unit: 'number' as const };
+    const withNotes = { ...workbook, activities: workbook.activities.map((a) => a.section !== 'short' ? a : { ...a, questions: [{
+      ...source, kind: 'math-task' as const, task, expectedAnswer: '20', mistakes: [{ code: 'percent-no-hundred' as const, wrongAnswer: '2000',
+        note: 'The learner multiplied without dividing by one hundred.', origin: 'prepared' as const }],
+    }] }) };
+    // Reuse the prepared task prompt rather than writing a workbook item.
+    vi.mocked(api.generateDraft).mockResolvedValue(generated(withNotes));
+    await openDraft();
+    expect(screen.queryByText(/Common mistake:/)).toBeNull();
+    fireEvent.click(screen.getByLabelText('Show answers and scoring'));
+    expect(screen.getByText('Common mistake: 2000.')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText('Show answers and scoring'));
+    expect(screen.queryByText(/Common mistake:/)).toBeNull();
+  });
+
   it('shows answers with proposed scoring only when asked', async () => {
     await openDraft();
     expect(screen.queryByText('Proposed scoring (not an official scheme)')).toBeNull();

@@ -1,3 +1,4 @@
+import { mistakeNoteMessages, MistakeNotesReplySchema } from './mistake-notes.ts';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import type { Config } from '../../config.ts';
@@ -123,6 +124,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
 
   return {
     provider: 'meta',
+    async explainMistakes(patterns) {
+      const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
+        schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0 });
+      return result.raw;
+    },
     async generateWorkbookDraft(input, options) {
       // English: Muse writes the short items and writing tasks, which the studio checks; nothing is reworded.
       if (isEnglishInput(input)) {

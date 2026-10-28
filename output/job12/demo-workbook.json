@@ -1,0 +1,137 @@
+{
+  "id": "f78f8a91-6841-456d-8ac0-23760bb79931",
+  "objectiveId": "UG-LS-MATH-2019-S1-T1-FPD-I",
+  "countryCode": "UG",
+  "title": "Find a percentage of an amount",
+  "audience": "teacher",
+  "difficulty": "medium",
+  "language": "en",
+  "provider": "mock",
+  "promptVersion": "workbook_sections_v14",
+  "generatedAt": "2026-10-28T10:57:21.012Z",
+  "guide": {
+    "title": "Find a percentage of an amount: a worked example",
+    "explanation": "Percent means out of 100. To find a percentage of an amount, multiply the amount by the percentage and divide by 100. For example, 25% is one quarter. Always write the unit of the original amount in your answer: litres stay litres, and shillings stay shillings.",
+    "context": "Namirembe grows 360 kilograms of tomatoes near Lyantonde. 20% of them go bad before market day. How many kilograms go bad?",
+    "example": {
+      "id": "worked-example-q",
+      "kind": "math-task",
+      "prompt": "Work through this example using the numbers or diagram below.",
+      "task": {
+        "skill": "percentage-amount",
+        "amount": 360,
+        "percent": 20,
+        "unit": "kilograms"
+      },
+      "expectedAnswer": "72"
+    },
+    "keyWords": [
+      {
+        "term": "Numerator",
+        "meaning": "The top number of a fraction. It counts the parts we have."
+      },
+      {
+        "term": "Denominator",
+        "meaning": "The bottom number. It tells how many equal parts make one whole."
+      },
+      {
+        "term": "Mixed number",
+        "meaning": "A whole number and a fraction together, such as 2 1/4."
+      },
+      {
+        "term": "Simplest form",
+        "meaning": "A fraction whose numerator and denominator have no common factor except 1."
+      },
+      {
+        "term": "Decimal",
+        "meaning": "A way of writing tenths, hundredths and smaller parts using place value."
+      },
+      {
+        "term": "Percentage",
+        "meaning": "A number out of 100. 25% means 25 out of 100."
+      }
+    ],
+    "startingPoint": "When a pineapple is cut into 4 equal pieces, each piece is one quarter, 1/4. You also know that half of 10,000 shillings is 5,000 shillings. Fractions, decimals and percentages are three ways of writing the same part of a whole.",
+    "steps": [
+      "Write the percentage as a fraction over 100.",
+      "Multiply it by the amount.",
+      "Keep the unit of the amount, such as shillings or kilograms."
+    ],
+    "mistakes": [
+      "The answer is part of the amount, so it should be smaller when the percentage is under 100%.",
+      "Do not add the percentage to the amount unless the question asks for a new total."
+    ],
+    "summary": [
+      "To add or subtract fractions, change them to a common denominator first.",
+      "To multiply, multiply the numerators and the denominators; to divide, multiply by the reciprocal.",
+      "Always give a fraction in its simplest form.",
+      "To change a fraction or decimal to a percentage, multiply by 100."
+    ],
+    "teacherNote": {
+      "opening": "Let learners describe the types of fractions they know and shade parts of shapes. Move from fractions of real objects to fractions of amounts of money.",
+      "source": "NCDC Mathematics S1 prototype teacher\u2019s guide, Topic 3, Sub-topic 3.1 and Activity 3.1"
+    }
+  },
+  "activities": [
+    {
+      "id": "short",
+      "section": "short",
+      "title": "Short-response items",
+      "instructions": "Answer all the questions in this section. Show your working.",
+      "questions": [
+        {
+          "id": "short-q1",
+          "kind": "math-task",
+          "prompt": "Find 5% of Shs 160,000.",
+          "task": {
+            "skill": "percentage-amount",
+            "amount": 160000,
+            "percent": 5,
+            "unit": "shillings"
+          },
+          "expectedAnswer": "8000",
+          "mistakes": [
+            {
+              "code": "percent-no-hundred",
+              "wrongAnswer": "800000",
+              "note": "The learner multiplied without dividing by one hundred. Ask them what percent means.",
+              "origin": "prepared"
+            },
+            {
+              "code": "percent-divided",
+              "wrongAnswer": "32000",
+              "note": "The learner divided by the percentage. Ask them to find the fraction of the whole instead.",
+              "origin": "prepared"
+            }
+          ]
+        },
+        {
+          "id": "short-q2",
+          "kind": "math-task",
+          "prompt": "Find 20% of 80 kilograms.",
+          "task": {
+            "skill": "percentage-amount",
+            "amount": 80,
+            "percent": 20,
+            "unit": "kilograms"
+          },
+          "expectedAnswer": "16",
+          "mistakes": [
+            {
+              "code": "percent-no-hundred",
+              "wrongAnswer": "1600",
+              "note": "The learner multiplied without dividing by one hundred. Ask them what percent means.",
+              "origin": "prepared"
+            },
+            {
+              "code": "percent-divided",
+              "wrongAnswer": "4",
+              "note": "The learner divided by the percentage. Ask them to find the fraction of the whole instead.",
+              "origin": "prepared"
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

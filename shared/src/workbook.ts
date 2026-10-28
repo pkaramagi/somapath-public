@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { MistakeSchema } from './common-mistakes.ts';
 import { CONTENT_LIMITS } from './content-limits.ts';
 import { CountryCodeSchema } from './curriculum.ts';
 import {
@@ -87,7 +88,7 @@ export const QuestionSchema = z.discriminatedUnion('kind', [
   BaseConversionQuestionSchema, BasePlaceValueQuestionSchema,
   BaseArithmeticQuestionSchema, BaseAbacusQuestionSchema,
   SignedIntegerQuestionSchema, IntegerExpressionQuestionSchema,
-  MathTaskQuestionSchema,
+  MathTaskQuestionSchema.extend({ mistakes: z.array(MistakeSchema).max(3).optional() }),
 ]);
 export type Question = z.infer<typeof QuestionSchema>;
 export type QuestionKind = Question['kind'];
