@@ -19,7 +19,7 @@ interface Props {
   /** True while Muse's rewrite of an AI draft is still on its way; the card then shows the prepared wording as pending. */
   museWriting?: boolean;
   regenerating: { active: boolean; error: string | null }; canUndo: boolean;
-  onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: () => void; onUndo: () => void; onDismissError: () => void;
+  onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: (adjust?: 'easier' | 'harder') => void; onUndo: () => void; onDismissError: () => void;
 }
 
 const MARKS = 'whitespace-nowrap rounded-pill border border-line-soft bg-surface-subtle px-2 py-0.5 text-sm font-bold text-ink-muted';
@@ -260,7 +260,11 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
 
     {!editing && <footer className="mt-3 flex flex-wrap gap-2 border-t border-line-soft pt-3 print:hidden">
       <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>
-      <button className="button secondary" disabled={busy || working || museWriting} onClick={onRegenerate}><Icon name="refresh" />New version<span className="sr-only"> of {name}</span></button>
+      <button className="button secondary" disabled={busy || working || museWriting} onClick={() => onRegenerate()}><Icon name="refresh" />New version<span className="sr-only"> of {name}</span></button>
+      {activity.section === 'extended' && workbook.countryCode === 'UG' && workbook.objectiveId.includes('-MATH-') && <>
+        <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('easier')}>Easier<span className="sr-only"> version of {heading}</span></button>
+        <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('harder')}>Harder<span className="sr-only"> version of {heading}</span></button>
+      </>}
       {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="sr-only"> of {name}</span></button>}
       {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="sr-only"> of {name}</span></button>}
       {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="sr-only"> of {name}</span></button>}

@@ -29,6 +29,14 @@ function item(overrides: Record<string, unknown> = {}, decision: Record<string, 
 }
 
 describe('Muse-written extended items', () => {
+
+  it.each(['easier', 'harder'] as const)('adds %s guidance while retaining every safety rule', (adjust) => {
+    const base = buildAuthoringMessages(input)[0]?.content ?? '';
+    const adjusted = buildAuthoringMessages({ ...input, adjust })[0]?.content ?? '';
+    expect(adjusted).toContain(base);
+    expect(adjusted).toContain(adjust === 'easier' ? 'at most two parts' : 'one more linked part');
+  });
+
   it('uses the outcome skill schema and sends the prepared item only as an example', () => {
     expect(authoringSchemaFor(context.objectiveId)?.shape.skill.value).toBe('hire-purchase');
     expect(authoringSchemaFor('UG-LS-MATH-2019-S1-T2-CONST-A')).toBeNull();

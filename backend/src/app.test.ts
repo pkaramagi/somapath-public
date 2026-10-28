@@ -217,6 +217,34 @@ describe('Senior 1 and Senior 2 workbook API', () => {
     expect(invalid.json().error.code).toBe('MODEL_OUTPUT_INVALID');
   });
 
+
+  it.each([
+    ['easier', 'medium', 'easy'], ['easier', 'easy', 'easy'],
+    ['harder', 'medium', 'challenging'], ['harder', 'challenging', 'challenging'],
+  ] as const)('passes %s to Muse and prepares %s at %s, retaining a refused item', async (adjust, difficulty, expected) => {
+    const app = await createApp({ provider: 'meta', generateWorkbookDraft: async (request) => {
+      expect(request.adjust).toBe(adjust);
+      expect(request.difficulty).toBe(expected);
+      expect(request.preparedDraft.activities.map((activity) => activity.id)).toEqual(['extended-1']);
+      return { provider: 'meta', raw: request.preparedDraft,
+        meta: { model: 'fake', durationMs: 0, kept: [{ id: 'extended-1', kind: 'extended-item', rule: 'the decision is too close to call' }] } };
+    } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate',
+      payload: { ...input, focus: 'extended-1', adjust, difficulty } });
+    expect(response.statusCode, response.body).toBe(200);
+    const { workbook } = GenerateWorkbookResponseSchema.parse(response.json());
+    expect(workbook.activities.map((activity) => activity.id)).toEqual(['extended-1']);
+    expect(workbook.difficulty).toBe(expected);
+    expect(workbook.provider).toBe('meta');
+    expect(workbook.preparedPassages).toEqual(['extended-1']);
+    expect(workbook.museItems ?? []).toEqual([]);
+  });
+
+  it('returns 400 for adjustment without focus', async () => {
+    const app = await createApp();
+    expect((await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, adjust: 'easier' } })).statusCode).toBe(400);
+  });
+
   it('regenerates one section in place with the same IDs and a new variation', async () => {
     const app = await createApp();
     const payload = { ...input, objectiveId: 'UG-LS-MATH-2019-S1-T1-INT-H', sections: { guided: 2, short: 4, extended: 1, integration: true }, variation: 4 };

@@ -79,9 +79,12 @@ export function buildAuthoringMessages(input: WorkbookGenerationInput) {
     id: activity.id,
     exampleOnly: { situation: activity.situation, parts: activity.questions.flatMap((question) => question.kind === 'math-task' ? [{ prompt: question.prompt, task: question.task }] : []) },
   }));
+  const adjustment = input.adjust === 'easier'
+    ? 'Write an easier version: smaller, friendlier numbers and at most two parts including the decision.'
+    : input.adjust === 'harder' ? 'Write a harder version: larger numbers or one more linked part, within the schema limits.' : null;
   const hint = SKILL_HINTS[authoringSchemaFor(input.objectiveId)?.shape.skill.value ?? ''];
   return [
-    { role: 'system', content: [...RULES, ...(hint ? [hint] : [])].join('\n') },
+    { role: 'system', content: [...RULES, ...(hint ? [hint] : []), ...(adjustment ? [adjustment] : [])].join('\n') },
     { role: 'user', content: JSON.stringify({ outcome: input.objectiveText, class: input.gradeOrAgeBand, topic: input.topic, difficulty: input.difficulty,
       ...(input.curriculumContext ? { curriculumContext: input.curriculumContext } : {}),
       ...(input.localContext ? { teacherContext: input.localContext } : {}),
