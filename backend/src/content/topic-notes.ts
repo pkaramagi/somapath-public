@@ -54,7 +54,7 @@ const S1_TOPIC_NOTES: Record<Exclude<TopicId, S2TopicKey | S34TopicKey>, TopicNo
       { term: 'Integers', meaning: 'Whole numbers and their negatives, such as −3, −2, −1, 0, 1, 2, 3.' },
       { term: 'Directed number', meaning: 'A number with a sign that shows direction: + above or right of zero, − below or left.' },
       { term: 'Factor', meaning: 'A number that divides another exactly. 3 is a factor of 12.' },
-      { term: 'Prime number', meaning: 'A number with exactly two factors, 1 and itself. 1 is not prime.' },
+      { term: 'Prime number', meaning: 'A whole number greater than 1 whose only factors are 1 and itself. 1 is not prime.' },
       { term: 'HCF and LCM', meaning: 'The highest common factor and the lowest common multiple of two or more numbers.' },
     ],
     startingPoint: 'You met counting numbers, even and odd numbers and times tables in primary school. Now we add zero and negative numbers. A floor below the ground, money you owe and a temperature below zero are all negative integers.',
@@ -302,7 +302,7 @@ const SKILL_NOTES: Record<string, SkillNote> = {
     mistakes: ['Zero is a whole number but not a natural number.', 'Every natural number is also a whole number and an integer.'],
   },
   'number-property-kinds': {
-    steps: ['Even numbers divide exactly by 2; odd numbers do not.', 'List the factors of the number.', 'Exactly two factors (1 and itself) means prime.', 'More than two factors means composite.'],
+    steps: ['Divide by 2. A remainder of 0 means even; a remainder of 1 means odd.', 'List the factors of the number.', 'A whole number greater than 1 whose only factors are 1 and itself is prime.', 'More than two factors means composite.'],
     mistakes: ['1 is neither prime nor composite.', '2 is the only even prime number.'],
   },
   'prime-factors': {

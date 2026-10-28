@@ -44,7 +44,7 @@ const PRIME_FACTOR_VALUES = [[12, 18, 20, 24, 28, 30, 36, 40, 45, 48], [60, 72, 
 const SET_PROPERTIES = ['natural', 'whole', 'integer'] as const;
 const KIND_PROPERTIES = ['even', 'odd', 'prime', 'composite'] as const;
 const NUMBER_GROUPS = 'Natural numbers are the counting numbers 1, 2, 3 and so on. Whole numbers are 0, 1, 2, 3 and so on. Integers are the whole numbers and their negatives, such as −2, −1, 0, 1 and 2.';
-const NUMBER_KINDS = 'An even number divides exactly by 2. An odd number does not. A prime number has exactly two factors: 1 and itself. A composite number has more than two factors.';
+const NUMBER_KINDS = 'An even number is a whole number that leaves a remainder of 0 when divided by 2. An odd number is a whole number that leaves a remainder of 1 when divided by 2. A prime number is a whole number greater than 1 whose only factors are 1 and itself. A composite number has more than two factors.';
 
 function propertyValue(build: Build, sets: boolean): number {
   return sets ? build.rng.int(-[9, 20, 50][build.level]!, [9, 20, 50][build.level]!) : build.rng.int(2, [30, 100, 200][build.level] ?? 100);
@@ -162,7 +162,7 @@ function guided(build: Build, index: number): GuidedItem {
     }
     case 'prime-factors': {
       const value = build.rng.pick(PRIME_FACTOR_VALUES[build.level] ?? PRIME_FACTOR_VALUES[1]);
-      return { body: task({ skill: 'prime-factors', value }), story: `${pickFrame(build, 'prime-factors', EQUAL_GROUPS)(person, place, value)} Writing ${value} as prime numbers multiplied together shows every way to make equal groups. A prime number has exactly two factors: 1 and itself. Write ${value} as a product of prime factors. You may use a factor tree or repeated division.` };
+      return { body: task({ skill: 'prime-factors', value }), story: `${pickFrame(build, 'prime-factors', EQUAL_GROUPS)(person, place, value)} Writing ${value} as prime numbers multiplied together shows every way to make equal groups. A prime number is a whole number greater than 1 whose only factors are 1 and itself. Write ${value} as a product of prime factors. You may use a factor tree or repeated division.` };
     }
     case 'common-factor': {
       const hcf = index % 2 === 0; const [a, b] = hcf ? factorPair(build) : intervalPair(build);
@@ -328,7 +328,7 @@ function extendedAlt(build: Build): ExtendedItem {
           { body: task({ skill: 'number-property', value: a, property: 'odd' }), prompt: `Is ${patients[0]?.name}'s ticket number odd? Give a reason.` },
           { body: task({ skill: 'number-property', value: b, property: 'composite' }), prompt: `Is ${patients[1]?.name}'s ticket number composite? Give a reason.` },
           { body: task({ skill: 'number-property', value: c, property: 'prime' }), prompt: `Is ${patients[2]?.name}'s ticket number prime? Give a reason.` },
-          { body: { kind: 'open', assessmentGuide: `Even numbers divide exactly by 2; odd numbers do not.\nLeft room (odd tickets): ${list(tickets.filter(({ value }) => value % 2 === 1))}.\nRight room (even tickets): ${list(tickets.filter(({ value }) => value % 2 === 0))}.\nAward scores for testing each ticket number for division by 2 and for naming the correct room for each patient.` },
+          { body: { kind: 'open', assessmentGuide: `Even numbers leave a remainder of 0 when divided by 2; odd numbers leave a remainder of 1.\nLeft room (odd tickets): ${list(tickets.filter(({ value }) => value % 2 === 1))}.\nRight room (even tickets): ${list(tickets.filter(({ value }) => value % 2 === 0))}.\nAward scores for testing each ticket number for division by 2 and for naming the correct room for each patient.` },
             prompt: 'Which room should each patient go to? Justify your answer.' },
         ] };
     }

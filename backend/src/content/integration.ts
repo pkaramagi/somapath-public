@@ -76,7 +76,7 @@ const SKILL_BUILDERS: Record<Exclude<IntegrationKey, TopicId>, Builder> = {
     const primes = Array.from({ length: stalls }, (_, index) => index + 1).filter(isPrime);
     return { title: `Numbering market stalls in ${place}`,
       scenario: `A new market in ${place} has ${stalls} stalls, numbered 1 to ${stalls}. The market committee, led by ${chair.name}, wants to group the stalls so that buyers can find goods easily. Fruit sellers will use stalls with prime numbers. Clothes sellers will use the even-numbered stalls that are not prime. Stall 1 will be the market office. The remaining stalls are for other goods.`,
-      support: 'A prime number has exactly two factors: one and itself.',
+      support: 'A prime number is a whole number greater than 1 whose only factors are 1 and itself.',
       resources: 'Knowledge of even, odd, prime and composite numbers and of factors.',
       task: `Prepare a plan for ${chair.name}. List the stalls for each group of sellers. Explain why stall 1 is neither prime nor composite.`,
       guide: `Prime stalls (fruit): ${primes.join(', ')}.\nEven stalls that are not prime (clothes): ${Array.from({ length: stalls }, (_, index) => index + 1).filter((value) => value % 2 === 0 && value !== 2).join(', ')}.\nOther goods (odd numbers that are not prime): ${Array.from({ length: stalls }, (_, index) => index + 1).filter((value) => value > 1 && value % 2 === 1 && !isPrime(value)).join(', ')}.\n1 has only one factor, so it is neither prime nor composite. Note that 2 is the only even prime.`,
