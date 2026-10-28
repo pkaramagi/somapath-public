@@ -1,5 +1,5 @@
-import { useEffect, useId, useMemo, useState, type ReactNode } from 'react';
-import { IconSparkles } from '@tabler/icons-react';
+import { useEffect, useId, useMemo, useState } from 'react';
+import { IconArrowRight, IconSparkles } from '@tabler/icons-react';
 import {
   englishPractice, isPracticeObjective, periodsPerOutcome, periodTimeText, practiceLabel, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
   type CurriculumCatalogue, type CurriculumTopic, type Difficulty, type Objective, type SectionPlan,
@@ -7,6 +7,7 @@ import {
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { describeError } from '../../lib/errors.ts';
 import { focusSoon } from '../../lib/focus.ts';
+import { syllabusKinds } from '../../lib/syllabus-kinds.ts';
 import { PaperUpload } from './PaperUpload.tsx';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
@@ -29,8 +30,14 @@ const LOCAL_CONTEXT_IDEAS = [
   'Arua school canteen, tailoring and sports day',
 ];
 
+/** The questions, one per screen. The last screen holds the outcome and the workbook settings together. */
+type Level = 'class' | 'subject' | 'term' | 'topic' | 'outcome';
+const QUESTIONS: Record<Level, string> = { class: 'Which class?', subject: 'Which subject?', term: 'Which term?', topic: 'Which topic?', outcome: 'Learning outcome' };
+
 /** A card that holds a radio: the border and tint follow the control's state. */
 const CHOICE_CARD = 'flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] border-line-soft bg-surface px-4 py-3 transition-[border-color,background-color,box-shadow] duration-150 hover:border-action has-checked:border-action has-checked:bg-action-tint has-checked:shadow-selected [&>span]:flex [&>span]:flex-col [&>span]:gap-0.5';
+/** A big tappable card for one answer to a question. */
+const PICK_CARD = 'group flex min-h-24 w-full cursor-pointer flex-col items-start gap-1 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-panel transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-action aria-pressed:border-action aria-pressed:bg-action-tint max-md:p-4';
 /** A pill-shaped choice that is pressed or not. */
 const pill = (active: boolean) => `flex min-h-11 cursor-pointer flex-col items-start justify-center rounded-control border-[1.5px] px-4 py-2 text-left transition-colors duration-150 hover:border-action ${active ? 'border-action bg-action-tint shadow-selected' : 'border-line-soft bg-surface'}`;
 
@@ -41,18 +48,7 @@ function sectionSummary(plan: SectionPlan): string {
   ].filter(Boolean);
   return parts.length ? parts.join(' · ') : 'Nothing selected yet';
 }
-
-/** One numbered stage of the Choose screen: a big dot, a heading, then its content. */
-function Stage({ number, title, headingId, focusable = false, aside, children }: { number: number; title: string; headingId: string; focusable?: boolean; aside?: ReactNode; children: ReactNode }) {
-  return <section className="panel" aria-labelledby={headingId}>
-    <div className="mb-4 flex items-center gap-3">
-      <span className="step-dot" aria-hidden="true">{number}</span>
-      <h2 id={headingId} tabIndex={focusable ? -1 : undefined} className="m-0 flex-1 text-lg">{title}</h2>
-      {aside}
-    </div>
-    {children}
-  </section>;
-}
+const plural = (count: number, word: string) => `${count} ${word}${count === 1 ? '' : 's'}`;
 
 function CountField({ label, help, value, max, onChange }: { label: string; help: string; value: number; max: number; onChange: (value: number) => void }) {
   const id = useId();
@@ -65,30 +61,47 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
   </div>;
 }
 
+/** The syllabus wording with its trailing letters shown as words, for example "Understanding (u)". */
+function OutcomeWording({ text }: { text: string }) {
+  const { text: wording, kinds } = syllabusKinds(text);
+  return <span className="text-sm leading-[1.45] text-ink-muted">{wording}{kinds.map((kind) => <span key={kind.code} title={`(${kind.code}) in the syllabus`}
+    className="ml-1.5 inline-flex whitespace-nowrap rounded-pill border border-official-border bg-official-bg px-2 align-middle text-sm font-bold text-official">{kind.label} ({kind.code})</span>)}</span>;
+}
+
 export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest }: {
   catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void; onTermTest?: () => void;
 }) {
-  const [search, setSearch] = useState('');
-  const [picked, setPicked] = useState('');
-  const [topicsCollapsed, setTopicsCollapsed] = useState(false);
   const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified'
     && (isPracticeObjective(objective.id) || objective.id === studio.objectiveId)), [catalogue.objectives, studio.objectiveId]);
-  const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
-  const subjects = useMemo(() => [...new Set(practiceTopics.map((topic) => topic.subject))].sort(), [practiceTopics]);
-  const selected = available.find((objective) => objective.id === studio.objectiveId) ?? available[0];
-  const [subject, setSubject] = useState(selected?.subject ?? subjects[0] ?? '');
-  const allTopics = practiceTopics.filter((topic) => topic.subject === subject);
-  const classes = [...new Set(allTopics.map((topic) => topic.gradeOrAgeBand))].sort();
-  const [grade, setGrade] = useState(selected?.gradeOrAgeBand ?? classes[0] ?? '');
-  const topics = allTopics.filter((topic) => topic.gradeOrAgeBand === grade);
-  const [topicId, setTopicId] = useState(selected?.topicId ?? topics[0]?.id ?? '');
+  const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id))
+    .sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
+  const selected = available.find((objective) => objective.id === studio.objectiveId);
+  const selectedTopic = practiceTopics.find((topic) => topic.id === selected?.topicId);
+  // Where the teacher is in the questions. An example outcome is already chosen, so a first visit opens on it.
+  const [level, setLevel] = useState<Level>(selectedTopic ? 'outcome' : 'class');
+  const [grade, setGrade] = useState(selectedTopic?.gradeOrAgeBand ?? '');
+  const [subject, setSubject] = useState(selectedTopic?.subject ?? '');
+  // undefined: no term chosen yet; null: the topic's term is not recorded in the catalogue.
+  const [term, setTerm] = useState<number | null | undefined>(selectedTopic ? selectedTopic.term ?? null : undefined);
+  const [topicId, setTopicId] = useState(selectedTopic?.id ?? '');
+  const [search, setSearch] = useState('');
+  const [picked, setPicked] = useState('');
+
+  const ready = (topics: CurriculumTopic[]) => available.filter((objective) => topics.some((topic) => topic.id === objective.topicId)).length;
+  const classes = [...new Set(practiceTopics.map((topic) => topic.gradeOrAgeBand))].sort();
+  const classTopics = practiceTopics.filter((topic) => topic.gradeOrAgeBand === grade);
+  const subjects = [...new Set(classTopics.map((topic) => topic.subject))].sort();
+  const subjectTopics = classTopics.filter((topic) => topic.subject === subject);
+  const terms = [...new Set(subjectTopics.map((topic) => topic.term))];
   const query = search.trim().toLowerCase();
-  const matches = (topic: CurriculumTopic) => !query || topic.title.toLowerCase().includes(query)
-    || available.some((objective) => objective.topicId === topic.id && `${objective.objectiveText} ${practiceLabel(objective.id) ?? ''}`.toLowerCase().includes(query));
-  const visible = topics.filter(matches);
-  const terms = [...new Set(visible.map((topic) => topic.term))];
-  const topic = topics.find((candidate) => candidate.id === topicId);
+  const termTopics = query
+    // Search looks across the whole class and subject, so a teacher who knows the word skips the term.
+    ? subjectTopics.filter((topic) => topic.title.toLowerCase().includes(query)
+      || available.some((objective) => objective.topicId === topic.id && `${objective.objectiveText} ${practiceLabel(objective.id) ?? ''}`.toLowerCase().includes(query)))
+    : subjectTopics.filter((topic) => topic.term === term);
+  const topic = practiceTopics.find((candidate) => candidate.id === topicId);
   const outcomes = available.filter((objective) => objective.topicId === topicId);
+
   const generating = studio.session.phase === 'generating';
   const empty = studio.sections.guided + studio.sections.short + studio.sections.extended === 0 && !studio.sections.integration;
   const blocked = !selected ? 'Choose a learning outcome first.' : !isPracticeObjective(selected.id) ? 'Workbook practice is not available for this outcome yet. Its verified syllabus wording is shown below. Choose another outcome to generate a workbook.' : empty ? 'Choose at least one section to include.' : studio.retryInSeconds > 0 ? `The service is busy. Try again in ${studio.retryInSeconds} seconds.` : null;
@@ -102,48 +115,53 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
     if (speaking && (guided || short || integration || !extended || extended > 3)) setSections({ guided: 0, short: 0, extended: Math.min(Math.max(extended, 1), 3), integration: false });
   }, [speaking, guided, short, extended, integration, setSections]);
 
+  const ask = (next: Level) => { setLevel(next); focusSoon(() => document.getElementById('question-heading')); };
   const chooseTopic = (next: CurriculumTopic) => {
-    setTopicId(next.id);
+    setTopicId(next.id); setTerm(next.term ?? null); setSearch('');
     const plan = suggestedSectionPlan(periodsPerOutcome(next));
     // English has no Situation of Integration yet: its C1–C4 rubric is not an English writing rubric.
     studio.setSections(next.subject === 'English' ? { ...plan, integration: false } : plan);
     const first = available.find((objective) => objective.topicId === next.id);
     if (first) studio.chooseObjective(first.id);
+    ask('outcome');
   };
+  const chooseClass = (next: string) => {
+    setGrade(next); setSearch(''); setTerm(undefined);
+    const options = [...new Set(practiceTopics.filter((topic) => topic.gradeOrAgeBand === next).map((topic) => topic.subject))];
+    // A class with one subject skips the subject question.
+    if (options.length === 1 && options[0]) { setSubject(options[0]); ask('term'); } else { setSubject(''); ask('subject'); }
+  };
+  const chooseSubject = (next: string) => { setSubject(next); setSearch(''); setTerm(undefined); ask('term'); };
+  const chooseTerm = (next: number | null) => { setTerm(next); setSearch(''); ask('topic'); };
 
   /** From the past-paper panel: jump to the outcome's class and topic, keeping the teacher's sections. */
   const pickOutcome = (objectiveId: string) => {
     const objective = available.find((candidate) => candidate.id === objectiveId);
-    if (!objective) return;
-    setSubject(objective.subject); setGrade(objective.gradeOrAgeBand); setSearch(''); setTopicId(objective.topicId ?? '');
-    studio.chooseObjective(objective.id);
+    const at = practiceTopics.find((candidate) => candidate.id === objective?.topicId);
+    if (!objective || !at) return;
+    setGrade(at.gradeOrAgeBand); setSubject(at.subject); setTerm(at.term ?? null); setTopicId(at.id); setSearch('');
+    studio.chooseObjective(objective.id); setLevel('outcome');
     // Focus follows the choice, so the keyboard, screen reader and screen all agree on where the teacher is.
     setPicked(`Chosen: ${objective.gradeOrAgeBand}, ${practiceLabel(objective.id) ?? objective.topic}.`);
-    focusSoon(() => document.querySelector<HTMLInputElement>('input[name="outcome"]:checked') ?? document.getElementById('outcome-heading'));
-  };
-
-  const chooseSubject = (next: string) => {
-    setSubject(next); setSearch('');
-    const first = practiceTopics.find((candidate) => candidate.subject === next);
-    if (first) { setGrade(first.gradeOrAgeBand); chooseTopic(first); }
-  };
-
-  const chooseClass = (next: string) => {
-    setGrade(next); setSearch('');
-    const first = allTopics.find((candidate) => candidate.gradeOrAgeBand === next);
-    if (first) chooseTopic(first);
+    focusSoon(() => document.querySelector<HTMLInputElement>('input[name="outcome"]:checked') ?? document.getElementById('question-heading'));
   };
 
   const aiMode = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'meta';
   const demo = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock';
   const generate = () => void studio.generate().then((ok) => { if (ok) onGenerated(); });
+  const trail: { level: Level; label: string }[] = [
+    ...(grade ? [{ level: 'class' as const, label: grade }] : []),
+    ...(subject && subjects.length > 1 ? [{ level: 'subject' as const, label: subject }] : subject ? [{ level: 'class' as const, label: subject }] : []),
+    ...(level === 'topic' || level === 'outcome' ? [{ level: 'term' as const, label: term === null ? 'Term not recorded' : `Term ${term}` }] : []),
+    ...(level === 'outcome' && topic ? [{ level: 'topic' as const, label: topic.title }] : []),
+  ];
 
   return <div>
     <div className="step-heading flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
         {/* A first-time teacher can simply press Generate: an example outcome is already chosen. */}
-        <p>{studio.objectiveId ? 'An example is already chosen. Press Generate draft to see it, or change the choices below.' : 'Pick a class, a topic and a learning outcome.'} Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
+        <p>{level === 'outcome' && selected ? 'An example is ready. Press Generate draft, or change any choice above the outcome.' : 'One question at a time: class, subject, term, topic and outcome.'} Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
       </div>
       {/* Whole-term tools, kept quiet so a first-time teacher starts with one workbook. */}
       {(onPlanTerm || onTermTest) && <div className="flex flex-wrap gap-1">
@@ -152,49 +170,74 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
       </div>}
     </div>
 
-    <Stage number={1} title="Subject and class" headingId="class-heading">
-      <div className="grid gap-3">
-        {subjects.length > 1 && <div className="class-picker mb-0" role="group" aria-label="Subject">
-          {subjects.map((option) => <button key={option} className={`class-option${option === subject ? ' selected' : ''}`} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>{option}</button>)}
-        </div>}
-        {classes.length > 1 && <div className="class-picker mb-0" role="group" aria-label="Class">
-          {classes.map((option) => <button key={option} className={`class-option${option === grade ? ' selected' : ''}`} aria-pressed={option === grade} onClick={() => chooseClass(option)}>{option}</button>)}
-        </div>}
-      </div>
-      <PaperUpload catalogue={catalogue} onPick={pickOutcome} demo={demo} />
-    </Stage>
+    {/* Your choices so far: each one goes straight back to its question. */}
+    {trail.length > 0 && <nav aria-label="Your choices" className="mb-5">
+      <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
+        {trail.map((step, index) => <li key={`${step.level}-${index}`} className="flex items-center gap-2">
+          {index > 0 && <span className="text-line" aria-hidden="true">›</span>}
+          <button type="button" className="min-h-10 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
+            aria-label={`Change ${step.level}: ${step.label}`} onClick={() => ask(step.level)}>{step.label}</button>
+        </li>)}
+        {level !== 'outcome' && <li className="flex items-center gap-2"><span className="text-line" aria-hidden="true">›</span><span className="rounded-pill border-[1.5px] border-dashed border-line px-3 py-1.5 text-ink-muted">{QUESTIONS[level].replace('Which ', '').replace('?', '')}</span></li>}
+      </ol>
+    </nav>}
     <p className="sr-only" role="status">{picked}</p>
 
-    <div className="grid gap-4 xl:grid-cols-[340px_minmax(0,1fr)] xl:items-start">
-      <div className="xl:sticky xl:top-20 xl:max-h-[calc(100vh-180px)] xl:overflow-y-auto xl:rounded-card">
-        <Stage number={2} title="Topic" headingId="topic-heading"
-          aside={topic && <button type="button" className="button quiet xl:hidden" aria-expanded={!topicsCollapsed} onClick={() => setTopicsCollapsed(!topicsCollapsed)}>{topicsCollapsed ? 'Change' : 'Hide list'}</button>}>
-          {topicsCollapsed && topic && <p className="m-0 rounded-control bg-action-tint p-3 font-bold xl:hidden">{topic.title}</p>}
-          <div className={topicsCollapsed ? 'max-xl:hidden' : ''}>
-            <label htmlFor="topic-search" className="sr-only">Search topics and outcomes</label>
-            <input id="topic-search" type="search" value={search} placeholder="Search: fractions, bearings, HCF…" onChange={(event) => setSearch(event.target.value)} />
-            <a className="skip-inline" href="#outcome-heading" onClick={(event) => { event.preventDefault(); document.getElementById('outcome-heading')?.focus(); }}>Skip to learning outcomes</a>
-            {visible.length === 0 && <p className="field-help mt-3">No topic matches “{search}”. Try a shorter word.</p>}
-            {terms.map((term) => <div key={term ?? 'none'}>
-              <h3 className="mb-2 mt-4 text-sm font-bold uppercase tracking-wide text-ink-muted">{term === null ? 'Term not recorded' : `Term ${term}`}</h3>
-              <ul className="m-0 grid list-none gap-1.5 p-0">
-                {visible.filter((candidate) => candidate.term === term).map((candidate) => {
-                  const count = available.filter((objective) => objective.topicId === candidate.id).length;
-                  const isSelected = candidate.id === topicId;
-                  return <li key={candidate.id}>
-                    <button className={`flex min-h-11 w-full cursor-pointer flex-col items-start rounded-control border-[1.5px] px-3 py-2 text-left transition-colors duration-150 hover:border-action [&_small]:font-normal ${isSelected ? 'border-action bg-action-tint font-bold' : 'border-transparent bg-paper'}`} aria-pressed={isSelected} onClick={() => chooseTopic(candidate)}>
-                      <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready</small>
-                    </button>
-                  </li>;
-                })}
-              </ul>
-            </div>)}
-          </div>
-        </Stage>
-      </div>
+    <section aria-labelledby="question-heading" className={level === 'outcome' ? 'grid gap-4' : ''}>
+      <div className={level === 'outcome' ? 'panel mb-0' : ''}>
+        <h2 id="question-heading" tabIndex={-1} className={level === 'outcome' ? 'mb-1 text-lg' : 'mb-4 text-xl max-md:text-lg'}>{QUESTIONS[level]}</h2>
 
-      <div className="grid min-w-0 gap-4">
-        <Stage number={3} title="Learning outcome" headingId="outcome-heading" focusable>
+        {level === 'class' && <>
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4" role="group" aria-label="Class">
+            {classes.map((option) => {
+              const topics = practiceTopics.filter((candidate) => candidate.gradeOrAgeBand === option);
+              const names = [...new Set(topics.map((candidate) => candidate.subject))].sort().join(' and ');
+              return <button key={option} type="button" className={PICK_CARD} aria-pressed={option === grade} onClick={() => chooseClass(option)}>
+                <strong className="font-display text-lg">{option}</strong><span className="text-sm text-ink-muted">{names}</span>
+                <span className="text-sm text-ink-muted">{plural(ready(topics), 'outcome')} ready</span>
+              </button>;
+            })}
+          </div>
+          <div className="mt-6"><PaperUpload catalogue={catalogue} onPick={pickOutcome} demo={demo} /></div>
+        </>}
+
+        {level === 'subject' && <div className="grid gap-3 sm:grid-cols-2" role="group" aria-label="Subject">
+          {subjects.map((option) => {
+            const topics = classTopics.filter((candidate) => candidate.subject === option);
+            return <button key={option} type="button" className={PICK_CARD} aria-pressed={option === subject} onClick={() => chooseSubject(option)}>
+              <strong className="font-display text-lg">{option}</strong><span className="text-sm text-ink-muted">{plural(ready(topics), 'outcome')} ready, in {plural(topics.length, 'topic')}</span>
+            </button>;
+          })}
+        </div>}
+
+        {level === 'term' && <div className="grid gap-3 sm:grid-cols-3" role="group" aria-label="Term">
+          {terms.map((option) => {
+            const topics = subjectTopics.filter((candidate) => candidate.term === option);
+            return <button key={option ?? 'none'} type="button" className={PICK_CARD} aria-pressed={option === term} onClick={() => chooseTerm(option)}>
+              <strong className="font-display text-lg">{option === null ? 'Term not recorded' : `Term ${option}`}</strong>
+              <span className="text-sm text-ink-muted">{plural(topics.length, 'topic')} · {plural(ready(topics), 'outcome')} ready</span>
+            </button>;
+          })}
+        </div>}
+
+        {level === 'topic' && <>
+          <label htmlFor="topic-search" className="sr-only">Search topics and outcomes</label>
+          <input id="topic-search" type="search" className="mb-4 max-w-md" value={search} placeholder={`Search ${grade} ${subject}: fractions, bearings, HCF…`} onChange={(event) => setSearch(event.target.value)} />
+          {termTopics.length === 0 && <p className="field-help">No topic matches “{search}”. Try a shorter word.</p>}
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Topic">
+            {termTopics.map((candidate) => {
+              const count = available.filter((objective) => objective.topicId === candidate.id).length;
+              return <button key={candidate.id} type="button" className={PICK_CARD} aria-pressed={candidate.id === topicId} onClick={() => chooseTopic(candidate)}>
+                <strong className="font-display text-md leading-snug">{candidate.title}</strong>
+                <span className="text-sm text-ink-muted">{count} of {candidate.totalOutcomes} outcomes ready{query && candidate.term !== null ? ` · Term ${candidate.term}` : ''}</span>
+                <span className="mt-auto inline-flex items-center gap-1 pt-1 text-sm font-bold text-action">Choose<IconArrowRight size={16} aria-hidden="true" /></span>
+              </button>;
+            })}
+          </div>
+        </>}
+
+        {level === 'outcome' && <>
+          <p className="mb-3 text-sm text-ink-muted">The words in blue say what kind of learning the syllabus marks it as.</p>
           <fieldset className="m-0 mb-2 grid gap-2 border-0 p-0">
             <legend className="sr-only">Learning outcome</legend>
             {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
@@ -210,13 +253,15 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
             {topic.discrepancies.length > 0 && <div className="field-help"><p>The programme planner and the detailed syllabus label this topic differently. The studio follows the planner.</p>
               <ul>{topic.discrepancies.map((difference) => <li key={difference.field}>{difference.field}: planner “{difference.plannerValue}”, detailed syllabus “{difference.detailedValue}”.</li>)}</ul></div>}
           </details>}
-        </Stage>
+        </>}
+      </div>
 
-        <Stage number={4} title="Your workbook" headingId="sections-heading">
-          {speaking ? <div className="mb-5 grid gap-3">
-            <p className="m-0">Speaking cards: each set is one A4 sheet of four to six role cards to cut out, with listening criteria for you in the answer key.</p>
-            <div className="max-w-xs"><CountField label="Card sets" help="One A4 sheet each." value={studio.sections.extended} max={3} onChange={(count) => setPlan({ extended: count })} /></div>
-          </div> : <>
+      {level === 'outcome' && <section className="panel mb-0" aria-labelledby="sections-heading">
+        <h2 id="sections-heading" className="text-lg">Your workbook</h2>
+        {speaking ? <div className="mb-5 grid gap-3">
+          <p className="m-0">Speaking cards: each set is one A4 sheet of four to six role cards to cut out, with listening criteria for you in the answer key.</p>
+          <div className="max-w-xs"><CountField label="Card sets" help="One A4 sheet each." value={studio.sections.extended} max={3} onChange={(count) => setPlan({ extended: count })} /></div>
+        </div> : <>
           <h3 className="mb-2 text-base">Size</h3>
           <div className="mb-5 grid gap-2 sm:grid-cols-3" role="group" aria-label="Quick workbook presets">
             {WORKBOOK_PRESETS.map((preset) => {
@@ -231,9 +276,9 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
 
           <fieldset className="m-0 mb-4 grid gap-2 border-0 p-0 sm:grid-cols-3">
             <legend className="mb-2 font-display text-base font-bold">Difficulty</legend>
-            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className={CHOICE_CARD}>
-              <input type="radio" name="difficulty" value={level} checked={studio.difficulty === level} onChange={() => studio.setDifficulty(level)} />
-              <span><strong>{DIFFICULTY_LABELS[level].label}</strong><small>{DIFFICULTY_LABELS[level].help}</small></span>
+            {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((difficulty) => <label key={difficulty} className={CHOICE_CARD}>
+              <input type="radio" name="difficulty" value={difficulty} checked={studio.difficulty === difficulty} onChange={() => studio.setDifficulty(difficulty)} />
+              <span><strong>{DIFFICULTY_LABELS[difficulty].label}</strong><small>{DIFFICULTY_LABELS[difficulty].help}</small></span>
             </label>)}
           </fieldset>
 
@@ -241,33 +286,32 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-action">Fine-tune the questions</summary>
             {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
             <div className="mb-3 grid gap-3 sm:grid-cols-3">
-              <CountField label="Guided practice" help="Stories that explain the idea." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />
-              <CountField label="Short-response items" help="Exam-style, no hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
-              <CountField label="Extended-response items" help="One situation, linked parts." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(extended) => setPlan({ extended })} />
+              <CountField label="Guided practice" help="Stories that explain the idea." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(value) => setPlan({ guided: value })} />
+              <CountField label="Short-response items" help="Exam-style, no hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(value) => setPlan({ short: value })} />
+              <CountField label="Extended-response items" help="One situation, linked parts." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(value) => setPlan({ extended: value })} />
             </div>
             {subject !== 'English' && <label className="check-field rounded-control bg-paper p-3">
               <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
               <span><strong>Situation of Integration</strong><small>A real-life task scored out of 10 (C1 to C4).</small></span>
             </label>}
           </details>
-          </>}
+        </>}
 
-          <details className="border-t border-line-soft pt-2 open:grid open:gap-1" open={studio.localContext.length > 0}>
-            <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold text-muse"><IconSparkles size={18} aria-hidden="true" />Make the stories local</summary>
-            <label htmlFor="local-context" className="field-label mb-1">Where your learners live</label>
-            <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"
-              aria-describedby="local-context-help" onChange={(event) => studio.setLocalContext(event.target.value)} />
-            <div className="my-2 flex flex-wrap gap-2" aria-label="Example local settings">
-              {LOCAL_CONTEXT_IDEAS.map((idea) => <button key={idea} type="button" className="min-h-11 cursor-pointer rounded-pill border border-muse-border bg-muse-tint px-3 py-1 text-sm font-semibold text-muse hover:bg-muse hover:text-on-action" onClick={() => studio.setLocalContext(idea)}>{idea}</button>)}
-            </div>
-            <small id="local-context-help" className="field-help">{aiMode ? 'Muse sets the stories there. Numbers and answers stay checked. No learner names.' : 'Used in AI mode. Demo drafts keep the prepared stories.'}</small>
-          </details>
-        </Stage>
-      </div>
-    </div>
+        <details className="border-t border-line-soft pt-2 open:grid open:gap-1" open={studio.localContext.length > 0}>
+          <summary className="flex min-h-11 cursor-pointer items-center gap-2 font-bold text-muse"><IconSparkles size={18} aria-hidden="true" />Make the stories local</summary>
+          <label htmlFor="local-context" className="field-label mb-1">Where your learners live</label>
+          <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"
+            aria-describedby="local-context-help" onChange={(event) => studio.setLocalContext(event.target.value)} />
+          <div className="my-2 flex flex-wrap gap-2" aria-label="Example local settings">
+            {LOCAL_CONTEXT_IDEAS.map((idea) => <button key={idea} type="button" className="min-h-11 cursor-pointer rounded-pill border border-muse-border bg-muse-tint px-3 py-1 text-sm font-semibold text-muse hover:bg-muse hover:text-on-action" onClick={() => studio.setLocalContext(idea)}>{idea}</button>)}
+          </div>
+          <small id="local-context-help" className="field-help">{aiMode ? 'Muse sets the stories there. Numbers and answers stay checked. No learner names.' : 'Used in AI mode. Demo drafts keep the prepared stories.'}</small>
+        </details>
+      </section>}
+    </section>
 
-    {/* The one action of this screen, always in reach. */}
-    <div className="fixed inset-x-0 bottom-0 z-5 border-t border-line-soft bg-surface/95 shadow-bar backdrop-blur print:hidden xl:left-[248px]" aria-live="polite">
+    {/* The one action of this screen, always in reach once an outcome is chosen. */}
+    {level === 'outcome' && <div className="fixed inset-x-0 bottom-0 z-5 border-t border-line-soft bg-surface/95 shadow-bar backdrop-blur print:hidden xl:left-[248px]" aria-live="polite">
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 xl:px-6">
         <div className="min-w-0 flex-1 max-md:text-sm">
           <p className="m-0 truncate font-display font-bold">{selected ? practiceLabel(selected.id) ?? selected.topic : 'No outcome chosen'}</p>
@@ -286,7 +330,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
           {failure && <div className="message message-error my-1" role="alert"><strong>{failure.title}.</strong> {failure.detail}</div>}
         </div> : null}
       </div>
-    </div>
+    </div>}
   </div>;
 }
 
@@ -306,7 +350,7 @@ function SuggestedSize({ periods, current, onUse }: { periods: number | null; cu
 function OutcomeOption({ objective, checked, onChange }: { objective: Objective; checked: boolean; onChange: () => void }) {
   return <label className={CHOICE_CARD}>
     <input type="radio" name="outcome" checked={checked} onChange={onChange} />
-    <span><strong className="font-display">{practiceLabel(objective.id) ?? objective.topic}</strong><span className="text-sm leading-[1.45] text-ink-muted">{objective.objectiveText}</span></span>
+    <span><strong className="font-display">{practiceLabel(objective.id) ?? objective.topic}</strong><OutcomeWording text={objective.objectiveText} /></span>
   </label>;
 }
 

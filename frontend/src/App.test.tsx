@@ -2,6 +2,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App.tsx';
+import { syllabusKinds } from './lib/syllabus-kinds.ts';
 import * as api from './lib/api/index.ts';
 import { STORAGE_KEY } from './features/workbook/session.ts';
 import { fixtureCatalogue, makeWorkbook } from './features/workbook/workbook-fixture.test-data.ts';
@@ -94,7 +95,7 @@ describe('Term planning', () => {
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     const firstId = plan.weeks[0]?.lessons[0]?.outcomeId;
     const selected = document.querySelector<HTMLInputElement>('input[name="outcome"]:checked');
-    expect(selected?.closest('label')?.textContent).toContain(catalogue.objectives.find((outcome) => outcome.id === firstId)?.objectiveText);
+    expect(selected?.closest('label')?.textContent).toContain(syllabusKinds(catalogue.objectives.find((outcome) => outcome.id === firstId)?.objectiveText ?? '').text);
     fireEvent.click(screen.getByRole('button', { name: 'Plan a whole term' }));
     expect((await screen.findByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
   });
@@ -145,7 +146,7 @@ describe('Term planning', () => {
     await openPlanner();
     fireEvent.click(screen.getAllByRole('button', { name: 'Make a workbook' })[0] as HTMLElement);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
-    expect(document.querySelector<HTMLInputElement>('input[name="outcome"]:checked')?.closest('label')?.textContent).toContain(outcome.objectiveText);
+    expect(document.querySelector<HTMLInputElement>('input[name="outcome"]:checked')?.closest('label')?.textContent).toContain(syllabusKinds(outcome.objectiveText).text);
     expect(screen.getByText(/Workbook practice is not available for this outcome yet/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Generate draft' }).hasAttribute('disabled')).toBe(true);
   });
@@ -339,10 +340,23 @@ describe('Zambia ECE studio', () => {
 });
 
 describe('Choose step', () => {
-  it('lists topics by term with honest readiness counts and shows each outcome in syllabus wording', async () => {
+  it('opens on the example outcome and goes back to any choice from the trail', async () => {
     render(<App />);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
-    expect(screen.getByRole('heading', { name: 'Term 1' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Learning outcome' })).toBeTruthy();
+    expect((screen.getByRole('radio', { name: /Convert between bases/ }) as HTMLInputElement).checked).toBe(true);
+    // The syllabus letters are shown as words beside the wording.
+    expect(screen.getAllByText('Understanding (u)').length).toBeGreaterThan(0);
+    fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
+    expect(screen.getByRole('heading', { name: 'Which class?' })).toBeTruthy();
+    expect(screen.getByRole('group', { name: 'Class' })).toBeTruthy();
+  });
+
+  it('asks for the term, then lists its topics with honest readiness counts and shows each outcome in syllabus wording', async () => {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Change term: Term 1' }));
+    expect(screen.getByRole('heading', { name: 'Which term?' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Term 3/ }));
     const algebra = screen.getByRole('button', { name: /Algebra 1/ });
     expect(algebra.textContent).toMatch(/2 of \d+ outcomes ready/);
     fireEvent.click(algebra);
@@ -354,7 +368,9 @@ describe('Choose step', () => {
 
   it('suggests a larger workbook for an outcome with more teaching time, and lets the teacher change it', async () => {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: /Data collection and presentation/ }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Change term: Term 1' }));
+    fireEvent.click(screen.getByRole('button', { name: /^Term 2/ }));
+    fireEvent.click(screen.getByRole('button', { name: /Data collection and presentation/ }));
     expect(screen.getByText(/about 4 h of teaching time/)).toBeTruthy();
     expect((screen.getByLabelText('Short-response items') as HTMLSelectElement).value).toBe('8');
     expect((screen.getByLabelText(/Situation of Integration/) as HTMLInputElement).checked).toBe(true);
@@ -363,10 +379,12 @@ describe('Choose step', () => {
     expect((screen.getByLabelText('Short-response items') as HTMLSelectElement).value).toBe('8');
   });
 
-  it('filters topics by search and explains why Generate is unavailable', async () => {
+  it('searches topics across the class and explains why Generate is unavailable', async () => {
     render(<App />);
-    fireEvent.change(await screen.findByLabelText('Search topics and outcomes'), { target: { value: 'bearing' } });
+    fireEvent.click(await screen.findByRole('button', { name: /^Change topic/ }));
+    fireEvent.change(screen.getByLabelText('Search topics and outcomes'), { target: { value: 'bearing' } });
     expect(screen.getAllByRole('button', { name: /outcomes ready/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole('button', { name: /outcomes ready/ }));
     for (const label of ['Guided practice', 'Short-response items', 'Extended-response items']) fireEvent.change(screen.getByLabelText(label), { target: { value: '0' } });
     expect(screen.getByRole('button', { name: 'Generate draft' })).toHaveProperty('disabled', true);
     expect(screen.getByText('Choose at least one section to include.')).toBeTruthy();
@@ -569,6 +587,7 @@ describe('Muse features', () => {
     ] });
     render(<App />);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
     fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
@@ -651,16 +670,14 @@ describe('Focus and accessible names', () => {
     expect(download.getAttribute('aria-describedby')).toBe('download-status-student');
   });
 
-  it('moves focus to the chosen outcome after a past-paper match, and offers a skip past the topics', async () => {
+  it('moves focus to the chosen outcome after a past-paper match', async () => {
     vi.mocked(api.analysePaper).mockResolvedValue({ provider: 'mock', demo: true, durationMs: 0, items: [
       { label: '3(b)', summary: 'Change a base-five count to base ten.', outcomeId: 'UG-LS-MATH-2019-S1-T1-NB-002', confidence: 'high', reason: 'A base conversion.' },
     ] });
     render(<App />);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
     await screen.findByText(/the file you choose is not sent to Muse/);
-    fireEvent.click(screen.getByRole('link', { name: 'Skip to learning outcomes' }));
-    expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Learning outcome' }));
-    fireEvent.click(screen.getByRole('button', { name: /Algebra 1/ }));
     fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
