@@ -12,10 +12,9 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 6 | Interface and accessibility review | [06-ui-review.md](06-ui-review.md) | `docs/reviews/UI-REVIEW.md` |
 | 7 | More English outcomes: sort, rank and write content | [07-english-expansion.md](07-english-expansion.md) | `docs/curriculum/ENGLISH-COVERAGE.md`, new banks |
 | 8 | Easier and Harder versions of an extended item (code) | [08-easier-harder-item.md](08-easier-harder-item.md) | Branch `job8-easier-harder` |
-| 9 | Local-language key words and parent page (code) | [09-local-language.md](09-local-language.md) | Branch `job9-local-language` |
 | 10 | A term timetable (scheme of work) drafted by Muse (code) | [10-term-timetable.md](10-term-timetable.md) | Branch `job10-term-timetable` |
 
-**Jobs 8 to 10 are code jobs.** For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. They can run in parallel. Muse writes all content; helper agents write code, prompts and tests only.
+**Jobs 8 and 10 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. They can run in parallel. Muse writes all content; helper agents write code, prompts and tests only.
 
 Jobs 1, 2, 4, 5 and 6 can start at once. Job 3 is best started after a first pass of jobs 1 and 2, but can begin from the syllabus and the NCDC sample items.
 
