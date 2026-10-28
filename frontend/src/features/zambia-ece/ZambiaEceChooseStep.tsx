@@ -11,7 +11,6 @@ type Level = 'class' | 'area' | 'activity' | 'pack';
 const QUESTIONS: Record<Exclude<Level, 'pack'>, string> = { class: 'Which class?', area: 'Which learning area?', activity: 'Which activity?' };
 /** A big tappable card for one answer to a question, as in the Uganda studio. */
 const PICK_CARD = 'flex min-h-20 w-full cursor-pointer flex-col items-start gap-1 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-panel transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-action aria-pressed:border-action aria-pressed:bg-action-tint max-md:p-4';
-const SUMMARY_BOX = 'rounded-control border border-line-soft bg-surface-subtle px-4 py-3 [&_h3]:mb-2 [&_h3]:text-md [&_h3]:text-official';
 
 export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: {
   records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void;
@@ -103,18 +102,14 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         </div>
       </section>
       <section className="panel grid gap-3" aria-labelledby="pack-contents-heading">
-        <h2 id="pack-contents-heading" className="m-0 text-lg">What you get and what you need</h2>
-        <div className="grid gap-4 lg:grid-cols-2">
-          <div className={SUMMARY_BOX}>
-            <h3>You will get {pages.length} pages to print</h3>
-            {chosen && !chosen.pictureSheet && <p className="field-help">This activity is done by speaking and doing, so there is no picture sheet.</p>}
-            <ol className="m-0 grid list-none gap-2 p-0">{pages.map((page, index) => <li key={page.part} className="flex items-start gap-2"><span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-action text-sm font-bold text-on-action" aria-hidden="true">{index + 1}</span><div><strong>{page.name}</strong> <span>{page.help}</span></div></li>)}</ol>
-          </div>
-          {chosen && <div className={SUMMARY_BOX}>
-            <h3>Collect before the lesson</h3>
-            <ul className="my-1 grid gap-1 pl-6">{chosen.materials.map((item) => <li key={item}>{item}</li>)}</ul>
-          </div>}
-        </div>
+        {/* The materials change with each activity, so they lead; the page list is the same every time, so it is one line with the details folded away. */}
+        <h2 id="pack-contents-heading" className="m-0 text-lg">{chosen ? 'Collect before the lesson' : 'What you get'}</h2>
+        {chosen && <ul className="m-0 grid gap-1 pl-6">{chosen.materials.map((item) => <li key={item}>{item}</li>)}</ul>}
+        <details className="rounded-control bg-surface-subtle px-3 open:pb-3">
+          <summary className="flex min-h-11 cursor-pointer items-center gap-1 font-semibold">You will get {pages.length} pages to print: <span className="font-normal text-ink-muted">{pages.map((page) => page.name).join(' · ')}</span></summary>
+          {chosen && !chosen.pictureSheet && <p className="field-help">This activity is done by speaking and doing, so there is no picture sheet.</p>}
+          <ol className="m-0 grid list-none gap-2 p-0">{pages.map((page, index) => <li key={page.part} className="flex items-start gap-2"><span className="inline-grid h-6 w-6 flex-none place-items-center rounded-full bg-action text-sm font-bold text-on-action" aria-hidden="true">{index + 1}</span><div><strong>{page.name}</strong> <span>{page.help}</span></div></li>)}</ol>
+        </details>
         <details className="border-t border-line-soft pt-3 open:grid open:gap-3 [&_.provenance]:m-0">
           <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Syllabus details</summary>
           <dl className="m-0 grid gap-2"><Detail term="Learning area">{selected.learningArea}</Detail><Detail term="Topic">{selected.topic.code} {selected.topic.exactName}</Detail><Detail term="Sub-topic">{selected.subTopic.code} {selected.subTopic.exactName}</Detail></dl>

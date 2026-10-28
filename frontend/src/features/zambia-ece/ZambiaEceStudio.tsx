@@ -35,7 +35,7 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
   useEffect(() => { if (moved.current) document.getElementById('step-title')?.focus(); }, [step]);
   const go = (next: Step) => { moved.current = true; navigate(studioPath('ZM', next)); window.scrollTo({ top: 0 }); };
   const setGenerated = (pack: ZambiaEcePack) => {
-    setDraft({ pack, original: structuredClone(pack), editedKeys: [], reviewSigned: false });
+    setDraft({ pack, original: structuredClone(pack), editedKeys: [], reviewSigned: false, colour: draft?.colour ?? false });
     go('review');
   };
   const updateDraft = (pack: ZambiaEcePack, editedKeys: string[]) => setDraft((current) => current ? { ...current, pack, editedKeys, reviewSigned: false } : current);
@@ -60,8 +60,8 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>
           : <ZambiaEceChooseStep records={catalogue.records} previews={catalogue.previews} provider={provider} onCreated={setGenerated} />)}
-      {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onContinue={() => go('export')} />}
-      {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onBackToReview={() => go('review')} />}
+      {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onColour={(colour) => setDraft({ ...draft, colour })} onContinue={() => go('export')} />}
+      {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onColour={(colour) => setDraft({ ...draft, colour })} onBackToReview={() => go('review')} />}
       {/* CC BY-SA 4.0 credit for the OpenMoji pictures shown on these screens. */}
       <p className="mt-8 text-sm text-ink-muted">{OPENMOJI_CREDIT}.</p>
     </main>

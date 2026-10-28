@@ -272,6 +272,18 @@ describe('Zambia ECE Stage 3b API', () => {
     expect(first.groups[0]).toMatchObject({ shownCount: 3, correctNumeral: 2 });
   });
 
+  it('prints the picture sheet in colour on request, still on one page with the same pictures', async () => {
+    const app = await createApp();
+    const pack = await preparedPack(app);
+    const sheet = async (colour?: boolean) => app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'learner-sheet', reviewed: true, ...(colour === undefined ? {} : { colour }) } });
+    const [plain, outline, coloured] = await Promise.all([sheet(), sheet(false), sheet(true)]);
+    for (const response of [plain, outline, coloured]) expect(response.statusCode, response.body.slice(0, 160)).toBe(200);
+    expect((await pdfText(coloured.rawPayload)).pages).toBe(1);
+    // Black outlines stay the default; colour adds the fill layer under them.
+    expect(plain.rawPayload.length).toBe(outline.rawPayload.length);
+    expect(coloured.rawPayload.length).toBeGreaterThan(outline.rawPayload.length);
+  });
+
   it('keeps a reviewed teacher card with ordinary teacher edits on one A4 page', async () => {
     const app = await createApp();
     const pack = await preparedPack(app);

@@ -6,6 +6,8 @@ const ZambiaEceDraftSchema = z.strictObject({
   original: ZambiaEcePackSchema,
   editedKeys: z.array(z.string().min(1).max(80)),
   reviewSigned: z.boolean(),
+  /** Print the pictures in colour; black outlines by default, for photocopying and colouring in. */
+  colour: z.boolean().default(false),
 });
 
 export type ZambiaEceDraft = z.infer<typeof ZambiaEceDraftSchema>;

@@ -53,11 +53,13 @@ export function StudioShell({ country, countryNote, groups, mode, available, onM
         <Logo size={30} className="text-lg" />
         <button type="button" className="ml-auto grid h-10 w-10 cursor-pointer place-items-center rounded-full hover:bg-paper xl:hidden" aria-label="Close menu" onClick={() => setOpen(false)}><IconX size={22} aria-hidden="true" /></button>
       </div>
-      <button type="button" aria-label="Change country" onClick={() => { setOpen(false); onChangeCountry(); }}
-        className="mx-1 mb-3 flex cursor-pointer items-center justify-between rounded-control border border-line-soft bg-paper px-3 py-2 text-left hover:border-action">
-        <span><span className="block font-display font-bold">{country}</span><span className="block text-sm text-ink-muted">{countryNote}</span></span>
-        <IconArrowsExchange size={18} className="text-ink-muted" aria-hidden="true" />
-      </button>
+      <div className="mx-1 mb-3 rounded-control border border-line-soft bg-paper px-3 py-2">
+        <span className="block font-display font-bold">{country}</span><span className="block text-sm text-ink-muted">{countryNote}</span>
+        <button type="button" onClick={() => { setOpen(false); onChangeCountry(); }}
+          className="mt-1 inline-flex min-h-11 cursor-pointer items-center gap-1.5 text-sm font-bold text-action hover:underline">
+          <IconArrowsExchange size={16} aria-hidden="true" />Switch to {country === 'Uganda' ? 'Zambia' : 'Uganda'}
+        </button>
+      </div>
       <nav aria-label="Studio pages" className="flex flex-col gap-1">
         {groups.map((group) => <div key={group.label} className="flex flex-col gap-1">
           <p className="mb-0 px-3 pb-1 pt-2 font-display text-sm font-bold uppercase tracking-wide text-ink-muted">{group.label}</p>

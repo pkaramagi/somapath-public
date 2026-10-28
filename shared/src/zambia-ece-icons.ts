@@ -1,4 +1,5 @@
 import { OPENMOJI_BOX, OPENMOJI_SHAPES } from './openmoji-icons.ts';
+import { OPENMOJI_COLOUR_FILLS } from './openmoji-colour.ts';
 
 /**
  * Reviewed outline drawings for Zambia ECE learner sheets. Every drawing is plain shapes in a 64 × 64
@@ -11,6 +12,12 @@ export type ZambiaEceIconShape =
   | { kind: 'circle'; cx: number; cy: number; r: number; fill?: 'ink' }
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; fill?: 'ink' }
   | { kind: 'text'; x: number; y: number; size: number; value: string };
+
+/** A coloured area drawn under the outline when a pack is printed in colour. */
+export type ZambiaEceColourShape =
+  | { kind: 'path'; d: string; colour: string }
+  | { kind: 'circle'; cx: number; cy: number; r: number; colour: string }
+  | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; colour: string };
 
 export type ZambiaEceIconCategory = 'food' | 'animal' | 'object' | 'nature' | 'shape' | 'money' | 'body';
 
@@ -26,6 +33,8 @@ interface ZambiaEceIcon {
   /** The reviewed first sound of the spoken label, for initial-sound tasks. Absent when the first sound is a blend or ambiguous. */
   initialSound?: ZambiaEceInitialSound;
   shapes: readonly ZambiaEceIconShape[];
+  /** OpenMoji's colour layer, for colour printing; the studio's own drawings stay outlines. */
+  colourFills?: readonly ZambiaEceColourShape[];
   /** The drawing's square box: 64 for the studio's own drawings, 72 for OpenMoji. Renderers scale to fit. */
   box?: 64 | 72;
   /** Where the drawing comes from; OpenMoji drawings need the credit line on any page that prints them. */
@@ -38,8 +47,8 @@ export const ZAMBIA_ECE_TARGET_SOUNDS = ['s', 'a', 't', 'i', 'l', 'p', 'n'] as c
 
 const path = (d: string): ZambiaEceIconShape => ({ kind: 'path', d });
 /** A reviewed OpenMoji drawing (CC BY-SA 4.0), unchanged, in its own 72 × 72 box. */
-const openmoji = (code: keyof typeof OPENMOJI_SHAPES): { shapes: readonly ZambiaEceIconShape[]; box: typeof OPENMOJI_BOX; source: 'openmoji' } =>
-  ({ shapes: OPENMOJI_SHAPES[code], box: OPENMOJI_BOX, source: 'openmoji' });
+const openmoji = (code: keyof typeof OPENMOJI_SHAPES): { shapes: readonly ZambiaEceIconShape[]; colourFills: readonly ZambiaEceColourShape[]; box: typeof OPENMOJI_BOX; source: 'openmoji' } =>
+  ({ shapes: OPENMOJI_SHAPES[code], colourFills: OPENMOJI_COLOUR_FILLS[code], box: OPENMOJI_BOX, source: 'openmoji' });
 
 function bottleTopCrimp(): string {
   return Array.from({ length: 8 }, (_, index) => {

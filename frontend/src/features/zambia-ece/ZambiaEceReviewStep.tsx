@@ -68,8 +68,8 @@ function learnerSummary(pack: ZambiaEcePack) {
 }
 
 /** One printed page: readable content, one status, one Edit button, and the printed page on request. */
-function PackCard({ pack, part, number, status, editing, canEdit, canUndo, onEdit, onUndo, extraAction, editor, children, showPage = false }: {
-  pack: ZambiaEcePack; part: ZambiaEcePart; number: number; status: Status; editing: boolean; canEdit: boolean; canUndo: boolean;
+function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo, onEdit, onUndo, extraAction, editor, children, showPage = false }: {
+  pack: ZambiaEcePack; print: { colour: boolean; onColour: (colour: boolean) => void }; part: ZambiaEcePart; number: number; status: Status; editing: boolean; canEdit: boolean; canUndo: boolean;
   onEdit: (editing: boolean) => void; onUndo: () => void; extraAction?: ReactNode; editor?: ReactNode; children: ReactNode; showPage?: boolean;
 }) {
   const page = PACK_PAGES.find((item) => item.part === part)!;
@@ -94,15 +94,19 @@ function PackCard({ pack, part, number, status, editing, canEdit, canUndo, onEdi
     {editing && editor ? <div className="grid gap-1">{editor}<p className="field-help">Your changes are kept as you type. Counts, pictures and syllabus wording cannot be edited.</p></div> : children}
     {!showPage && <button className="button quiet justify-self-start" aria-expanded={pageShown} onClick={() => setPageShown(!pageShown)}>
       <Icon name="printer" />{pageShown ? 'Hide the printed page' : 'See the printed page'}<span className="sr-only">: {page.name.toLowerCase()}</span></button>}
-    {pageShown && <ZambiaEcePdfPreview pack={pack} part={part} />}
+    {pageShown && <ZambiaEcePdfPreview pack={pack} part={part} colour={print.colour} onColour={print.onColour} />}
   </section>;
 }
 
-export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
-  draft: ZambiaEceDraft; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onContinue: () => void;
+export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onContinue }: {
+  draft: ZambiaEceDraft; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void;
 }) {
+  const print = { colour: draft.colour, onColour };
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
+  const [active, setActive] = useState<ZambiaEcePart>('teacher-card');
+  const [seen, setSeen] = useState<ZambiaEcePart[]>(['teacher-card']);
+  const show = (part: ZambiaEcePart) => { setEditing(null); setActive(part); setSeen((parts) => parts.includes(part) ? parts : [...parts, part]); document.getElementById('step-title')?.scrollIntoView?.({ block: 'start' }); };
   const [copyStatus, setCopyStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const { pack, original, editedKeys } = draft;
   const teacherKeys = editedKeys.filter((key) => key === 'title' || key === 'story' || key.startsWith('prompt-'));
@@ -131,6 +135,9 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
   const sheet = hasPictureSheet(pack);
   const parent = pack.parentTakeHome;
   const pages = packPages(sheet);
+  const position = Math.max(0, pages.findIndex((page) => page.part === active));
+  const previous = pages[position - 1];
+  const next = pages[position + 1];
   const sceneStatus: Status = pack.scene.origin === 'rejected-with-reason' ? { kind: 'warn', label: "Prepared pictures kept: Muse's scene failed a check" }
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
@@ -138,20 +145,24 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
 
-    <nav className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line-soft bg-surface px-4 py-3 shadow-panel" aria-label="Jump to page in this pack">
+    {/* One printed page at a time, so the screen stays short; the tabs show which pages have been opened. */}
+    <nav className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line-soft bg-surface px-4 py-3 shadow-panel" aria-label="Pages in this pack">
       <span className="text-sm font-bold text-ink-muted">Pages in this pack:</span>
       <ol className="m-0 flex list-none flex-wrap gap-2 p-0">
         {pages.map((page, index) => <li key={page.part}>
-          <a href={`#pack-card-${page.part}`} className="inline-flex min-h-11 items-center gap-1.5 rounded-pill border border-line-soft bg-surface-subtle px-3 py-1.5 text-sm font-semibold text-ink no-underline hover:border-action hover:bg-action-tint hover:text-action">
-            <span className="inline-grid h-6 w-6 place-items-center rounded-full bg-official text-sm font-bold text-on-action" aria-hidden="true">{index + 1}</span>
-            {page.name}
-          </a>
+          <button type="button" onClick={() => show(page.part)} aria-current={active === page.part ? 'step' : undefined}
+            className={`inline-flex min-h-11 cursor-pointer items-center gap-1.5 rounded-pill border-[1.5px] px-3 py-1.5 text-sm font-semibold ${active === page.part ? 'border-action bg-action-tint text-action' : 'border-line-soft bg-surface-subtle text-ink hover:border-action'}`}>
+            {seen.includes(page.part) && active !== page.part
+              ? <span className="inline-grid h-6 w-6 place-items-center rounded-full bg-success-bg text-success" aria-hidden="true"><Icon name="check" /></span>
+              : <span className="inline-grid h-6 w-6 place-items-center rounded-full bg-official text-sm font-bold text-on-action" aria-hidden="true">{index + 1}</span>}
+            {page.name}{seen.includes(page.part) && active !== page.part && <span className="sr-only"> (opened)</span>}
+          </button>
         </li>)}
       </ol>
     </nav>
 
     <div className="grid gap-4">
-      <PackCard pack={pack} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
+      {active === 'teacher-card' && <PackCard pack={pack} print={print} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
         editing={editing === 'teacher-card'} canEdit canUndo={teacherKeys.length > 0} onEdit={(open) => setEditing(open ? 'teacher-card' : null)}
         onUndo={() => undo(teacherKeys, { ...pack, teacherCard: { ...card, title: original.teacherCard.title, readAloud: original.teacherCard.readAloud, spokenPrompts: original.teacherCard.spokenPrompts } })}
         editor={<>
@@ -175,22 +186,22 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
             <div className={SUBBOX}><h4>If a child needs another way</h4><ul>{card.accessibilityAlternatives.map((item) => <li key={item}>{item}</li>)}</ul></div>
           </div>
         </div>
-      </PackCard>
+      </PackCard>}
 
-      {sheet && <PackCard pack={pack} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
+      {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
         <details className="rounded-control bg-paper px-3 open:pb-2"><summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Describe the sheet in words</summary><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></details>
       </PackCard>}
 
-      <PackCard pack={pack} part="observation-checklist" number={sheet ? 3 : 2} status={{ kind: 'official', label: 'From the syllabus; cannot be edited' }} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined}>
+      {active === 'observation-checklist' && <PackCard pack={pack} print={print} part="observation-checklist" number={sheet ? 3 : 2} status={{ kind: 'official', label: 'From the syllabus; cannot be edited' }} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined}>
         <div className={PACK_READ}>
           <p><strong>Expected standard:</strong> {pack.observationChecklist.exactExpectedStandard}</p>
           <h4>What to look for</h4><ul>{pack.observationChecklist.indicators.map((indicator) => <li key={indicator.key}>{indicator.text}</li>)}</ul>
           <p><strong>Tick one:</strong> {LEVEL_NAMES}. <span className="field-help">These levels are a SomaPath suggestion, not marks.</span></p>
         </div>
-      </PackCard>
+      </PackCard>}
 
-      <PackCard pack={pack} part="parent-take-home" number={sheet ? 4 : 3} status={authoredStatus([], parentKeys.length > 0)}
+      {active === 'parent-take-home' && <PackCard pack={pack} print={print} part="parent-take-home" number={sheet ? 4 : 3} status={authoredStatus([], parentKeys.length > 0)}
         editing={editing === 'parent-take-home'} canEdit canUndo={parentKeys.length > 0} onEdit={(open) => setEditing(open ? 'parent-take-home' : null)}
         onUndo={() => undo(parentKeys, { ...pack, parentTakeHome: { ...parent, title: original.parentTakeHome.title, purpose: original.parentTakeHome.purpose, steps: original.parentTakeHome.steps, safetyNote: original.parentTakeHome.safetyNote } })}
         extraAction={<button type="button" className="button quiet" onClick={() => void copyParentText()}><Icon name="copy" />Copy for parents</button>}
@@ -208,7 +219,13 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
           <h4>At home</h4><ol>{parent.steps.map((item) => <li key={item}>{item}</li>)}</ol>
           <p className="mt-3! rounded-control border border-warn-border bg-warn-bg px-3 py-2"><strong>Safety:</strong> {parent.safetyNote}</p>
         </div>
-      </PackCard>
+      </PackCard>}
+    </div>
+
+    <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+      {previous ? <button type="button" className="button secondary" onClick={() => show(previous.part)}>Back: {previous.name}</button> : <span />}
+      {next ? <button type="button" className="button primary" onClick={() => show(next.part)}>Next: {next.name}</button>
+        : <p className="field-help m-0">This is the last page. When you have read every page, tick the sign-off below.</p>}
     </div>
 
     <section className="panel mt-4 flex flex-wrap items-center justify-between gap-3 border-2 border-action max-xs:items-stretch [&_.field-help]:basis-full [&_.message]:basis-full">

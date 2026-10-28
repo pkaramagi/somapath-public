@@ -184,13 +184,13 @@ export function buildApp(deps: Dependencies) {
       return generateZambiaEcePack(input.competenceId, { modelClient: clientFor(input.provider), logger: request.log });
     });
     routes.post('/api/zambia-ece/packs/preview', async (request, reply) => {
-      const { pack, part } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
-      const pdf = await renderZambiaEcePack(pack, { part, reviewed: false }, deps.zambiaEcePdf);
+      const { pack, part, colour = false } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: false, colour }, deps.zambiaEcePdf);
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
     routes.post('/api/zambia-ece/packs/export', async (request, reply) => {
-      const { pack, part } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
-      const pdf = await renderZambiaEcePack(pack, { part, reviewed: true }, deps.zambiaEcePdf);
+      const { pack, part, colour = false } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: true, colour }, deps.zambiaEcePdf);
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${zambiaEcePackFilename(pack, part)}"`).send(pdf);
     });

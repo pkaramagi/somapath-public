@@ -11,7 +11,13 @@ const CHECKS = [
   'I understand that this pack practises only part of the competence.',
 ] as const;
 
-export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEceDraft; onBackToReview: () => void }) {
+/** The two ways to print; black and white is the default because most schools photocopy. */
+const PRINT_CHOICES = [
+  { colour: false, label: 'Black and white', help: 'Best for photocopying. Children can colour the pictures in.' },
+  { colour: true, label: 'Colour', help: 'For a colour printer. The colouring-in picture on the parent page stays in outline.' },
+] as const;
+
+export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft: ZambiaEceDraft; onColour: (colour: boolean) => void; onBackToReview: () => void }) {
   const [checks, setChecks] = useState(CHECKS.map(() => false));
   const [status, setStatus] = useState<{ part: ZambiaEceExportPart; state: 'working' | 'done' | 'failed'; message: string } | null>(null);
   const ready = checks.every(Boolean) && draft.reviewSigned;
@@ -22,7 +28,7 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
     const controller = new AbortController(); setStatus({ part, state: 'working', message: `Preparing the ${name(part).toLowerCase()}…` });
     try {
       const pack = { ...draft.pack, reviewed: true };
-      const blob = await exportZambiaEcePdf(pack, part, controller.signal);
+      const blob = await exportZambiaEcePdf(pack, part, controller.signal, draft.colour);
       downloadBlob(blob, zambiaEcePackFilename(pack, part));
       setStatus({ part, state: 'done', message: `${name(part)} downloaded.` });
     } catch (error) {
@@ -41,6 +47,13 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
     </section>
     <section className="panel grid justify-items-start gap-3 max-xs:justify-items-stretch" aria-labelledby="ece-download-heading">
       <h2 id="ece-download-heading">Download</h2>
+      <fieldset className="m-0 grid w-full gap-2 border-0 p-0 sm:grid-cols-2">
+        <legend className="mb-2 font-bold">How will you print the pictures?</legend>
+        {PRINT_CHOICES.map((choice) => <label key={choice.label} className={`flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] p-3 ${draft.colour === choice.colour ? 'border-action bg-action-tint' : 'border-line-soft bg-surface'}`}>
+          <input type="radio" name="ece-print-colour" className="mt-1" checked={draft.colour === choice.colour} onChange={() => onColour(choice.colour)} />
+          <span><strong>{choice.label}</strong><small className="block text-ink-muted">{choice.help}</small></span>
+        </label>)}
+      </fieldset>
       <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
         <Icon name="download" />Download the whole pack</button>
       <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>

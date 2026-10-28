@@ -96,10 +96,8 @@ export default function App() {
     try { localStorage.setItem(COUNTRY_KEY, next); } catch { /* The choice still applies for this visit. */ }
     navigate(studioPath(next)); window.scrollTo({ top: 0 });
   };
-  const change = () => {
-    try { localStorage.removeItem(COUNTRY_KEY); } catch { /* Nothing was remembered. */ }
-    navigate('/'); window.scrollTo({ top: 0 });
-  };
+  // There are two studios, so switching goes straight to the other one; each keeps its own saved work.
+  const change = () => { if (route?.kind === 'studio') choose(route.country === 'UG' ? 'ZM' : 'UG'); };
   // "Open the studio": the remembered country, or the country choice on Home.
   const openStudio = () => {
     const saved = savedCountry();

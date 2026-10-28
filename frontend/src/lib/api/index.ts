@@ -133,12 +133,12 @@ export async function checkZambiaEcePack(pack: ZambiaEcePack, signal: AbortSigna
   return parsed.data;
 }
 
-export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal) {
-  return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part }, signal)));
+export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal, colour = false) {
+  return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part, colour }, signal)));
 }
 
-export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal) {
-  return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true }, signal)));
+export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal, colour = false) {
+  return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true, colour }, signal)));
 }
 
 export async function draftLessonPlan(workbook: Workbook) {

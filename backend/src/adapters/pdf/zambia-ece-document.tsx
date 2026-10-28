@@ -22,6 +22,7 @@ import {
   ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_OBJECT_ICONS,
   hasPictureSheet,
+  type ZambiaEceColourShape,
   type ZambiaEceIconShape,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
@@ -33,6 +34,8 @@ export interface ZambiaEcePdfInput {
   pack: ZambiaEcePack;
   part: ZambiaEceExportPart;
   reviewed: boolean;
+  /** OpenMoji pictures in colour. Off by default: black outlines photocopy well and can be coloured in. */
+  colour?: boolean;
 }
 
 export interface ZambiaEcePdfRenderer {
@@ -114,7 +117,11 @@ function BulletList({ items, numbered = false }: { items: readonly string[]; num
   </View>)}</View>;
 }
 
+/** Whether pictures print in colour; the colouring-in scene turns it off for its own pictures. */
+const ColourPrint = React.createContext(false);
+
 function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEceObjectIconKey; strokeWidth?: number; transform?: string }) {
+  const colour = React.useContext(ColourPrint);
   // Every drawing is placed in a 64 box. OpenMoji drawings (72 box) are scaled down, with the line weight
   // scaled up by the same factor, so they print as heavily as the studio's own drawings.
   const icon = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
@@ -122,7 +129,12 @@ function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEc
   const scaled = box === 64 ? transform : `${transform ?? ''} scale(${64 / box})`.trim();
   const width = strokeWidth * box / 64;
   const line = (fill?: 'ink') => ({ fill: fill === 'ink' ? INK : 'none', stroke: INK, strokeWidth: width, strokeLinecap: 'round', strokeLinejoin: 'round' } as const);
-  return <G {...(scaled ? { transform: scaled } : {})}>{(icon.shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
+  const fills = colour && 'colourFills' in icon ? icon.colourFills as readonly ZambiaEceColourShape[] : [];
+  return <G {...(scaled ? { transform: scaled } : {})}>{fills.map((shape, index) => {
+    if (shape.kind === 'path') return <Path key={`fill-${index}`} d={shape.d} fill={shape.colour} />;
+    if (shape.kind === 'circle') return <Circle key={`fill-${index}`} cx={shape.cx} cy={shape.cy} r={shape.r} fill={shape.colour} />;
+    return <Ellipse key={`fill-${index}`} cx={shape.cx} cy={shape.cy} rx={shape.rx} ry={shape.ry} fill={shape.colour} />;
+  })}{(icon.shapes as readonly ZambiaEceIconShape[]).map((shape, index) => {
     if (shape.kind === 'path') return <Path key={index} d={shape.d} {...line(shape.fill)} />;
     if (shape.kind === 'circle') return <Circle key={index} cx={shape.cx} cy={shape.cy} r={shape.r} {...line(shape.fill)} />;
     if (shape.kind === 'text') return <Text key={index} x={shape.x} y={shape.y} textAnchor="middle" fill={INK} style={{ fontSize: shape.size, fontFamily: 'Helvetica-Bold' }}>{shape.value}</Text>;
@@ -145,7 +157,8 @@ export function MarketScene({ iconKey, count, width }: { iconKey: ZambiaEceObjec
   const placed = (x: number, y: number, size: number) => `translate(${x} ${y}) scale(${size / 64})`;
   const objectSize = 34;
   const spacing = 32;
-  return <Svg width={width} height={width * 0.65} viewBox="0 0 400 260" aria-label={`market stall with ${count} ${ZAMBIA_ECE_OBJECT_ICONS[iconKey].plural}`}>
+  // The scene is for colouring in, so it stays in outline even when the pack prints in colour.
+  return <ColourPrint.Provider value={false}><Svg width={width} height={width * 0.65} viewBox="0 0 400 260" aria-label={`market stall with ${count} ${ZAMBIA_ECE_OBJECT_ICONS[iconKey].plural}`}>
     <Path d="M 6 236 L 394 236" {...ink} />
     <IconShapes iconKey="sun-outline" transform={placed(322, 6, 64)} strokeWidth={2.4 * 64 / 64} />
     <IconShapes iconKey="tree-outline" transform={placed(6, 92, 146)} strokeWidth={2.4 * 64 / 146} />
@@ -157,7 +170,7 @@ export function MarketScene({ iconKey, count, width }: { iconKey: ZambiaEceObjec
     <IconShapes iconKey="basket-outline" transform={placed(150, 128, 46)} strokeWidth={2.4 * 64 / 46} />
     {Array.from({ length: count }, (_, index) => <IconShapes key={index} iconKey={iconKey}
       transform={placed(200 + index * spacing, 176 - objectSize, objectSize)} strokeWidth={2.4 * 64 / objectSize} />)}
-  </Svg>;
+  </Svg></ColourPrint.Provider>;
 }
 
 function TraceGlyph({ numeral }: { numeral: number }) {
@@ -469,12 +482,12 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
 function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.ComponentProps<typeof Document>> {
   const title = `${input.pack.teacherCard.title} - ${input.part}`;
   const shows = (part: ZambiaEceExportPart) => input.part === part || input.part === 'whole-pack';
-  return <Document title={title} author="SomaPath">
+  return <Document title={title} author="SomaPath"><ColourPrint.Provider value={input.colour ?? false}>
     {shows('teacher-card') && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
     {shows('learner-sheet') && hasPictureSheet(input.pack) && <ZambiaEceLearnerSheetPage pack={input.pack} />}
     {shows('observation-checklist') && <ZambiaEceObservationChecklistPage pack={input.pack} />}
     {shows('parent-take-home') && <ZambiaEceParentTakeHomePage pack={input.pack} />}
-  </Document>;
+  </ColourPrint.Provider></Document>;
 }
 
 export function createZambiaEcePdfRenderer(): ZambiaEcePdfRenderer {

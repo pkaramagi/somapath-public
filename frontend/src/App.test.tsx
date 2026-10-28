@@ -152,10 +152,9 @@ describe('Term planning', () => {
   });
 });
 
-/** Goes through the welcome screen, as the header's Change country button does. */
+/** The sidebar switches straight to the other studio. */
 async function switchCountry(name: 'Uganda' | 'Zambia') {
-  fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
-  fireEvent.click(await screen.findByRole('button', { name }));
+  fireEvent.click(await screen.findByRole('button', { name: `Switch to ${name}` }));
 }
 
 async function openZambiaPack() {
@@ -178,12 +177,12 @@ describe('Welcome screen', () => {
     expect(localStorage.getItem('somapath.country')).toBe('ZM');
   });
 
-  it('returns to the welcome screen from the header and keeps the Uganda draft', async () => {
+  it('switches straight to the other studio and back, keeping the Uganda draft', async () => {
     await openDraft();
-    fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
-    expect(screen.getByRole('heading', { name: /Find the path/ })).toBeTruthy();
-    expect(localStorage.getItem('somapath.country')).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Zambia' }));
+    expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
+    expect(localStorage.getItem('somapath.country')).toBe('ZM');
+    fireEvent.click(screen.getByRole('button', { name: 'Switch to Uganda' }));
     expect(await screen.findByRole('heading', { name: 'Check and edit' })).toBeTruthy();
   });
 
@@ -257,13 +256,20 @@ describe('Zambia ECE studio', () => {
     await switchCountry('Zambia');
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     expect(screen.getByRole('heading', { name: zambiaPreviewFixture().title })).toBeTruthy();
-    expect(screen.getByText('You will get 4 pages to print')).toBeTruthy();
+    expect(screen.getByText(/You will get 4 pages to print/)).toBeTruthy();
     expect(screen.getByText(zambiaPreviewFixture().materials[0]!)).toBeTruthy();
   });
 
   it('runs Zambia choose, create, review and whole-pack export', async () => {
     await openZambiaPack();
-    for (const name of ['Teacher card', 'Picture sheet', 'Checklist', 'Parent page']) expect(screen.getByRole('heading', { name: new RegExp(name) })).toBeTruthy();
+    // One page at a time: Next walks through the pack in print order.
+    expect(screen.getByRole('heading', { name: /Teacher card/ })).toBeTruthy();
+    for (const name of ['Picture sheet', 'Checklist', 'Parent page']) {
+      fireEvent.click(screen.getByRole('button', { name: `Next: ${name}` }));
+      expect(screen.getByRole('heading', { name: new RegExp(name) })).toBeTruthy();
+    }
+    expect(screen.queryByRole('heading', { name: /Teacher card/ })).toBeNull();
+    expect(screen.getByText(/This is the last page/)).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     expect(await screen.findByRole('heading', { name: 'Print' })).toBeTruthy();
@@ -310,6 +316,7 @@ describe('Zambia ECE studio', () => {
     countTask.groups[0] = { ...countTask.groups[0]!, iconKey: 'mango-outline' };
     vi.mocked(api.generateZambiaEcePack).mockResolvedValueOnce({ pack, demoLabel: 'Demo content — not from live Muse' });
     await openZambiaPack();
+    fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
     expect(screen.getByText(/2 mangoes/)).toBeTruthy();
   });
 
@@ -317,7 +324,9 @@ describe('Zambia ECE studio', () => {
     vi.mocked(api.previewZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Preview unavailable', 'EXPORT_FAILED'));
     await openZambiaPack();
     const editedStory = 'Tandi counts oranges safely in Chipata.';
+    fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
     expect(await screen.findByText(/Your edits are still here/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /^Teacher card/ }));
     fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
     fireEvent.change(screen.getByLabelText('Story to read aloud'), { target: { value: editedStory } });
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));

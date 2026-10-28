@@ -12,7 +12,7 @@ export function checkZambiaEcePackForUi(pack: ZambiaEcePack): ZambiaEceCheckIssu
 
 export async function renderZambiaEcePack(
   pack: ZambiaEcePack,
-  options: { part: ZambiaEceExportPart; reviewed: boolean },
+  options: { part: ZambiaEceExportPart; reviewed: boolean; colour?: boolean },
   pdf: ZambiaEcePdfRenderer,
 ): Promise<Buffer> {
   const issues = checkZambiaEcePackForUi(pack);
