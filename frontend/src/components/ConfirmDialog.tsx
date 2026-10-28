@@ -3,7 +3,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 interface Request { title: string; body: string; confirmLabel: string; resolve: (confirmed: boolean) => void }
 
 /** A native <dialog>, styled as the app's card; shared by the confirm prompt and the About panel. */
-export const DIALOG = 'max-w-[min(580px,calc(100vw-32px))] rounded-card border border-line bg-surface p-6 text-ink shadow-sheet backdrop:bg-ink/55';
+export const DIALOG = 'm-auto max-w-[min(580px,calc(100vw-32px))] rounded-card border border-line bg-surface p-6 text-ink shadow-sheet backdrop:bg-ink/55';
 export const DIALOG_ACTIONS = 'mt-4 flex flex-wrap gap-2';
 
 /** In-app replacement for window.confirm: a native <dialog>, styled and keyboard friendly. */

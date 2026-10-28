@@ -45,7 +45,9 @@ interface Dependencies {
 }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
-  if (!parsed.success) throw new AppError('INVALID_INPUT', 'Check the form and try again.');
+  // The log names the failing fields and rules (paths and codes only, never values), so a rejected request can be traced.
+  if (!parsed.success) throw new AppError('INVALID_INPUT', 'Check the form and try again.', undefined,
+    parsed.error.issues.slice(0, 5).map((issue) => `${issue.path.join('.') || '(body)'}:${issue.code}`).join(', '));
   return parsed.data;
 }
 
