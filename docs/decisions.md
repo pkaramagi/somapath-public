@@ -1,6 +1,12 @@
 # SomaPath project decisions
 
-Last updated: 2026-10-26 (Africa/Johannesburg).
+## 2026-10-28: Job 10 term timetable
+
+Requested: a Muse-drafted scheme of work, reached from Uganda Choose, for the selected subject, class and term. Teachers choose teaching weeks and weekly lessons, review/edit titles and activities, move period rows, print a landscape A4 table or copy it, and open a workbook for a row's verified outcome. Catalogue outcome membership, coverage, order, topic periods and week capacity are checked in code. Invalid Muse output is rejected with reasons and an explicit prepared-plan offer; earlier edits are retained until replacement is accepted.
+
+Implementation choices for lead review: weekly lessons default to the topic period total divided over 12 weeks, rounded up, because no separate weekly allocation is stored. A lesson row is one 40-minute period. Prepared/demo plans use topic labels with blank activity lines, so code does not author teaching content. Some catalogue terms are partial; the screen and printout state that limitation. Settings must fit source period totals within the permitted tolerance so a prepared fallback is always possible. Changed schedules permit a 10% period-total variation, with necessary prepared-plan reductions shared across topics without dropping any available outcome. Text guards detect common spelling, name and personal-data patterns, with human review for their semantic limits. Live Muse verification is reserved for the lead; Job 10 uses mock and fake clients only.
+
+Last updated: 2026-10-28 (Africa/Johannesburg).
 
 This is the central record of decisions from the project guide and our conversation. It separates user requests, implementation choices and unfinished work. Older blueprints in `docs/planning/` are background material; they do not override the current scope below.
 

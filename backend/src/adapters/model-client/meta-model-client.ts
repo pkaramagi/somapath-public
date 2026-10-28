@@ -1,5 +1,7 @@
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
+import { TermPlanSchema } from '@somapath/shared';
+import { termPlanMessages } from './term-plan-prompt.ts';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
 import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
@@ -123,6 +125,12 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
 
   return {
     provider: 'meta',
+    async planTerm(input, options) {
+      const lessons = input.catalogue.topics.reduce((total, topic) => total + (topic.plannedPeriods ?? 0), 0);
+      const result = await completeJson({ messages: termPlanMessages(input), schemaName: 'term_plan_v1', schema: TermPlanSchema,
+        maxTokens: 500 + lessons * 140, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      return result.raw;
+    },
     async generateWorkbookDraft(input, options) {
       // English: Muse writes the short items and writing tasks, which the studio checks; nothing is reworded.
       if (isEnglishInput(input)) {

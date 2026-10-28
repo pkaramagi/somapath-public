@@ -9,6 +9,7 @@ import type {
 } from '@somapath/shared';
 import type { AnalysePaperInput } from './muse-prompts.ts';
 import type { PracticeContext } from '../../content/types.ts';
+import type { TermPlanningInput } from './term-plan-prompt.ts';
 
 /**
  * Provider-neutral contract for the language model. Services depend on this,
@@ -49,6 +50,7 @@ export interface ZambiaEceModelDraft {
 
 export interface ModelClient {
   readonly provider: ModelProvider;
+  planTerm(input: TermPlanningInput, options?: { signal?: AbortSignal }): Promise<unknown>;
   generateWorkbookDraft(input: WorkbookGenerationInput, options?: { signal?: AbortSignal }): Promise<ModelDraft>;
   /** Generates only the bounded Zambia ECE scene, story and spoken-prompt response. */
   generateZambiaEcePack(input: ZambiaEceGenerationInput, options?: { signal?: AbortSignal }): Promise<ZambiaEceModelDraft>;
