@@ -1,13 +1,16 @@
 import { describe, expect, it } from 'vitest';
 import {
-  commonProblems, ENGLISH_PRACTICE, listeningProblem, miniPassageProblem, punctuationProblem, readingProblem, summaryProblem, transformProblem, writingProblem,
+  isPracticeObjective, commonProblems, ENGLISH_PRACTICE, listeningProblem, miniPassageProblem, punctuationProblem, readingProblem, summaryProblem, transformProblem, writingProblem,
 } from '@somapath/shared';
-import { ENGLISH_BANK } from './bank.ts';
+import { ENGLISH_BANK, ENGLISH_SPEAKING_BANK } from './bank.ts';
 
 describe('prepared English content', () => {
-  // Enabled once every outcome has prepared content.
-  it.skipIf(Object.keys(ENGLISH_BANK).length < Object.keys(ENGLISH_PRACTICE).length)('has a bank for every English outcome with practice, of the matching kind', () => {
-    for (const [id, definition] of Object.entries(ENGLISH_PRACTICE)) expect(ENGLISH_BANK[id]?.kind, id).toBe(definition.kind);
+  it('has a matching bank for every available English outcome', () => {
+    for (const [id, definition] of Object.entries(ENGLISH_PRACTICE)) {
+      if (!isPracticeObjective(id)) continue;
+      if (definition.kind === 'speaking') expect(ENGLISH_SPEAKING_BANK[id]?.length, id).toBeGreaterThan(0);
+      else expect(ENGLISH_BANK[id]?.kind, id).toBe(definition.kind);
+    }
   });
 
   it.each(Object.keys(ENGLISH_BANK))('%s: enough items, and every item passes the checks Muse items face', (id) => {

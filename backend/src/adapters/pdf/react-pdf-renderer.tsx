@@ -1,3 +1,4 @@
+import { SpeakingCardsPage } from './speaking-cards.tsx';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import * as React from 'react';
 import { COUNTRY_NAMES, periodTimeText, questionMathText, explainAnswer, workbookOriginLabel } from '@somapath/shared';
@@ -88,17 +89,18 @@ function buildWorkbookDocument(input: PdfInput, math: PdfMath): React.ReactEleme
   const { workbook, kind } = input;
   return <Document title={`${workbook.title} - ${kind === 'student' ? 'student workbook' : 'answer key'}`} author="SomaPath"><MathContext.Provider value={math}>
     {kind === 'student' && <GuidePage {...input} />}
-    <Page size="A4" style={styles.page}>
+    {(kind === 'answer-key' || workbook.activities.some((activity) => !activity.speaking)) && <Page size="A4" style={styles.page}>
       <Footer {...input} />
       <Header {...input} />
-      {workbook.provider === 'meta' && kind === 'answer-key' && <Text style={styles.note}>AI reworded the teaching passages. The numbers, questions and answers were prepared and checked by the app.</Text>}
+      {workbook.provider === 'meta' && kind === 'answer-key' && !workbook.activities.some((activity) => activity.speaking) && <Text style={styles.note}>AI reworded the teaching passages. The numbers, questions and answers were prepared and checked by the app.</Text>}
       {kind === 'answer-key' && workbook.guide?.teacherNote && <View style={styles.teacherNote} wrap={false}>
         <Text style={styles.bold}>For the teacher: opening the topic</Text>
         <Text>{printable(workbook.guide.teacherNote.opening)}</Text>
         <Text style={styles.note}>Source: {workbook.guide.teacherNote.source}</Text>
       </View>}
-      {workbook.activities.map((activity) => <ActivitySection key={activity.id} workbook={workbook} activity={activity} kind={kind} MathContent={MathContent} />)}
-    </Page>
+      {workbook.activities.filter((activity) => kind === 'answer-key' || !activity.speaking).map((activity) => <ActivitySection key={activity.id} workbook={workbook} activity={activity} kind={kind} MathContent={MathContent} />)}
+    </Page>}
+    {kind === 'student' && workbook.activities.filter((activity) => activity.speaking).map((activity) => <SpeakingCardsPage key={activity.id} input={input} activity={activity} />)}
   </MathContext.Provider></Document>;
 }
 

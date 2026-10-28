@@ -1,3 +1,4 @@
+import { SpeakingTeacherGuide } from './speaking-cards.tsx';
 import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
@@ -137,6 +138,7 @@ function IntegrationContent({ activity, kind, MathContent, head }: { activity: A
 export type MathRenderer = (props: { text: string; size?: number }) => React.ReactElement;
 
 export function ActivitySection({ workbook, activity, kind, MathContent }: { workbook: Workbook; activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
+  if (activity.speaking) return kind === 'answer-key' ? <SpeakingTeacherGuide activity={activity} /> : null;
   const total = activityMarks(activity);
   const head = <View>
     <View style={styles.row}>

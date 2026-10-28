@@ -1,3 +1,5 @@
+import { SpeakingCards, SpeakingEditor } from './SpeakingCards.tsx';
+import { speakingGuide } from '@somapath/shared';
 import { useEffect, useRef, useState } from 'react';
 import {
   activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
@@ -148,7 +150,8 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
       <label className="field-label">Support<textarea value={draft.integration.support} maxLength={CONTENT_LIMITS.support} onChange={(event) => draft.integration && setDraft({ ...draft, integration: { ...draft.integration, support: event.target.value } })} /></label>
       <label className="field-label">Resources<textarea value={draft.integration.resources} maxLength={CONTENT_LIMITS.support} onChange={(event) => draft.integration && setDraft({ ...draft, integration: { ...draft.integration, resources: event.target.value } })} /></label>
     </>}
-    {draft.questions.map((question, index) => <fieldset key={question.id} className={EDITOR_FIELDSET}>
+    {draft.speaking && <SpeakingEditor item={draft.speaking} onChange={(speaking) => setDraft({ ...draft, speaking, questions: draft.questions.map((q) => q.kind === 'open' ? { ...q, assessmentGuide: speakingGuide(speaking), criteria: speaking.rubric.map((c) => ({ marks: c.marks, evidence: `${c.category}: ${c.evidence}` })) } : q) })} />}
+    {!draft.speaking && draft.questions.map((question, index) => <fieldset key={question.id} className={EDITOR_FIELDSET}>
       <legend>{activity.section === 'integration' ? 'Task' : `Question ${questionLabel(activity.section, index)}`}</legend>
       <label className="field-label">Wording<textarea rows={activity.section === 'guided' ? 4 : 2} value={question.prompt} maxLength={WORKBOOK_LIMITS.maxPromptLength} onChange={(event) => setQuestion(question.id, (current) => ({ ...current, prompt: event.target.value }))} /></label>
       {question.kind !== 'open' && <label className="field-label">Expected answer
@@ -223,12 +226,13 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
       : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { onSave(next); closeEditor(); }} />
         : <>
           <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted">{activity.instructions}</p>
+          {activity.speaking && <SpeakingCards item={activity.speaking} showAnswers={showAnswers} />}
           {activity.section === 'integration' && activity.integration ? <div className={`${SITUATION} [&_p]:mb-2 [&_p:last-child]:mb-0`}>
             <p><strong>Scenario:</strong> {activity.situation}</p>
             <p><strong>Support:</strong> {activity.integration.support}</p>
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
-          </div> : activity.situation && <div className={SITUATION}><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
+          </div> : !activity.speaking && activity.situation && <div className={SITUATION}><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
           {activity.script && <section className={READ_ALOUD} aria-label={`Read aloud: ${activity.script.title}`}>
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice: {activity.script.title}</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p>
             {activity.script.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
@@ -238,7 +242,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help rounded-control bg-muse-tint px-3 py-2">{english
             ? 'Muse wrote these items; SomaPath checked their structure. Check the answer keys before marking.'
             : 'Muse wrote this story and its numbers. SomaPath calculated every answer.'}</p>}
-          {activity.section === 'extended' && <p className="mb-1"><strong>Task</strong></p>}
+          {activity.section === 'extended' && !activity.speaking && <p className="mb-1"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
             {showAnswers && activity.questions[0] && <div className={ANSWER_BLOCK}><p className={ANSWER_LINE}><strong>Expected solution outline</strong></p><div className={WORKING}><MathText text={explainAnswer(activity.questions[0])} /></div></div>}
             {showAnswers && activity.integration && <table className="scoring [&_ul]:pl-4">
@@ -247,7 +251,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="m-0 list-none p-0">{activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
+          </> : <ol className="m-0 list-none p-0">{!activity.speaking && activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 

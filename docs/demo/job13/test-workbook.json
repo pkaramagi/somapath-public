@@ -1,0 +1,157 @@
+{
+  "id": "16fe3db6-80a4-43b9-9b45-ab7c607d7ca5",
+  "objectiveId": "UG-LS-ENG-2019-S1-T1-PERSONAL-LIFE-AND-FAMILY-C",
+  "countryCode": "UG",
+  "title": "Test speaking fixture only",
+  "audience": "teacher",
+  "difficulty": "medium",
+  "language": "en",
+  "provider": "mock",
+  "promptVersion": "test-fixture",
+  "generatedAt": "2026-10-28T10:00:00Z",
+  "activities": [
+    {
+      "speaking": {
+        "kind": "speaking",
+        "cards": [
+          {
+            "role": "Test role A",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          },
+          {
+            "role": "Test role B",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          },
+          {
+            "role": "Test role C",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          },
+          {
+            "role": "Test role D",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          },
+          {
+            "role": "Test role E",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          },
+          {
+            "role": "Test role F",
+            "situation": "This is a test situation.",
+            "prompts": [
+              "What is the test question?",
+              "This is another test prompt.",
+              "What is the final test question?"
+            ],
+            "phrases": [
+              "Test phrase one",
+              "Test phrase two"
+            ]
+          }
+        ],
+        "listenFor": [
+          "Test listening criterion one.",
+          "Test listening criterion two.",
+          "Test listening criterion three."
+        ],
+        "rubric": [
+          {
+            "category": "Content",
+            "marks": 3,
+            "evidence": "Test rubric evidence only."
+          },
+          {
+            "category": "Fluency",
+            "marks": 2,
+            "evidence": "Test rubric evidence only."
+          },
+          {
+            "category": "Language accuracy",
+            "marks": 3,
+            "evidence": "Test rubric evidence only."
+          },
+          {
+            "category": "Interaction",
+            "marks": 2,
+            "evidence": "Test rubric evidence only."
+          }
+        ]
+      },
+      "id": "extended-1",
+      "section": "extended",
+      "title": "Test speaking cards only",
+      "instructions": "Use the role cards in pairs or small groups. Take turns speaking and listening.",
+      "situation": "Use the situation and prompts on each role card.",
+      "questions": [
+        {
+          "id": "extended-1-a",
+          "kind": "open",
+          "prompt": "Use the speaking cards with your group.",
+          "assessmentGuide": "Teacher assesses by listening. Automatic checks do not assess speech.\nListen for:\nTest listening criterion one.\nTest listening criterion two.\nTest listening criterion three.\nProposed rubric (10 scores), not an official marking scheme:\nContent (3): Test rubric evidence only.\nFluency (2): Test rubric evidence only.\nLanguage accuracy (3): Test rubric evidence only.\nInteraction (2): Test rubric evidence only.",
+          "criteria": [
+            {
+              "marks": 3,
+              "evidence": "Content: Test rubric evidence only."
+            },
+            {
+              "marks": 2,
+              "evidence": "Fluency: Test rubric evidence only."
+            },
+            {
+              "marks": 3,
+              "evidence": "Language accuracy: Test rubric evidence only."
+            },
+            {
+              "marks": 2,
+              "evidence": "Interaction: Test rubric evidence only."
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

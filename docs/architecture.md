@@ -102,3 +102,16 @@ The frontend chooses the country before entering the existing three steps. Ugand
 Routine verification is offline: mathematical reference cases, scope rejection, all supported prepared plans across difficulty/variation/size boundaries, fake Meta transport responses, Fastify injection, React interaction/loading/recovery tests, typechecks, lint and production build. Temporary A4 rendering checks cover separate student and answer-key PDFs for every available outcome. The maths update passed an actual desktop and 360-pixel browser review, including clipboard/selection copying and row spacing. Broader keyboard, zoom and accessibility review across every flow remains pending; browser maths/copy screenshots are temporary QA artifacts.
 
 Remaining work includes the 38 other S1 outcomes, deeper exercise coverage within broad outcomes, source discrepancies/current-edition confirmation, classroom content review, live protocol/latency checks after expansion, and production hosting/usage monitoring. No database is required for this slice.
+
+
+### Speaking cards (Job 13)
+
+Speaking is an English routing kind with a strict `SpeakingItemSchema`, stored on `Activity.speaking`. It carries four to six cards, three listen-for criteria and a fixed ten-score proposed rubric (content 3, fluency 2, language accuracy 3, interaction 2). Teacher guidance and question scoring are derived from that payload. `checkWorkbook` checks the payload, outcome routing and derived guidance after edits. These are structural checks, never automatic assessment of speech.
+
+`ENGLISH_SPEAKING_OUTCOMES` maps only the 69 speaking classifications in the existing coverage record to verified catalogue IDs. `ENGLISH_SPEAKING_BANK` is empty with a lead TODO; `REVIEWED_SPEAKING_OUTCOME_IDS` is empty too. Mapped outcomes are therefore not available and the API refuses generation before calling a provider. To enable an outcome, the lead must add reviewed Muse content and its ID to the availability list; speaking uses extended sections only. No fake fixture is imported by production code.
+
+The existing English Muse schema accepts speaking sets in extended items. Failed wording keeps the prepared set and its reason; no bank means no generation. The existing bounded server-only Meta transport is reused without a new endpoint or dependency.
+
+Student speaking pages have a dedicated two-column, three-row A4 grid with dashed cuts. The shared 12pt Courier line budget rejects overfilled cards rather than reducing the type or clipping text. Four/five-card sets leave unused grid positions empty. The answer key renders listen-for criteria and the rubric separately; the learner renderer never reads those fields. Review displays editable cards; edited teacher guidance is derived again and checked.
+
+Safety checks reject personal-data requests, URLs, common American spellings and proper-name patterns. These conservative heuristics can reject legitimate capitalised terms and do not prove semantic safety or correctness. A teacher reviews every set.
