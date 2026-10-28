@@ -41,6 +41,8 @@ function Answer({ question, activity }: { question: Question; activity: Activity
   return <div className={ANSWER_BLOCK}>
     <p className={ANSWER_LINE}><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
     <div className={WORKING}><MathText text={explainAnswer(question)} /></div>
+    {activity.section === 'short' && question.kind === 'math-task' && question.mistakes?.map((mistake) =>
+      <p key={mistake.code} className="text-sm text-ink-muted"><strong>Common mistake: {mistake.wrongAnswer}.</strong> {mistake.note} <span>({mistake.origin === 'muse' ? 'Muse explanation' : 'Prepared explanation'})</span></p>)}
     {criteria.length > 0 && <table className="scoring">
       <caption>Proposed scoring (not an official scheme)</caption>
       <thead><tr><th scope="col">Score</th><th scope="col">Award for</th></tr></thead>

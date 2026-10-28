@@ -363,3 +363,6 @@ In AI mode, Muse used to write only the two count-and-trace packs; the other 22 
 
 ## 2026-10-28: Adjust one extended mathematics item
 Review offers Easier and Harder next to New version for Uganda mathematics extended items. Each requests only the focused item, stepping the draft difficulty down or up with clamping. Demo mode returns checked prepared content. In AI mode Muse receives the adjusted example and a bounded instruction; all existing checks and prepared-wording fallback labels apply. Replacement uses the existing undo. Paid verification remains with the lead.
+
+## 2026-10-28: teacher-only common mistake notes
+Short-response mathematics answers can show code-computed diagnostic wrong answers with brief teacher explanations. Muse explains slips only; it does not choose wrong answers or change calculations. Invalid explanations retain fixed text, labelled prepared. Demo mode always uses fixed explanations. Notes appear under working on screen when answers are shown and in the separate answer key, never in student PDFs. These are possible slips for teacher review, not diagnoses of an individual learner.

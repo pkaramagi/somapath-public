@@ -8,6 +8,7 @@ import type {
   ZambiaEcePack,
 } from '@somapath/shared';
 import type { AnalysePaperInput } from './muse-prompts.ts';
+import type { MistakeNoteInput } from './mistake-notes.ts';
 import type { PracticeContext } from '../../content/types.ts';
 
 /**
@@ -55,6 +56,8 @@ export interface ModelClient {
   generateZambiaEcePack(input: ZambiaEceGenerationInput, options?: { signal?: AbortSignal }): Promise<ZambiaEceModelDraft>;
   /** Reads a teacher's exam page and maps each question to a verified outcome. The page is not stored. */
   analysePaper(input: AnalysePaperInput, options?: { signal?: AbortSignal }): Promise<AnalysePaperResponse>;
+  /** Explains code-computed wrong answers in one line each; untrusted until the note checks pass. Optional: the mock client has none. */
+  explainMistakes?(patterns: MistakeNoteInput[], options?: { signal?: AbortSignal }): Promise<unknown>;
   /** Suggests clearer wording for teaching passages; suggestions are verified and never applied automatically. */
   reviewWording(input: ReviewWordingRequest, options?: { signal?: AbortSignal }): Promise<ReviewWordingResponse>;
 }

@@ -103,6 +103,8 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
         ? <Text style={styles.answer} minPresenceAhead={40}>Assessment guidance</Text>
         : <View style={styles.answerRow} minPresenceAhead={40}><Text style={[styles.answer, { marginTop: 0, marginRight: 6 }]}>Answer:</Text><MathContent size={12} text={displayQuestionAnswer(question)} /></View>}
       <View style={styles.working}><MathContent text={explainAnswer(question)} /></View>
+      {activity.section === 'short' && question.kind === 'math-task' && question.mistakes?.map((mistake) =>
+        <Text key={mistake.code} style={styles.note}>Common mistake: {mistake.wrongAnswer}. {mistake.note} ({mistake.origin === 'muse' ? 'Muse explanation' : 'Prepared explanation'})</Text>)}
       <ScoringTable question={question} activity={activity} MathContent={MathContent} />
     </View> : question.kind === 'open' && question.visual ? null : <View style={{ marginLeft: 22, marginTop: 4 }}><WritingLines count={lines} /></View>}
   </View>;

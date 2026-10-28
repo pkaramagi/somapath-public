@@ -7,6 +7,7 @@ export * from './workbook-checks.ts';
 export * from './integers.ts';
 export * from './practice-objectives.ts';
 export * from './math-tasks.ts';
+export * from './common-mistakes.ts';
 export * from './s2-tasks.ts';
 export * from './s2b-tasks.ts';
 export * from './s34-tasks.ts';

@@ -10,6 +10,7 @@ import { buildPreparedDraft, wordingPhrases } from '../content/registry.ts';
 import { UGANDA_PLACES } from '../content/characters.ts';
 import type { PracticeContext } from '../content/types.ts';
 import { curriculumContextFor } from './curriculum-context.ts';
+import { attachCommonMistakes } from './common-mistakes.ts';
 
 export interface GenerationDependencies {
   curriculum: CurriculumRepository;
@@ -86,7 +87,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   if (workbook.activities.length !== (request.focus ? 1 : plannedActivityCount(request.sections))) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft did not contain the requested sections.');
   const errors = issues.filter((issue) => issue.severity === 'error');
   if (errors.length) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft failed its maths checks. Your previous work is safe; try again.', undefined, `Checks failed: ${errors.slice(0, 5).map((issue) => `${issue.code} ${issue.questionId ?? issue.activityId ?? ''}`).join(', ')}.`);
-  return { workbook, validation: { issues }, generation: {
+  return { workbook: await attachCommonMistakes(workbook, deps.modelClient), validation: { issues }, generation: {
     provider: draft.provider, model: draft.meta.model, durationMs: draft.meta.durationMs, promptVersion: deps.promptVersion,
   } };
 }

@@ -6,6 +6,7 @@ import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passa
 import { acceptEnglishItems, buildEnglishMessages, buildEnglishSchema, isEnglishInput } from './english-authoring.ts';
 import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
+import { mistakeNoteMessages, MistakeNotesReplySchema } from './mistake-notes.ts';
 import { buildZambiaEceMuseMessages, buildZambiaEceMuseResponseSchema, buildZambiaEceWordingMessages, buildZambiaEceWordingSchema } from './zambia-ece-authoring.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
@@ -123,6 +124,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
 
   return {
     provider: 'meta',
+    async explainMistakes(patterns, options) {
+      const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
+        schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      return result.raw;
+    },
     async generateWorkbookDraft(input, options) {
       // English: Muse writes the short items and writing tasks, which the studio checks; nothing is reworded.
       if (isEnglishInput(input)) {

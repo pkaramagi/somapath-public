@@ -29,3 +29,6 @@ docs/uganda/**/*.doc
 # Agent worktrees
 .claude/worktrees/
 docs/uganda/**/*.docx
+
+# Local render and test output
+output/

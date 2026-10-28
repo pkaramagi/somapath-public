@@ -108,3 +108,6 @@ Muse proposes the scene, read-aloud story and spoken prompts. The response schem
 The call uses minimal reasoning and a maximum of 1,800 completion tokens, further bounded by the server-wide configured ceiling. Offline tests use fake transports. The first live run is recorded in the call log above. Any further live check must be one reviewed request within the approved budget.
 
 Job 8: workbook_sections_v15 adds bounded easier/harder instructions. Existing acceptance checks remain unchanged. Live verification is deferred to the lead; development uses mock mode.
+
+## Job 12: optional common-mistake explanations
+One additional call after the checked draft, only when supported short-response tasks have diagnostics. The studio supplies mistake codes, computed wrong answers and task data; Muse explains them in at most 200 characters without solving. The call uses reasoning minimal, zero retries, a bounded schema and token allowance. Every note must contain its exact wrong answer, omit the calculated correct answer, use British spelling and contain no URL; otherwise a fixed sentence is retained. Any call failure retains all fixed notes. Development and tests are offline; no live verification has been performed. Existing workbook authoring prompts and their version are unchanged.
