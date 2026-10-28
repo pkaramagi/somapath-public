@@ -26,10 +26,13 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     catch (cause) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   };
-  return <div>
+  return <div className="zambia-choose-step">
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>Pick the class, then an activity. Each pack gives you pages to print for the lesson, the checklist and home.</p></div>
     <section className="panel" aria-labelledby="section-heading">
-      <h2 id="section-heading">1. Class</h2>
+      <div className="panel-step-head">
+        <span className="step-badge" aria-hidden="true">Step 1</span>
+        <h2 id="section-heading">1. Class</h2>
+      </div>
       <div className="class-picker" role="group" aria-label="Class">
         <button className={`class-option${section === 'A' ? ' selected' : ''}`} aria-pressed={section === 'A'} onClick={() => { setSection('A'); setChosenId(null); }}><strong>Nursery</strong><small>3–4 years</small></button>
         <button className={`class-option${section === 'B' ? ' selected' : ''}`} aria-pressed={section === 'B'} onClick={() => { setSection('B'); setChosenId(null); }}><strong>Reception</strong><small>4–5 years</small></button>
@@ -37,28 +40,34 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     </section>
     {!selected ? <section className="panel"><h2>2. Activity</h2><p className="message message-info">No activities yet for this class.</p></section> : <>
       <section className="panel" aria-labelledby="pack-choice-heading">
-        <h2 id="pack-choice-heading">2. Activity</h2>
+        <div className="panel-step-head">
+          <span className="step-badge" aria-hidden="true">Step 2</span>
+          <h2 id="pack-choice-heading">2. Activity</h2>
+        </div>
         <div className="ece-activity-cards" role="radiogroup" aria-labelledby="pack-choice-heading">{available.map((record) => {
           const preview = previewFor(record.id);
           const isSelected = record.id === selected.id;
           return <label key={record.id} className={`ece-activity-card${isSelected ? ' selected' : ''}`}>
             <input type="radio" className="visually-hidden" name="zambia-competence" checked={isSelected} onChange={() => setChosenId(record.id)} />
-            <span className="activity-pictures">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={40} />)}</span>
+            <span className="activity-pictures">{(preview?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={42} />)}</span>
             <span className="activity-text"><strong>{preview?.title ?? record.exactCompetence}</strong><small>{preview?.purpose ?? record.learningArea}</small><small className="activity-area">{record.learningArea}</small></span>
           </label>;
         })}</div>
       </section>
       <section className="panel zambia-choice-details" aria-labelledby="pack-contents-heading">
-        <h2 id="pack-contents-heading">3. What you get and what you need</h2>
+        <div className="panel-step-head">
+          <span className="step-badge" aria-hidden="true">Step 3</span>
+          <h2 id="pack-contents-heading">3. What you get and what you need</h2>
+        </div>
         <div className="pack-summary">
-          <div>
+          <div className="pack-summary-box">
             <h3>You will get {pages.length} pages to print</h3>
             {chosen && !chosen.pictureSheet && <p className="field-help">This activity is done by speaking and doing, so there is no picture sheet.</p>}
-            <ol className="pack-pages">{pages.map((page) => <li key={page.part}><strong>{page.name}</strong> {page.help}</li>)}</ol>
+            <ol className="pack-pages">{pages.map((page, index) => <li key={page.part}><span className="pack-page-num" aria-hidden="true">{index + 1}</span><div><strong>{page.name}</strong> <span>{page.help}</span></div></li>)}</ol>
           </div>
-          {chosen && <div>
+          {chosen && <div className="pack-summary-box">
             <h3>Collect before the lesson</h3>
-            <ul>{chosen.materials.map((item) => <li key={item}>{item}</li>)}</ul>
+            <ul className="materials-list">{chosen.materials.map((item) => <li key={item}>{item}</li>)}</ul>
           </div>}
         </div>
         <details className="syllabus-details">
@@ -69,7 +78,13 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         </details>
       </section>
       <section className="panel generate-panel" aria-live="polite">
-        <button className="button primary" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+        <div className="generate-summary-card">
+          <div>
+            <strong>Ready to build: {chosen?.title ?? selected.exactCompetence}</strong>
+            <small>{selected.level} ({selected.ageBand}) · {pages.length} printable A4 pages including parent take-home</small>
+          </div>
+          <button className="button primary button-lg" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+        </div>
         {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}
         {error && <p className="message message-error" role="alert">{error}</p>}
       </section>

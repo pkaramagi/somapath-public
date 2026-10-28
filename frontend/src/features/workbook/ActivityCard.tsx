@@ -56,22 +56,62 @@ function PreparedLabel() {
   return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
-function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english }: { activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[]; prepared: boolean; sectionName: string; english: boolean }) {
+function InlineQuestionEditor({ question, section, label, sectionName, onSave, onCancel }: {
+  question: Question; section: Activity['section']; label: string; sectionName: string;
+  onSave: (next: Question) => void; onCancel: () => void;
+}) {
+  const [draft, setDraft] = useState(question);
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => { inputRef.current?.focus(); }, []);
+  return <form className="inline-question-editor" aria-label={`Edit question ${label.replace(/\.$/, '')} in ${sectionName}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
+    <label className="field-label">Question {label.replace(/\.$/, '')} wording
+      <textarea ref={inputRef} rows={section === 'guided' ? 4 : 2} value={draft.prompt} maxLength={WORKBOOK_LIMITS.maxPromptLength} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
+    </label>
+    {draft.kind !== 'open' && <label className="field-label">Expected answer
+      <input value={draft.expectedAnswer} maxLength={300} onChange={(event) => setDraft(withAnswer(draft, event.target.value))} />
+      <small>The studio checks this answer against its own calculation.</small>
+    </label>}
+    <div className="button-row">
+      <button type="submit" className="button primary">Save question</button>
+      <button type="button" className="button quiet" onClick={onCancel}>Cancel</button>
+    </div>
+  </form>;
+}
+
+function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english, disabled, onSaveQuestion }: {
+  activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[];
+  prepared: boolean; sectionName: string; english: boolean; disabled: boolean; onSaveQuestion: (next: Question) => void;
+}) {
+  const [editingQuestion, setEditingQuestion] = useState(false);
+  const editTriggerRef = useRef<HTMLButtonElement>(null);
   const marks = questionMarks(question, activity.section);
   const label = questionLabel(activity.section, index);
+  const cleanLabel = label.replace(/\.$/, '');
+  const closeInline = () => {
+    setEditingQuestion(false);
+    queueMicrotask(() => editTriggerRef.current?.focus());
+  };
   return <li className="question" id={question.id}>
     <div className="question-head">
       <span className="question-label">{label}</span>
       <div className="question-prompt">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}
         {activity.section !== 'extended' && <QuestionData question={question} />}</div>
-      {marks > 0 && <span className="marks">{scoreText(marks)}</span>}
+      <div className="question-head-meta">
+        {marks > 0 && <span className="marks">{scoreText(marks)}</span>}
+        {!editingQuestion && <button ref={editTriggerRef} type="button" className="button quiet question-inline-edit-btn" disabled={disabled} onClick={() => setEditingQuestion(true)}>
+          Edit question<span className="visually-hidden"> {cleanLabel} in {sectionName}</span>
+        </button>}
+      </div>
     </div>
     <div className="question-body">
-      {question.kind === 'open' && question.script && <div className="read-aloud"><p className="read-aloud-label"><strong>Read aloud twice</strong> <span>For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p></div>}
-      <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
-      {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
-      <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-      <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${label.replace(/\.$/, '')}`} {...(activity.situation ? { context: activity.situation } : {})} />
+      {editingQuestion ? <InlineQuestionEditor question={question} section={activity.section} label={label} sectionName={sectionName}
+        onSave={(next) => { onSaveQuestion(next); closeInline(); }} onCancel={closeInline} /> : <>
+        {question.kind === 'open' && question.script && <div className="read-aloud"><p className="read-aloud-label"><strong>Read aloud twice</strong> <span>For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p></div>}
+        <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
+        {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
+        <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
+        <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${cleanLabel}`} {...(activity.situation ? { context: activity.situation } : {})} />
+      </>}
     </div>
   </li>;
 }
@@ -200,7 +240,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay english={workbook.objectiveId.startsWith('UG-LS-ENG-')} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} />)}</ol>}
+          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay english={workbook.objectiveId.startsWith('UG-LS-ENG-')} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 

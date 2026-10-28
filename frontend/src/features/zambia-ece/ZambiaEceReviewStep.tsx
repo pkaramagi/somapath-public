@@ -6,7 +6,7 @@ import { checkZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
-import { PACK_PAGES } from './pack-pages.ts';
+import { PACK_PAGES, packPages } from './pack-pages.ts';
 
 type AuthoredText = ZambiaEcePack['teacherCard']['readAloud'];
 type Status = { kind: BadgeKind; label: string };
@@ -15,6 +15,19 @@ const LEVEL_NAMES = 'Not yet · With help · Independently';
 
 function asTeacherText(value: AuthoredText, text: string): AuthoredText {
   return { ...value, text, origin: 'teacher', statusLabel: 'Edited by you', rejectedMuseReason: undefined };
+}
+
+function formatParentTakeHomeText(parent: ZambiaEcePack['parentTakeHome']): string {
+  const steps = parent.steps.map((step, index) => `${index + 1}. ${step}`).join('\n');
+  return [
+    parent.title,
+    parent.purpose,
+    '',
+    'At home:',
+    steps,
+    '',
+    `Safety: ${parent.safetyNote}`,
+  ].join('\n');
 }
 
 function TextField({ id, label, value, multiline = true, onChange }: { id: string; label: string; value: string; multiline?: boolean; onChange: (value: string) => void }) {
@@ -52,17 +65,23 @@ function learnerSummary(pack: ZambiaEcePack) {
 }
 
 /** One printed page: readable content, one status, one Edit button, and the printed page on request. */
-function PackCard({ pack, part, number, status, editing, canEdit, canUndo, onEdit, onUndo, editor, children, showPage = false }: {
+function PackCard({ pack, part, number, status, editing, canEdit, canUndo, onEdit, onUndo, extraAction, editor, children, showPage = false }: {
   pack: ZambiaEcePack; part: ZambiaEcePart; number: number; status: Status; editing: boolean; canEdit: boolean; canUndo: boolean;
-  onEdit: (editing: boolean) => void; onUndo: () => void; editor?: ReactNode; children: ReactNode; showPage?: boolean;
+  onEdit: (editing: boolean) => void; onUndo: () => void; extraAction?: ReactNode; editor?: ReactNode; children: ReactNode; showPage?: boolean;
 }) {
   const page = PACK_PAGES.find((item) => item.part === part)!;
   const [pageShown, setPageShown] = useState(showPage);
   const headingId = `pack-${part}-heading`;
-  return <section className="panel pack-card" aria-labelledby={headingId}>
+  const audienceTag = part === 'parent-take-home' ? 'For Parents & Home' : part === 'learner-sheet' ? 'For the Child' : 'For the Teacher';
+  return <section id={`pack-card-${part}`} className={`panel pack-card pack-card-${part}${status.kind === 'edited' ? ' is-edited' : ''}`} aria-labelledby={headingId}>
     <header className="pack-card-head">
-      <div><h2 id={headingId}><span className="pack-number" aria-hidden="true">{number}</span>{page.name}</h2><Badge kind={status.kind}>{status.label}</Badge></div>
+      <div>
+        <h2 id={headingId}><span className="pack-number" aria-hidden="true">{number}</span>{page.name}</h2>
+        <span className="pack-audience-pill" aria-hidden="true">{audienceTag}</span>
+        <Badge kind={status.kind}>{status.label}</Badge>
+      </div>
       <div className="button-row">
+        {extraAction}
         {canEdit && <button className={`button ${editing ? 'primary' : 'secondary'}`} aria-expanded={editing} onClick={() => onEdit(!editing)}>
           <Icon name={editing ? 'check' : 'edit'} />{editing ? 'Done' : 'Edit'}<span className="visually-hidden"> {page.name.toLowerCase()}</span></button>}
         {canUndo && <button className="button quiet" onClick={onUndo}><Icon name="undo" />Undo my changes<span className="visually-hidden"> to the {page.name.toLowerCase()}</span></button>}
@@ -80,6 +99,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
 }) {
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
+  const [copyStatus, setCopyStatus] = useState<{ ok: boolean; text: string } | null>(null);
   const { pack, original, editedKeys } = draft;
   const teacherKeys = editedKeys.filter((key) => key === 'title' || key === 'story' || key.startsWith('prompt-'));
   const parentKeys = editedKeys.filter((key) => key.startsWith('parent-'));
@@ -94,15 +114,37 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
       setCheckState({ busy: false, message: null }); onContinue();
     } catch (error) { const friendly = describeError(error); setCheckState({ busy: false, message: `${friendly.title}. ${friendly.detail}` }); }
   };
+  const copyParentText = async () => {
+    try {
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+      await navigator.clipboard.writeText(formatParentTakeHomeText(pack.parentTakeHome));
+      setCopyStatus({ ok: true, text: 'Copied parent take-home text for WhatsApp or SMS.' });
+    } catch {
+      setCopyStatus({ ok: false, text: 'Could not copy to the clipboard. Select the text below and copy it manually.' });
+    }
+  };
   const card = pack.teacherCard;
   const sheet = hasPictureSheet(pack);
   const parent = pack.parentTakeHome;
+  const pages = packPages(sheet);
   const sceneStatus: Status = pack.scene.origin === 'rejected-with-reason' ? { kind: 'warn', label: "Prepared pictures kept: Muse's scene failed a check" }
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
+
+    <nav className="ece-page-jump" aria-label="Jump to page in this pack">
+      <span className="ece-page-jump-label">Pages in this pack:</span>
+      <ol>
+        {pages.map((page, index) => <li key={page.part}>
+          <a href={`#pack-card-${page.part}`} className="ece-jump-pill">
+            <span className="ece-jump-num" aria-hidden="true">{index + 1}</span>
+            {page.name}
+          </a>
+        </li>)}
+      </ol>
+    </nav>
 
     <div className="pack-cards">
       <PackCard pack={pack} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
@@ -118,15 +160,15 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
           <h3 className="pack-title">{card.title}</h3>
           <p>{card.purpose}</p>
           <div className="pack-columns">
-            <div><h4>What you need</h4><ul>{card.materials.map((item) => <li key={item.text}>{item.text}</li>)}</ul></div>
-            <div><h4>Get ready</h4><ul>{card.preparation.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div className="pack-subbox"><h4>What you need</h4><ul>{card.materials.map((item) => <li key={item.text}>{item.text}</li>)}</ul></div>
+            <div className="pack-subbox"><h4>Get ready</h4><ul>{card.preparation.map((item) => <li key={item}>{item}</li>)}</ul></div>
           </div>
           <h4>How to run it</h4><ol>{card.steps.map((item) => <li key={item}>{item}</li>)}</ol>
           <h4>Story to read aloud</h4><blockquote className="read-aloud">{card.readAloud.text}</blockquote>
           <h4>Questions to ask</h4><ol>{card.spokenPrompts.map((item) => <li key={item.slotId}>{item.text}</li>)}</ol>
           <div className="pack-columns">
-            <div><h4>Keep children safe</h4><ul>{card.safetyNotes.map((item) => <li key={item}>{item}</li>)}</ul></div>
-            <div><h4>If a child needs another way</h4><ul>{card.accessibilityAlternatives.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div className="pack-subbox"><h4>Keep children safe</h4><ul>{card.safetyNotes.map((item) => <li key={item}>{item}</li>)}</ul></div>
+            <div className="pack-subbox"><h4>If a child needs another way</h4><ul>{card.accessibilityAlternatives.map((item) => <li key={item}>{item}</li>)}</ul></div>
           </div>
         </div>
       </PackCard>
@@ -147,6 +189,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
       <PackCard pack={pack} part="parent-take-home" number={sheet ? 4 : 3} status={authoredStatus([], parentKeys.length > 0)}
         editing={editing === 'parent-take-home'} canEdit canUndo={parentKeys.length > 0} onEdit={(open) => setEditing(open ? 'parent-take-home' : null)}
         onUndo={() => undo(parentKeys, { ...pack, parentTakeHome: { ...parent, title: original.parentTakeHome.title, purpose: original.parentTakeHome.purpose, steps: original.parentTakeHome.steps, safetyNote: original.parentTakeHome.safetyNote } })}
+        extraAction={<button type="button" className="button quiet" onClick={() => void copyParentText()}><Icon name="copy" />Copy for parents</button>}
         editor={<>
           <TextField id="ece-parent-title" label="Page title" value={parent.title} multiline={false} onChange={(title) => change('parent-title', { ...pack, parentTakeHome: { ...parent, title } })} />
           <TextField id="ece-parent-purpose" label="Introduction for parents" value={parent.purpose} onChange={(purpose) => change('parent-purpose', { ...pack, parentTakeHome: { ...parent, purpose } })} />
@@ -154,11 +197,12 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
             onChange={(value) => change(`parent-step-${index}`, { ...pack, parentTakeHome: { ...parent, steps: parent.steps.map((item, itemIndex) => itemIndex === index ? value : item) } })} />)}
           <TextField id="ece-parent-safety" label="Safety note" value={parent.safetyNote} onChange={(safetyNote) => change('parent-safety', { ...pack, parentTakeHome: { ...parent, safetyNote } })} />
         </>}>
-        <div className="pack-read">
+        <div className="pack-read parent-card-body">
+          {copyStatus && <p role="status" className={`message ${copyStatus.ok ? 'message-success' : 'message-error'}`}>{copyStatus.text}</p>}
           <h3 className="pack-title">{parent.title}</h3>
           <p>{parent.purpose}</p>
           <h4>At home</h4><ol>{parent.steps.map((item) => <li key={item}>{item}</li>)}</ol>
-          <p><strong>Safety:</strong> {parent.safetyNote}</p>
+          <p className="parent-safety-box"><strong>Safety:</strong> {parent.safetyNote}</p>
         </div>
       </PackCard>
     </div>

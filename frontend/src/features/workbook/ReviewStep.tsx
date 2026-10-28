@@ -28,13 +28,14 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   }, [hasReview]);
   const review = studio.review;
   if (!review) return null;
-  const { workbook } = review;
+  const { workbook, muse } = review;
+  const museWriting = muse?.status === 'writing';
   const objective = catalogue?.objectives.find((candidate) => candidate.id === workbook.objectiveId);
   const busy = studio.session.phase === 'generating';
   const errorCount = studio.errors.length;
   const firstError = studio.errors[0];
   const museItems = workbook.museItems ?? [];
-  const preparedPassages = workbook.preparedPassages ?? [];
+  const preparedPassages = museWriting ? [] : workbook.preparedPassages ?? [];
   const outcomeTitle = practiceLabel(workbook.objectiveId) ?? objective?.topic ?? 'Practice workbook';
   const difficultyLabel = workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging';
 
@@ -53,14 +54,18 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           <h2 id="muse-summary-heading">Muse in this draft</h2>
           {workbook.provider === 'mock'
             ? <p>Demo draft: every story and item is prepared content, checked by the studio. To have Muse write the extended items and stories, choose AI (Muse) in the header and generate again.</p>
-            : <ul>
-              <li>{museItems.length > 0
-                ? `Muse wrote ${museItems.length} extended ${museItems.length === 1 ? 'item' : 'items'}: the situation, the numbers and the linked parts.`
-                : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
-              {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
-              <li>The other stories and situations were reworded by Muse and checked by the studio.</li>
-              <li>Every answer was calculated and checked by SomaPath, never by Muse.</li>
-            </ul>}
+            : museWriting
+              ? <p>Muse is writing the stories and extended items now. You can read and edit the checked prepared draft while you wait; cards you edit are kept.</p>
+              : muse?.status === 'failed'
+                ? <p>Muse could not reword this draft: {muse.message} The checked prepared draft is kept.</p>
+                : <ul>
+                  <li>{museItems.length > 0
+                    ? `Muse wrote ${museItems.length} extended ${museItems.length === 1 ? 'item' : 'items'}: the situation, the numbers and the linked parts.`
+                    : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
+                  {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
+                  <li>The other stories and situations were reworded by Muse and checked by the studio.</li>
+                  <li>Every answer was calculated and checked by SomaPath, never by Muse.</li>
+                </ul>}
         </section>
         <label className="switch answer-switch-card">
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
@@ -77,9 +82,14 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         <p className="field-help">{outcomeTitle} · {difficultyLabel}</p>
       </aside>
 
-      <div className="sheet" aria-busy={busy}>
+      <div className="sheet" aria-busy={busy || museWriting}>
         {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
-        {workbook.provider === 'meta' && (workbook.preparedPassages?.length ?? 0) > 0 && <p className="message message-info">The AI reworded most passages. {workbook.preparedPassages?.length} {workbook.preparedPassages?.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version failed a studio check (for example, it changed a number or its answer could not be verified). These are labelled “Prepared wording”.</p>}
+        {museWriting && <div className="message message-info" role="status">
+          <p><span className="spinner" aria-hidden="true" /> <strong>Muse is writing the stories and extended items.</strong> This checked prepared draft is ready to read and edit now; cards you edit are kept.</p>
+          <button type="button" className="button secondary" onClick={studio.stopMuse}>Keep prepared wording</button>
+        </div>}
+        {muse?.status === 'failed' && <p className="message message-warn" role="status"><strong>Muse could not reword this draft.</strong> {muse.message} The checked prepared wording is kept below.</p>}
+        {workbook.provider === 'meta' && !museWriting && muse?.status !== 'failed' && preparedPassages.length > 0 && <p className="message message-info">The AI reworded most passages. {preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version failed a studio check (for example, it changed a number or its answer could not be verified). These are labelled “Prepared wording”.</p>}
         {(workbook.museItems?.length ?? 0) > 0 && <p className="message message-info">Muse wrote {workbook.museItems?.length} extended {workbook.museItems?.length === 1 ? 'item' : 'items'} for this draft. SomaPath calculated every answer from the item&apos;s data and checked it before showing it here.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
 
@@ -99,7 +109,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         {workbook.activities.map((activity) => <ActivityCard key={activity.id} workbook={workbook} activity={activity}
           original={review.original.activities.find((candidate) => candidate.id === activity.id)}
           provider={workbook.provider} edited={review.editedIds.includes(activity.id)} showAnswers={showAnswers}
-          issues={studio.issues.filter((issue) => issue.activityId === activity.id)} busy={busy}
+          issues={studio.issues.filter((issue) => issue.activityId === activity.id)} busy={busy} museWriting={museWriting}
           regenerating={{ active: studio.regenerating?.id === activity.id, error: studio.regenerating?.id === activity.id ? studio.regenerating.error : null }}
           canUndo={review.undo?.activity.id === activity.id}
           onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
@@ -114,10 +124,12 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
     <div className="sticky-bar" ref={bar}>
       <p role="status">{errorCount > 0
         ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
-        : <>All checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
+        : museWriting
+          ? <>Muse is writing the stories; export is ready when it finishes or when you keep the prepared wording.</>
+          : <>All checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
       <div className="sticky-actions">
         <a className="jump-sections" href="#section-links">Sections</a>
-        <button className="button primary" onClick={onContinue}>Continue to export</button>
+        <button className="button primary" disabled={museWriting} onClick={onContinue}>Continue to export</button>
       </div>
     </div>
   </div>;

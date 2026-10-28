@@ -1,34 +1,39 @@
-/* Tokens from the workbook-ui-design skill. Contrast values are recorded there. */
+/* Tokens from the workbook-ui-design and ui-design-system skills. Contrast values >= 4.5:1 for text, >= 3:1 for UI borders. */
 :root {
-  --paper: #F6F7F9;
+  --paper: #EEF2F6;
+  --paper-warm: #F7F5F0;
   --surface: #FFFFFF;
-  --ink: #1B2433;
-  --ink-muted: #4A5568;
-  --line: #6B7686;
-  --line-soft: #D5DAE1;
-  --action: #0B6E6E;
-  --action-hover: #095A5A;
-  --action-press: #074747;
-  --action-tint: #E7F3F3;
-  --official: #1E3A68;
-  --official-bg: #EAEFF8;
-  --draft: #4A5568;
+  --surface-subtle: #F8FAFC;
+  --ink: #16202E;
+  --ink-muted: #465365;
+  --line: #687588;
+  --line-soft: #D1D8E2;
+  --action: #0A6B6B;
+  --action-hover: #085656;
+  --action-press: #064343;
+  --action-tint: #E4F3F3;
+  --action-border: #7BC0C0;
+  --official: #1B3664;
+  --official-bg: #EBF0FA;
+  --draft: #465365;
   --edited: #4B2F8F;
-  --edited-bg: #F0EBFA;
+  --edited-bg: #F1ECFA;
   --warn: #7A4F00;
   --warn-bg: #FFF4D6;
   --error: #A61E16;
   --error-bg: #FDECEA;
   --success: #1B5E34;
-  --success-bg: #E8F4EC;
-  --focus: #1E3A68;
+  --success-bg: #E6F4EC;
+  --focus: #1B3664;
   --on-action: #FFFFFF;
 
+  --text-xs: 12px;
   --text-sm: 14px;
   --text-base: 16px;
   --text-md: 18px;
   --text-lg: 22px;
   --text-xl: 28px;
+  --text-2xl: 34px;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -38,10 +43,17 @@
   --space-6: 32px;
   --space-7: 48px;
 
-  --radius-control: 6px;
+  --radius-sheet: 3px;
+  --radius-control: 8px;
   --radius-card: 12px;
+  --radius-pill: 999px;
   --control-height: 44px;
-  --content-width: 1180px;
+  --content-width: 1200px;
+
+  --shadow-panel: 0 1px 3px rgb(22 32 46 / 0.05);
+  --shadow-card: 0 4px 14px rgb(22 32 46 / 0.07), 0 1px 3px rgb(22 32 46 / 0.05);
+  --shadow-sheet: 0 2px 6px rgb(22 32 46 / 0.08), 0 12px 32px rgb(22 32 46 / 0.08);
 
   --font-ui: 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --font-sheet: 'Andika', 'Atkinson Hyperlegible', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
 }

@@ -15,6 +15,19 @@ const DIFFICULTY_LABELS: Record<Difficulty, { label: string; help: string }> = {
   challenging: { label: 'More challenging', help: 'Larger numbers and more steps.' },
 };
 
+const WORKBOOK_PRESETS: { id: string; label: string; detail: string; plan: SectionPlan }[] = [
+  { id: 'quick', label: 'Quick warm-up', detail: '1 guided · 2 short', plan: { guided: 1, short: 2, extended: 0, integration: false } },
+  { id: 'lesson', label: 'Standard lesson', detail: '2 guided · 4 short · 1 extended', plan: { guided: 2, short: 4, extended: 1, integration: false } },
+  { id: 'exam', label: 'Full assessment', detail: '2 guided · 6 short · 2 extended · Integration', plan: { guided: 2, short: 6, extended: 2, integration: true } },
+];
+
+const LOCAL_CONTEXT_IDEAS = [
+  'Fort Portal market day and vegetable farming',
+  'Kalangala fishing boats and island trade',
+  'Nebbi coffee cooperative and harvest storage',
+  'Arua school canteen, tailoring and sports day',
+];
+
 function sectionSummary(plan: SectionPlan): string {
   const parts = [
     plan.guided && `${plan.guided} guided`, plan.short && `${plan.short} short-response`,
@@ -39,6 +52,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 }) {
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState('');
+  const [topicsCollapsed, setTopicsCollapsed] = useState(false);
   const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isPracticeObjective(objective.id)), [catalogue.objectives]);
   const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
   const subjects = useMemo(() => [...new Set(practiceTopics.map((topic) => topic.subject))].sort(), [practiceTopics]);
@@ -104,7 +118,10 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
     </div>
 
     <section className="panel class-panel" aria-labelledby="class-heading">
-      <h2 id="class-heading">1. Subject and class</h2>
+      <div className="panel-step-head">
+        <span className="step-badge" aria-hidden="true">Step 1</span>
+        <h2 id="class-heading">1. Subject and class</h2>
+      </div>
       <div className="picker-rows">
         {subjects.length > 1 && <div className="picker-row">
           <span className="field-label" id="subject-label">Subject</span>
@@ -125,29 +142,46 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
     <div className="choose-grid">
       <section className="panel topic-panel" aria-labelledby="topic-heading">
-        <h2 id="topic-heading">2. Topic</h2>
-        <label htmlFor="topic-search" className="field-label">Search topics and outcomes</label>
-        <input id="topic-search" type="search" value={search} placeholder="For example: fractions, bearings, HCF" onChange={(event) => setSearch(event.target.value)} />
-        <a className="skip-inline" href="#outcome-heading" onClick={(event) => { event.preventDefault(); document.getElementById('outcome-heading')?.focus(); }}>Skip to learning outcomes</a>
-        {visible.length === 0 && <p className="field-help">No topic matches “{search}”. Try a shorter word.</p>}
-        {terms.map((term) => <div key={term ?? 'none'} className="term-group">
-          <h3>{term === null ? 'Term not recorded' : `Term ${term}`}</h3>
-          <ul className="topic-list">
-            {visible.filter((candidate) => candidate.term === term).map((candidate) => {
-              const count = available.filter((objective) => objective.topicId === candidate.id).length;
-              return <li key={candidate.id}>
-                <button className={`topic-option${candidate.id === topicId ? ' selected' : ''}`} aria-pressed={candidate.id === topicId} onClick={() => chooseTopic(candidate)}>
-                  <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready{candidate.plannedPeriods ? ` · ${candidate.plannedPeriods} periods` : ''}</small>
-                </button>
-              </li>;
-            })}
-          </ul>
-        </div>)}
+        <div className="panel-step-head topic-step-head">
+          <div className="panel-step-title">
+            <span className="step-badge" aria-hidden="true">Step 2</span>
+            <h2 id="topic-heading">2. Topic</h2>
+          </div>
+          {topic && <button type="button" className="button quiet narrow-only topic-collapse-btn" aria-expanded={!topicsCollapsed} onClick={() => setTopicsCollapsed(!topicsCollapsed)}>
+            {topicsCollapsed ? 'Change topic' : 'Hide list'}
+          </button>}
+        </div>
+        {topicsCollapsed && topic && <div className="selected-topic-bar narrow-only">
+          <span><strong>{topic.title}</strong> ({outcomes.length} of {topic.totalOutcomes} outcomes ready)</span>
+          <button type="button" className="button secondary" onClick={() => setTopicsCollapsed(false)}>Show all topics</button>
+        </div>}
+        <div className={topicsCollapsed ? 'topic-drawer-collapsed' : 'topic-drawer'}>
+          <label htmlFor="topic-search" className="field-label">Search topics and outcomes</label>
+          <input id="topic-search" type="search" value={search} placeholder="For example: fractions, bearings, HCF" onChange={(event) => setSearch(event.target.value)} />
+          <a className="skip-inline" href="#outcome-heading" onClick={(event) => { event.preventDefault(); document.getElementById('outcome-heading')?.focus(); }}>Skip to learning outcomes</a>
+          {visible.length === 0 && <p className="field-help">No topic matches “{search}”. Try a shorter word.</p>}
+          {terms.map((term) => <div key={term ?? 'none'} className="term-group">
+            <h3>{term === null ? 'Term not recorded' : `Term ${term}`}</h3>
+            <ul className="topic-list">
+              {visible.filter((candidate) => candidate.term === term).map((candidate) => {
+                const count = available.filter((objective) => objective.topicId === candidate.id).length;
+                return <li key={candidate.id}>
+                  <button className={`topic-option${candidate.id === topicId ? ' selected' : ''}`} aria-pressed={candidate.id === topicId} onClick={() => chooseTopic(candidate)}>
+                    <span>{candidate.title}</span><small>{count} of {candidate.totalOutcomes} outcomes ready{candidate.plannedPeriods ? ` · ${candidate.plannedPeriods} periods` : ''}</small>
+                  </button>
+                </li>;
+              })}
+            </ul>
+          </div>)}
+        </div>
       </section>
 
       <div className="choose-main">
         <section className="panel outcome-panel" aria-labelledby="outcome-heading">
-          <h2 id="outcome-heading" tabIndex={-1}>3. Learning outcome</h2>
+          <div className="panel-step-head">
+            <span className="step-badge" aria-hidden="true">Step 3</span>
+            <h2 id="outcome-heading" tabIndex={-1}>3. Learning outcome</h2>
+          </div>
           {topic && <p className="field-help">{topic.title}: {outcomes.length} of {topic.totalOutcomes} outcomes have practice ready.{topic.plannedPeriods ? ` The syllabus plans ${periodTimeText(topic.plannedPeriods)} for this topic.` : ''}</p>}
           <fieldset className="outcome-list">
             <legend className="visually-hidden">Learning outcome</legend>
@@ -166,7 +200,10 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
         </section>
 
         <section className="panel workbook-panel" aria-labelledby="sections-heading">
-          <h2 id="sections-heading">4. Your workbook</h2>
+          <div className="panel-step-head">
+            <span className="step-badge" aria-hidden="true">Step 4</span>
+            <h2 id="sections-heading">4. Your workbook</h2>
+          </div>
           <fieldset className="difficulty-field">
             <legend>Difficulty</legend>
             {(Object.keys(DIFFICULTY_LABELS) as Difficulty[]).map((level) => <label key={level} className="radio-card">
@@ -177,12 +214,22 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
 
           <h3 className="workbook-subheading">How many questions</h3>
           {topic && <SuggestedSize periods={periodsPerOutcome(topic)} current={studio.sections} onUse={studio.setSections} />}
+          <div className="preset-bar" role="group" aria-label="Quick workbook presets">
+            {WORKBOOK_PRESETS.map((preset) => {
+              const target = subject === 'English' ? { ...preset.plan, integration: false } : preset.plan;
+              const active = JSON.stringify(studio.sections) === JSON.stringify(target);
+              return <button key={preset.id} type="button" className={`preset-chip${active ? ' selected' : ''}`} aria-pressed={active} onClick={() => studio.setSections(target)}>
+                <strong>{preset.label}</strong>
+                <small>{subject === 'English' ? preset.detail.replace(' · Integration', '') : preset.detail}</small>
+              </button>;
+            })}
+          </div>
           <div className="count-grid">
             <CountField label="Guided practice" help="Stories that explain the idea and hint at the method." value={studio.sections.guided} max={SECTION_PLAN_LIMITS.guided} onChange={(guided) => setPlan({ guided })} />
             <CountField label="Short-response items" help="Exam-style questions with scores. No hints." value={studio.sections.short} max={SECTION_PLAN_LIMITS.short} onChange={(short) => setPlan({ short })} />
             <CountField label="Extended-response items" help="One situation with linked parts (a), (b), (c)." value={studio.sections.extended} max={SECTION_PLAN_LIMITS.extended} onChange={(extended) => setPlan({ extended })} />
           </div>
-          {subject !== 'English' && <label className="check-field">
+          {subject !== 'English' && <label className="check-field integration-card">
             <input type="checkbox" checked={studio.sections.integration} onChange={(event) => setPlan({ integration: event.target.checked })} />
             <span><strong>Situation of Integration</strong><small>A real-life task with support and resources, scored out of 10 with criteria C1 to C4.</small></span>
           </label>}
@@ -192,21 +239,26 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
             <label htmlFor="local-context" className="field-label">Where your learners live</label>
             <input id="local-context" type="text" maxLength={160} value={studio.localContext} placeholder="For example: near Lake Bunyonyi; most families farm and fish"
               aria-describedby="local-context-help" onChange={(event) => studio.setLocalContext(event.target.value)} />
+            <div className="context-chips" aria-label="Example local settings">
+              {LOCAL_CONTEXT_IDEAS.map((idea) => <button key={idea} type="button" className="context-chip" onClick={() => studio.setLocalContext(idea)}>{idea}</button>)}
+            </div>
             <small id="local-context-help" className="field-help">{aiMode
               ? 'Muse sets the stories where your learners live. Numbers, names and answers stay checked. Do not include learners\' names.'
               : 'Used in AI mode: Muse sets the stories where your learners live. Demo drafts keep the prepared stories.'}</small>
           </details>
 
           <div className="generate-row" aria-live="polite">
-            <p className="plan-summary"><strong>Your workbook:</strong> {sectionSummary(studio.sections)} · {DIFFICULTY_LABELS[studio.difficulty].label.toLowerCase()}</p>
-            {studio.review && studio.review.workbook.objectiveId !== selected?.id && <p className="field-help">Your current draft stays open until a new draft is ready.</p>}
-            <div className="button-row">
-              <button className="button primary" disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined}
-                onClick={() => void studio.generate().then((ok) => { if (ok) onGenerated(); })}>
-                {generating ? 'Generating draft…' : 'Generate draft'}
-              </button>
-              {generating && <button className="button secondary" onClick={studio.cancel}>Cancel</button>}
+            <div className="generate-summary-card">
+              <p className="plan-summary"><strong>Your workbook:</strong> {sectionSummary(studio.sections)} · {DIFFICULTY_LABELS[studio.difficulty].label.toLowerCase()}</p>
+              <div className="button-row">
+                <button className="button primary button-lg" disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined}
+                  onClick={() => void studio.generate().then((ok) => { if (ok) onGenerated(); })}>
+                  {generating ? 'Generating draft…' : 'Generate draft'}
+                </button>
+                {generating && <button className="button secondary" onClick={studio.cancel}>Cancel</button>}
+              </div>
             </div>
+            {studio.review && studio.review.workbook.objectiveId !== selected?.id && <p className="field-help">Your current draft stays open until a new draft is ready.</p>}
             {blocked && !generating && <p id="generate-blocked" className="field-help">{blocked}</p>}
             {generating && <GeneratingStatus provider={studio.modelProvider.state.status === 'ready' ? studio.modelProvider.state.provider : null} />}
             {failure && <div className="message message-error" role="alert"><strong>{failure.title}.</strong> {failure.detail}</div>}

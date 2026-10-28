@@ -1,9 +1,9 @@
-import { IconAlertTriangle, IconArrowBackUp, IconCheck, IconDownload, IconEdit, IconInfoCircle, IconPrinter, IconRefresh, type Icon as TablerIcon } from '@tabler/icons-react';
+import { IconAlertTriangle, IconArrowBackUp, IconCheck, IconCopy, IconDownload, IconEdit, IconInfoCircle, IconPrinter, IconRefresh, type Icon as TablerIcon } from '@tabler/icons-react';
 
-export type IconName = 'alert' | 'check' | 'download' | 'edit' | 'info' | 'printer' | 'refresh' | 'undo';
+export type IconName = 'alert' | 'check' | 'copy' | 'download' | 'edit' | 'info' | 'printer' | 'refresh' | 'undo';
 
 const iconMap: Record<IconName, TablerIcon> = {
-  alert: IconAlertTriangle, check: IconCheck, download: IconDownload, edit: IconEdit, info: IconInfoCircle, printer: IconPrinter, refresh: IconRefresh, undo: IconArrowBackUp,
+  alert: IconAlertTriangle, check: IconCheck, copy: IconCopy, download: IconDownload, edit: IconEdit, info: IconInfoCircle, printer: IconPrinter, refresh: IconRefresh, undo: IconArrowBackUp,
 };
 
 /** Decorative only: every icon sits next to a text label. */

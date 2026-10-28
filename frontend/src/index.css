@@ -1,9 +1,40 @@
+@import 'tailwindcss/theme.css';
+@import 'tailwindcss/utilities.css';
 @import './styles/tokens.css';
 @import './styles/base.css';
 @import './styles/layout.css';
 @import './styles/components.css';
 @import './styles/workbook.css';
 @import './styles/zambia-ece.css';
+
+@theme {
+  --color-paper: var(--paper);
+  --color-paper-warm: var(--paper-warm);
+  --color-surface: var(--surface);
+  --color-surface-subtle: var(--surface-subtle);
+  --color-ink: var(--ink);
+  --color-ink-muted: var(--ink-muted);
+  --color-line: var(--line);
+  --color-line-soft: var(--line-soft);
+  --color-action: var(--action);
+  --color-action-hover: var(--action-hover);
+  --color-action-tint: var(--action-tint);
+  --color-official: var(--official);
+  --color-official-bg: var(--official-bg);
+  --color-edited: var(--edited);
+  --color-edited-bg: var(--edited-bg);
+  --color-warn: var(--warn);
+  --color-warn-bg: var(--warn-bg);
+  --color-error: var(--error);
+  --color-error-bg: var(--error-bg);
+  --color-success: var(--success);
+  --color-success-bg: var(--success-bg);
+  --font-sans: var(--font-ui);
+  --font-sheet: var(--font-sheet);
+  --shadow-panel: var(--shadow-panel);
+  --shadow-card: var(--shadow-card);
+  --shadow-sheet: var(--shadow-sheet);
+}
 
 /* Printing the screen is not the export path; the PDFs are. Keep a clean fallback. */
 @media print {
