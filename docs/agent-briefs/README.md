@@ -13,8 +13,22 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 7 | More English outcomes: sort, rank and write content | [07-english-expansion.md](07-english-expansion.md) | `docs/curriculum/ENGLISH-COVERAGE.md`, new banks |
 | 8 | Easier and Harder versions of an extended item (code) | [08-easier-harder-item.md](08-easier-harder-item.md) | Branch `job8-easier-harder` |
 | 10 | A term timetable (scheme of work) drafted by Muse (code) | [10-term-timetable.md](10-term-timetable.md) | Branch `job10-term-timetable` |
+| 11 | One-lesson plan drafted by Muse (code) | [11-lesson-plan.md](11-lesson-plan.md) | Branch `job11-lesson-plan` |
+| 12 | "Common mistake" notes in the maths answer key (code) | [12-common-mistakes.md](12-common-mistakes.md) | Branch `job12-common-mistakes` |
+| 13 | English speaking cards (code; no content) | [13-speaking-cards.md](13-speaking-cards.md) | Branch `job13-speaking-cards` |
+| 14 | Hackathon demo video, recorded by script | [14-demo-video.md](14-demo-video.md) | `scripts/demo/`, `docs/demo/VIDEO-CAPTIONS.md` |
+| 15 | Print quality check of every PDF (review) | [15-print-qa.md](15-print-qa.md) | `docs/reviews/PRINT-QA.md` |
+| 16 | Accessibility and phone audit (review) | [16-accessibility-audit.md](16-accessibility-audit.md) | `docs/reviews/A11Y-AUDIT.md` |
+| 17 | Local load test (review) | [17-load-test.md](17-load-test.md) | `docs/reviews/LOAD-TEST.md` |
+| 18 | Submission pack and repository readiness | [18-submission-pack.md](18-submission-pack.md) | `docs/hackathon/*.md`, screenshots |
 
-**Jobs 8 and 10 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. They can run in parallel. Muse writes all content; helper agents write code, prompts and tests only.
+**Jobs 8, 10, 11, 12 and 13 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. Muse writes all content; helper agents write code, prompts and tests only.
+
+**Jobs 14 to 18 are review, recording and documentation jobs**: they do not edit app code.
+
+**Ports** (so agents never collide): job 8 → 3101/5273, 10 → 3103/5275, 11 → 3104/5276, 13 → 3105/5277, 12 → 3106/5278, 14 → 3107/5279, 16 → 3108/5280, 17 → 3109, 18 → 3110/5282. The owner's own app uses 3001/5173: never stop it.
+
+**Overlaps to know about:** jobs 8 and 12 both touch `ActivityCard.tsx` (12 only its `Answer` component); job 11 adds a row to `ExportStep.tsx`; job 13 touches the English builder and authoring. The lead merges in the order they finish and resolves conflicts.
 
 Jobs 1, 2, 4, 5 and 6 can start at once. Job 3 is best started after a first pass of jobs 1 and 2, but can begin from the syllabus and the NCDC sample items.
 
