@@ -33,6 +33,8 @@ function card(id: string): HTMLElement {
 
 beforeEach(() => {
   localStorage.clear(); vi.resetAllMocks();
+  // Every test starts at the root address, as a teacher opening the app does.
+  window.history.replaceState(null, '', '/');
   sessionStorage.clear();
   // Most tests start inside the Uganda studio, as a returning teacher does; the welcome tests clear this.
   localStorage.setItem('somapath.country', 'UG');
@@ -69,7 +71,7 @@ describe('Term planning', () => {
   }
   async function openPlanner() {
     render(<App />);
-    fireEvent.click(await screen.findByRole('button', { name: 'Plan a term' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Plan a whole term' }));
     fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
     return screen.findByLabelText('Lesson title, week 1, lesson 1');
   }
@@ -93,7 +95,7 @@ describe('Term planning', () => {
     const firstId = plan.weeks[0]?.lessons[0]?.outcomeId;
     const selected = document.querySelector<HTMLInputElement>('input[name="outcome"]:checked');
     expect(selected?.closest('label')?.textContent).toContain(catalogue.objectives.find((outcome) => outcome.id === firstId)?.objectiveText);
-    fireEvent.click(screen.getByRole('button', { name: 'Plan a term' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a whole term' }));
     expect((await screen.findByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
   });
   it('offers rejected-output fallback explicitly and keeps edits until the teacher accepts it', async () => {
@@ -184,10 +186,10 @@ describe('Welcome screen', () => {
     expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
   });
 
-  it('summarises what Muse did in a draft and what the studio checked', async () => {
+  it('explains a demo draft once, in the banner, without a second Muse panel', async () => {
     await openDraft();
-    expect(screen.getByRole('heading', { name: 'Muse in this draft' })).toBeTruthy();
-    expect(screen.getByText(/Demo draft: every story and item is prepared content/)).toBeTruthy();
+    expect(screen.queryByRole('heading', { name: 'Muse in this draft' })).toBeNull();
+    expect(screen.getByText(/Switch to AI \(Muse\) at the top/)).toBeTruthy();
   });
 });
 
@@ -542,15 +544,14 @@ describe('Review step', () => {
 });
 
 describe('Export step', () => {
-  it('requires the notes and the review sign-off, then downloads two separate PDFs', async () => {
+  it('requires one review sign-off that covers the notes, then downloads two separate PDFs', async () => {
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
     const [student, key] = screen.getAllByRole('button', { name: /^Download the/ }) as HTMLButtonElement[];
     expect(student?.disabled).toBe(true);
-    expect(screen.getByText('Confirm that you have read the notes above.')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText('I have read these notes'));
-    expect(screen.getByText('Confirm that you have reviewed the workbook.')).toBeTruthy();
-    fireEvent.click(screen.getByLabelText(/I have reviewed this workbook/));
+    expect(screen.getByText('Tick “I have reviewed this workbook” to download.')).toBeTruthy();
+    expect(screen.getByText('Notes for you')).toBeTruthy();
+    fireEvent.click(screen.getByLabelText(/I have reviewed this workbook and read the notes/));
     expect(student?.disabled).toBe(false);
     fireEvent.click(student as HTMLButtonElement);
     expect(await screen.findByText('Student workbook downloaded.')).toBeTruthy();
@@ -614,10 +615,10 @@ describe('Focus and accessible names', () => {
     fireEvent.click(within(card('short')).getAllByRole('button', { name: editName })[0] as HTMLElement);
     await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getByLabelText('Instructions')));
     fireEvent.click(within(card('short')).getByRole('button', { name: 'Cancel' }));
-    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getAllByRole('button', { name: editName })[0]));
-    fireEvent.click(within(card('short')).getAllByRole('button', { name: editName })[1] as HTMLElement);
+    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getByRole('button', { name: editName })));
+    fireEvent.click(within(card('short')).getByRole('button', { name: editName }));
     fireEvent.click(await within(card('short')).findByRole('button', { name: 'Save changes' }));
-    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getAllByRole('button', { name: editName })[1]));
+    await waitFor(() => expect(document.activeElement).toBe(within(card('short')).getByRole('button', { name: editName })));
     expect(within(card('short')).getByRole('button', { name: 'New version of Section B: Short-response items' })).toBeTruthy();
     expect(card('short').querySelector('summary')?.textContent).toBe('Copy Section B: Short-response items, question 1');
   });
@@ -641,7 +642,6 @@ describe('Focus and accessible names', () => {
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Export' })));
-    fireEvent.click(screen.getByLabelText('I have read these notes'));
     fireEvent.click(screen.getByLabelText(/I have reviewed this workbook/));
     const download = screen.getByRole('button', { name: 'Download the student workbook' });
     download.focus();

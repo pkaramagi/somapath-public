@@ -10,15 +10,19 @@ import { ZambiaEceChooseStep } from './ZambiaEceChooseStep.tsx';
 import { ZambiaEceReviewStep } from './ZambiaEceReviewStep.tsx';
 import { ZambiaEceExportStep } from './ZambiaEceExportStep.tsx';
 import { loadZambiaEceDraft, saveZambiaEceDraft, type ZambiaEceDraft } from './zambia-ece-session.ts';
+import { navigate, studioPath, type Screen } from '../../lib/router.ts';
 
-export function ZambiaEceStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
+export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | null; onChangeCountry: () => void }) {
   const savedDraft = useMemo(() => loadZambiaEceDraft(), []);
   const modelProvider = useModelProvider();
-  const [step, setStep] = useState<Step>(() => savedDraft ? 'review' : 'choose');
   const [catalogue, setCatalogue] = useState<{ status: 'loading' } | { status: 'error'; message: string } | { status: 'ready'; records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[] }>({ status: 'loading' });
   const [draft, setDraft] = useState<ZambiaEceDraft | null>(savedDraft);
   const [attempt, setAttempt] = useState(0);
   const moved = useRef(false);
+  // The address is the source of truth; /zambia opens the saved pack, and Review or Export without one shows Choose.
+  const wanted = screen ?? (draft ? 'review' : 'choose');
+  const step: Step = (wanted === 'review' || wanted === 'export') && !draft ? 'choose' : wanted === 'term-plan' ? 'choose' : wanted;
+  useEffect(() => { if (step !== screen) navigate(studioPath('ZM', step), { replace: true }); }, [step, screen]);
   useEffect(() => {
     const controller = new AbortController();
     void listZambiaEceCatalogue(controller.signal).then((result) => {
@@ -28,7 +32,7 @@ export function ZambiaEceStudio({ onChangeCountry }: { onChangeCountry: () => vo
   }, [attempt]);
   useEffect(() => { saveZambiaEceDraft(draft); }, [draft]);
   useEffect(() => { if (moved.current) document.getElementById('step-title')?.focus(); }, [step]);
-  const go = (next: Step) => { moved.current = true; setStep(next); window.scrollTo({ top: 0 }); };
+  const go = (next: Step) => { moved.current = true; navigate(studioPath('ZM', next)); window.scrollTo({ top: 0 }); };
   const setGenerated = (pack: ZambiaEcePack) => {
     setDraft({ pack, original: structuredClone(pack), editedKeys: [], reviewSigned: false });
     go('review');

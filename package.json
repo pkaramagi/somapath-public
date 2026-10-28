@@ -14,6 +14,7 @@
   },
   "scripts": {
     "dev": "concurrently -k -n api,web -c cyan,magenta \"npm:dev -w backend\" \"npm:dev -w frontend\"",
+    "dev:lan": "concurrently -k -n api,web -c cyan,magenta \"npm:dev -w backend\" \"npm:dev:lan -w frontend\"",
     "dev:backend": "npm run dev -w backend",
     "dev:frontend": "npm run dev -w frontend",
     "typecheck": "npm run typecheck --workspaces --if-present",

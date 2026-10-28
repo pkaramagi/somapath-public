@@ -1,0 +1,19 @@
+import { describe, expect, it } from 'vitest';
+import { parseRoute, studioPath } from './router.ts';
+
+describe('routes', () => {
+  it('reads every studio address', () => {
+    expect(parseRoute('/')).toEqual({ kind: 'welcome' });
+    expect(parseRoute('/uganda')).toEqual({ kind: 'studio', country: 'UG', screen: null });
+    expect(parseRoute('/uganda/review/')).toEqual({ kind: 'studio', country: 'UG', screen: 'review' });
+    expect(parseRoute('/uganda/term-plan')).toEqual({ kind: 'studio', country: 'UG', screen: 'term-plan' });
+    expect(parseRoute('/zambia/export')).toEqual({ kind: 'studio', country: 'ZM', screen: 'export' });
+  });
+  it('refuses addresses that are not ours', () => {
+    for (const path of ['/kenya', '/uganda/settings', '/zambia/term-plan', '/uganda/review/extra']) expect(parseRoute(path)).toBeNull();
+  });
+  it('builds the address for a screen', () => {
+    expect(studioPath('UG')).toBe('/uganda');
+    expect(studioPath('ZM', 'review')).toBe('/zambia/review');
+  });
+});

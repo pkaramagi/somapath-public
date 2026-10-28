@@ -114,10 +114,11 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
         <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
         {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="my-2 h-14 bg-[repeating-linear-gradient(to_bottom,transparent_0_27px,var(--color-line-soft)_27px_28px)]" aria-hidden="true" />}
         <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-        <div className="flex flex-wrap items-center gap-x-3 print:hidden">
+        {/* Quiet, right-aligned tools: the question is what the teacher reads first. */}
+        <div className="flex flex-wrap items-center justify-end gap-x-1 print:hidden">
           <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${cleanLabel}`} {...(activity.situation ? { context: activity.situation } : {})} />
           {/* One question at a time, without opening the whole section. */}
-          <button ref={editTriggerRef} type="button" className="button quiet mt-2 text-sm" disabled={disabled} onClick={() => setEditingQuestion(true)}>
+          <button ref={editTriggerRef} type="button" className="button quiet mt-2 text-sm text-ink-muted hover:text-action" disabled={disabled} onClick={() => setEditingQuestion(true)}>
             <Icon name="edit" size={16} />Edit question<span className="sr-only"> {cleanLabel} in {sectionName}</span>
           </button>
         </div>
@@ -182,10 +183,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   const name = titled && activity.section === 'extended' ? `${heading}, ${activity.title}` : heading;
   // Where focus goes after the next render: back to the Edit button that opened the editor, or to the
   // section heading when the control that was used disappears (Undo, Restore) or the content is replaced.
-  const focusNext = useRef<'edit-top' | 'edit-footer' | 'heading' | null>(null);
-  const openedFrom = useRef<'edit-top' | 'edit-footer'>('edit-footer');
+  const focusNext = useRef<'edit' | 'heading' | null>(null);
   const editTop = useRef<HTMLButtonElement>(null);
-  const editFooter = useRef<HTMLButtonElement>(null);
   const headingRef = useRef<HTMLHeadingElement>(null);
   const wasRegenerating = useRef(false);
   const working = regenerating.active && !regenerating.error;
@@ -201,10 +200,10 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
     const target = focusNext.current;
     if (!target) return;
     focusNext.current = null;
-    (target === 'edit-top' ? editTop.current : target === 'edit-footer' ? editFooter.current : headingRef.current)?.focus();
+    (target === 'edit' ? editTop.current : headingRef.current)?.focus();
   });
-  const openEditor = (from: 'edit-top' | 'edit-footer') => { openedFrom.current = from; setEditing(true); };
-  const closeEditor = () => { focusNext.current = openedFrom.current; setEditing(false); };
+  const openEditor = () => setEditing(true);
+  const closeEditor = () => { focusNext.current = 'edit'; setEditing(false); };
   const english = workbook.objectiveId.startsWith('UG-LS-ENG-');
   return <article className={`activity-card mb-5 scroll-mt-24 rounded-card border-[1.5px] border-t-4 p-5 shadow-panel max-md:p-4 print:border-0 print:p-0 ${edited ? 'border-edited bg-edited-tint' : 'border-line-soft border-t-action bg-surface'}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
     <header className="mb-3 flex flex-wrap justify-between gap-2 border-b-[1.5px] border-line-soft pb-3">
@@ -219,8 +218,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               : <Badge kind={provider === 'mock' ? 'demo' : 'muse'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
-        {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
-        {!editing && <button ref={editTop} className="button secondary print:hidden" disabled={busy || regenerating.active} onClick={() => openEditor('edit-top')}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>}
+        {/* One Edit for the whole section, at the top; each question also has its own quiet Edit question. */}
+        {!editing && <button ref={editTop} className="button secondary print:hidden" disabled={busy || regenerating.active} onClick={openEditor}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>}
       </div>
     </header>
 
@@ -265,7 +264,6 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
     </details>}
 
     {!editing && <footer className="mt-3 flex flex-wrap gap-2 border-t border-line-soft pt-3 print:hidden">
-      <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>
       <button className="button secondary" disabled={busy || working || museWriting} onClick={() => onRegenerate()}><Icon name="refresh" />New version<span className="sr-only"> of {name}</span></button>
       {activity.section === 'extended' && workbook.countryCode === 'UG' && workbook.objectiveId.includes('-MATH-') && <>
         <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('easier')}>Easier<span className="sr-only"> version of {heading}</span></button>

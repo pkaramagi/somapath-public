@@ -46,15 +46,15 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
     </div>
 
     <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
-      <aside className="flex flex-col gap-3 rounded-card border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
+      {/* Below the wide layout the draft comes first: a first-time teacher sees the work, not the side notes. */}
+      <aside className="order-2 flex flex-col gap-3 rounded-card xl:order-1 border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
         {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
           <p>{objective.objectiveText}</p>
         </ProvenanceBlock>}
-        <section className="rounded-control border-l-4 border-muse bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
+        {/* In demo mode the banner at the top already explains where the content comes from. */}
+        {workbook.provider !== 'mock' && <section className="rounded-control border-l-4 border-muse bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
           <h2 id="muse-summary-heading" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-muse"><IconSparkles size={16} aria-hidden="true" />Muse in this draft</h2>
-          {workbook.provider === 'mock'
-            ? <p>Demo draft: every story and item is prepared content, checked by the studio. Switch to AI (Muse) to have Muse write them.</p>
-            : museWriting
+          {museWriting
               ? <p>Muse is writing the stories and extended items now. You can read and edit the checked prepared draft while you wait; cards you edit are kept.</p>
               : muse?.status === 'failed'
                 ? <p>Muse could not reword this draft: {muse.message} The checked prepared draft is kept.</p>
@@ -65,11 +65,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
                   {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
                   <li>Muse reworded the other stories; SomaPath calculated every answer.</li>
                 </ul>}
-        </section>
-        <label className="switch rounded-control border-[1.5px] border-action-border bg-action-tint px-3 py-2 text-ink">
-          <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
-          <span>Show answers and scoring</span>
-        </label>
+        </section>}
         <nav aria-label="Sections in this draft" className="rounded-control border border-line-soft bg-surface-subtle p-3" id="section-links" tabIndex={-1}>
           <span className="mb-2 block text-sm font-bold text-ink-muted">Jump to section</span>
           <ul className="m-0 grid list-none gap-1 p-0">{workbook.activities.map((activity) => {
@@ -82,7 +78,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
       </aside>
 
       {/* The draft reads like an A4 sheet on a studio desk. */}
-      <div className="min-w-0 rounded-sheet border border-t-[6px] border-line border-t-official bg-surface p-6 shadow-sheet max-md:px-3 max-md:py-4" aria-busy={busy || museWriting}>
+      <div className="order-1 min-w-0 rounded-sheet border xl:order-2 border-t-[6px] border-line border-t-official bg-surface p-6 shadow-sheet max-md:px-3 max-md:py-4" aria-busy={busy || museWriting}>
         {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
         {museWriting && <div className="message message-muse" role="status">
           <p className="flex flex-wrap items-center gap-2"><span className="spinner" aria-hidden="true" /><span><strong>Muse is writing the stories and extended items.</strong> This checked prepared draft is ready to read and edit now; cards you edit are kept.</span></p>
@@ -91,6 +87,11 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
         {muse?.status === 'failed' && <p className="message message-warn" role="status"><strong>Muse could not reword this draft.</strong> {muse.message} The checked prepared wording is kept below.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
 
+        {/* The answers switch sits on the draft itself, where the teacher is reading, at every screen width. */}
+        <label className="switch mb-4 rounded-control border-[1.5px] border-action-border bg-action-tint px-3 py-2 text-ink print:hidden">
+          <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
+          <span>Show answers and scoring</span>
+        </label>
         <div className="mb-4 border-b-2 border-ink pb-4" aria-hidden="true">
           <div className="mb-2 flex flex-wrap items-center justify-between gap-2">
             <span className="rounded-sm bg-official px-2.5 py-[3px] text-sm font-bold text-on-action">{classLabel(workbook.objectiveId)} · {objective?.subject ?? 'Workbook'}</span>

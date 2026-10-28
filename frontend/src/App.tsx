@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { isSupportedPracticeObjective, practiceLabel, type CurriculumCatalogue } from '@somapath/shared';
 import { ContextBar } from './components/ContextBar.tsx';
 import { DemoBanner } from './components/DemoBanner.tsx';
@@ -13,6 +13,7 @@ import { useWorkbookStudio } from './features/workbook/useWorkbookStudio.ts';
 import { ExportStep } from './features/export/ExportStep.tsx';
 import { ZambiaEceStudio } from './features/zambia-ece/ZambiaEceStudio.tsx';
 import { TermPlanScreen } from './features/term-plan/TermPlanScreen.tsx';
+import { navigate, parseRoute, studioPath, usePath, type Screen } from './lib/router.ts';
 
 /** Mathematics practice coverage by class, counted from the catalogue so the About text cannot drift. */
 function mathsCoverage(catalogue: CurriculumCatalogue) {
@@ -27,12 +28,17 @@ function mathsCoverage(catalogue: CurriculumCatalogue) {
   }).filter((row) => row.outcomes > 0);
 }
 
-function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
+function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onChangeCountry: () => void }) {
   const { confirm, element: confirmDialog } = useConfirm();
   const studio = useWorkbookStudio(confirm);
   const { catalogue, retry } = useCurriculum();
-  const [step, setStep] = useState<Step>(() => studio.review ? 'review' : 'choose');
-  const [planning, setPlanning] = useState(false);
+  // The address is the source of truth. /uganda opens the saved draft if there is one; Review and Export
+  // need a draft, so without one they show Choose and the address is corrected.
+  const wanted: Screen = screen ?? (studio.review ? 'review' : 'choose');
+  const resolved: Screen = (wanted === 'review' || wanted === 'export') && !studio.review ? 'choose' : wanted;
+  useEffect(() => { if (resolved !== screen) navigate(studioPath('UG', resolved), { replace: true }); }, [resolved, screen]);
+  const planning = resolved === 'term-plan';
+  const step: Step = planning ? 'choose' : resolved as Step;
   const about = useRef<HTMLDialogElement>(null);
   const ready = catalogue.status === 'ready' ? catalogue : null;
 
@@ -46,8 +52,8 @@ function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
   // Each step's heading takes focus, so keyboard and screen-reader users start at the top of the new step.
   // The focus waits for the new step to render; it is not moved on the first page load.
   const moved = useRef(false);
-  const go = (next: Step) => { moved.current = true; setStep(next); window.scrollTo({ top: 0 }); };
-  useEffect(() => { if (moved.current) document.getElementById('step-title')?.focus(); }, [step]);
+  const go = (next: Screen) => { moved.current = true; navigate(studioPath('UG', next)); window.scrollTo({ top: 0 }); };
+  useEffect(() => { if (moved.current) document.getElementById(planning ? 'term-plan-title' : 'step-title')?.focus(); }, [resolved, planning]);
   const coverage = ready ? mathsCoverage(ready) : [];
 
   return <>
@@ -62,11 +68,10 @@ function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 
-      {planning && ready && <TermPlanScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => setPlanning(false)} onWorkbook={(id) => { studio.chooseObjective(id); setPlanning(false); go('choose'); }} />}
-      {!planning && step === 'choose' && ready && <button className="button secondary mb-4" onClick={() => { setPlanning(true); window.scrollTo({ top: 0 }); requestAnimationFrame(() => document.getElementById('term-plan-title')?.focus()); }}>Plan a term</button>}
+      {planning && ready && <TermPlanScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} onWorkbook={(id) => { studio.chooseObjective(id); go('choose'); }} />}
       {!planning && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
-          : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} />)}
+          : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} />)}
       {!planning && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}
       {!planning && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} />}
     </main>
@@ -90,20 +95,30 @@ function savedCountry(): Country | null {
   try { const value = localStorage.getItem(COUNTRY_KEY); return value === 'UG' || value === 'ZM' ? value : null; } catch { return null; }
 }
 
+/** The first address: a returning teacher skips the welcome page, and unknown addresses go to it. */
+function startPath(path: string): string {
+  const route = parseRoute(path);
+  if (!route) return '/';
+  const saved = savedCountry();
+  return route.kind === 'welcome' && saved ? studioPath(saved) : path;
+}
+
 /** The welcome screen chooses the country; the choice is remembered, and drafts for both countries stay saved. */
 export default function App() {
-  const [country, setCountry] = useState<Country | null>(savedCountry);
+  const path = usePath(startPath);
+  const route = parseRoute(path);
+  useEffect(() => { if (!route) navigate('/', { replace: true }); }, [route]);
   const choose = (next: Country) => {
-    setCountry(next); window.scrollTo({ top: 0 });
     try { localStorage.setItem(COUNTRY_KEY, next); } catch { /* The choice still applies for this visit. */ }
+    navigate(studioPath(next)); window.scrollTo({ top: 0 });
   };
   const change = () => {
-    setCountry(null); window.scrollTo({ top: 0 });
     try { localStorage.removeItem(COUNTRY_KEY); } catch { /* Nothing was remembered. */ }
+    navigate('/'); window.scrollTo({ top: 0 });
   };
-  if (country === null) return <Welcome onChoose={choose} />;
+  if (!route || route.kind === 'welcome') return <Welcome onChoose={choose} />;
   return <>
     <a className="skip-link print:hidden" href="#main">Skip to the studio</a>
-    {country === 'UG' ? <UgandaStudio onChangeCountry={change} /> : <ZambiaEceStudio onChangeCountry={change} />}
+    {route.country === 'UG' ? <UgandaStudio key="UG" screen={route.screen} onChangeCountry={change} /> : <ZambiaEceStudio key="ZM" screen={route.screen} onChangeCountry={change} />}
   </>;
 }

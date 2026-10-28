@@ -38,6 +38,8 @@ npm run dev
 
 Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled. Try Mathematics → Senior 3 → Business mathematics → hire purchase, or English → Senior 2 → "Report what people said", then **Generate draft**, **Show answers and scoring**, and **Export**.
 
+To open the app from a phone on the same Wi-Fi, run `npm run dev:lan` instead and use `http://<this computer's IPv4 address>:5173/` (find it with `ipconfig`). Only the Vite server is exposed; the API stays on loopback behind the proxy. Allow Node.js through the Windows firewall for private networks if the phone cannot connect.
+
 If npm reports a certificate-chain error and your organisation's certificate is in the Windows trust store, run `$env:NODE_OPTIONS = '--use-system-ca'` before `npm install`.
 
 ### Live Muse mode

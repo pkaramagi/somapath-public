@@ -13,15 +13,13 @@ function CheckItem({ done, children }: { done: boolean; children: React.ReactNod
 }
 
 export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackToReview: () => void }) {
-  const [notesRead, setNotesRead] = useState(false);
   const [preview, setPreview] = useState<ExportKind | null>(null);
   const review = studio.review;
   if (!review) return null;
   const errorCount = studio.errors.length;
   const notes = [...new Map(studio.warnings.map((issue) => [issue.message, issue])).values()];
   const blocked = errorCount > 0 ? `Fix ${errorCount} ${errorCount === 1 ? 'item' : 'items'} in Review first.`
-    : notes.length > 0 && !notesRead ? 'Confirm that you have read the notes above.'
-      : !review.reviewed ? 'Confirm that you have reviewed the workbook.' : null;
+    : !review.reviewed ? 'Tick “I have reviewed this workbook” to download.' : null;
   const status = studio.exportStatus;
 
   return <div>
@@ -38,17 +36,15 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
             <Icon name={errorCount ? 'alert' : 'check'} />
             <div>{errorCount ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></> : <strong>All checks passed.</strong>}</div>
           </CheckItem>
-          {notes.length > 0 && <CheckItem done={notesRead}>
-            <Icon name={notesRead ? 'check' : 'info'} />
-            <div><strong>Notes for the teacher</strong>
-              <ul className="pl-4 text-sm text-ink-muted">{notes.map((note) => <li key={note.message}>{note.message}</li>)}</ul>
-              <label className="check-field"><input type="checkbox" checked={notesRead} onChange={(event) => setNotesRead(event.target.checked)} /><span>I have read these notes</span></label>
-            </div>
-          </CheckItem>}
+          {/* One tick for a first-time teacher: the notes are listed right above it, and the tick confirms both. */}
           <CheckItem done={review.reviewed}>
             <Icon name={review.reviewed ? 'check' : 'info'} />
-            <label className="check-field"><input type="checkbox" checked={review.reviewed} disabled={errorCount > 0} onChange={(event) => studio.dispatch({ type: 'review', reviewed: event.target.checked })} />
-              <span><strong>I have reviewed this workbook.</strong><small>The wording, numbers and answers suit my class. This is printed in the footer.</small></span></label>
+            <div>
+              {notes.length > 0 && <><strong>Notes for you</strong>
+                <ul className="mb-3 pl-4 text-sm text-ink-muted">{notes.map((note) => <li key={note.message}>{note.message}</li>)}</ul></>}
+              <label className="check-field"><input type="checkbox" checked={review.reviewed} disabled={errorCount > 0} onChange={(event) => studio.dispatch({ type: 'review', reviewed: event.target.checked })} />
+                <span><strong>I have reviewed this workbook{notes.length > 0 ? ' and read the notes' : ''}.</strong><small>The wording, numbers and answers suit my class. This is printed in the footer.</small></span></label>
+            </div>
           </CheckItem>
         </ol>
       </section>
@@ -57,7 +53,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
         <h2 id="download-heading" className="mb-3">Download</h2>
         <div className="grid gap-4">
           {(['student', 'answer-key'] as const).map((kind) => <div key={kind} className="grid gap-2 rounded-control border-[1.5px] border-line-soft bg-surface-subtle p-3">
-            <div className="flex flex-col"><strong>{KIND_LABELS[kind]}</strong><small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : 'Full working, proposed scores and the integration rubric.'}</small></div>
+            <div className="flex flex-col"><strong>{KIND_LABELS[kind]}</strong><small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : review.workbook.activities.some((activity) => activity.section === 'integration') ? 'Full working, proposed scores and the integration rubric.' : 'Full working and proposed scores.'}</small></div>
             <div className="button-row">
               <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind}>{preview === kind ? 'Hide preview' : 'Preview'}<span className="sr-only"> {preview === kind ? 'of the' : 'the'} {KIND_LABELS[kind].toLowerCase()}</span></button>
               {/* The button stays enabled while a PDF is prepared, so keyboard focus is not lost; repeat clicks are ignored. */}

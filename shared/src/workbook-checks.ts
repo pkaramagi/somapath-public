@@ -145,7 +145,10 @@ export function checkWorkbook(workbook: Workbook, objectiveId: string): Validati
         }
         issue('MANUAL_ASSESSMENT_REQUIRED', activity.section === 'integration'
           ? 'A teacher assesses this task with the rubric. Automatic checks do not assess the learner’s plan or reasoning.'
-          : 'A teacher must check the drawing, data display or explanation against the assessment guidance.', activityId, question.id, 'warning');
+          // Name what the teacher actually marks, so the note matches the workbook in front of them.
+          : question.visual?.kind === 'construction' ? 'A teacher checks the learner’s drawing against the assessment guidance.'
+            : question.visual?.kind === 'data-chart' ? 'A teacher checks the learner’s data display against the assessment guidance.'
+              : 'A teacher marks the learner’s written advice or explanation against the scoring guide.', activityId, question.id, 'warning');
         return;
       }
     }

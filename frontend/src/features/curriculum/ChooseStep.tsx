@@ -65,8 +65,8 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
   </div>;
 }
 
-export function ChooseStep({ catalogue, studio, onGenerated }: {
-  catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void;
+export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm }: {
+  catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void;
 }) {
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState('');
@@ -139,9 +139,13 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   const generate = () => void studio.generate().then((ok) => { if (ok) onGenerated(); });
 
   return <div>
-    <div className="step-heading">
-      <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
-      <p>Four quick choices. Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
+    <div className="step-heading flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
+      <div>
+        <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
+        {/* A first-time teacher can simply press Generate: an example outcome is already chosen. */}
+        <p>{studio.objectiveId ? 'An example is already chosen. Press Generate draft to see it, or change the choices below.' : 'Pick a class, a topic and a learning outcome.'} Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
+      </div>
+      {onPlanTerm && <button type="button" className="button quiet" onClick={onPlanTerm}>Plan a whole term</button>}
     </div>
 
     <Stage number={1} title="Subject and class" headingId="class-heading">

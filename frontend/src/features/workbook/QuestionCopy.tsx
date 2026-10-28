@@ -24,8 +24,8 @@ export function QuestionCopy({ question, showWorking, section, label, context, n
   };
   return <div className="mt-2 flex flex-wrap items-center gap-2 print:hidden">
     <details className="relative">
-      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-md border border-line-soft bg-surface-subtle px-2 text-sm font-semibold text-action after:ml-1 after:content-['▾'] hover:border-action hover:bg-action-tint [&::-webkit-details-marker]:hidden">Copy{name && <span className="sr-only"> {name}</span>}</summary>
-      <div className="absolute z-4 mt-1 min-w-[240px] rounded-control border border-line bg-surface p-2 shadow-menu">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-md px-3 text-sm font-semibold text-ink-muted after:ml-1 after:content-['▾'] hover:bg-action-tint hover:text-action [&::-webkit-details-marker]:hidden">Copy{name && <span className="sr-only"> {name}</span>}</summary>
+      <div className="absolute right-0 z-4 mt-1 min-w-[240px] rounded-control border border-line bg-surface p-2 shadow-menu">
         <button className={MENU_ITEM} onClick={() => void copy({ format: 'plain', includeWorking: false })}>Question as text</button>
         {!textOnly && <button className={MENU_ITEM} onClick={() => void copy({ format: 'latex', includeWorking: false })}>Question as LaTeX</button>}
         {showWorking && <><button className={MENU_ITEM} onClick={() => void copy({ format: 'plain', includeWorking: true })}>{textOnly ? 'With the answer guide, as text' : 'With full working, as text'}</button>
