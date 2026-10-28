@@ -76,7 +76,7 @@
     <div>
       <p class="eyebrow text-brand">Design proposal v3 · 28 October 2026 · earlier: <a class="text-sky underline" href="index.html">v1</a>, <a class="text-sky underline" href="v2.html">v2</a></p>
       <h1 class="font-display text-3xl font-extrabold">One SomaPath, in the logo's colours</h1>
-      <p class="mt-1 max-w-[76ch] text-ink-muted">The same sidebar, colours and components on every page, public pages included. Choose follows the syllabus: country, class, subject, term, topic, outcome. Click anything in the frame; on the phone the sidebar opens from the menu button.</p>
+      <p class="mt-1 max-w-[76ch] text-ink-muted">The same colours and components on every page: the studio has a sidebar; Home, About and Team have a top header. Choose follows the syllabus: country, class, subject, term, topic, outcome. Click anything in the frame; on the phone the sidebar opens from the menu button.</p>
     </div>
     <div class="flex flex-wrap gap-2">
       <div class="inline-flex flex-wrap rounded-full border border-line-soft bg-surface p-1" role="group" aria-label="Screen" id="switcher"></div>
@@ -92,7 +92,7 @@
       <div class="flex h-full">
 
         <!-- ============ THE SIDEBAR: the same on every page ============ -->
-        <aside id="sidebar" class="z-20 flex w-[248px] shrink-0 flex-col gap-1 border-r border-line-soft bg-surface px-3 py-4 @max-[900px]:absolute @max-[900px]:inset-y-0 @max-[900px]:left-0 @max-[900px]:-translate-x-full @max-[900px]:shadow-device @max-[900px]:transition-transform data-[open]:translate-x-0" aria-label="SomaPath">
+        <aside id="sidebar" class="z-20 flex w-[248px] data-[public]:!hidden shrink-0 flex-col gap-1 border-r border-line-soft bg-surface px-3 py-4 @max-[900px]:absolute @max-[900px]:inset-y-0 @max-[900px]:left-0 @max-[900px]:-translate-x-full @max-[900px]:shadow-device @max-[900px]:transition-transform data-[open]:translate-x-0" aria-label="SomaPath">
           <div class="flex items-center gap-2 px-2 pb-3">
             <img src="assets/logo-mark.png" alt="" class="h-9 w-auto">
             <span class="font-display text-[21px] font-extrabold tracking-tight">Soma<span class="text-brand-logo">Path</span></span>
@@ -107,11 +107,9 @@
           <button class="navitem" data-nav="test"><svg class="icon"><use href="#i-test"/></svg>Term test</button>
           <p class="eyebrow px-3 pb-1 pt-3">Your work</p>
           <button class="navitem" data-nav="mywork"><svg class="icon"><use href="#i-folder"/></svg>My work<span class="ml-auto rounded-full bg-sun px-2 text-xs font-bold text-ink">2</span></button>
-          <p class="eyebrow px-3 pb-1 pt-3">SomaPath</p>
-          <button class="navitem" data-nav="landing"><svg class="icon"><use href="#i-home"/></svg>Home</button>
-          <button class="navitem" data-nav="about"><svg class="icon"><use href="#i-info"/></svg>About</button>
-          <button class="navitem" data-nav="team"><svg class="icon"><use href="#i-users"/></svg>Team</button>
+          <p class="eyebrow px-3 pb-1 pt-3">Support</p>
           <button class="navitem" data-nav="help"><svg class="icon"><use href="#i-help"/></svg>Help</button>
+          <button class="navitem" data-nav="landing"><svg class="icon"><use href="#i-home"/></svg>SomaPath website</button>
           <div class="flex-1"></div>
           <div class="rounded-card bg-muse-tint p-3">
             <p class="flex items-center gap-2 font-bold text-muse"><span class="size-2 rounded-full bg-muse"></span>Muse is on</p>
@@ -121,8 +119,24 @@
         <div id="scrim" class="absolute inset-0 z-10 hidden bg-ink/40"></div>
 
         <div class="flex min-w-0 flex-1 flex-col">
-          <!-- Phone and tablet: a slim bar with the menu button -->
-          <div class="hidden items-center gap-3 border-b border-line-soft bg-surface px-3.5 py-2.5 @max-[900px]:flex">
+          <!-- Public pages: a top header in the same design, no sidebar -->
+          <header id="public-head" class="relative hidden items-center gap-2 border-b border-line-soft bg-surface/95 px-8 py-3 @max-[700px]:px-4">
+            <button data-nav="landing" class="flex items-center gap-2"><img src="assets/logo-mark.png" alt="" class="h-9 w-auto"><span class="font-display text-[21px] font-extrabold tracking-tight">Soma<span class="text-brand-logo">Path</span></span></button>
+            <nav class="ml-8 flex gap-1 @max-[700px]:hidden" aria-label="Website">
+              <button data-nav="landing" data-site="landing" class="rounded-full px-3.5 py-2 font-bold text-ink-muted hover:bg-subtle aria-[current=page]:text-ink">How it works</button>
+              <button data-nav="about" data-site="about" class="rounded-full px-3.5 py-2 font-bold text-ink-muted hover:bg-subtle aria-[current=page]:text-ink">About</button>
+              <button data-nav="team" data-site="team" class="rounded-full px-3.5 py-2 font-bold text-ink-muted hover:bg-subtle aria-[current=page]:text-ink">Team</button>
+            </nav>
+            <button data-nav="pick" class="btn btn-primary btn-sm ml-auto @max-[700px]:hidden">Open the studio<svg class="icon size-4"><use href="#i-arrow"/></svg></button>
+            <button id="site-menu-open" class="ml-auto hidden rounded-full p-1.5 hover:bg-subtle @max-[700px]:block" aria-label="Menu" aria-expanded="false"><svg class="icon size-6"><use href="#i-menu"/></svg></button>
+            <div id="site-menu" class="absolute inset-x-3 top-full z-30 mt-2 hidden flex-col gap-1 rounded-card border border-line-soft bg-surface p-2 shadow-device">
+              <button data-nav="landing" class="navitem">How it works</button><button data-nav="about" class="navitem">About</button><button data-nav="team" class="navitem">Team</button>
+              <button data-nav="pick" class="btn btn-primary mt-1 w-full">Open the studio</button>
+            </div>
+          </header>
+
+          <!-- Studio on phone and tablet: a slim bar with the menu button -->
+          <div id="studio-bar" class="hidden items-center gap-3 border-b border-line-soft bg-surface px-3.5 py-2.5 @max-[900px]:flex data-[public]:!hidden">
             <button data-open class="rounded-full p-1.5 hover:bg-subtle" aria-label="Open menu"><svg class="icon size-6"><use href="#i-menu"/></svg></button>
             <img src="assets/logo-mark.png" alt="" class="h-7 w-auto"><span class="font-display text-lg font-extrabold">Soma<span class="text-brand-logo">Path</span></span>
             <span class="ml-auto flex items-center gap-1.5 rounded-full bg-muse-tint px-2.5 py-1 text-xs font-bold text-muse"><span class="size-2 rounded-full bg-muse"></span>Muse on</span>
@@ -286,6 +300,7 @@
                 <div class="card p-5"><b class="font-display text-lg">The teacher decides</b><p class="mt-1 text-sm text-ink-muted">Nothing prints until a teacher has checked every part. Marks are proposals, not an official scheme.</p></div>
                 <div class="card p-5"><b class="font-display text-lg">No learner data</b><p class="mt-1 text-sm text-ink-muted">SomaPath never asks for learners' names or details. Drafts stay in your browser.</p></div>
               </div>
+              <div class="mt-6"><button data-nav="pick" class="btn btn-primary">Open the studio<svg class="icon"><use href="#i-arrow"/></svg></button></div>
               <h2 class="mt-8 font-display text-xl font-bold">Sources and credits</h2>
               <ul class="mt-2 list-disc space-y-1 pl-5 text-sm"><li>Uganda: NCDC lower-secondary Mathematics and English syllabuses (copyright 2019). SomaPath is independent; NCDC has not reviewed it.</li><li>Zambia: Early Childhood Education syllabi (2024).</li><li>Writing: Muse by Meta, through the Meta API.</li><li>Pictures: OpenMoji, the open-source emoji and icon project, CC BY-SA 4.0.</li></ul>
             </section>
@@ -327,8 +342,8 @@
     <section class="card p-5">
       <h2 class="mb-2 font-display text-[17px] font-bold">Uniform everywhere</h2>
       <ul class="list-disc space-y-1 pl-5 text-sm">
-        <li><b>One sidebar on every page</b>, public pages included: country, Make, Your work, then Home, About, Team, Help, with "Muse is on" at the foot.</li>
-        <li><b>On phones and tablets</b> the same sidebar slides in from the menu button. No second navigation to learn.</li>
+        <li><b>The studio has the sidebar</b> (country, Make, Your work, Help, "Muse is on"). <b>Home, About and Team</b> have a top header instead, in the same design, with "Open the studio".</li>
+        <li><b>On phones</b> the studio sidebar slides in from the menu button; the website header folds into a small menu.</li>
         <li><b>One set of components:</b> cards, choice cards, chips, buttons, the syllabus box and the sheet. Term plan, term test and Zambia packs reuse them.</li>
         <li><b>One type scale:</b> Plus Jakarta Sans for headings, Atkinson Hyperlegible for reading, Andika on the printed sheet.</li>
       </ul>
@@ -352,9 +367,16 @@ const device = document.getElementById('device');
 const switcher = document.getElementById('switcher');
 switcher.innerHTML = SCREENS.map(([id, label]) => `<button data-nav="${id}" aria-pressed="false" class="cursor-pointer rounded-full px-3 py-1.5 text-sm font-bold text-ink-muted aria-pressed:bg-ink aria-pressed:text-white">${label}</button>`).join('');
 const STEP = { pick: 1, setup: 1, check: 2, print: 3 };
-const NAV = { pick: 'pick', setup: 'pick', check: 'pick', print: 'pick', landing: 'landing', mywork: 'mywork', about: 'about', team: 'team', plan: 'plan', test: 'test', help: 'help' };
+const NAV = { pick: 'pick', setup: 'pick', check: 'pick', print: 'pick', mywork: 'mywork', plan: 'plan', test: 'test', help: 'help' };
 function closeMenu() { document.getElementById('sidebar').removeAttribute('data-open'); document.getElementById('scrim').classList.add('hidden'); }
+const PUBLIC = ['landing', 'about', 'team'];
 function go(screen) {
+  const pub = PUBLIC.includes(screen);
+  document.getElementById('sidebar').toggleAttribute('data-public', pub);
+  document.getElementById('studio-bar').toggleAttribute('data-public', pub);
+  const head = document.getElementById('public-head'); head.classList.toggle('hidden', !pub); head.classList.toggle('flex', pub);
+  document.getElementById('site-menu').classList.add('hidden'); document.getElementById('site-menu').classList.remove('flex');
+  document.querySelectorAll('[data-site]').forEach((b) => { if (b.dataset.site === screen) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
   document.querySelectorAll('section.screen').forEach((s) => s.classList.toggle('hidden', s.dataset.screen !== screen));
   switcher.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.nav === screen)));
   document.querySelectorAll('#sidebar [data-nav]').forEach((b) => { if (b.classList.contains('navitem') && b.dataset.nav === NAV[screen]) b.setAttribute('aria-current', 'page'); else b.removeAttribute('aria-current'); });
@@ -369,6 +391,7 @@ function go(screen) {
   document.getElementById('main').scrollTop = 0; closeMenu();
 }
 document.addEventListener('click', (event) => { const el = event.target.closest('[data-nav]'); if (el) { event.preventDefault(); go(el.dataset.nav); } });
+document.getElementById('site-menu-open').addEventListener('click', () => { const m = document.getElementById('site-menu'); const open = m.classList.contains('hidden'); m.classList.toggle('hidden', !open); m.classList.toggle('flex', open); });
 document.querySelector('[data-open]').addEventListener('click', () => { document.getElementById('sidebar').setAttribute('data-open', ''); document.getElementById('scrim').classList.remove('hidden'); });
 document.querySelector('[data-close]').addEventListener('click', closeMenu);
 document.getElementById('scrim').addEventListener('click', closeMenu);
