@@ -1,3 +1,4 @@
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { checkBlueprint, scoreText, termTestCatalogue, TermTestSettingsSchema,
   type CurriculumCatalogue, type ExportTermTestRequest, type ModelProvider, type TermTestSettings } from '@somapath/shared';
@@ -129,7 +130,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
         return <article className="panel min-w-0" key={index}>
           <h2>Item {index + 1} · {topic?.title ?? 'Unavailable topic'}</h2>
           <p>{item.kind === 'extended' ? 'Situation with linked parts' : 'Short-response block'} · {item.difficulty === 'easy' ? 'Gentler start' : item.difficulty === 'medium' ? 'Core difficulty' : 'More challenging'}</p>
-          <ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {item.outcomeId}</>}>{outcome?.objectiveText ?? item.outcomeId}</ProvenanceBlock>
+          <ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {item.outcomeId}</>}>{outcome ? <SyllabusText text={outcome.objectiveText} /> : item.outcomeId}</ProvenanceBlock>
           <p><strong>Planning reason:</strong> {item.reason}</p>
           <div className="mt-4 grid min-w-0 gap-4 lg:grid-cols-[minmax(0,1fr)_180px]">
             <div className="min-w-0"><label htmlFor={`swap-${index}`}>Outcome for item {index + 1}</label><select className="min-w-0 max-w-full" id={`swap-${index}`} value={item.outcomeId} disabled={locked} onChange={(event) => swap(index, event.target.value)}>{available.objectives.map((candidate) => <option key={candidate.id} value={candidate.id}>{candidate.topic}: {candidate.objectiveText}</option>)}</select></div>

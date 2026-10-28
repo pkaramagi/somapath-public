@@ -362,7 +362,10 @@ describe('Choose step', () => {
     const algebra = screen.getByRole('button', { name: /Algebra 1/ });
     expect(algebra.textContent).toMatch(/2 of \d+ outcomes ready/);
     fireEvent.click(algebra);
-    expect(screen.getAllByText('evaluate algebraic expressions by substituting numerical values. (u s)').length).toBeGreaterThan(0);
+    // The syllabus letters become coloured tags beside the exact wording.
+    expect(screen.getAllByText('evaluate algebraic expressions by substituting numerical values.').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Understanding (u)').length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Skills (s)').length).toBeGreaterThan(0);
     fireEvent.click(screen.getByText('Syllabus details for this outcome'));
     expect(screen.getByText('The learner forms and uses simple algebraic expressions.')).toBeTruthy();
     expect(screen.getByText(/label this topic differently/)).toBeTruthy();

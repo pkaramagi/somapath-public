@@ -7,7 +7,7 @@ import {
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { describeError } from '../../lib/errors.ts';
 import { focusSoon } from '../../lib/focus.ts';
-import { syllabusKinds } from '../../lib/syllabus-kinds.ts';
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { PaperUpload } from './PaperUpload.tsx';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
@@ -59,13 +59,6 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
     </select>
     <small id={`${id}-help`}>{help}</small>
   </div>;
-}
-
-/** The syllabus wording with its trailing letters shown as words, for example "Understanding (u)". */
-function OutcomeWording({ text }: { text: string }) {
-  const { text: wording, kinds } = syllabusKinds(text);
-  return <span className="text-sm leading-[1.45] text-ink-muted">{wording}{kinds.map((kind) => <span key={kind.code} title={`(${kind.code}) in the syllabus`}
-    className="ml-1.5 inline-flex whitespace-nowrap rounded-pill border border-official-border bg-official-bg px-2 align-middle text-sm font-bold text-official">{kind.label} ({kind.code})</span>)}</span>;
 }
 
 export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest }: {
@@ -237,7 +230,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
         </>}
 
         {level === 'outcome' && <>
-          <p className="mb-3 text-sm text-ink-muted">The words in blue say what kind of learning the syllabus marks it as.</p>
+          <p className="mb-3 text-sm text-ink-muted">The coloured tags show the kind of learning the syllabus marks: knowledge (k), understanding (u), skills (s), generic skills (gs), or values and attitudes (v/a).</p>
           <fieldset className="m-0 mb-2 grid gap-2 border-0 p-0">
             <legend className="sr-only">Learning outcome</legend>
             {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
@@ -246,7 +239,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
           {selected && topic && <details className="[&_.provenance]:mb-3">
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-action">Syllabus details for this outcome</summary>
             <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC {selected.subject} Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
-              <p>{selected.objectiveText}</p>
+              <p><SyllabusText text={selected.objectiveText} /></p>
             </ProvenanceBlock>
             {topic.competency && <ProvenanceBlock kind="official" label="Topic competency, syllabus wording" source={<span>{topic.competency.source.pageOrSection}</span>}><p>{topic.competency.text}</p></ProvenanceBlock>}
             {topic.plannedPeriods && <p className="field-help">Teaching time: {periodTimeText(topic.plannedPeriods)} at {PERIOD_MINUTES} minutes a period{topic.discrepancies.some((difference) => difference.field === 'periods') ? ' (the detailed syllabus page gives a different number)' : ''}.</p>}
@@ -350,7 +343,7 @@ function SuggestedSize({ periods, current, onUse }: { periods: number | null; cu
 function OutcomeOption({ objective, checked, onChange }: { objective: Objective; checked: boolean; onChange: () => void }) {
   return <label className={CHOICE_CARD}>
     <input type="radio" name="outcome" checked={checked} onChange={onChange} />
-    <span><strong className="font-display">{practiceLabel(objective.id) ?? objective.topic}</strong><OutcomeWording text={objective.objectiveText} /></span>
+    <span><strong className="font-display">{practiceLabel(objective.id) ?? objective.topic}</strong><SyllabusText text={objective.objectiveText} className="text-sm leading-[1.6] text-ink-muted" /></span>
   </label>;
 }
 

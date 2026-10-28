@@ -1,3 +1,4 @@
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
 import { LESSON_STAGES, type LessonResponse, type Workbook } from '@somapath/shared';
 import { PdfPages } from '../../components/PdfPages.tsx';
@@ -42,7 +43,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
       <button className="button secondary" disabled={!draft || !reviewed || busy} onClick={() => { void download(); }}>Download lesson plan</button></div>
     <p role="status" className="text-sm">{status}</p>
     {draft && <div className="grid min-w-0 gap-3">
-      <p className="text-sm"><strong>Learning outcome (syllabus):</strong> {draft.outcome}</p>
+      <p className="text-sm"><strong>Learning outcome (syllabus):</strong> <SyllabusText text={draft.outcome} /></p>
       {draft.plan.stages.map((stage, i) => {
         const field = `stages.${i}`;
         const reasons = draft.kept.filter((issue) => issue.field === field || issue.field === 'all');

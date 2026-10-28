@@ -1,3 +1,4 @@
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
 import { checkTermPlan, defaultTermLessons, practiceLabel, termCatalogue, termSettingsIssues,
   type CurriculumCatalogue, type ModelProvider, type TermPlanSettings } from '@somapath/shared';
@@ -142,7 +143,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
               <div className="grid min-w-0 gap-2">
                 {newOutcome ? <details className="[&_.provenance]:mt-2">
                   <summary className="cursor-pointer text-sm"><span className="font-bold text-official">Outcome:</span> {outcomeName(lesson.outcomeId)}</summary>
-                  <ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome?.objectiveText ?? lesson.outcomeId}</ProvenanceBlock>
+                  <ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome ? <SyllabusText text={outcome.objectiveText} /> : lesson.outcomeId}</ProvenanceBlock>
                 </details> : <span className="text-sm text-ink-muted">Same outcome as the lesson before</span>}
                 <div className="grid gap-2 lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)]">
                   <label className="sr-only" htmlFor={`title-${rowPosition}`}>Lesson title, {rowLabel}</label>
@@ -169,7 +170,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
         <tbody>{draft.plan.weeks.map((week) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
           const outcome = catalogue.objectives.find((candidate) => candidate.id === lesson.outcomeId);
           return <tr key={`${week.week}-${lessonIndex}`}><td>{week.week} · {lessonIndex + 1}</td>
-            <td><ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome?.objectiveText ?? lesson.outcomeId}</ProvenanceBlock></td>
+            <td><ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome ? <SyllabusText text={outcome.objectiveText} /> : lesson.outcomeId}</ProvenanceBlock></td>
             <td><span className="term-print-text">{lesson.title}</span></td>
             <td><span className="term-print-text">{lesson.activity || 'Activity to be completed by teacher'}</span></td></tr>;
         }))}</tbody>

@@ -1,3 +1,4 @@
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useRef, useState } from 'react';
 import { IconCamera } from '@tabler/icons-react';
 import { MAX_PAPER_BASE64_LENGTH, PAPER_MEDIA_TYPES, practiceDefinition, type AnalysePaperResponse, type CurriculumCatalogue } from '@somapath/shared';
@@ -61,7 +62,7 @@ export function PaperUpload({ catalogue, onPick, demo }: { catalogue: Curriculum
             <p><strong>Question {item.label}</strong> · {item.summary}</p>
             {objective ? <>
               <p className="flex flex-wrap items-center gap-2"><span className={`badge ${item.confidence === 'high' ? 'badge-official' : 'badge-draft'}`}>{CONFIDENCE[item.confidence]}</span> {objective.gradeOrAgeBand} · {practiceDefinition(objective.id)?.label}</p>
-              <p className="text-sm leading-[1.45] text-ink-muted">{objective.objectiveText}</p>
+              <p className="text-sm leading-[1.6] text-ink-muted"><SyllabusText text={objective.objectiveText} /></p>
               <p className="field-help">{item.reason}</p>
               <button className="button secondary" onClick={() => onPick(objective.id)}>Practise this outcome<span className="sr-only"> for {objective.gradeOrAgeBand}: {practiceDefinition(objective.id)?.label} (question {item.label})</span></button>
             </> : <p className="field-help">No matching outcome with practice ready yet. {item.reason}</p>}

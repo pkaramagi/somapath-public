@@ -1,3 +1,4 @@
+import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { IconCheck, IconSparkles } from '@tabler/icons-react';
 import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
@@ -50,7 +51,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
       {/* Below the wide layout the draft comes first: a first-time teacher sees the work, not the side notes. */}
       <aside className="order-2 flex flex-col gap-3 rounded-card xl:order-1 border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
         {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
-          <p>{objective.objectiveText}</p>
+          <p><SyllabusText text={objective.objectiveText} /></p>
         </ProvenanceBlock>}
         {/* In demo mode the banner at the top already explains where the content comes from. */}
         {workbook.provider !== 'mock' && <section className="rounded-control border border-muse-border bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
