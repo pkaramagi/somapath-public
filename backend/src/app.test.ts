@@ -1,3 +1,4 @@
+import { gunzipSync } from 'node:zlib';
 import { fileURLToPath } from 'node:url';
 import { afterEach, describe, expect, it } from 'vitest';
 import { GenerateWorkbookResponseSchema, WorkbookDraftSchema, NUMBER_BASE_OBJECTIVES, INTEGER_OBJECTIVES, checkWorkbook, type Workbook } from '@somapath/shared';
@@ -38,6 +39,19 @@ describe('Senior 1 and Senior 2 workbook API', () => {
     expect(demo.json().workbook.provider).toBe('mock');
     const ai = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
     expect(ai.json().workbook.provider).toBe('meta');
+  });
+
+  it('gzips the large curriculum list when the browser accepts it, and leaves it plain otherwise', async () => {
+    const app = await createApp();
+    const url = '/api/objectives?country=UG&stage=lower-secondary';
+    const zipped = await app.inject({ url, headers: { 'accept-encoding': 'gzip, deflate, br' } });
+    expect(zipped.headers['content-encoding']).toBe('gzip');
+    const body = JSON.parse(gunzipSync(zipped.rawPayload).toString('utf8')) as { objectives: unknown[] };
+    expect(body.objectives.length).toBeGreaterThan(400);
+    expect(zipped.rawPayload.length).toBeLessThan(200_000);
+    const plain = await app.inject({ url });
+    expect(plain.headers['content-encoding']).toBeUndefined();
+    expect(plain.json().objectives).toHaveLength(body.objectives.length);
   });
 
   it('serves verified country-specific objectives and the configured CORS origin', async () => {

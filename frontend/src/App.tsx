@@ -14,6 +14,7 @@ import { ExportStep } from './features/export/ExportStep.tsx';
 import { ZambiaEceStudio } from './features/zambia-ece/ZambiaEceStudio.tsx';
 import { TermPlanScreen } from './features/term-plan/TermPlanScreen.tsx';
 import { navigate, parseRoute, studioPath, usePath, type Screen } from './lib/router.ts';
+import { TermTestScreen } from './features/term-test/index.ts';
 
 /** Mathematics practice coverage by class, counted from the catalogue so the About text cannot drift. */
 function mathsCoverage(catalogue: CurriculumCatalogue) {
@@ -38,7 +39,8 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
   const resolved: Screen = (wanted === 'review' || wanted === 'export') && !studio.review ? 'choose' : wanted;
   useEffect(() => { if (resolved !== screen) navigate(studioPath('UG', resolved), { replace: true }); }, [resolved, screen]);
   const planning = resolved === 'term-plan';
-  const step: Step = planning ? 'choose' : resolved as Step;
+  const termTesting = resolved === 'term-test';
+  const step: Step = planning || termTesting ? 'choose' : resolved as Step;
   const about = useRef<HTMLDialogElement>(null);
   const ready = catalogue.status === 'ready' ? catalogue : null;
 
@@ -53,12 +55,12 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
   // The focus waits for the new step to render; it is not moved on the first page load.
   const moved = useRef(false);
   const go = (next: Screen) => { moved.current = true; navigate(studioPath('UG', next)); window.scrollTo({ top: 0 }); };
-  useEffect(() => { if (moved.current) document.getElementById(planning ? 'term-plan-title' : 'step-title')?.focus(); }, [resolved, planning]);
+  useEffect(() => { if (moved.current) document.getElementById(planning ? 'term-plan-title' : termTesting ? 'term-test-title' : 'step-title')?.focus(); }, [resolved, planning, termTesting]);
   const coverage = ready ? mathsCoverage(ready) : [];
 
   return <>
-    <ContextBar country="Uganda" grade={planning ? null : topic?.gradeOrAgeBand ?? null} subject={planning ? null : topic?.subject ?? null} topic={planning ? null : topic?.title ?? null} periods={planning ? null : topic?.plannedPeriods ?? null} outcome={planning ? 'Term planner' : practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} onChangeCountry={onChangeCountry} />
-    {!planning && <StepNav current={step} onSelect={go} available={{
+    <ContextBar country="Uganda" grade={planning || termTesting ? null : topic?.gradeOrAgeBand ?? null} subject={planning || termTesting ? null : topic?.subject ?? null} topic={planning || termTesting ? null : topic?.title ?? null} periods={planning || termTesting ? null : topic?.plannedPeriods ?? null} outcome={termTesting ? 'Term test' : planning ? 'Term planner' : practiceLabel(contextId) ?? null} mode={provider} available={available} onMode={studio.modelProvider.choose} onAbout={() => about.current?.showModal?.()} onChangeCountry={onChangeCountry} />
+    {!planning && !termTesting && <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',
       export: studio.review ? null : 'Generate a draft first.',
@@ -69,11 +71,12 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 
       {planning && ready && <TermPlanScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} onWorkbook={(id) => { studio.chooseObjective(id); go('choose'); }} />}
-      {!planning && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
+      {termTesting && ready && <TermTestScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} />}
+      {!planning && !termTesting && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
-          : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} />)}
-      {!planning && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}
-      {!planning && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} />}
+          : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} />)}
+      {!planning && !termTesting && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}
+      {!planning && !termTesting && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} />}
     </main>
 
     <dialog ref={about} className={DIALOG} aria-labelledby="about-title">

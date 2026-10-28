@@ -1,5 +1,6 @@
 import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
 import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
+import { gzipSync } from 'node:zlib';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
@@ -26,6 +27,8 @@ import { ZAMBIA_ECE_CATALOGUE } from './content/zambia-ece/bank.ts';
 import { ZAMBIA_ECE_IMPLEMENTED_IDS, ZAMBIA_ECE_PREVIEWS } from './content/zambia-ece/builder.ts';
 import { PlanTermRequestSchema } from '@somapath/shared';
 import { planTerm } from './services/plan-term.ts';
+import { TermTestRequestSchema, ExportTermTestRequestSchema } from '@somapath/shared';
+import { buildTermTest, exportTermTest } from './services/term-test.ts';
 
 /** `modelClient` is the default mode; `otherModelClient`, when set, is the other mode the teacher may choose. */
 interface Dependencies {
@@ -61,6 +64,16 @@ export function buildApp(deps: Dependencies) {
     return reply.code(500).send({ error: { code: 'INTERNAL', message: 'Something went wrong. Your edits are safe; try again.' } });
   });
   app.addHook('onSend', async (request, reply) => { reply.header('x-request-id', request.id); });
+  // Large JSON (the curriculum list is about 540 KB) is gzipped when the browser accepts it: faster on slow
+  // school connections, and the Vite dev and preview proxy was seen to stall on responses above about 512 KiB.
+  // PDFs are already compressed and are sent unchanged.
+  app.addHook('onSend', async (request, reply, payload) => {
+    if (typeof payload !== 'string' || payload.length < 32_768) return payload;
+    if (!String(reply.getHeader('content-type') ?? '').startsWith('application/json')) return payload;
+    if (!/\bgzip\b/.test(String(request.headers['accept-encoding'] ?? ''))) return payload;
+    reply.header('content-encoding', 'gzip').header('vary', 'accept-encoding').removeHeader('content-length');
+    return gzipSync(payload);
+  });
   const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
   /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
   const clientFor = (provider: ModelProvider | undefined): ModelClient => {
@@ -71,6 +84,16 @@ export function buildApp(deps: Dependencies) {
   };
   app.register(async function studioRoutes(routes) {
     routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));
+    routes.post('/api/term-tests', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const body = parseInput(TermTestRequestSchema, request.body);
+      return buildTermTest(body, { curriculum: deps.curriculum, modelClient: clientFor(body.blueprint ? undefined : body.provider) });
+    });
+    routes.post('/api/term-tests/export', async (request, reply) => {
+      const body = parseInput(ExportTermTestRequestSchema, request.body);
+      const buffer = await exportTermTest(body, deps.curriculum);
+      return reply.type('application/pdf').header('cache-control', 'no-store')
+        .header('content-disposition', `attachment; filename="term-test-${body.settings.gradeOrAgeBand.toLowerCase().replaceAll(' ', '-')}-term-${body.settings.term}-${body.kind}.pdf"`).send(buffer);
+    });
     routes.post('/api/plans/term', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
       const body = parseInput(PlanTermRequestSchema, request.body);
       return planTerm(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider) });

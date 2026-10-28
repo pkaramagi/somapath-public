@@ -1,5 +1,11 @@
 # Meta Model API integration
 
+## Job 20: term-test blueprints
+
+`planTermTest` uses the existing structured chat-completion transport with the independently versioned `term_test_blueprint_v1` prompt/schema. The endpoint/model/protocol are unchanged. One initial request sends the selected verified Uganda mathematics practice catalogue (outcome IDs and exact wording, topic IDs/titles/periods), settings and the selected class's school-paper style facts. Muse returns only a bounded blueprint. Minimal reasoning, zero retries and `400 + 250 × itemCount` output tokens (900–1900), capped by the configured maximum, are used. The studio validates all output and builds/calculates items using existing prepared builders. Rebuilds and both exports make no model calls.
+
+**No live call made by Job 20.** Fake clients/HTTP completions cover accepted replies, invented outcomes, topic repeats, totals, wording, malformed/refused/truncated output and timeouts. See `docs/demo/job20/MUSE-PROMPT.md` for the exact system prompt and sample user-message string, and `docs/demo/job20/README.md` for the one-call lead check. No prompts, blueprint prose, generated items or keys are logged.
+
 ## Job 10: term planning protocol
 
 `term_plan_v1` adds a separately versioned prompt/schema through the existing verified chat-completion transport; it does not change the model, endpoint or global workbook prompt version. The server sends only the selected verified term catalogue (outcome IDs/text and topic periods), timetable settings and a feasible prepared allocation. Muse returns weeks of one-period lesson rows with outcome IDs, titles and activity lines. The shared checker rejects unknown/out-of-scope outcomes, missing coverage, reversed within-topic order, incorrect period totals, weekly capacity errors and bounded wording-rule failures. Rejections produce reasons and an explicit **Prepared plan** offer, never an accepted Muse label. Prepared plans contain topic labels and blank activities; **Demo prepared plan** is used in mock mode.

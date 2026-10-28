@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import {
   activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
-  type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook,
+  type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { Badge } from '../../components/Badge.tsx';
@@ -38,8 +38,8 @@ function Issues({ issues }: { issues: ValidationIssue[] }) {
   </p>)}</>;
 }
 
-function Answer({ question, activity }: { question: Question; activity: Activity }) {
-  const criteria = questionCriteria(question, activity.section);
+export function Answer({ question, activity, criteria: proposed }: { question: Question; activity: Activity; criteria?: ScoringCriterion[] }) {
+  const criteria = proposed ?? questionCriteria(question, activity.section);
   return <div className={ANSWER_BLOCK}>
     <p className={ANSWER_LINE}><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
     <div className={WORKING}><MathText text={explainAnswer(question)} /></div>

@@ -65,8 +65,8 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
   </div>;
 }
 
-export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm }: {
-  catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void;
+export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest }: {
+  catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void; onTermTest?: () => void;
 }) {
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState('');
@@ -145,7 +145,11 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm }: {
         {/* A first-time teacher can simply press Generate: an example outcome is already chosen. */}
         <p>{studio.objectiveId ? 'An example is already chosen. Press Generate draft to see it, or change the choices below.' : 'Pick a class, a topic and a learning outcome.'} Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
       </div>
-      {onPlanTerm && <button type="button" className="button quiet" onClick={onPlanTerm}>Plan a whole term</button>}
+      {/* Whole-term tools, kept quiet so a first-time teacher starts with one workbook. */}
+      {(onPlanTerm || onTermTest) && <div className="flex flex-wrap gap-1">
+        {onPlanTerm && <button type="button" className="button quiet" onClick={onPlanTerm}>Plan a whole term</button>}
+        {onTermTest && <button type="button" className="button quiet" onClick={onTermTest}>Make an end-of-term test</button>}
+      </div>}
     </div>
 
     <Stage number={1} title="Subject and class" headingId="class-heading">

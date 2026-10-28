@@ -3,7 +3,7 @@ import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
   activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
-  type Activity, type DataTable, type ExportKind, type Question, type Workbook,
+  type Activity, type DataTable, type ExportKind, type Question, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
 import { printable, QuestionDiagram } from './diagrams.tsx';
 
@@ -29,11 +29,11 @@ export const styles = StyleSheet.create({
 });
 
 /** Every block typeset as maths. The renderer prepares exactly these texts before drawing. */
-export function activityMathTexts(activity: Activity, kind: ExportKind): string[] {
+export function activityMathTexts(activity: Activity, kind: ExportKind, scoring?: (question: Question) => ScoringCriterion[]): string[] {
   return activity.questions.flatMap((question) => [
     ...(question.kind !== 'open' && activity.section === 'guided' ? [printedTask(question)] : []),
     ...(activity.section === 'short' ? [question.prompt] : []),
-    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question), ...questionCriteria(question, activity.section).map((criterion) => criterion.evidence)] : []),
+    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question), ...(scoring?.(question) ?? questionCriteria(question, activity.section)).map((criterion) => criterion.evidence)] : []),
   ]).concat(activity.situation ? [activity.situation] : []);
 }
 
@@ -57,8 +57,7 @@ function WritingLines({ count }: { count: number }) {
   return <View>{Array.from({ length: count }, (_, index) => <View key={index} style={styles.line} />)}</View>;
 }
 
-function ScoringTable({ question, activity, MathContent }: { question: Question; activity: Activity; MathContent: MathRenderer }) {
-  const criteria = questionCriteria(question, activity.section);
+function ScoringTable({ question, activity, MathContent, criteria }: { question: Question; activity: Activity; MathContent: MathRenderer; criteria: ScoringCriterion[] }) {
   if (!criteria.length) return null;
   return <View style={styles.table} wrap={false}>
     <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Score</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
@@ -70,18 +69,20 @@ function ScoringTable({ question, activity, MathContent }: { question: Question;
 }
 
 /** The regional-guide summary under an extended item: the score for each part and the item total. */
-function ItemTotal({ activity }: { activity: Activity }) {
-  const total = activityMarks(activity);
+function ItemTotal({ activity, scoring }: { activity: Activity; scoring?: ((question: Question) => ScoringCriterion[]) | undefined }) {
+  const scoresFor = (question: Question) => scoring ? scoring(question).reduce((sum, criterion) => sum + criterion.marks, 0) : questionMarks(question, activity.section);
+  const total = activity.questions.reduce((sum, question) => sum + scoresFor(question), 0);
   if (!total) return null;
   return <View style={[styles.table, { marginTop: 12, width: 220 }]} wrap={false}>
     <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Part</Text><Text style={styles.cell}>Score (proposed)</Text></View>
-    {activity.questions.map((question, index) => <View key={question.id} style={styles.tableRow}><Text style={styles.cellMarks}>{questionLabel('extended', index)}</Text><Text style={styles.cell}>{questionMarks(question, 'extended')}</Text></View>)}
+    {activity.questions.map((question, index) => <View key={question.id} style={styles.tableRow}><Text style={styles.cellMarks}>{questionLabel('extended', index)}</Text><Text style={styles.cell}>{scoresFor(question)}</Text></View>)}
     <View style={styles.tableRow}><Text style={[styles.cellMarks, styles.label]}>Total</Text><Text style={[styles.cell, styles.label]}>{total}</Text></View>
   </View>;
 }
 
-function QuestionBlock({ question, index, activity, kind, MathContent }: { question: Question; index: number; activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
-  const marks = questionMarks(question, activity.section);
+function QuestionBlock({ question, index, activity, kind, MathContent, scoring }: { question: Question; index: number; activity: Activity; kind: ExportKind; MathContent: MathRenderer; scoring?: ((question: Question) => ScoringCriterion[]) | undefined }) {
+  const criteria = scoring?.(question) ?? questionCriteria(question, activity.section);
+  const marks = criteria.reduce((sum, criterion) => sum + criterion.marks, 0);
   // A writing task gets about one line per ten words it asks for, up to two pages of lines.
   const words = Number(/Write \d+–(\d+) words/.exec(question.prompt)?.[1] ?? 0);
   const lines = words ? Math.min(45, Math.ceil(words / 10)) : activity.section === 'extended' ? 6 : activity.section === 'short' ? 3 : 2;
@@ -106,7 +107,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent }: { quest
       <View style={styles.working}><MathContent text={explainAnswer(question)} /></View>
       {activity.section === 'short' && question.kind === 'math-task' && question.mistakes?.map((mistake) =>
         <Text key={mistake.code} style={styles.note}>Common mistake: {mistake.wrongAnswer}. {mistake.note} ({mistake.origin === 'muse' ? 'Muse explanation' : 'Prepared explanation'})</Text>)}
-      <ScoringTable question={question} activity={activity} MathContent={MathContent} />
+      <ScoringTable question={question} activity={activity} MathContent={MathContent} criteria={criteria} />
     </View> : question.kind === 'open' && question.visual ? null : <View style={{ marginLeft: 22, marginTop: 4 }}><WritingLines count={lines} /></View>}
   </View>;
 }
@@ -139,12 +140,12 @@ function IntegrationContent({ activity, kind, MathContent, head }: { activity: A
 
 export type MathRenderer = (props: { text: string; size?: number }) => React.ReactElement;
 
-export function ActivitySection({ workbook, activity, kind, MathContent }: { workbook: Workbook; activity: Activity; kind: ExportKind; MathContent: MathRenderer }) {
+export function ActivitySection({ workbook, activity, kind, MathContent, scoring, heading }: { workbook: Workbook; activity: Activity; kind: ExportKind; MathContent: MathRenderer; scoring?: (question: Question) => ScoringCriterion[]; heading?: string }) {
   if (activity.speaking) return kind === 'answer-key' ? <SpeakingTeacherGuide activity={activity} /> : null;
-  const total = activityMarks(activity);
+  const total = scoring ? activity.questions.reduce((sum, question) => sum + scoring(question).reduce((part, criterion) => part + criterion.marks, 0), 0) : activityMarks(activity);
   const head = <View>
     <View style={styles.row}>
-      <Text style={styles.section}>{sectionHeading(workbook.activities, activity.id)}</Text>
+      <Text style={styles.section}>{heading ?? sectionHeading(workbook.activities, activity.id)}</Text>
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
     {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
@@ -165,7 +166,7 @@ export function ActivitySection({ workbook, activity, kind, MathContent }: { wor
       {activity.passage.text.split(/\n+/).map((paragraph, index) => <Text key={index} style={{ marginBottom: 6, lineHeight: 1.45 }}>{printable(paragraph)}</Text>)}
     </View>}
     {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
-    {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} />)}
-    {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} />}
+    {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} scoring={scoring} />)}
+    {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} scoring={scoring} />}
   </View>;
 }

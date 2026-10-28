@@ -2,6 +2,8 @@ import { LessonPlanSchema, lessonReferences, TermPlanSchema, ZAMBIA_ECE_PROMPT_V
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import { termPlanMessages } from './term-plan-prompt.ts';
+import { TermTestBlueprintSchema } from '@somapath/shared';
+import { termTestMessages } from './term-test-prompt.ts';
 import type { Config } from '../../config.ts';
 import { ModelClientError, type ModelClient, type ModelClientErrorKind } from './model-client.ts';
 import { buildPracticeSchema, buildWorkbookMessages, applyPracticeWording, passagesFor } from './workbook-prompt.ts';
@@ -126,6 +128,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
 
   return {
     provider: 'meta',
+    async planTermTest(input, options) {
+      const result = await completeJson({ messages: termTestMessages(input), schemaName: 'term_test_blueprint_v1', schema: TermTestBlueprintSchema,
+        maxTokens: 400 + input.settings.itemCount * 250, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      return result.raw;
+    },
     async explainMistakes(patterns, options) {
       const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
         schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });

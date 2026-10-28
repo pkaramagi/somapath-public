@@ -6,16 +6,16 @@ import { useEffect, useState } from 'react';
  *
  *   /                      welcome (a returning teacher goes straight to their country)
  *   /uganda                the Uganda studio: the saved draft if there is one, otherwise Choose
- *   /uganda/choose | /review | /export | /term-plan
+ *   /uganda/choose | /review | /export | /term-plan | /term-test
  *   /zambia                the Zambia studio, likewise
  *   /zambia/choose | /review | /export
  */
 export type CountryCode = 'UG' | 'ZM';
-export type Screen = 'choose' | 'review' | 'export' | 'term-plan';
+export type Screen = 'choose' | 'review' | 'export' | 'term-plan' | 'term-test';
 export type Route = { kind: 'welcome' } | { kind: 'studio'; country: CountryCode; screen: Screen | null };
 
 const SLUG: Record<CountryCode, string> = { UG: 'uganda', ZM: 'zambia' };
-const SCREENS: Record<CountryCode, readonly Screen[]> = { UG: ['choose', 'review', 'export', 'term-plan'], ZM: ['choose', 'review', 'export'] };
+const SCREENS: Record<CountryCode, readonly Screen[]> = { UG: ['choose', 'review', 'export', 'term-plan', 'term-test'], ZM: ['choose', 'review', 'export'] };
 
 /** The route for a path, or null when the path is not one of ours. */
 export function parseRoute(path: string): Route | null {
