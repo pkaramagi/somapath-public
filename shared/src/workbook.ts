@@ -211,6 +211,11 @@ export const GenerateWorkbookRequestSchema = z.strictObject({
   localContext: z.string().trim().min(3).max(160).optional(),
   /** The mode the teacher chose: demo (prepared content) or AI (Muse). Absent means the server default. */
   provider: ModelProviderSchema.optional(),
+  /**
+   * 'prepared' returns the checked prepared draft at once, so the teacher can read it while Muse writes;
+   * the same request without a stage then returns the full draft. Ignored in demo mode.
+   */
+  stage: z.enum(['prepared', 'full']).optional(),
 });
 export type GenerateWorkbookRequest = z.infer<typeof GenerateWorkbookRequestSchema>;
 

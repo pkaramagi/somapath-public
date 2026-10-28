@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
+import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
 import { TeachingNotes } from './TeachingNotes.tsx';
@@ -35,6 +35,8 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   const firstError = studio.errors[0];
   const museItems = workbook.museItems ?? [];
   const preparedPassages = workbook.preparedPassages ?? [];
+  const outcomeTitle = practiceLabel(workbook.objectiveId) ?? objective?.topic ?? 'Practice workbook';
+  const difficultyLabel = workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging';
 
   return <div className="review-step">
     <div className="step-heading">
@@ -60,25 +62,39 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
               <li>Every answer was calculated and checked by SomaPath, never by Muse.</li>
             </ul>}
         </section>
-        <label className="switch">
+        <label className="switch answer-switch-card">
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
           <span>Show answers and scoring</span>
         </label>
         <nav aria-label="Sections in this draft" className="section-links" id="section-links" tabIndex={-1}>
+          <span className="section-links-title">Jump to section</span>
           <ul>{workbook.activities.map((activity) => {
             const count = studio.errors.filter((issue) => issue.activityId === activity.id).length;
             return <li key={activity.id}><a href={`#${activity.id}`}>{sectionHeading(workbook.activities, activity.id)}</a>{count > 0 && <span className="issue-count"> ({count} to fix)</span>}</li>;
           })}</ul>
         </nav>
         <WordingReview workbook={workbook} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
-        <p className="field-help">{practiceLabel(workbook.objectiveId)} · {workbook.difficulty === 'easy' ? 'Gentle start' : workbook.difficulty === 'medium' ? 'Core' : 'More challenging'}</p>
+        <p className="field-help">{outcomeTitle} · {difficultyLabel}</p>
       </aside>
 
       <div className="sheet" aria-busy={busy}>
         {busy && <p className="message message-info" role="status">A new draft is being prepared. This draft stays open until it is ready.</p>}
         {workbook.provider === 'meta' && (workbook.preparedPassages?.length ?? 0) > 0 && <p className="message message-info">The AI reworded most passages. {workbook.preparedPassages?.length} {workbook.preparedPassages?.length === 1 ? 'passage keeps' : 'passages keep'} the checked prepared wording, because the AI version failed a studio check (for example, it changed a number or its answer could not be verified). These are labelled “Prepared wording”.</p>}
-        {(workbook.museItems?.length ?? 0) > 0 && <p className="message message-info">Muse wrote {workbook.museItems?.length} extended {workbook.museItems?.length === 1 ? 'item' : 'items'} for this draft. SomaPath calculated every answer from the item's data and checked it before showing it here.</p>}
+        {(workbook.museItems?.length ?? 0) > 0 && <p className="message message-info">Muse wrote {workbook.museItems?.length} extended {workbook.museItems?.length === 1 ? 'item' : 'items'} for this draft. SomaPath calculated every answer from the item&apos;s data and checked it before showing it here.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
+
+        <div className="sheet-paper-header" aria-hidden="true">
+          <div className="sheet-paper-meta">
+            <span className="sheet-paper-badge">{classLabel(workbook.objectiveId)} · {objective?.subject ?? 'Workbook'}</span>
+            <span className="sheet-paper-mode">{showAnswers ? 'Teacher Answer Key View' : 'Student Worksheet View'}</span>
+          </div>
+          <p className="sheet-paper-title">{outcomeTitle}</p>
+          <div className="sheet-student-lines">
+            <span>Learner name: _____________________________________</span>
+            <span>Date: ___________________</span>
+          </div>
+        </div>
+
         <TeachingNotes workbook={workbook} />
         {workbook.activities.map((activity) => <ActivityCard key={activity.id} workbook={workbook} activity={activity}
           original={review.original.activities.find((candidate) => candidate.id === activity.id)}

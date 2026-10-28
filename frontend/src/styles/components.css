@@ -51,6 +51,7 @@
 /* Progress */
 .generating { display: flex; gap: var(--space-3); align-items: center; color: var(--ink-muted); margin: var(--space-3) 0; }
 .spinner { width: 20px; height: 20px; flex: none; border-radius: 50%; border: 3px solid var(--line-soft); border-top-color: var(--action); animation: spin 0.9s linear infinite; }
+.badge .spinner { width: 12px; height: 12px; border-width: 2px; }
 @keyframes spin { to { transform: rotate(360deg); } }
 
 /* Dialogs */

@@ -15,6 +15,8 @@ import { copySelectedMath } from '../../lib/copy-maths.ts';
 interface Props {
   workbook: Workbook; activity: Activity; original: Activity | undefined; provider: ModelProvider; edited: boolean;
   showAnswers: boolean; issues: ValidationIssue[]; busy: boolean;
+  /** True while Muse's rewrite of an AI draft is still on its way; the card then shows the prepared wording as pending. */
+  museWriting?: boolean;
   regenerating: { active: boolean; error: string | null }; canUndo: boolean;
   onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: () => void; onUndo: () => void; onDismissError: () => void;
 }
@@ -115,8 +117,11 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   </form>;
 }
 
-export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, regenerating, canUndo, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
-  const prepared = new Set(workbook.preparedPassages ?? []);
+export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, museWriting = false, regenerating, canUndo, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
+  // While Muse writes, every passage is prepared wording by design, so the "failed a check" label waits for Muse's result.
+  const prepared = new Set(museWriting ? [] : workbook.preparedPassages ?? []);
+  // Muse rewrites every English item, and the maths stories and extended items; short maths items are fixed exam wording.
+  const pending = museWriting && (workbook.objectiveId.startsWith('UG-LS-ENG-') || activity.section !== 'short');
   const [editing, setEditing] = useState(false);
   const [comparing, setComparing] = useState(false);
   const marks = activityMarks(activity);
@@ -156,7 +161,10 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
         {titled && <p className="activity-title">{activity.title}</p>}
       </div>
       <div className="activity-status">
-        {edited ? <Badge kind="edited">Edited</Badge> : workbook.museItems?.includes(activity.id) ? <Badge kind="draft">Written by Muse</Badge> : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
+        {edited ? <Badge kind="edited">Edited</Badge>
+          : pending ? <Badge kind="draft"><span className="spinner" aria-hidden="true" />Muse writing…</Badge>
+            : workbook.museItems?.includes(activity.id) ? <Badge kind="draft">Written by Muse</Badge>
+              : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
         {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
@@ -205,7 +213,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
 
     {!editing && <footer className="activity-actions">
       <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="visually-hidden"> {name}</span></button>
-      <button className="button secondary" disabled={busy || working} onClick={onRegenerate}><Icon name="refresh" />New version<span className="visually-hidden"> of {name}</span></button>
+      <button className="button secondary" disabled={busy || working || museWriting} onClick={onRegenerate}><Icon name="refresh" />New version<span className="visually-hidden"> of {name}</span></button>
       {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="visually-hidden"> of {name}</span></button>}
       {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="visually-hidden"> of {name}</span></button>}
       {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="visually-hidden"> of {name}</span></button>}

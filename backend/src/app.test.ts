@@ -160,6 +160,20 @@ describe('Senior 1 and Senior 2 workbook API', () => {
     expect(forged.statusCode).toBe(400);
   });
 
+  it('returns the checked prepared draft at once for the prepared stage, without calling Muse', async () => {
+    let calls = 0;
+    const app = await createApp({ provider: 'meta', async generateWorkbookDraft() { calls += 1; throw new Error('Muse must not be called for the prepared stage.'); } });
+    const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: { ...input, provider: 'meta', stage: 'prepared' } });
+    expect(response.statusCode, response.body.slice(0, 200)).toBe(200);
+    expect(calls).toBe(0);
+    const body = response.json();
+    expect(body.workbook.provider).toBe('meta');
+    expect(body.generation.model).toBe('prepared');
+    expect(body.workbook.museItems).toBeUndefined();
+    // Every passage is prepared wording until Muse's version passes the checks.
+    expect(body.workbook.preparedPassages.length).toBeGreaterThan(0);
+  });
+
   it('suggests fewer items after an output-limit failure', async () => {
     const app = await createApp({ provider: 'meta', async generateWorkbookDraft() { throw new ModelClientError('truncated', 'private-provider-content'); } });
     const response = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });

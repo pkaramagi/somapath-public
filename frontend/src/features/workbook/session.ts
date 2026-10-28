@@ -1,9 +1,16 @@
 import { WorkbookSchema, type Activity, type Workbook } from '@somapath/shared';
 import { z } from 'zod';
 
+/** In AI mode the prepared draft shows first; this says where Muse's rewrite has got to. Not saved. */
+export type MuseStage =
+  | { status: 'writing' }
+  | { status: 'done'; kept: number; authored: number }
+  | { status: 'failed'; message: string };
+
 export interface ReviewSession {
   phase: 'reviewing';
   workbook: Workbook;
+  muse?: MuseStage;
   /** The draft as generated, kept so a teacher can compare or restore an activity. */
   original: Workbook;
   editedIds: string[];
@@ -20,7 +27,9 @@ export type Session =
   | { phase: 'failed'; error: unknown; kept: ReviewSession | null };
 export type SessionAction =
   | { type: 'generate' }
-  | { type: 'generated'; workbook: Workbook }
+  | { type: 'generated'; workbook: Workbook; museWriting?: boolean }
+  | { type: 'upgraded'; workbook: Workbook }
+  | { type: 'museFailed'; message: string }
   | { type: 'failed'; error: unknown }
   | { type: 'cancel' }
   | { type: 'clear' }
@@ -48,7 +57,27 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
   switch (action.type) {
     case 'clear': return { phase: 'choosing' };
     case 'generate': return { phase: 'generating', kept };
-    case 'generated': return { phase: 'reviewing', workbook: action.workbook, original: action.workbook, editedIds: [], reviewed: false, reviewCleared: false, dirty: false, undo: null };
+    case 'generated': return { phase: 'reviewing', workbook: action.workbook, original: action.workbook, editedIds: [], reviewed: false, reviewCleared: false, dirty: false, undo: null,
+      ...(action.museWriting ? { muse: { status: 'writing' } } : {}) };
+    case 'upgraded': {
+      // Muse's draft replaces the prepared one card by card, except cards the teacher has already edited.
+      if (state.phase !== 'reviewing') return state;
+      const edited = new Set(state.editedIds);
+      const editedPassages = new Set(state.workbook.activities.filter((activity) => edited.has(activity.id)).flatMap((activity) => [activity.id, ...activity.questions.map((question) => question.id)]));
+      const keepEdited = (workbook: Workbook, next: Activity) => edited.has(next.id) ? workbook.activities.find((current) => current.id === next.id) ?? next : next;
+      const preparedPassages = [
+        ...(action.workbook.preparedPassages ?? []).filter((id) => !editedPassages.has(id)),
+        ...(state.workbook.preparedPassages ?? []).filter((id) => editedPassages.has(id)),
+      ];
+      const museItems = (action.workbook.museItems ?? []).filter((id) => !edited.has(id));
+      const { preparedPassages: _prepared, museItems: _muse, ...base } = action.workbook;
+      const workbook: Workbook = { ...base, activities: action.workbook.activities.map((next) => keepEdited(state.workbook, next)),
+        ...(preparedPassages.length ? { preparedPassages } : {}), ...(museItems.length ? { museItems } : {}) };
+      return { ...state, workbook, original: { ...action.workbook, activities: action.workbook.activities.map((next) => keepEdited(state.original, next)) },
+        reviewed: false, reviewCleared: state.reviewed || state.reviewCleared, undo: null,
+        muse: { status: 'done', kept: (action.workbook.preparedPassages ?? []).length, authored: museItems.length } };
+    }
+    case 'museFailed': return state.phase === 'reviewing' ? { ...state, muse: { status: 'failed', message: action.message } } : state;
     case 'failed': return { phase: 'failed', error: action.error, kept };
     case 'cancel': return kept ?? { phase: 'choosing' };
     case 'review': return kept ? { ...kept, reviewed: action.reviewed, reviewCleared: action.reviewed ? false : kept.reviewCleared } : state;

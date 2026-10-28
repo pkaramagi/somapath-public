@@ -37,4 +37,24 @@ describe('workbook session', () => {
     expect(sessionReducer(generating, { type: 'failed', error: new Error('Offline') })).toMatchObject({ phase: 'failed', kept: start });
     expect(sessionReducer(generating, { type: 'cancel' })).toEqual(start);
   });
+
+  it('swaps in Muse wording when it arrives, but keeps a card the teacher edited meanwhile', () => {
+    const start: ReviewSession = { ...ready(false), muse: { status: 'writing' } };
+    const guided = start.workbook.activities.find((activity) => activity.id === 'guided');
+    if (!guided) throw new Error('Missing guided fixture.');
+    const edited = sessionReducer(start, { type: 'edit', activity: { ...guided, instructions: 'My own instructions.' } });
+    const fromMuse = { ...start.workbook, museItems: ['extended-1'], activities: start.workbook.activities.map((activity) =>
+      activity.id === 'guided' ? { ...activity, instructions: 'Muse instructions.' } : activity.id === 'extended-1' ? { ...activity, title: 'A Muse situation' } : activity) };
+    const upgraded = sessionReducer(edited, { type: 'upgraded', workbook: fromMuse });
+    if (upgraded.phase !== 'reviewing') throw new Error('Expected a review.');
+    expect(upgraded.workbook.activities.find((activity) => activity.id === 'guided')?.instructions).toBe('My own instructions.');
+    expect(upgraded.workbook.activities.find((activity) => activity.id === 'extended-1')?.title).toBe('A Muse situation');
+    expect(upgraded.workbook.museItems).toEqual(['extended-1']);
+    expect(upgraded.editedIds).toEqual(['guided']);
+    expect(upgraded.muse).toEqual({ status: 'done', kept: 0, authored: 1 });
+    expect(upgraded.reviewed).toBe(false);
+    // A late Muse result never touches a session that has moved on to a new generation.
+    expect(sessionReducer({ phase: 'generating', kept: upgraded }, { type: 'museFailed', message: 'late' })).toEqual({ phase: 'generating', kept: upgraded });
+  });
+
 });

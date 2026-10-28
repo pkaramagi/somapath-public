@@ -1,7 +1,7 @@
 import { useEffect, useReducer, useRef, useState } from 'react';
 import {
   checkWorkbook, DEFAULT_SECTION_PLAN, workbookFilename,
-  type Activity, type Difficulty, type ExportKind, type SectionPlan, type Workbook,
+  type Activity, type Difficulty, type ExportKind, type GenerateWorkbookRequest, type SectionPlan, type Workbook,
 } from '@somapath/shared';
 import { downloadBlob, exportPdf, generateDraft, RequestError } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
@@ -73,11 +73,22 @@ export function useWorkbookStudio(confirm: Confirm) {
   async function generate(): Promise<boolean> {
     if (retryInSeconds > 0) return false;
     if (review?.dirty && !await confirm({ title: 'Replace your edited draft?', body: 'The new draft replaces your current one, including your edits. Download the PDFs first if you want to keep it.', confirmLabel: 'Generate new draft' })) return false;
+    generation.current?.abort();
     const controller = new AbortController(); generation.current = controller;
     dispatch({ type: 'generate' }); setExportStatus(null);
+    const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : undefined;
+    const body: GenerateWorkbookRequest = { objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(),
+      ...(provider ? { provider } : {}), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) };
     try {
-      const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : undefined;
-      const result = await generateDraft({ objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(), ...(provider ? { provider } : {}), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) }, controller.signal);
+      if (provider === 'meta') {
+        // The checked prepared draft shows at once; Muse's wording replaces it card by card as it passes the checks.
+        const prepared = await generateDraft({ ...body, stage: 'prepared' }, controller.signal);
+        if (controller.signal.aborted) return false;
+        dispatch({ type: 'generated', workbook: prepared.workbook, museWriting: true });
+        void writeWithMuse(body, controller);
+        return true;
+      }
+      const result = await generateDraft(body, controller.signal);
       if (controller.signal.aborted) return false;
       dispatch({ type: 'generated', workbook: result.workbook });
       return true;
@@ -88,8 +99,23 @@ export function useWorkbookStudio(confirm: Confirm) {
     }
   }
 
+  /** The second stage of an AI draft. A failure keeps the prepared draft, which is already on screen and labelled. */
+  async function writeWithMuse(body: GenerateWorkbookRequest, controller: AbortController) {
+    try {
+      const result = await generateDraft(body, controller.signal);
+      if (controller.signal.aborted) return;
+      dispatch({ type: 'upgraded', workbook: result.workbook });
+    } catch (error) {
+      noteRetry(error);
+      if (controller.signal.aborted) { dispatch({ type: 'museFailed', message: 'Muse was stopped. The prepared, checked draft is kept.' }); return; }
+      const friendly = describeError(error);
+      dispatch({ type: 'museFailed', message: `${friendly.title}. ${friendly.detail}` });
+    }
+  }
+
   async function regenerate(activity: Activity) {
     if (retryInSeconds > 0 || !review) return;
+    if (review.muse?.status === 'writing') { setRegenerating({ id: activity.id, error: 'Muse is still writing this draft. Wait for it to finish, or stop it, before asking for a new version.' }); return; }
     const workbook = review.workbook;
     // A new version uses the draft's own mode, so one draft never mixes demo and AI content.
     if (modelProvider.state.status !== 'ready' || !modelProvider.state.available.includes(workbook.provider)) {
@@ -134,6 +160,8 @@ export function useWorkbookStudio(confirm: Confirm) {
     chooseObjective: setObjectiveId, setSections, setDifficulty, generate, regenerate, download,
     dismissRegenerationError: () => setRegenerating(null),
     cancel: () => { generation.current?.abort(); dispatch({ type: 'cancel' }); },
+    /** Stops Muse's rewrite and keeps the prepared draft that is already on screen. */
+    stopMuse: () => generation.current?.abort(),
   };
 }
 export type Studio = ReturnType<typeof useWorkbookStudio>;

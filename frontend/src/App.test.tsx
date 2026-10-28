@@ -285,6 +285,45 @@ describe('Choose step', () => {
     expect(screen.getAllByText('Demo draft').length).toBeGreaterThan(0);
   });
 
+  it('in AI mode shows the checked prepared draft at once, then swaps in Muse wording when it passes', async () => {
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'meta', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
+    const { museItems: _muse, preparedPassages: _prepared, ...base } = makeWorkbook();
+    const prepared = { ...base, provider: 'meta' as const, preparedPassages: ['extended-1', 'extended-1-b'] };
+    let finish: (value: ReturnType<typeof generated>) => void = () => undefined;
+    const full = new Promise<ReturnType<typeof generated>>((resolve) => { finish = resolve; });
+    vi.mocked(api.generateDraft).mockResolvedValueOnce(generated(prepared)).mockReturnValueOnce(full);
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'AI (Muse)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
+    await screen.findByRole('heading', { name: 'Review and edit' });
+    expect(vi.mocked(api.generateDraft).mock.calls[0]?.[0]).toMatchObject({ provider: 'meta', stage: 'prepared' });
+    expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).not.toHaveProperty('stage');
+    expect(screen.getAllByText(/Muse is writing the stories/).length).toBeGreaterThan(0);
+    expect(screen.getAllByText('Muse writing…').length).toBeGreaterThan(0);
+    expect(screen.queryByText('Prepared wording')).toBeNull();
+    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(true);
+    finish(generated({ ...base, provider: 'meta', museItems: ['extended-1'], activities: base.activities.map((activity) => activity.id === 'extended-1' ? { ...activity, title: 'A new situation from Muse' } : activity) }));
+    expect(await screen.findByText('A new situation from Muse')).toBeTruthy();
+    expect(screen.queryAllByText(/Muse is writing the stories/)).toHaveLength(0);
+    expect(screen.getByText('Written by Muse')).toBeTruthy();
+    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
+  it('keeps the prepared draft, labelled, when Muse fails after it was shown', async () => {
+    vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'meta', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
+    const prepared = { ...makeWorkbook(), provider: 'meta' as const, preparedPassages: ['extended-1', 'extended-1-b'] };
+    vi.mocked(api.generateDraft).mockResolvedValueOnce(generated(prepared)).mockRejectedValueOnce(new api.RequestError('private provider text', 'MODEL_TIMEOUT'));
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'AI (Muse)' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
+    await screen.findByRole('heading', { name: 'Review and edit' });
+    expect((await screen.findAllByText(/Muse could not reword this draft/)).length).toBeGreaterThan(0);
+    expect(screen.queryByText(/private provider text/)).toBeNull();
+    expect(screen.getByRole('heading', { name: 'Section C: Item 1' })).toBeTruthy();
+    expect(screen.getAllByText('Prepared wording').length).toBeGreaterThan(0);
+    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('keeps the current draft and shows a plain message when generation fails', async () => {
     await openDraft();
     vi.mocked(api.generateDraft).mockRejectedValueOnce(new api.RequestError('private provider text', 'MODEL_TIMEOUT'));

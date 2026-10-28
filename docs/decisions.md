@@ -322,3 +322,13 @@ The sixteen content drafts in `docs/content-drafts/zambia-ece/` were reviewed (`
 - **Speaking-and-doing packs.** A catalogue record may carry `delivery: 'oral'`. Such a pack has no picture sheet (`learnerSheet.tasks` is empty), its checklist indicators are not linked to tasks, and it prints three pages; the learner-sheet export is refused rather than printed blank. The Choose, Review and Export screens show three pages for these packs. Four Nursery English competences use this: tell own name, respond to commands, talk about food hygiene and handle books.
 - **Drafts kept.** The agent drafts stay under `docs/content-drafts/` as the record of what was proposed; the built packs differ where the review required it.
 - **Open for teacher review.** The rule lists (what counts as living, rubbish, keeps-clean), the new drawings, and whether Reception teachers want written + and − signs.
+
+## 2026-10-28: AI drafts show the prepared draft first, then Muse's wording
+
+In AI mode the studio used to show a spinner for up to a minute, then the whole draft. Now `POST /api/workbooks/generate` accepts `stage: 'prepared'`, which returns the checked prepared draft at once (about 200 ms) without calling Muse; every passage is listed in `preparedPassages` because that is what it is until Muse's version passes the checks. The frontend shows that draft immediately, marks the cards Muse will rewrite as "Muse writing…", then sends the same request without a stage and swaps Muse's result in when it arrives.
+
+- **Edits survive.** A card the teacher edited while Muse was writing keeps the teacher's version; Muse's draft replaces only unedited cards. Labels (`preparedPassages`, `museItems`) are merged per card.
+- **Failure keeps the draft.** If Muse fails or is stopped, the prepared draft stays, labelled "Prepared wording", with one plain notice. The teacher can also stop Muse from the notice.
+- **While Muse writes,** "New version" and "Continue to export" wait, so nothing swaps under an export or a regeneration. Sign-off is cleared when Muse's wording lands, as for any content change.
+- **Demo mode is unchanged:** one call, no stage.
+- Two requests per AI draft count against the generation rate limit.

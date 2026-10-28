@@ -161,6 +161,10 @@
 .wording-issues del { color: var(--error); }
 .wording-issues ins { color: var(--success); text-decoration: none; font-weight: 600; }
 
+/* The notice while Muse rewrites a draft that is already on screen. */
+.muse-progress { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); }
+.muse-progress p { display: flex; align-items: center; gap: var(--space-2); margin: 0; flex: 1 1 320px; }
+
 .paper-upload { margin-top: var(--space-4); padding-top: var(--space-3); border-top: 1px solid var(--line-soft); }
 .paper-upload summary { cursor: pointer; display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-2); align-items: baseline; min-height: var(--control-height); padding: var(--space-2) 0; }
 .paper-upload summary strong { color: var(--action); }

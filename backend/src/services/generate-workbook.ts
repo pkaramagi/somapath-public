@@ -60,6 +60,14 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   const prepared = WorkbookSchema.parse({ ...preparedDraft, ...metadata });
   const preparedErrors = checkWorkbook(prepared, objective.id).filter((issue) => issue.severity === 'error');
   if (preparedErrors.length) throw new AppError('MODEL_OUTPUT_INVALID', 'This practice could not be prepared. Your edits are safe; choose another outcome.', undefined, `Prepared plan failed: ${preparedErrors.slice(0, 5).map((issue) => `${issue.code} ${issue.questionId ?? issue.activityId ?? ''}`).join(', ')}.`);
+  if (request.stage === 'prepared' && deps.modelClient.provider !== 'mock') {
+    // The teacher reads this at once while Muse writes. Every passage is prepared wording until Muse's
+    // version passes the checks, so all of them are labelled; the full stage replaces the list.
+    const workbook = WorkbookSchema.parse({ ...prepared, preparedPassages: Object.keys(wordingPhrases(preparedDraft)) });
+    return { workbook, validation: { issues: checkWorkbook(workbook, objective.id) }, generation: {
+      provider: deps.modelClient.provider, model: 'prepared', durationMs: 0, promptVersion: deps.promptVersion,
+    } };
+  }
   const draft = await requestDraft(deps.modelClient, { ...context, preparedDraft, requiredPhrases: wordingPhrases(preparedDraft, { keepPlaces: !context.localContext }), placeNames: UGANDA_PLACES });
   const parsed = WorkbookDraftSchema.safeParse(draft.raw);
   if (!parsed.success || draft.provider !== deps.modelClient.provider) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft was incomplete. Your previous work is safe; try again.');
