@@ -1,9 +1,11 @@
 import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
 import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
 import { gzipSync } from 'node:zlib';
+import { sep } from 'node:path';
 import Fastify from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
+import fastifyStatic from '@fastify/static';
 import rateLimit from '@fastify/rate-limit';
 import { z } from 'zod';
 import {
@@ -38,6 +40,8 @@ interface Dependencies {
   otherModelClient?: ModelClient;
   pdf: PdfRenderer;
   zambiaEcePdf: ZambiaEcePdfRenderer;
+  /** Absolute path of the built frontend. When set, the API also serves the app, so one origin covers both. */
+  staticRoot?: string;
 }
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
@@ -47,9 +51,29 @@ function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
 
 export function buildApp(deps: Dependencies) {
   const app = Fastify({ logger: deps.config.env === 'test' ? false : { level: deps.config.server.logLevel },
-    bodyLimit: deps.config.limits.bodyLimitBytes, requestTimeout: deps.config.limits.requestTimeoutMs });
+    bodyLimit: deps.config.limits.bodyLimitBytes, requestTimeout: deps.config.limits.requestTimeoutMs,
+    trustProxy: deps.config.trustProxy });
   app.register(cors, { origin: deps.config.frontendOrigin });
-  app.register(helmet);
+  // The PDF preview is a blob: URL in an iframe and pdf.js runs in a worker, so both are allowed next to 'self'.
+  // Upgrading insecure requests only makes sense once the app is served over HTTPS.
+  // Helmet keeps its other default directives (default-src 'self', script-src 'self', ...) next to these.
+  app.register(helmet, { contentSecurityPolicy: { directives: {
+    'frame-src': ["'self'", 'blob:'], 'child-src': ["'self'", 'blob:'], 'worker-src': ["'self'", 'blob:'],
+    ...(deps.config.frontendOrigin.startsWith('https:') ? {} : { 'upgrade-insecure-requests': null }),
+  } } });
+  const staticRoot = deps.staticRoot;
+  if (staticRoot) {
+    // Vite names assets by content hash, so they are cached for a year; index.html is revalidated on every load.
+    app.register(fastifyStatic, { root: staticRoot, wildcard: false, setHeaders: (reply, path) => {
+      reply.header('cache-control', path.includes(`${sep}assets${sep}`) ? 'public, max-age=31536000, immutable' : 'no-cache');
+    } });
+  }
+  app.setNotFoundHandler((request, reply) => {
+    // Any page address (for example /review after a refresh) loads the app; API addresses stay JSON.
+    const wantsPage = staticRoot && request.method === 'GET' && !request.url.startsWith('/api/') && String(request.headers.accept ?? '').includes('text/html');
+    if (wantsPage) return reply.header('cache-control', 'no-cache').sendFile('index.html');
+    return reply.code(404).send({ error: { code: 'NOT_FOUND', message: 'Not found.' } });
+  });
   app.register(rateLimit, { global: false });
   app.setErrorHandler((error, request, reply) => {
     if (error instanceof AppError) {

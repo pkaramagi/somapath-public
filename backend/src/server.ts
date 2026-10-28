@@ -20,6 +20,7 @@ const app = buildApp({
   ...(other ? { otherModelClient: other } : {}),
   pdf: createPdfRenderer(),
   zambiaEcePdf: createZambiaEcePdfRenderer(),
+  ...(config.staticDir ? { staticRoot: resolve(backendDirectory, config.staticDir) } : {}),
 });
 for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => {
   void app.close().then(() => process.exit(0), () => process.exit(1));

@@ -1,0 +1,19 @@
+# One service: the API plus the built frontend. Put a TLS reverse proxy (Caddy, nginx, the host's own) in front.
+services:
+  somapath:
+    build: .
+    image: somapath
+    restart: unless-stopped
+    ports:
+      - "3001:3001"
+    env_file:
+      - path: backend/.env
+        required: false
+    environment:
+      NODE_ENV: production
+      HOST: 0.0.0.0
+      PORT: "3001"
+      STATIC_DIR: ../frontend/dist
+      TRUST_PROXY: "true"
+      # Public address of the app, for example https://somapath.example.org
+      FRONTEND_ORIGIN: ${FRONTEND_ORIGIN:-http://localhost:3001}

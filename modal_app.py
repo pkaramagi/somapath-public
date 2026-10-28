@@ -1,0 +1,55 @@
+"""Deploy SomaPath on Modal (modal.com): one container runs the API and serves the built frontend.
+
+First time:
+    pip install modal
+    modal setup                                  # signs in to your Modal workspace
+    modal secret create somapath MODEL_PROVIDER=mock         # demo only; add MODEL_API_KEY=... MODEL_PROVIDER=meta for AI mode
+    modal deploy modal_app.py                    # prints the public https://...modal.run address
+
+Then put that address in the secret as FRONTEND_ORIGIN (dashboard or `modal secret create somapath ... FRONTEND_ORIGIN=https://...`)
+and deploy again. `modal serve modal_app.py` gives a temporary address that reloads while you edit.
+See docs/hosting.md.
+"""
+
+import os
+import subprocess
+
+import modal
+
+PORT = 3001
+
+# Node 22 on Debian; Modal adds its own Python to run the function wrapper. Everything git ignores or
+# .dockerignore excludes (node_modules, docs, tmp, .env) stays out of the image. The repository is copied
+# into the image so npm can build the frontend during the image build, not on every container start.
+image = (
+    modal.Image.from_registry("node:22-bookworm-slim", add_python="3.12")
+    .workdir("/app")
+    .add_local_dir(".", "/app", copy=True, ignore=modal.FilePatternMatcher.from_file(".dockerignore"))
+    .run_commands("npm ci", "npm run build -w frontend", "npm prune --omit=dev")
+)
+
+app = modal.App("somapath", image=image)
+
+
+@app.function(
+    # The secret holds the server environment: MODEL_PROVIDER, MODEL_API_KEY, FRONTEND_ORIGIN and any other
+    # backend/.env.example variable. The key never leaves Modal and is never in this file or in git.
+    secrets=[modal.Secret.from_name("somapath")],
+    cpu=1.0,
+    memory=1024,  # A4 PDF rendering with embedded fonts and MathJax
+    timeout=300,
+    scaledown_window=600,  # keep a container 10 minutes after the last request; set min_containers=1 on demo day
+    min_containers=0,
+)
+@modal.concurrent(max_inputs=20)
+@modal.web_server(PORT, startup_timeout=60)
+def web() -> None:
+    env = {
+        **os.environ,
+        "NODE_ENV": "production",
+        "HOST": "0.0.0.0",
+        "PORT": str(PORT),
+        "STATIC_DIR": "../frontend/dist",
+        "TRUST_PROXY": "true",
+    }
+    subprocess.Popen(["node", "--use-system-ca", "--import", "tsx", "backend/src/server.ts"], cwd="/app", env=env)

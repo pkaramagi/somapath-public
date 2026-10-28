@@ -70,6 +70,10 @@ Choose **Zambia** above the studio to use the separate ECE activity-pack flow. T
 npm run check     # typecheck, lint, tests and production build
 ```
 
+## Hosting
+
+One process serves the API and the built frontend. `modal deploy modal_app.py` puts it on Modal with the key held in a Modal secret; `docker compose up -d --build` runs the same image on any host. Steps, environment variables and the pre-launch checklist are in [docs/hosting.md](docs/hosting.md).
+
 Developer tools (offline, no model calls), from `backend/`:
 
 ```powershell

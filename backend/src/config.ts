@@ -36,6 +36,10 @@ const EnvSchema = z
 
     CURRICULUM_DATA_DIR: withDefault(z.string().min(1), 'data/curriculum'),
     SHOW_UNVERIFIED_OBJECTIVES: withDefault(z.stringbool(), 'false'),
+
+    // Hosting: serve the built frontend from this server (one origin, no CORS) and trust X-Forwarded-* from a reverse proxy.
+    STATIC_DIR: optionalString,
+    TRUST_PROXY: withDefault(z.stringbool(), 'false'),
   })
   .superRefine((env, ctx) => {
     if (env.MODEL_PROVIDER === 'meta' && env.MODEL_API_KEY === undefined) {
@@ -72,6 +76,8 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     env: e.NODE_ENV,
     server: Object.freeze({ host: e.HOST, port: e.PORT, logLevel: e.LOG_LEVEL }),
     frontendOrigin: e.FRONTEND_ORIGIN,
+    staticDir: e.STATIC_DIR ?? null,
+    trustProxy: e.TRUST_PROXY,
     model: Object.freeze({
       provider: e.MODEL_PROVIDER,
       apiKey: e.MODEL_API_KEY ?? null,
