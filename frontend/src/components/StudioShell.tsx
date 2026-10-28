@@ -44,7 +44,8 @@ export function StudioShell({ country, countryNote, groups, mode, available, onM
     return () => window.removeEventListener('keydown', close);
   }, [open]);
   const select = (item: ShellItem) => { setOpen(false); item.onSelect(); };
-  return <div className="min-h-screen bg-paper xl:grid xl:grid-cols-[248px_minmax(0,1fr)]">
+  // print:block: the hidden sidebar must not keep its grid column when a page (the term plan) is printed.
+  return <div className="min-h-screen bg-paper xl:grid xl:grid-cols-[248px_minmax(0,1fr)] print:block">
     <a className="skip-link print:hidden" href="#main">Skip to the studio</a>
     <aside id="studio-sidebar" aria-label="Studio" className={`z-30 flex w-[248px] flex-col gap-1 border-r border-line-soft bg-surface px-3 py-4 print:hidden xl:sticky xl:top-0 xl:h-screen xl:overflow-y-auto
       max-xl:fixed max-xl:inset-y-0 max-xl:left-0 max-xl:overflow-y-auto max-xl:shadow-menu max-xl:transition-transform ${open ? 'max-xl:translate-x-0' : 'max-xl:-translate-x-full max-xl:invisible'}`}>
