@@ -14,13 +14,13 @@ function MathExpression({ part }: { part: Extract<MathPart, { kind: 'math' }> })
     }).catch(() => { if (active && element.current) element.current.textContent = part.plain; });
     return () => { active = false; };
   }, [part.latex, part.plain]);
-  return <span ref={element} className="math-expression" data-math-plain={part.plain}>{part.plain}</span>;
+  return <span ref={element} className="math-expression mx-[0.15em]" data-math-plain={part.plain}>{part.plain}</span>;
 }
 
 /** Each source line remains in order. No HTML or model-supplied TeX is interpreted. */
 export function MathText({ text }: { text: string }) {
   const lines = useMemo(() => text.split('\n').map(mathTextParts), [text]);
-  return <span className={`math-text${lines.length > 1 ? ' math-text-multiline' : ''}`}>{lines.map((parts, line) => <span className="math-text-line" key={line}>
+  return <span className={`math-text${lines.length > 1 ? ' math-text-multiline block' : ''}`}>{lines.map((parts, line) => <span className="math-text-line block" key={line}>
     {parts.map((part, index) => part.kind === 'math' ? <MathExpression key={index} part={part} /> : <span key={index}>{part.plain}</span>)}
   </span>)}</span>;
 }

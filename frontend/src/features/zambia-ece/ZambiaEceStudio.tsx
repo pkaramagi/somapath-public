@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import type { ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ContextBar } from '../../components/ContextBar.tsx';
 import { DemoBanner } from '../../components/DemoBanner.tsx';
+import { PAGE } from '../../components/layout.ts';
 import { StepNav, type Step } from '../../components/StepNav.tsx';
 import { listZambiaEceCatalogue } from '../../lib/api/index.ts';
 import { useModelProvider } from '../workbook/useModelProvider.ts';
@@ -45,7 +46,7 @@ export function ZambiaEceStudio({ onChangeCountry }: { onChangeCountry: () => vo
       review: draft ? null : 'Create an activity pack first.',
       export: draft ? null : 'Create an activity pack first.',
     }} />
-    <main id="main" className="page zambia-ece">
+    <main id="main" className={PAGE}>
       {contentProvider === 'mock' && <DemoBanner />}
       {modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved pack. <button className="button quiet" onClick={modelProvider.retry}>Check again</button></p>}
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>

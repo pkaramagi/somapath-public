@@ -36,17 +36,17 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Export</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
     {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></p>}
     <section className="panel" aria-labelledby="ece-export-checklist">
-      <h2 id="ece-export-checklist">Before you print</h2>
-      <div className="ece-export-checks">{CHECKS.map((label, index) => <label key={label} className="check-field"><input type="checkbox" checked={checks[index]} onChange={(event) => setChecks(checks.map((value, itemIndex) => itemIndex === index ? event.target.checked : value))} /><span>{label}</span></label>)}</div>
+      <h2 id="ece-export-checklist" className="mb-2">Before you print</h2>
+      <div className="grid gap-1">{CHECKS.map((label, index) => <label key={label} className="check-field"><input type="checkbox" checked={checks[index]} onChange={(event) => setChecks(checks.map((value, itemIndex) => itemIndex === index ? event.target.checked : value))} /><span>{label}</span></label>)}</div>
     </section>
-    <section className="panel zambia-download" aria-labelledby="ece-download-heading">
+    <section className="panel grid justify-items-start gap-3 max-xs:justify-items-stretch" aria-labelledby="ece-download-heading">
       <h2 id="ece-download-heading">Download</h2>
-      <button className="button primary download-whole" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
+      <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
         <Icon name="download" />Download the whole pack</button>
-      <p className="field-help">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
-      <div className="download-parts">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
+      <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
+      <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
         <Icon name="download" />{pageLabel}</button>)}</div>
-      <p id="download-reason" role="status" className={blocked ? 'field-help' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'visually-hidden'}>{blocked ?? status?.message ?? ''}</p>
+      <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'sr-only'}>{blocked ?? status?.message ?? ''}</p>
     </section>
   </div>;
 }

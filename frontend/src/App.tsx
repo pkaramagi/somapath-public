@@ -4,7 +4,8 @@ import { ContextBar } from './components/ContextBar.tsx';
 import { DemoBanner } from './components/DemoBanner.tsx';
 import { StepNav, type Step } from './components/StepNav.tsx';
 import { Welcome, type Country } from './components/Welcome.tsx';
-import { useConfirm } from './components/ConfirmDialog.tsx';
+import { DIALOG, DIALOG_ACTIONS, useConfirm } from './components/ConfirmDialog.tsx';
+import { PAGE } from './components/layout.ts';
 import { ChooseStep } from './features/curriculum/ChooseStep.tsx';
 import { useCurriculum } from './features/curriculum/useCurriculum.ts';
 import { ReviewStep } from './features/workbook/ReviewStep.tsx';
@@ -54,7 +55,7 @@ function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
       review: studio.review ? null : 'Generate a draft first.',
       export: studio.review ? null : 'Generate a draft first.',
     }} />
-    <main id="main" className="page">
+    <main id="main" className={PAGE}>
       {provider === 'mock' && <DemoBanner />}
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
@@ -66,15 +67,15 @@ function UgandaStudio({ onChangeCountry }: { onChangeCountry: () => void }) {
       {step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} />}
     </main>
 
-    <dialog ref={about} className="dialog" aria-labelledby="about-title">
+    <dialog ref={about} className={DIALOG} aria-labelledby="about-title">
       <h2 id="about-title">About this studio</h2>
       <p>SomaPath prepares Uganda lower-secondary mathematics workbooks, Senior 1 to Senior 4, from the NCDC syllabus (copyright 2019; we have not confirmed it is the latest edition). SomaPath is independent: NCDC has not reviewed or approved it. English has a first set of 32 outcomes: punctuation, grammar rewriting, letters and requests, a composition, comprehension, summary and listening; English answer keys are proposals and writing is marked by the teacher with a rubric.</p>
-      {coverage.length > 0 ? <ul className="about-coverage">{coverage.map((row) => <li key={row.grade}><strong>{row.grade}:</strong> practice for {row.outcomes === row.total ? `all ${row.total}` : `${row.outcomes} of ${row.total}`} learning outcomes, in {row.covered} of {row.topics} topics{row.outcomes === row.total ? '' : ' (partial)'}.</li>)}</ul>
+      {coverage.length > 0 ? <ul className="about-coverage mb-3 pl-6">{coverage.map((row) => <li key={row.grade}><strong>{row.grade}:</strong> practice for {row.outcomes === row.total ? `all ${row.total}` : `${row.outcomes} of ${row.total}`} learning outcomes, in {row.covered} of {row.topics} topics{row.outcomes === row.total ? '' : ' (partial)'}.</li>)}</ul>
         : <p>Practice is ready for some learning outcomes in each class. Other outcomes are not available yet.</p>}
       <p>Each workbook follows the NCDC sample papers and teacher guide: guided practice, short-response items, extended items with linked parts, and an optional Situation of Integration. For mathematics, the studio calculates and checks every answer. Scores and rubrics are proposals for teacher review, not an official scoring guide.</p>
       <p>In demo mode, every story is prepared in advance and Muse features show fixed examples. In AI mode, Muse (a Meta AI model) rewords the stories, can write extended items, reads past papers and suggests clearer wording. Muse never writes a mathematics answer: the studio calculates and checks every one. For English, Muse writes short items and writing tasks, and the studio checks them (for example, a punctuation answer must keep every word). All people in the stories are fictional.</p>
       <p>The studio collects no learner names or personal details. Your draft is saved in this browser only.</p>
-      <div className="dialog-actions"><button className="button primary" onClick={() => about.current?.close()}>Close</button></div>
+      <div className={DIALOG_ACTIONS}><button className="button primary" onClick={() => about.current?.close()}>Close</button></div>
     </dialog>
     {confirmDialog}
   </>;
@@ -98,7 +99,7 @@ export default function App() {
   };
   if (country === null) return <Welcome onChoose={choose} />;
   return <>
-    <a className="skip-link" href="#main">Skip to the studio</a>
+    <a className="skip-link print:hidden" href="#main">Skip to the studio</a>
     {country === 'UG' ? <UgandaStudio onChangeCountry={change} /> : <ZambiaEceStudio onChangeCountry={change} />}
   </>;
 }

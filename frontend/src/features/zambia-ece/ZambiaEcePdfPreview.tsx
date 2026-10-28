@@ -3,6 +3,7 @@ import type { ZambiaEcePack, ZambiaEcePart } from '@somapath/shared';
 import { previewZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import { PdfPages } from '../../components/PdfPages.tsx';
+import { PREVIEW_GRAYSCALE, PREVIEW_TOOLBAR } from '../export/PrintPreview.tsx';
 import { pageName } from './pack-pages.ts';
 
 /** The printed page as pictures, with a link to open the PDF full size and a B&W photocopier toggle. */
@@ -22,10 +23,10 @@ export function ZambiaEcePdfPreview({ pack, part }: { pack: ZambiaEcePack; part:
   }, [pack, part]);
   if (state.status === 'loading') return <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing the page…</p>;
   if (state.status === 'error') return <p className="message message-error" role="alert">{state.message} Your edits are still here.</p>;
-  return <div className={`zambia-print-preview${grayscale ? ' preview-grayscale' : ''}`}>
-    <div className="preview-toolbar">
-      <p className="pdf-open"><a href={state.url} target="_blank" rel="noopener">Open full size<span className="visually-hidden">: {pageName(part).toLowerCase()}</span></a></p>
-      <label className="switch preview-bw-toggle">
+  return <div className={`grid gap-2 ${grayscale ? PREVIEW_GRAYSCALE : ''}`}>
+    <div className={PREVIEW_TOOLBAR}>
+      <p className="m-0 font-semibold"><a href={state.url} target="_blank" rel="noopener" className="inline-flex min-h-11 items-center">Open full size<span className="sr-only">: {pageName(part).toLowerCase()}</span></a></p>
+      <label className="switch text-sm">
         <input type="checkbox" role="switch" checked={grayscale} onChange={(event) => setGrayscale(event.target.checked)} />
         <span>Black &amp; white photocopier view</span>
       </label>

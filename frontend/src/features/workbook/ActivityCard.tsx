@@ -10,6 +10,7 @@ import { MathText } from '../../components/MathText.tsx';
 import { DataTableView } from '../../components/DataTableView.tsx';
 import { QuestionView } from './QuestionView.tsx';
 import { QuestionCopy } from './QuestionCopy.tsx';
+import { ANSWER_BLOCK, ANSWER_LINE, READ_ALOUD, WORKING } from './styles.ts';
 import { copySelectedMath } from '../../lib/copy-maths.ts';
 
 interface Props {
@@ -20,6 +21,10 @@ interface Props {
   regenerating: { active: boolean; error: string | null }; canUndo: boolean;
   onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: () => void; onUndo: () => void; onDismissError: () => void;
 }
+
+const MARKS = 'whitespace-nowrap rounded-pill border border-line-soft bg-surface-subtle px-2 py-0.5 text-sm font-bold text-ink-muted';
+const SITUATION = 'mb-3 rounded-control border-[1.5px] border-l-[5px] border-ink border-l-official bg-paper-warm px-4 py-3';
+const EDITOR_FIELDSET = 'mb-3 rounded-control border border-line-soft bg-surface p-3 [&_legend]:px-1 [&_legend]:font-bold [&_legend]:text-official';
 
 function withAnswer(question: Question, answer: string): Question {
   return question.kind === 'open' ? question : { ...question, expectedAnswer: answer };
@@ -33,9 +38,9 @@ function Issues({ issues }: { issues: ValidationIssue[] }) {
 
 function Answer({ question, activity }: { question: Question; activity: Activity }) {
   const criteria = questionCriteria(question, activity.section);
-  return <div className="answer-block">
-    <p className="answer-line"><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
-    <div className="working"><MathText text={explainAnswer(question)} /></div>
+  return <div className={ANSWER_BLOCK}>
+    <p className={ANSWER_LINE}><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
+    <div className={WORKING}><MathText text={explainAnswer(question)} /></div>
     {criteria.length > 0 && <table className="scoring">
       <caption>Proposed scoring (not an official scheme)</caption>
       <thead><tr><th scope="col">Score</th><th scope="col">Award for</th></tr></thead>
@@ -53,7 +58,7 @@ function QuestionData({ question }: { question: Question }) {
 
 /** Shown on a passage the AI did not reword because its version broke a rule. */
 function PreparedLabel() {
-  return <span className="prepared-label"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
+  return <span className="my-1 mb-2 flex flex-wrap items-center gap-2 [&_small]:m-0"><Badge kind="draft">Prepared wording</Badge><small>The AI version failed a studio check, so the checked prepared version was kept.</small></span>;
 }
 
 function InlineQuestionEditor({ question, section, label, sectionName, onSave, onCancel }: {
@@ -63,7 +68,7 @@ function InlineQuestionEditor({ question, section, label, sectionName, onSave, o
   const [draft, setDraft] = useState(question);
   const inputRef = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { inputRef.current?.focus(); }, []);
-  return <form className="inline-question-editor" aria-label={`Edit question ${label.replace(/\.$/, '')} in ${sectionName}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
+  return <form className="my-2 mb-3 grid gap-2 rounded-control border-[1.5px] border-action bg-surface-subtle p-3" aria-label={`Edit question ${label.replace(/\.$/, '')} in ${sectionName}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
     <label className="field-label">Question {label.replace(/\.$/, '')} wording
       <textarea ref={inputRef} rows={section === 'guided' ? 4 : 2} value={draft.prompt} maxLength={WORKBOOK_LIMITS.maxPromptLength} onChange={(event) => setDraft({ ...draft, prompt: event.target.value })} />
     </label>
@@ -91,26 +96,27 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
     setEditingQuestion(false);
     queueMicrotask(() => editTriggerRef.current?.focus());
   };
-  return <li className="question" id={question.id}>
-    <div className="question-head">
-      <span className="question-label">{label}</span>
-      <div className="question-prompt">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}
+  return <li className="scroll-mt-4 border-t border-line-soft py-3 first:border-t-0" id={question.id}>
+    <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-start gap-2">
+      <span className="inline-grid h-7 min-w-7 place-items-center rounded-md bg-official-bg px-1.5 text-sm font-bold text-official">{label}</span>
+      <div className="[&_.math-text-line]:leading-[2] [&_p]:m-0">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}
         {activity.section !== 'extended' && <QuestionData question={question} />}</div>
-      <div className="question-head-meta">
-        {marks > 0 && <span className="marks">{scoreText(marks)}</span>}
-        {!editingQuestion && <button ref={editTriggerRef} type="button" className="button quiet question-inline-edit-btn" disabled={disabled} onClick={() => setEditingQuestion(true)}>
-          Edit question<span className="visually-hidden"> {cleanLabel} in {sectionName}</span>
-        </button>}
-      </div>
+      {marks > 0 ? <span className={MARKS}>{scoreText(marks)}</span> : <span />}
     </div>
-    <div className="question-body">
+    <div className="pl-11 max-xs:mt-2 max-xs:pl-0">
       {editingQuestion ? <InlineQuestionEditor question={question} section={activity.section} label={label} sectionName={sectionName}
         onSave={(next) => { onSaveQuestion(next); closeInline(); }} onCancel={closeInline} /> : <>
-        {question.kind === 'open' && question.script && <div className="read-aloud"><p className="read-aloud-label"><strong>Read aloud twice</strong> <span>For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p></div>}
+        {question.kind === 'open' && question.script && <div className={READ_ALOUD}><p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p></div>}
         <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
-        {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="writing-lines" aria-hidden="true" />}
+        {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="my-2 h-14 bg-[repeating-linear-gradient(to_bottom,transparent_0_27px,var(--color-line-soft)_27px_28px)]" aria-hidden="true" />}
         <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
-        <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${cleanLabel}`} {...(activity.situation ? { context: activity.situation } : {})} />
+        <div className="flex flex-wrap items-center gap-x-3 print:hidden">
+          <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${cleanLabel}`} {...(activity.situation ? { context: activity.situation } : {})} />
+          {/* One question at a time, without opening the whole section. */}
+          <button ref={editTriggerRef} type="button" className="button quiet mt-2 text-sm" disabled={disabled} onClick={() => setEditingQuestion(true)}>
+            <Icon name="edit" size={16} />Edit question<span className="sr-only"> {cleanLabel} in {sectionName}</span>
+          </button>
+        </div>
       </>}
     </div>
   </li>;
@@ -123,7 +129,7 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   const form = useRef<HTMLFormElement>(null);
   // Opening the editor moves focus to its first field.
   useEffect(() => { form.current?.querySelector<HTMLElement>('input, textarea')?.focus(); }, []);
-  return <form ref={form} className="editor" aria-label={`Edit ${heading}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
+  return <form ref={form} className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3" aria-label={`Edit ${heading}`} onSubmit={(event) => { event.preventDefault(); onSave(draft); }}>
     {titled && <label className="field-label">Title<input value={draft.title} maxLength={WORKBOOK_LIMITS.maxTitleLength} onChange={(event) => setDraft({ ...draft, title: event.target.value })} /></label>}
     <label className="field-label">Instructions<textarea value={draft.instructions} maxLength={WORKBOOK_LIMITS.maxInstructionLength} onChange={(event) => setDraft({ ...draft, instructions: event.target.value })} /></label>
     {draft.script && <label className="field-label">Script to read aloud
@@ -142,7 +148,7 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
       <label className="field-label">Support<textarea value={draft.integration.support} maxLength={CONTENT_LIMITS.support} onChange={(event) => draft.integration && setDraft({ ...draft, integration: { ...draft.integration, support: event.target.value } })} /></label>
       <label className="field-label">Resources<textarea value={draft.integration.resources} maxLength={CONTENT_LIMITS.support} onChange={(event) => draft.integration && setDraft({ ...draft, integration: { ...draft.integration, resources: event.target.value } })} /></label>
     </>}
-    {draft.questions.map((question, index) => <fieldset key={question.id} className="question-editor">
+    {draft.questions.map((question, index) => <fieldset key={question.id} className={EDITOR_FIELDSET}>
       <legend>{activity.section === 'integration' ? 'Task' : `Question ${questionLabel(activity.section, index)}`}</legend>
       <label className="field-label">Wording<textarea rows={activity.section === 'guided' ? 4 : 2} value={question.prompt} maxLength={WORKBOOK_LIMITS.maxPromptLength} onChange={(event) => setQuestion(question.id, (current) => ({ ...current, prompt: event.target.value }))} /></label>
       {question.kind !== 'open' && <label className="field-label">Expected answer
@@ -194,69 +200,70 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   });
   const openEditor = (from: 'edit-top' | 'edit-footer') => { openedFrom.current = from; setEditing(true); };
   const closeEditor = () => { focusNext.current = openedFrom.current; setEditing(false); };
-  return <article className={`activity-card section-${activity.section}${edited ? ' is-edited' : ''}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
-    <header className="activity-head">
+  const english = workbook.objectiveId.startsWith('UG-LS-ENG-');
+  return <article className={`activity-card mb-4 scroll-mt-4 rounded-control border-[1.5px] border-t-4 p-4 shadow-panel print:border-0 print:p-0 ${edited ? 'border-edited bg-edited-tint' : 'border-line-soft border-t-action bg-surface'}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
+    <header className="mb-3 flex flex-wrap justify-between gap-2 border-b-[1.5px] border-line-soft pb-3">
       <div>
-        <h2 id={`${activity.id}-heading`} ref={headingRef} tabIndex={-1}>{heading}</h2>
-        {titled && <p className="activity-title">{activity.title}</p>}
+        <h2 id={`${activity.id}-heading`} ref={headingRef} tabIndex={-1} className="m-0 text-md text-ink">{heading}</h2>
+        {titled && <p className="mb-0 mt-1 font-bold text-official">{activity.title}</p>}
       </div>
-      <div className="activity-status">
+      <div className="flex flex-wrap items-center gap-2">
         {edited ? <Badge kind="edited">Edited</Badge>
           : pending ? <Badge kind="draft"><span className="spinner" aria-hidden="true" />Muse writing…</Badge>
             : workbook.museItems?.includes(activity.id) ? <Badge kind="draft">Written by Muse</Badge>
               : <Badge kind={provider === 'mock' ? 'demo' : 'draft'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
-        {marks > 0 && activity.section !== 'guided' && <span className="marks">{scoreText(marks)}</span>}
+        {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
         {/* A second Edit button at the top, so long sections do not need scrolling to the footer. */}
-        {!editing && <button ref={editTop} className="button secondary activity-edit-top" disabled={busy || regenerating.active} onClick={() => openEditor('edit-top')}><Icon name="edit" />Edit<span className="visually-hidden"> {name}</span></button>}
+        {!editing && <button ref={editTop} className="button secondary print:hidden" disabled={busy || regenerating.active} onClick={() => openEditor('edit-top')}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>}
       </div>
     </header>
 
     {regenerating.active && !regenerating.error ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing a new version of this section. The current one stays until it is ready.</p>
       : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { onSave(next); closeEditor(); }} />
         : <>
-          <p className="instructions">{activity.instructions}</p>
-          {activity.section === 'integration' && activity.integration ? <div className="situation integration">
+          <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted">{activity.instructions}</p>
+          {activity.section === 'integration' && activity.integration ? <div className={`${SITUATION} [&_p]:mb-2 [&_p:last-child]:mb-0`}>
             <p><strong>Scenario:</strong> {activity.situation}</p>
             <p><strong>Support:</strong> {activity.integration.support}</p>
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
-          </div> : activity.situation && <div className="situation"><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
-          {activity.script && <section className="read-aloud" aria-label={`Read aloud: ${activity.script.title}`}>
-            <p className="read-aloud-label"><strong>Read aloud twice: {activity.script.title}</strong> <span>For the teacher. Not printed in the student workbook.</span></p>
+          </div> : activity.situation && <div className={SITUATION}><MathText text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableView key={index} table={table} />)}</div>}
+          {activity.script && <section className={READ_ALOUD} aria-label={`Read aloud: ${activity.script.title}`}>
+            <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice: {activity.script.title}</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p>
             {activity.script.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </section>}
-          {activity.passage && <section className="passage" aria-label={`Passage: ${activity.passage.title}`}><h3>{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
+          {activity.passage && <section className="my-3 border-l-[3px] border-line bg-surface-subtle px-3 py-2 leading-[1.6] [&_p]:mb-2 [&_p:last-child]:mb-0" aria-label={`Passage: ${activity.passage.title}`}><h3 className="mb-2 text-center text-base">{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
-          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{workbook.objectiveId.startsWith('UG-LS-ENG-')
+          {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help">{english
             ? 'Muse wrote these items. SomaPath checked their structure (for example, a punctuation answer keeps every word and a rewrite uses the required structure). It cannot prove an answer key is complete: check the keys before marking.'
             : 'Muse wrote this item: the story, the numbers and the parts. SomaPath calculated every answer and the decision, and checked that the numbers are in the story.'}</p>}
-          {activity.section === 'extended' && <p className="task-label"><strong>Task</strong></p>}
+          {activity.section === 'extended' && <p className="mb-1"><strong>Task</strong></p>}
           {activity.section === 'integration' ? <>
-            {showAnswers && activity.questions[0] && <div className="answer-block"><p className="answer-line"><strong>Expected solution outline</strong></p><div className="working"><MathText text={explainAnswer(activity.questions[0])} /></div></div>}
-            {showAnswers && activity.integration && <table className="scoring rubric">
+            {showAnswers && activity.questions[0] && <div className={ANSWER_BLOCK}><p className={ANSWER_LINE}><strong>Expected solution outline</strong></p><div className={WORKING}><MathText text={explainAnswer(activity.questions[0])} /></div></div>}
+            {showAnswers && activity.integration && <table className="scoring [&_ul]:pl-4">
               <caption>Proposed rubric, 10 scores (criteria shape from the NCDC S1 teacher guide)</caption>
               <thead><tr><th scope="col">Criterion</th><th scope="col">Indicators</th></tr></thead>
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="questions">{activity.questions.map((question, index) => <QuestionDisplay english={workbook.objectiveId.startsWith('UG-LS-ENG-')} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
+          </> : <ol className="m-0 list-none p-0">{activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 
     {regenerating.error && <div className="message message-error" role="alert"><p>{regenerating.error}</p><button className="button quiet" onClick={() => { focusNext.current = 'heading'; onDismissError(); }}>Dismiss</button></div>}
-    <p className="visually-hidden" role="status">{announcement}</p>
-    {comparing && original && <details open className="original"><summary>Original draft of this section</summary>
+    <p className="sr-only" role="status">{announcement}</p>
+    {comparing && original && <details open className="mt-3 rounded-control bg-paper p-3"><summary className="flex min-h-11 cursor-pointer items-center font-semibold">Original draft of this section</summary>
       {original.situation && <p>{original.situation}</p>}
       <ol>{original.questions.map((question) => <li key={question.id}>{question.prompt}{question.kind !== 'open' && <> (answer: {question.expectedAnswer})</>}</li>)}</ol>
     </details>}
 
-    {!editing && <footer className="activity-actions">
-      <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="visually-hidden"> {name}</span></button>
-      <button className="button secondary" disabled={busy || working || museWriting} onClick={onRegenerate}><Icon name="refresh" />New version<span className="visually-hidden"> of {name}</span></button>
-      {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="visually-hidden"> of {name}</span></button>}
-      {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="visually-hidden"> of {name}</span></button>}
-      {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="visually-hidden"> of {name}</span></button>}
+    {!editing && <footer className="mt-3 flex flex-wrap gap-2 border-t border-line-soft pt-3 print:hidden">
+      <button ref={editFooter} className="button secondary" disabled={busy || regenerating.active} onClick={() => openEditor('edit-footer')}><Icon name="edit" />Edit<span className="sr-only"> {name}</span></button>
+      <button className="button secondary" disabled={busy || working || museWriting} onClick={onRegenerate}><Icon name="refresh" />New version<span className="sr-only"> of {name}</span></button>
+      {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="sr-only"> of {name}</span></button>}
+      {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="sr-only"> of {name}</span></button>}
+      {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="sr-only"> of {name}</span></button>}
     </footer>}
   </article>;
 }

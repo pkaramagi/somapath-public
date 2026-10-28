@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { copyQuestionContent, type Question, type Section } from '@somapath/shared';
 
 type CopyOptions = { format: 'plain' | 'latex'; includeWorking: boolean };
+const MENU_ITEM = 'block min-h-11 w-full cursor-pointer rounded-control border-0 bg-transparent px-2 text-left hover:bg-action-tint';
 
 /** One small menu per question. Copies the checked source text, never the rendered glyphs. */
 export function QuestionCopy({ question, showWorking, section, label, context, name, textOnly = false }: {
@@ -21,15 +22,18 @@ export function QuestionCopy({ question, showWorking, section, label, context, n
       setFeedback({ question, includeWorking, manual: '', notice: `${includeWorking ? 'Question and full working' : 'Question'} copied as ${format === 'plain' ? 'plain text' : 'LaTeX'}.` });
     } catch { setFeedback({ question, includeWorking, manual: content, notice: 'Copying is blocked here. Select the text below and copy it.' }); }
   };
-  return <div className="copy-controls">
-    <details className="menu"><summary>Copy{name && <span className="visually-hidden"> {name}</span>}</summary><div className="menu-items">
-      <button onClick={() => void copy({ format: 'plain', includeWorking: false })}>Question as text</button>
-      {!textOnly && <button onClick={() => void copy({ format: 'latex', includeWorking: false })}>Question as LaTeX</button>}
-      {showWorking && <><button onClick={() => void copy({ format: 'plain', includeWorking: true })}>{textOnly ? 'With the answer guide, as text' : 'With full working, as text'}</button>
-        {!textOnly && <button onClick={() => void copy({ format: 'latex', includeWorking: true })}>With full working, as LaTeX</button>}</>}
-      {!textOnly && <p className="field-help">Diagrams are not copied. Use the PDF for diagrams.</p>}
-    </div></details>
-    <span role="status" className="copy-status">{visible?.notice ?? ''}</span>
-    {visible?.manual && <label className="field-label">Text to copy<textarea readOnly value={visible.manual} onFocus={(event) => event.currentTarget.select()} /></label>}
+  return <div className="mt-2 flex flex-wrap items-center gap-2 print:hidden">
+    <details className="relative">
+      <summary className="inline-flex min-h-11 cursor-pointer list-none items-center rounded-md border border-line-soft bg-surface-subtle px-2 text-sm font-semibold text-action after:ml-1 after:content-['▾'] hover:border-action hover:bg-action-tint [&::-webkit-details-marker]:hidden">Copy{name && <span className="sr-only"> {name}</span>}</summary>
+      <div className="absolute z-4 mt-1 min-w-[240px] rounded-control border border-line bg-surface p-2 shadow-menu">
+        <button className={MENU_ITEM} onClick={() => void copy({ format: 'plain', includeWorking: false })}>Question as text</button>
+        {!textOnly && <button className={MENU_ITEM} onClick={() => void copy({ format: 'latex', includeWorking: false })}>Question as LaTeX</button>}
+        {showWorking && <><button className={MENU_ITEM} onClick={() => void copy({ format: 'plain', includeWorking: true })}>{textOnly ? 'With the answer guide, as text' : 'With full working, as text'}</button>
+          {!textOnly && <button className={MENU_ITEM} onClick={() => void copy({ format: 'latex', includeWorking: true })}>With full working, as LaTeX</button>}</>}
+        {!textOnly && <p className="field-help mb-0 px-2 pt-1">Diagrams are not copied. Use the PDF for diagrams.</p>}
+      </div>
+    </details>
+    <span role="status" className="text-sm font-semibold text-success">{visible?.notice ?? ''}</span>
+    {visible?.manual && <label className="field-label w-full">Text to copy<textarea readOnly value={visible.manual} onFocus={(event) => event.currentTarget.select()} /></label>}
   </div>;
 }

@@ -17,8 +17,8 @@ function readBase64(file: File): Promise<string> {
 /**
  * The teacher uploads a photo or PDF of an exam page they may use. Muse lists the questions and maps
  * each to a verified outcome; the teacher then builds checked practice for that outcome.
+ * Every class is searched: a paper may mix outcomes from several classes.
  */
-/** Every class is searched: a paper may mix outcomes from several classes. */
 export function PaperUpload({ catalogue, onPick, demo }: { catalogue: CurriculumCatalogue; onPick: (objectiveId: string) => void; demo: boolean }) {
   const [state, setState] = useState<{ phase: 'idle' | 'working' | 'done' | 'failed'; result?: AnalysePaperResponse; message?: string; fileName?: string }>({ phase: 'idle' });
   const controller = useRef<AbortController | null>(null);
@@ -41,28 +41,28 @@ export function PaperUpload({ catalogue, onPick, demo }: { catalogue: Curriculum
     }
   };
 
-  return <details className="paper-upload">
-    <summary><strong>Start from a past paper</strong> <span className="field-help">{demo ? 'Demo mode: see a fixed example of how Muse matches an exam page to syllabus outcomes.' : 'Upload a photo or PDF of an exam page. Muse finds the matching syllabus outcomes.'}</span></summary>
+  return <details className="paper-upload mt-4 rounded-control border-[1.5px] border-dashed border-action-border bg-surface-subtle px-4 py-3">
+    <summary className="flex min-h-11 cursor-pointer flex-wrap items-baseline gap-x-2 gap-y-1 py-1"><strong className="text-action">Start from a past paper</strong> <span className="field-help">{demo ? 'Demo mode: see a fixed example of how Muse matches an exam page to syllabus outcomes.' : 'Upload a photo or PDF of an exam page. Muse finds the matching syllabus outcomes.'}</span></summary>
     {demo ? <p className="field-help">Demo mode: the file you choose is not sent to Muse and is not read. You see the same fixed example rows for any file. In AI mode, Muse reads the page and matches each question to a syllabus outcome. Do not upload learners' work or names.</p>
       : <p className="field-help">Use exam pages you are allowed to use, such as your school's own test or an NCDC sample. Do not upload learners' work or names. The file is sent to Muse to read and is not stored. Muse only chooses from the syllabus outcomes in the studio; your practice is then prepared and checked as usual.</p>}
-    <label className="button secondary file-button">
+    <label className="button secondary relative my-2 inline-flex cursor-pointer">
       {state.phase === 'working' ? 'Reading the paper…' : 'Choose a photo or PDF'}
-      <input type="file" accept={PAPER_MEDIA_TYPES.join(',')} className="visually-hidden" disabled={state.phase === 'working'} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
+      <input type="file" accept={PAPER_MEDIA_TYPES.join(',')} className="sr-only" disabled={state.phase === 'working'} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
     </label>
     {state.phase === 'working' && <p className="generating" role="status"><span className="spinner" aria-hidden="true" />{demo ? `Preparing the demo example for ${state.fileName ?? 'the file'}.` : `Muse is reading ${state.fileName ?? 'the file'}. This can take up to a minute.`}</p>}
     {state.phase === 'failed' && <p className="message message-error" role="alert">{state.message}</p>}
     {state.phase === 'done' && state.result && <div role="status">
       {state.result.demo && <p className="message message-info">Demo mode: the page was not read. These rows are a fixed example. In AI mode, Muse reads the page.</p>}
       {state.result.items.length === 0 ? <p className="field-help">No questions were found. Try a clearer, well-lit photo of one page.</p>
-        : <ul className="paper-items">{state.result.items.map((item, index) => {
+        : <ul className="m-0 mt-3 grid list-none gap-3 p-0">{state.result.items.map((item, index) => {
           const objective = item.outcomeId ? objectives.get(item.outcomeId) : undefined;
-          return <li key={`${item.label}-${index}`}>
+          return <li key={`${item.label}-${index}`} className="rounded-md border border-line-soft bg-surface p-3">
             <p><strong>Question {item.label}</strong> · {item.summary}</p>
             {objective ? <>
-              <p className="paper-match"><span className={`badge ${item.confidence === 'high' ? 'badge-official' : 'badge-draft'}`}>{CONFIDENCE[item.confidence]}</span> {objective.gradeOrAgeBand} · {practiceDefinition(objective.id)?.label}</p>
-              <p className="outcome-wording">{objective.objectiveText}</p>
+              <p className="flex flex-wrap items-center gap-2"><span className={`badge ${item.confidence === 'high' ? 'badge-official' : 'badge-draft'}`}>{CONFIDENCE[item.confidence]}</span> {objective.gradeOrAgeBand} · {practiceDefinition(objective.id)?.label}</p>
+              <p className="text-sm leading-[1.45] text-ink-muted">{objective.objectiveText}</p>
               <p className="field-help">{item.reason}</p>
-              <button className="button secondary" onClick={() => onPick(objective.id)}>Practise this outcome<span className="visually-hidden"> for {objective.gradeOrAgeBand}: {practiceDefinition(objective.id)?.label} (question {item.label})</span></button>
+              <button className="button secondary" onClick={() => onPick(objective.id)}>Practise this outcome<span className="sr-only"> for {objective.gradeOrAgeBand}: {practiceDefinition(objective.id)?.label} (question {item.label})</span></button>
             </> : <p className="field-help">No matching outcome with practice ready yet. {item.reason}</p>}
           </li>;
         })}</ul>}

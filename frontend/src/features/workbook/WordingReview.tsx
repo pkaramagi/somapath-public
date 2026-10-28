@@ -55,8 +55,8 @@ export function WordingReview({ workbook, onApply, demo }: { workbook: Workbook;
     remove(issue);
   };
 
-  return <section className="wording-review" aria-labelledby="wording-review-heading">
-    <h2 id="wording-review-heading">Check the wording</h2>
+  return <section className="mt-3 border-t border-line-soft pt-3" aria-labelledby="wording-review-heading">
+    <h2 id="wording-review-heading" className="mb-2 text-md">Check the wording</h2>
     <p className="field-help">{demo ? 'Demo mode: only a simple sentence-length check runs here. In AI mode, Muse reads the stories and questions and suggests clearer English. Nothing changes unless you apply it.'
       : 'Muse reads the stories and questions and suggests clearer English for your learners. Nothing changes unless you apply it. Numbers, names and answers are never changed.'}</p>
     <button className="button secondary" onClick={() => void run()} disabled={state.phase === 'working'} aria-busy={state.phase === 'working'}>
@@ -64,17 +64,17 @@ export function WordingReview({ workbook, onApply, demo }: { workbook: Workbook;
     </button>
     {state.phase === 'failed' && <p className="message message-error" role="alert">{state.message}</p>}
     {state.phase === 'done' && <div role="status">
-      <h3 id="wording-results" tabIndex={-1} className="wording-results-heading">{state.issues.length === 0 ? 'Wording check results' : `${state.issues.length} wording ${state.issues.length === 1 ? 'suggestion' : 'suggestions'}`}</h3>
+      <h3 id="wording-results" tabIndex={-1} className="mt-3">{state.issues.length === 0 ? 'Wording check results' : `${state.issues.length} wording ${state.issues.length === 1 ? 'suggestion' : 'suggestions'}`}</h3>
       {state.demo && <p className="message message-info">Demo mode: only a simple sentence-length check ran. In AI mode, Muse reviews the wording.</p>}
       {state.issues.length === 0 ? <p className="field-help">No suggestions. The wording looks clear.</p>
-        : <ul className="wording-issues">{state.issues.map((issue, index) => <li key={`${issue.passageId}-${index}`}>
+        : <ul className="m-0 mt-3 grid list-none gap-3 p-0">{state.issues.map((issue, index) => <li key={`${issue.passageId}-${index}`} className="rounded-md border border-line-soft bg-surface p-2">
           <span className="badge badge-draft">{TYPE_LABELS[issue.type]}</span>
-          <p><del>{issue.quote}</del></p>
-          <p><ins>{issue.suggestion}</ins></p>
+          <p><del className="text-error">{issue.quote}</del></p>
+          <p><ins className="font-semibold text-success no-underline">{issue.suggestion}</ins></p>
           <p className="field-help">{issue.explanation}</p>
           <div className="button-row">
-            {issue.suggestion !== issue.quote && <button className="button secondary" onClick={() => apply(issue)}>Apply<span className="visually-hidden"> suggestion {index + 1}</span></button>}
-            <button className="button quiet" onClick={() => remove(issue)}>Dismiss<span className="visually-hidden"> suggestion {index + 1}</span></button>
+            {issue.suggestion !== issue.quote && <button className="button secondary" onClick={() => apply(issue)}>Apply<span className="sr-only"> suggestion {index + 1}</span></button>}
+            <button className="button quiet" onClick={() => remove(issue)}>Dismiss<span className="sr-only"> suggestion {index + 1}</span></button>
           </div>
         </li>)}</ul>}
     </div>}

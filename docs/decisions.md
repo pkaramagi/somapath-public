@@ -332,3 +332,13 @@ In AI mode the studio used to show a spinner for up to a minute, then the whole 
 - **While Muse writes,** "New version" and "Continue to export" wait, so nothing swaps under an export or a regeneration. Sign-off is cleared when Muse's wording lands, as for any content change.
 - **Demo mode is unchanged:** one call, no stage.
 - Two requests per AI draft count against the generation rate limit.
+
+## 2026-10-28: Frontend styling moved to Tailwind 4
+
+The UI agent's redesign (commit 965cf35) installed Tailwind but styled the screens in 860 lines of hand-written CSS. The screens are now styled with Tailwind utilities and the old `frontend/src/styles/*.css` files are gone.
+
+- **Tokens live once, in `@theme`** (`frontend/src/index.css`): the colour system, the type scale, radii, shadows, fonts and this app's breakpoints (xs 480, sm 640, md 700, lg 820, xl 900, 2xl 1000). The default palette, type scale, radii and shadows are replaced, so no utility can produce a colour outside the system or text under 14px.
+- **A small component layer** (`@layer components`) holds the primitives used on every screen: button variants, badges, messages, the official-wording block, panel and step heading, form controls, the subject and class pills, the spinner, data and scoring tables, and the skip links. Everything else is utilities in the JSX; repeated utility strings are named constants next to the component that uses them.
+- **Accessibility rules enforced while migrating:** every control is at least 44px tall and no visible text is under 14px (the audit now reports only native checkboxes inside 44px labels and KaTeX internals). The per-question Edit control moved below each question so phone-width questions keep the full width. The on-screen "Learner name" line, which the PDF does not print, was removed.
+- **Print:** elements that should not print carry `print:hidden`; the body prints white.
+- Tests that need a DOM hook keep a semantic class (`paper-upload`, `about-coverage`, `math-text-multiline`, `pdf-page`); the hook carries no styling.

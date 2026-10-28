@@ -43,10 +43,10 @@ export function PdfPages({ blob, label, maxPages = 4 }: { blob: Blob; label: str
     })();
     return () => { cancelled = true; };
   }, [blob, label, maxPages]);
-  return <div className="pdf-pages">
+  return <div>
     {state.status === 'drawing' && <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Drawing the page…</p>}
     {state.status === 'failed' && <p className="message message-warn">The page picture could not be drawn here. Use “Open full size” to see the PDF.</p>}
-    <div ref={holder} className="pdf-page-stack" />
+    <div ref={holder} className="grid max-w-[640px] gap-3" />
     {state.status === 'done' && state.pages > maxPages && <p className="field-help">Showing {maxPages} of {state.pages} pages. Open full size to see them all.</p>}
   </div>;
 }
