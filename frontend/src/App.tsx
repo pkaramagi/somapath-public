@@ -22,9 +22,9 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
   const { confirm, element: confirmDialog } = useConfirm();
   const studio = useWorkbookStudio(confirm);
   const { catalogue, retry } = useCurriculum();
-  // The address is the source of truth. /uganda opens the saved draft if there is one; Review and Export
-  // need a draft, so without one they show Choose and the address is corrected.
-  const wanted: Screen = screen ?? (studio.review ? 'review' : 'choose');
+  // The address is the source of truth. /uganda starts at Choose; the saved draft is under Your work and at
+  // /uganda/review. Review and Export need a draft, so without one they show Choose and the address is corrected.
+  const wanted: Screen = screen ?? 'choose';
   const resolved: Screen = (wanted === 'review' || wanted === 'export') && !studio.review ? 'choose' : wanted;
   useEffect(() => { if (resolved !== screen) navigate(studioPath('UG', resolved), { replace: true }); }, [resolved, screen]);
   const planning = resolved === 'term-plan';

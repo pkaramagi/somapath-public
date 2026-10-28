@@ -20,8 +20,8 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
   const [draft, setDraft] = useState<ZambiaEceDraft | null>(savedDraft);
   const [attempt, setAttempt] = useState(0);
   const moved = useRef(false);
-  // The address is the source of truth; /zambia opens the saved pack, and Review or Export without one shows Choose.
-  const wanted = screen ?? (draft ? 'review' : 'choose');
+  // The address is the source of truth; /zambia starts at Choose (the saved pack is under Your work), and Review or Export without one shows Choose.
+  const wanted = screen ?? 'choose';
   const step: Step = (wanted === 'review' || wanted === 'export') && !draft ? 'choose' : wanted === 'term-plan' || wanted === 'term-test' ? 'choose' : wanted;
   useEffect(() => { if (step !== screen) navigate(studioPath('ZM', step), { replace: true }); }, [step, screen]);
   useEffect(() => {

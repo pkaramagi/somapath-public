@@ -191,6 +191,8 @@ describe('Welcome screen', () => {
     expect(await screen.findByRole('heading', { name: 'Choose an activity pack' })).toBeTruthy();
     expect(localStorage.getItem('somapath.country')).toBe('ZM');
     fireEvent.click(screen.getByRole('button', { name: 'Switch to Uganda' }));
+    expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Current workbook' }));
     expect(await screen.findByRole('heading', { name: 'Check and edit' })).toBeTruthy();
   });
 
@@ -312,6 +314,8 @@ describe('Zambia ECE studio', () => {
     await switchCountry('Uganda');
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     await switchCountry('Zambia');
+    await screen.findByRole('heading', { name: 'Choose an activity pack' });
+    fireEvent.click(screen.getByRole('button', { name: 'Current pack' }));
     await screen.findByRole('heading', { name: 'Check and edit' });
     expect(screen.getByText(editedStory)).toBeTruthy();
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
@@ -563,10 +567,12 @@ describe('Review step', () => {
     expect(within(card('short')).getAllByText(/39/).length).toBeGreaterThan(0);
   });
 
-  it('reopens a saved draft from this browser on the Review step', async () => {
+  it('opens the studio at Choose and keeps a saved draft one click away under Your work', async () => {
     const workbook = makeWorkbook();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ workbook, original: workbook, editedIds: [], reviewed: false }));
     render(<App />);
+    expect(await screen.findByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Current workbook' }));
     expect(await screen.findByRole('heading', { name: 'Check and edit' })).toBeTruthy();
   });
 
