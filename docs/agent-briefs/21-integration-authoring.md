@@ -1,5 +1,7 @@
 # Job 21: Muse writes the Situation of Integration (code)
 
+> **On hold (owner, 2026-10-28): do not start this job.** Job 20 goes ahead alone; this brief is kept for later.
+
 **Reader:** a helper agent doing a code job, and the lead agent who reviews and merges it.
 **Worktree and branch:** `git worktree add ../somapath-job21 -b job21-integration-authoring s2-mathematics`, then `npm install`. Ports 3113 and 5285, demo mode (`MODEL_PROVIDER=mock`, set in your shell only).
 

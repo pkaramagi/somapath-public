@@ -23,7 +23,7 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 18 | Submission pack and repository readiness | [18-submission-pack.md](18-submission-pack.md) | `docs/hackathon/*.md`, screenshots |
 | 19 | Muse chooses the pictures; code draws and checks them (code) | [19-muse-picture-scenes.md](19-muse-picture-scenes.md) | Branch `job19-picture-scenes` |
 | 20 | End-of-term test: Muse plans the paper, the studio builds and checks it (code) | [20-term-test-builder.md](20-term-test-builder.md) | Branch `job20-term-test` |
-| 21 | Muse writes the Situation of Integration; the studio calculates the guide (code) | [21-integration-authoring.md](21-integration-authoring.md) | Branch `job21-integration-authoring` |
+| 21 | **On hold (owner, 2026-10-28): do not start.** Muse writes the Situation of Integration; the studio calculates the guide (code) | [21-integration-authoring.md](21-integration-authoring.md) | Branch `job21-integration-authoring` |
 
 **Jobs 8, 10, 11, 12 and 13 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. Muse writes all content; helper agents write code, prompts and tests only.
 
