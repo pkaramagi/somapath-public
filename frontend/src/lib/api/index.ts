@@ -4,9 +4,20 @@ import {
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
   GenerateZambiaEcePackResponseSchema, ListZambiaEceCatalogueResponseSchema, CheckZambiaEcePackResponseSchema,
   TermPlanResponseSchema, type PlanTermRequest,
+  TermTestResponseSchema, type TermTestRequest, type ExportTermTestRequest,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
   type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEceExportPart,
 } from '@somapath/shared';
+
+export async function buildTermTest(input: TermTestRequest, signal: AbortSignal) {
+  const response = await request('/term-tests', postOptions(input, signal));
+  const parsed = TermTestResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The test could not be read. Your previous work is safe.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
+}
+export async function exportTermTest(input: ExportTermTestRequest, signal: AbortSignal) {
+  return pdf(await request('/term-tests/export', postOptions(input, signal)));
+}
 
 export async function planTerm(input: PlanTermRequest, signal: AbortSignal) {
   const response = await request('/plans/term', postOptions(input, signal));

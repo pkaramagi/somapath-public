@@ -26,6 +26,8 @@ import { ZAMBIA_ECE_CATALOGUE } from './content/zambia-ece/bank.ts';
 import { ZAMBIA_ECE_IMPLEMENTED_IDS, ZAMBIA_ECE_PREVIEWS } from './content/zambia-ece/builder.ts';
 import { PlanTermRequestSchema } from '@somapath/shared';
 import { planTerm } from './services/plan-term.ts';
+import { TermTestRequestSchema, ExportTermTestRequestSchema } from '@somapath/shared';
+import { buildTermTest, exportTermTest } from './services/term-test.ts';
 
 /** `modelClient` is the default mode; `otherModelClient`, when set, is the other mode the teacher may choose. */
 interface Dependencies {
@@ -71,6 +73,16 @@ export function buildApp(deps: Dependencies) {
   };
   app.register(async function studioRoutes(routes) {
     routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));
+    routes.post('/api/term-tests', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const body = parseInput(TermTestRequestSchema, request.body);
+      return buildTermTest(body, { curriculum: deps.curriculum, modelClient: clientFor(body.blueprint ? undefined : body.provider) });
+    });
+    routes.post('/api/term-tests/export', async (request, reply) => {
+      const body = parseInput(ExportTermTestRequestSchema, request.body);
+      const buffer = await exportTermTest(body, deps.curriculum);
+      return reply.type('application/pdf').header('cache-control', 'no-store')
+        .header('content-disposition', `attachment; filename="term-test-${body.settings.gradeOrAgeBand.toLowerCase().replaceAll(' ', '-')}-term-${body.settings.term}-${body.kind}.pdf"`).send(buffer);
+    });
     routes.post('/api/plans/term', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
       const body = parseInput(PlanTermRequestSchema, request.body);
       return planTerm(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider) });

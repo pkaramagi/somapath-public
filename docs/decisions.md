@@ -1,5 +1,11 @@
 # SomaPath project decisions
 
+## 2026-10-28: Job 20 end-of-term mathematics test builder
+
+Muse chooses a proposed paper blueprint only: eligible outcome IDs, item order/type/difficulty, proposed item scores and brief reasons. Code checks membership, verification/practice availability, topic spread, necessary-only repeats, a gentler first item, whole scores/ranges, totals and bounded wording. Rejected, malformed, refused or truncated replies use a clearly labelled prepared blueprint with reasons; timeouts and service failures retain the teacher's work and offer retry. No item wording, answer, worked solution, citation or score-step scheme is written by Muse in this feature.
+
+Existing prepared builders supply and calculate every item, and workbook checks must pass. Proposed item totals (5–40) are distributed proportionally across the existing scoring criteria by largest remainder; evidence wording and worked solutions are unchanged. All items are compulsory, with 2–6 items and a teacher-selected duration. This is a classroom proposal, not an official UNEB paper format. Teachers can swap outcomes, remove items or adjust scores, then rebuild with no model call. A fresh review is needed after edits. Separate student and scoring-guide PDFs are rebuilt and checked on the server. Job 21 remains on hold; no integration-authoring work is included.
+
 ## 2026-10-28: Job 10 term timetable
 
 Requested: a Muse-drafted scheme of work, reached from Uganda Choose, for the selected subject, class and term. Teachers choose teaching weeks and weekly lessons, review/edit titles and activities, move period rows, print a landscape A4 table or copy it, and open a workbook for a row's verified outcome. Catalogue outcome membership, coverage, order, topic periods and week capacity are checked in code. Invalid Muse output is rejected with reasons and an explicit prepared-plan offer; earlier edits are retained until replacement is accepted.
