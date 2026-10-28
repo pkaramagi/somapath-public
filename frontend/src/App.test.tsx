@@ -6,11 +6,15 @@ import * as api from './lib/api/index.ts';
 import { STORAGE_KEY } from './features/workbook/session.ts';
 import { fixtureCatalogue, makeWorkbook } from './features/workbook/workbook-fixture.test-data.ts';
 import { zambiaCatalogueFixture, zambiaPackFixture, zambiaPreviewFixture } from './features/zambia-ece/zambia-ece-fixture.test-data.ts';
+import { CurriculumTopicSchema, ObjectiveSchema, defaultTermLessons, isPracticeObjective, preparedTermPlan } from '@somapath/shared';
+import englishOutcomes from '../../backend/data/curriculum/objectives-uganda-lower-secondary-english.json';
+import englishTopics from '../../backend/data/curriculum/topics-uganda-lower-secondary-english.json';
 
 vi.mock('./lib/api/index.ts', async (importOriginal) => ({
   ...await importOriginal<typeof import('./lib/api/index.ts')>(),
   getHealth: vi.fn(), listObjectives: vi.fn(), generateDraft: vi.fn(), exportPdf: vi.fn(), previewPdf: vi.fn(), downloadBlob: vi.fn(),
   analysePaper: vi.fn(), reviewWording: vi.fn(),
+  planTerm: vi.fn(),
   listZambiaEceCatalogue: vi.fn(), generateZambiaEcePack: vi.fn(), checkZambiaEcePack: vi.fn(),
   previewZambiaEcePdf: vi.fn(), exportZambiaEcePdf: vi.fn(),
 }));
@@ -29,6 +33,7 @@ function card(id: string): HTMLElement {
 
 beforeEach(() => {
   localStorage.clear(); vi.resetAllMocks();
+  sessionStorage.clear();
   // Most tests start inside the Uganda studio, as a returning teacher does; the welcome tests clear this.
   localStorage.setItem('somapath.country', 'UG');
   // jsdom has no modal dialogs; open and close them as attributes.
@@ -48,6 +53,101 @@ beforeEach(() => {
   Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+describe('Term planning', () => {
+  function preparePlanner() {
+    const all = fixtureCatalogue();
+    const catalogue = { ...all, topics: all.topics.filter((topic) => topic.contentKey === 'number-bases'),
+      objectives: all.objectives.filter((outcome) => outcome.topic === 'Number Bases') };
+    const base = { subject: 'Mathematics', gradeOrAgeBand: 'Senior 1', term: 1, weeks: 12 };
+    const settings = { ...base, lessonsPerWeek: defaultTermLessons(catalogue, base) };
+    const plan = preparedTermPlan(catalogue, settings);
+    const response = { plan, settings, provider: 'mock' as const, label: 'Demo prepared plan' as const, reasons: [] };
+    vi.mocked(api.listObjectives).mockResolvedValue(catalogue);
+    vi.mocked(api.planTerm).mockResolvedValue(response);
+    return { catalogue, plan, response };
+  }
+  async function openPlanner() {
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Plan a term' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
+    return screen.findByLabelText('Lesson title, week 1, lesson 1');
+  }
+  it('generates, checks title edits, preserves them on a failed call and opens Choose on the row outcome', async () => {
+    const { catalogue, plan } = preparePlanner();
+    const title = await openPlanner();
+    expect(screen.getByText(/Plan checks passed/)).toBeTruthy();
+    fireEvent.change(title, { target: { value: 'x'.repeat(61) } });
+    expect(screen.getByText(/Plan checks failed/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Print term plan' }).hasAttribute('disabled')).toBe(true);
+    fireEvent.change(title, { target: { value: 'Review' } });
+    expect(screen.getByText(/Plan checks passed/)).toBeTruthy();
+    expect(screen.getByText(/Edited by you/)).toBeTruthy();
+    vi.mocked(api.planTerm).mockRejectedValue(new Error('offline'));
+    fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Draft a new plan' }));
+    await screen.findByRole('alert');
+    expect((screen.getByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
+    fireEvent.click(screen.getAllByRole('button', { name: 'Make a workbook' })[0] as HTMLElement);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    const firstId = plan.weeks[0]?.lessons[0]?.outcomeId;
+    const selected = document.querySelector<HTMLInputElement>('input[name="outcome"]:checked');
+    expect(selected?.closest('label')?.textContent).toContain(catalogue.objectives.find((outcome) => outcome.id === firstId)?.objectiveText);
+    fireEvent.click(screen.getByRole('button', { name: 'Plan a term' }));
+    expect((await screen.findByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
+  });
+  it('offers rejected-output fallback explicitly and keeps edits until the teacher accepts it', async () => {
+    const { response } = preparePlanner();
+    const title = await openPlanner();
+    fireEvent.change(title, { target: { value: 'Review' } });
+    vi.mocked(api.planTerm).mockResolvedValue({ ...response, provider: 'meta', label: 'Prepared plan', reasons: ['An invented outcome was rejected.'] });
+    fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
+    fireEvent.click(await screen.findByRole('button', { name: 'Draft a new plan' }));
+    const accept = await screen.findByRole('button', { name: 'Use prepared plan' });
+    expect((screen.getByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
+    expect(screen.getByText('An invented outcome was rejected.')).toBeTruthy();
+    fireEvent.click(accept);
+    expect((screen.getByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Number Bases');
+  });
+  it('checks moved rows and requires a fresh review after editing; reports clipboard failure', async () => {
+    const { plan } = preparePlanner();
+    const title = await openPlanner();
+    const rows = plan.weeks.flatMap((week) => week.lessons.map((lesson, index) => ({ ...lesson, label: `week ${week.week}, lesson ${index + 1}` })));
+    const later = rows.findIndex((row) => row.outcomeId !== rows[0]?.outcomeId);
+    const row = rows[later]; const previous = rows[later - 1];
+    if (!row || !previous) throw new Error('Expected an outcome boundary.');
+    fireEvent.click(screen.getByRole('button', { name: `Move ${row.label} earlier` }));
+    expect(screen.getByText(/Plan checks failed/)).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: `Move ${previous.label} later` }));
+    expect(screen.getByText(/Plan checks passed/)).toBeTruthy();
+    const review = screen.getByRole('checkbox');
+    fireEvent.click(review);
+    expect(screen.getByRole('button', { name: 'Print term plan' }).hasAttribute('disabled')).toBe(false);
+    Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
+    fireEvent.click(screen.getByRole('button', { name: 'Copy term plan' }));
+    await screen.findByText('Copy failed. Check clipboard permission and try again.');
+    fireEvent.change(title, { target: { value: 'Review' } });
+    expect((review as HTMLInputElement).checked).toBe(false);
+    expect(screen.getByRole('button', { name: 'Print term plan' }).hasAttribute('disabled')).toBe(true);
+  });
+  it('opens the exact verified outcome even when workbook practice has not been implemented', async () => {
+    const outcome = ObjectiveSchema.parse(englishOutcomes[0]);
+    const topic = CurriculumTopicSchema.parse(englishTopics.find((candidate) => candidate.id === outcome.topicId));
+    expect(isPracticeObjective(outcome.id)).toBe(false);
+    const all = fixtureCatalogue();
+    const catalogue = { ...all, topics: [...all.topics, topic], objectives: [...all.objectives, outcome] };
+    const base = { subject: outcome.subject, gradeOrAgeBand: outcome.gradeOrAgeBand, term: topic.term ?? 1, weeks: 12 };
+    const settings = { ...base, lessonsPerWeek: defaultTermLessons(catalogue, base) };
+    vi.mocked(api.listObjectives).mockResolvedValue(catalogue);
+    vi.mocked(api.planTerm).mockResolvedValue({ plan: preparedTermPlan(catalogue, settings), settings, provider: 'mock', label: 'Demo prepared plan', reasons: [] });
+    await openPlanner();
+    fireEvent.click(screen.getAllByRole('button', { name: 'Make a workbook' })[0] as HTMLElement);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    expect(document.querySelector<HTMLInputElement>('input[name="outcome"]:checked')?.closest('label')?.textContent).toContain(outcome.objectiveText);
+    expect(screen.getByText(/Workbook practice is not available for this outcome yet/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Generate draft' }).hasAttribute('disabled')).toBe(true);
+  });
+});
 
 /** Goes through the welcome screen, as the header's Change country button does. */
 async function switchCountry(name: 'Uganda' | 'Zambia') {

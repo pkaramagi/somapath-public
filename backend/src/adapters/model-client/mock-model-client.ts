@@ -1,12 +1,14 @@
 import { preparedLessonPlan } from '@somapath/shared';
 import type { ModelClient } from './model-client.ts';
 import { demoReview } from './muse-prompts.ts';
+import { preparedTermPlan } from '@somapath/shared';
 
 /** Deterministic, explicitly labelled practice; no provider key or network. */
 export function createMockModelClient(): ModelClient {
   return {
     provider: 'mock',
     async draftLessonPlan(workbook) { return preparedLessonPlan(workbook); },
+    async planTerm(input) { return preparedTermPlan(input.catalogue, input.settings); },
     async generateWorkbookDraft(input) {
       return {
         provider: 'mock', raw: input.preparedDraft,

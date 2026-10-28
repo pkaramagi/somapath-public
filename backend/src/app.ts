@@ -24,6 +24,8 @@ import { checkZambiaEcePackForUi, renderZambiaEcePack } from './services/render-
 import { generateZambiaEcePack } from './services/generate-zambia-ece-pack.ts';
 import { ZAMBIA_ECE_CATALOGUE } from './content/zambia-ece/bank.ts';
 import { ZAMBIA_ECE_IMPLEMENTED_IDS, ZAMBIA_ECE_PREVIEWS } from './content/zambia-ece/builder.ts';
+import { PlanTermRequestSchema } from '@somapath/shared';
+import { planTerm } from './services/plan-term.ts';
 
 /** `modelClient` is the default mode; `otherModelClient`, when set, is the other mode the teacher may choose. */
 interface Dependencies {
@@ -69,6 +71,10 @@ export function buildApp(deps: Dependencies) {
   };
   app.register(async function studioRoutes(routes) {
     routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));
+    routes.post('/api/plans/term', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const body = parseInput(PlanTermRequestSchema, request.body);
+      return planTerm(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider) });
+    });
     routes.get('/api/curricula', async (request) => {
       const query = parseInput(ListCurriculaQuerySchema, request.query);
       return { curricula: await deps.curriculum.listCurricula(query.country) };

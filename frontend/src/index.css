@@ -254,3 +254,43 @@
 
 /* The canvas pages drawn by pdf.js; the class is set from script, so it lives here. */
 .pdf-page { @apply h-auto w-full rounded-sm border border-line-soft bg-white shadow-panel; }
+
+/* Term planner: a table that stacks into cards on phones and prints as an A4 landscape scheme of work. */
+.term-table { width: 100%; border-collapse: collapse; background: var(--color-surface); table-layout: fixed; }
+.term-table th, .term-table td { border: 1px solid var(--color-line); padding: 12px; text-align: left; vertical-align: top; overflow-wrap: anywhere; }
+.term-table th:first-child { width: 7%; }
+.term-table th:nth-child(2) { width: 31%; }
+.term-table caption { padding-block: 12px; text-align: left; font-weight: bold; }
+.term-table input, .term-table textarea, .term-planner select, .term-planner input[type=number] { width: 100%; min-width: 0; }
+.term-print-text, .term-table .term-print-context { display: none; }
+.term-sheet-heading { margin-block: 24px; }
+@media screen and (max-width: 700px) {
+  .term-table, .term-table tbody, .term-table tr, .term-table td { display: block; width: 100%; }
+  .term-table caption { display: block; width: 100%; }
+  .term-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .term-table tr { margin-bottom: 24px; border: 1px solid var(--color-line); }
+  .term-table td { border: 0; border-bottom: 1px solid var(--color-line-soft); }
+  .term-table td:first-child::before { content: 'Week '; font-weight: bold; }
+  .term-table td[data-label]:not(:first-child)::before { content: attr(data-label); display: block; margin-bottom: 8px; font-weight: bold; }
+}
+@media print {
+  @page { size: A4 landscape; margin: 12mm; }
+  body:has(.term-planner) { background: white; }
+  body:has(.term-planner) header:not(.term-sheet-heading), body:has(.term-planner) nav,
+  body:has(.term-planner) .term-controls, body:has(.term-planner) .skip-link { display: none !important; }
+  body:has(.term-planner) main > [role=status] { display: none; }
+  body:has(.term-planner) main { max-width: none; padding: 0; margin: 0; }
+  .term-planner { color: black; font-size: 10pt; }
+  .term-table { table-layout: fixed; }
+  .term-table th, .term-table td { padding: 2mm; border: 1pt solid black; }
+  .term-table th:first-child { width: 7%; }
+  .term-table th:nth-child(2) { width: 43%; }
+  .term-table tr { break-inside: avoid; }
+  .term-table thead { display: table-header-group; }
+  .term-table .term-print-context { display: table-row; }
+  .term-table input, .term-table textarea { display: none; }
+  .term-print-text { display: block; white-space: pre-wrap; }
+  .term-table .provenance { border: 0; padding: 0; background: white; }
+  .term-table .source-line { font-size: 8pt; }
+  .term-sheet-heading { margin-block: 0 4mm; }
+}

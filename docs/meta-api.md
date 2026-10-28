@@ -1,5 +1,11 @@
 # Meta Model API integration
 
+## Job 10: term planning protocol
+
+`term_plan_v1` adds a separately versioned prompt/schema through the existing verified chat-completion transport; it does not change the model, endpoint or global workbook prompt version. The server sends only the selected verified term catalogue (outcome IDs/text and topic periods), timetable settings and a feasible prepared allocation. Muse returns weeks of one-period lesson rows with outcome IDs, titles and activity lines. The shared checker rejects unknown/out-of-scope outcomes, missing coverage, reversed within-topic order, incorrect period totals, weekly capacity errors and bounded wording-rule failures. Rejections produce reasons and an explicit **Prepared plan** offer, never an accepted Muse label. Prepared plans contain topic labels and blank activities; **Demo prepared plan** is used in mock mode.
+
+The call uses minimal reasoning, zero automatic retries and an output budget capped by the existing configuration (requested budget `500 + 140 * termPeriods`). Large terms may reach that configured cap; truncated replies are rejected and offer the prepared allocation. No paid Job 10 call has been made. The lead's live check must inspect teaching quality, impersonal British English, latency and whether the configured output cap is sufficient. Routine tests use fake model and HTTP clients.
+
 Official documentation checked on 2026-10-26. The user reports receiving USD 150 credit through [dev.meta.ai](https://dev.meta.ai/); the account balance and credit expiry were not independently checked.
 
 ## Setup

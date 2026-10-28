@@ -115,8 +115,8 @@ export function checkLessonPlan(plan: unknown, workbook: Workbook): LessonIssue[
     if (/\b(?:Mr|Mrs|Ms|Dr|Professor)\.?\s|\b(?:named|called|name is|learner name|student name)\b/i.test(text)
       || /\b(?:email|phone|address|date of birth)\b/i.test(text)) add('Do not include names or personal data.');
     if ((withoutRefs.match(/\b[A-Z][a-z]+\b/g) ?? []).some((word) => names.has(word))) add('Avoid names from the stories; refer to the workbook item instead.');
-    // A full name mid-sentence ("ask Barack Obama"), but not fixed terms such as "British English".
-    else if (/(?<=[a-z,]\s)[A-Z][a-z]+\s+[A-Z][a-z]+\b/.test(withoutRefs.replace(/British English|Situation of Integration/g, ''))) add('Do not include names or personal data.');
+    // Two capitalised words in a row that do not open a sentence ("Ask Barack Obama"), except fixed terms such as "British English".
+    else if (/(?<!(?:^|[.!?:])\s*)\b[A-Z][a-z]+\s+[A-Z][a-z]+\b/.test(withoutRefs.replace(/British English|Situation of Integration/g, ''))) add('Do not include names or personal data.');
     return issues;
   });
 }

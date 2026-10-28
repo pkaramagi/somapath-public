@@ -3,9 +3,17 @@ import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
   GenerateZambiaEcePackResponseSchema, ListZambiaEceCatalogueResponseSchema, CheckZambiaEcePackResponseSchema,
+  TermPlanResponseSchema, type PlanTermRequest,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
   type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEceExportPart,
 } from '@somapath/shared';
+
+export async function planTerm(input: PlanTermRequest, signal: AbortSignal) {
+  const response = await request('/plans/term', postOptions(input, signal));
+  const parsed = TermPlanResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The term plan could not be read. Your edits are safe.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
+}
 
 /** A failed request. `code` is null when the server could not be reached at all. */
 export class RequestError extends Error {

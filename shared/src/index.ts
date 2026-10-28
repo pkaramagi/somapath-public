@@ -27,3 +27,4 @@ export * from './zambia-ece-icons.ts';
 export * from './zambia-ece.ts';
 export * from './zambia-ece-checks.ts';
 export * from './lesson-plan.ts';
+export * from './term-plan.ts';

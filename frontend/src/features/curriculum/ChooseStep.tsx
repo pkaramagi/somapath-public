@@ -71,7 +71,8 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState('');
   const [topicsCollapsed, setTopicsCollapsed] = useState(false);
-  const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified' && isPracticeObjective(objective.id)), [catalogue.objectives]);
+  const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified'
+    && (isPracticeObjective(objective.id) || objective.id === studio.objectiveId)), [catalogue.objectives, studio.objectiveId]);
   const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id)).sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
   const subjects = useMemo(() => [...new Set(practiceTopics.map((topic) => topic.subject))].sort(), [practiceTopics]);
   const selected = available.find((objective) => objective.id === studio.objectiveId) ?? available[0];
@@ -90,7 +91,7 @@ export function ChooseStep({ catalogue, studio, onGenerated }: {
   const outcomes = available.filter((objective) => objective.topicId === topicId);
   const generating = studio.session.phase === 'generating';
   const empty = studio.sections.guided + studio.sections.short + studio.sections.extended === 0 && !studio.sections.integration;
-  const blocked = !selected ? 'Choose a learning outcome first.' : empty ? 'Choose at least one section to include.' : studio.retryInSeconds > 0 ? `The service is busy. Try again in ${studio.retryInSeconds} seconds.` : null;
+  const blocked = !selected ? 'Choose a learning outcome first.' : !isPracticeObjective(selected.id) ? 'Workbook practice is not available for this outcome yet. Its verified syllabus wording is shown below. Choose another outcome to generate a workbook.' : empty ? 'Choose at least one section to include.' : studio.retryInSeconds > 0 ? `The service is busy. Try again in ${studio.retryInSeconds} seconds.` : null;
   const failure = studio.session.phase === 'failed' ? describeError(studio.session.error) : null;
   const setPlan = (change: Partial<SectionPlan>) => studio.setSections({ ...studio.sections, ...change });
 
