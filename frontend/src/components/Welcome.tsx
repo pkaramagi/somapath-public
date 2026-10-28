@@ -1,4 +1,6 @@
-import { IconCamera, IconCheck, IconPencilStar, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { IconCamera, IconCheck, IconChevronLeft, IconChevronRight, IconPencilStar, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
+import { ObjectPicture } from '../features/zambia-ece/ObjectPicture.tsx';
 import { useModelProvider } from '../features/workbook/useModelProvider.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
 
@@ -15,20 +17,70 @@ const MUSE = [
   { icon: IconTextSpellcheck, title: 'Checks the wording', text: 'Clearer English, only if you accept it.' },
 ];
 
-/** A printed sheet in the hero. Illustrative content only. */
-function HeroSheet() {
-  return <div className="relative mx-auto w-full max-w-[380px] select-none max-md:hidden" aria-hidden="true">
-    <div className="-rotate-2 rounded-sheet bg-white p-6 font-sheet shadow-sheet">
-      <p className="mb-0 text-sm font-bold text-official">S1 · Mathematics</p>
-      <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Convert between bases</p>
-      <p className="mb-2">1. Lydia makes bricks near Isingiro. Her record shows 1222₄ bricks. How many bricks is that in base ten?</p>
-      <div className="mb-3 h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]" />
-      <p className="mb-2">2. Bwambale counts 19 chickens on a farm in Nwoya…</p>
-      <div className="h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]" />
+const RULED = 'h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]';
+
+/** Three printed sheets in the hero, one per kind of page. Illustrative content only. */
+const SLIDES: ReadonlyArray<{ name: string; check: string; sheet: ReactNode }> = [
+  { name: 'S1 Mathematics', check: 'Answers checked', sheet: <>
+    <p className="mb-0 text-sm font-bold text-official">S1 · Mathematics</p>
+    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Convert between bases</p>
+    <p className="mb-2">1. Lydia makes bricks near Isingiro. Her record shows 1222₄ bricks. How many bricks is that in base ten?</p>
+    <div className={`mb-3 ${RULED}`} />
+    <p className="mb-2">2. Bwambale counts 19 chickens on a farm in Nwoya…</p>
+    <div className={RULED} />
+  </> },
+  { name: 'S1 English', check: 'Wording checked', sheet: <>
+    <p className="mb-0 text-sm font-bold text-official">S1 · English · Speaking card</p>
+    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">At the market</p>
+    <p className="mb-2">You are buying tomatoes at Akello’s stall in Gulu market. Greet her politely. Then ask the price of one kilogram.</p>
+    <p className="mb-2">1. What do you say first? Answer in a full sentence.</p>
+    <div className={RULED} />
+  </> },
+  { name: 'Zambia Reception', check: 'Counts checked', sheet: <>
+    <p className="mb-0 text-sm font-bold text-official">Zambia · Reception · Picture sheet</p>
+    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Count and circle</p>
+    <p className="mb-2">Chanda helps her grandmother at the market in Chipata. How many mangoes are on the table?</p>
+    <div className="flex items-center justify-between gap-3 rounded-control border border-line-soft p-2">
+      <span className="flex gap-1"><ObjectPicture iconKey="mango-outline" size={56} colour /><ObjectPicture iconKey="mango-outline" size={56} colour /><ObjectPicture iconKey="mango-outline" size={56} colour /></span>
+      <span className="flex gap-3 border-l border-line pl-3 text-2xl font-bold">2 3 4</span>
     </div>
-    <span className="absolute -bottom-3 -left-3 flex items-center gap-2 rounded-pill bg-surface px-3 py-1.5 font-display text-sm font-bold shadow-card"><span className="grid h-5 w-5 place-items-center rounded-full bg-action text-on-action"><IconCheck size={14} stroke={3} /></span>Answers checked</span>
-    <span className="absolute -right-2 -top-3 inline-flex items-center gap-1 rounded-pill bg-muse px-3 py-1.5 font-display text-sm font-bold text-on-action shadow-card"><IconSparkles size={14} />Story by Muse</span>
-  </div>;
+  </> },
+];
+const SLIDE_SECONDS = 6;
+
+/** The hero carousel: it moves on by itself, pauses on hover or focus, and stays still for reduced motion. */
+function HeroSlider() {
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  useEffect(() => {
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    if (paused || still) return;
+    const timer = window.setInterval(() => setIndex((current) => (current + 1) % SLIDES.length), SLIDE_SECONDS * 1000);
+    return () => window.clearInterval(timer);
+  }, [paused]);
+  const slide = SLIDES[index]!;
+  return <section aria-roledescription="carousel" aria-label="Examples of printed pages" className="relative mx-auto w-full max-w-[380px] max-md:hidden"
+    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    <div className="relative grid select-none">
+      {SLIDES.map((item, itemIndex) => <div key={item.name} role="group" aria-roledescription="slide" aria-label={`${itemIndex + 1} of ${SLIDES.length}: ${item.name}`}
+        aria-hidden={itemIndex !== index} inert={itemIndex !== index}
+        className={`col-start-1 row-start-1 -rotate-2 rounded-sheet bg-white p-6 font-sheet shadow-sheet transition-opacity duration-500 motion-reduce:transition-none ${itemIndex === index ? 'opacity-100' : 'pointer-events-none opacity-0'}`}>
+        {item.sheet}
+      </div>)}
+      <span className="absolute -bottom-3 -left-3 flex items-center gap-2 rounded-pill bg-surface px-3 py-1.5 font-display text-sm font-bold shadow-card" aria-hidden="true"><span className="grid h-5 w-5 place-items-center rounded-full bg-action text-on-action"><IconCheck size={14} stroke={3} /></span>{slide.check}</span>
+      <span className="absolute -right-2 -top-3 inline-flex items-center gap-1 rounded-pill bg-muse px-3 py-1.5 font-display text-sm font-bold text-on-action shadow-card" aria-hidden="true"><IconSparkles size={14} />Story by Muse</span>
+    </div>
+    <div className="mt-6 flex items-center justify-center gap-2">
+      <button type="button" className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink" aria-label="Previous example"
+        onClick={() => setIndex((index + SLIDES.length - 1) % SLIDES.length)}><IconChevronLeft size={20} aria-hidden="true" /></button>
+      {SLIDES.map((item, itemIndex) => <button key={item.name} type="button" aria-label={`Show example ${itemIndex + 1}: ${item.name}`} aria-current={itemIndex === index ? 'true' : undefined}
+        onClick={() => setIndex(itemIndex)} className="grid h-11 w-8 cursor-pointer place-items-center">
+        <span className={`block h-2.5 rounded-pill transition-all ${itemIndex === index ? 'w-6 bg-action' : 'w-2.5 bg-line'}`} />
+      </button>)}
+      <button type="button" className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink" aria-label="Next example"
+        onClick={() => setIndex((index + 1) % SLIDES.length)}><IconChevronRight size={20} aria-hidden="true" /></button>
+    </div>
+  </section>;
 }
 
 /**
@@ -65,7 +117,7 @@ export function Welcome({ onChoose }: { onChoose: (country: Country) => void }) 
             </button>
           </div>
         </div>
-        <HeroSheet />
+        <HeroSlider />
       </div>
     </section>
 

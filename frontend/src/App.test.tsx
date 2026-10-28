@@ -174,6 +174,18 @@ async function openZambiaPack() {
 }
 
 describe('Welcome screen', () => {
+  it('shows three example pages in the hero carousel, one at a time', () => {
+    localStorage.removeItem('somapath.country');
+    render(<App />);
+    const slides = screen.getAllByRole('group', { hidden: true }).filter((slide) => slide.getAttribute('aria-roledescription') === 'slide');
+    expect(slides).toHaveLength(3);
+    expect(slides.map((slide) => slide.getAttribute('aria-hidden'))).toEqual(['false', 'true', 'true']);
+    fireEvent.click(screen.getByRole('button', { name: 'Show example 3: Zambia Reception' }));
+    expect(slides[2]?.getAttribute('aria-hidden')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Next example' }));
+    expect(slides[0]?.getAttribute('aria-hidden')).toBe('false');
+  });
+
   it('opens on the welcome screen when no country is remembered, and starting Zambia goes to its studio', async () => {
     localStorage.removeItem('somapath.country');
     render(<App />);
