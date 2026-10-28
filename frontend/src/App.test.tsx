@@ -126,6 +126,14 @@ describe('Term planning', () => {
     const review = screen.getByRole('checkbox');
     fireEvent.click(review);
     expect(screen.getByRole('button', { name: 'Print term plan' }).hasAttribute('disabled')).toBe(false);
+    // One week prints on its own: the print table holds only that week while the dialog is open.
+    let printedCaption = '';
+    const print = vi.spyOn(window, 'print').mockImplementation(() => { printedCaption = document.querySelector('.term-table caption')?.textContent ?? ''; });
+    fireEvent.click(screen.getByRole('button', { name: 'Print week 2' }));
+    expect(print).toHaveBeenCalledTimes(1);
+    expect(printedCaption).toMatch(/^Week 2 plan/);
+    expect(document.querySelector('.term-table caption')?.textContent).toMatch(/^Term scheme of work/);
+    print.mockRestore();
     Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: vi.fn().mockRejectedValue(new Error('denied')) } });
     fireEvent.click(screen.getByRole('button', { name: 'Copy term plan' }));
     await screen.findByText('Copy failed. Check clipboard permission and try again.');

@@ -1,5 +1,6 @@
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
+import { flushSync } from 'react-dom';
 import { checkTermPlan, defaultTermLessons, practiceLabel, termCatalogue, termSettingsIssues,
   type CurriculumCatalogue, type ModelProvider, type TermPlanSettings } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
@@ -16,6 +17,8 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
   const [settings, setSettings] = useState<TermPlanSettings>(() => state.draft?.settings ?? { ...first, weeks: 12, lessonsPerWeek: defaultTermLessons(catalogue, first) });
   const [reviewed, setReviewed] = useState(false);
   const [copyStatus, setCopyStatus] = useState('');
+  // The week being printed on its own; null prints the whole term.
+  const [printWeek, setPrintWeek] = useState<number | null>(null);
   const classes = [...new Set(catalogue.topics.filter((topic) => topic.subject === settings.subject).map((topic) => topic.gradeOrAgeBand))].sort();
   const terms = [...new Set(catalogue.topics.filter((topic) => topic.subject === settings.subject && topic.gradeOrAgeBand === settings.gradeOrAgeBand).flatMap((topic) => topic.term ? [topic.term] : []))].sort();
   const selection = termCatalogue(catalogue, settings);
@@ -70,6 +73,12 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
     catch { setCopyStatus('Copy failed. Check clipboard permission and try again.'); }
   }
   let position = 0;
+  // Show only that week in the print table, print, then return to the whole term. Save as PDF in the print dialog downloads it.
+  const printOneWeek = (week: number) => {
+    flushSync(() => setPrintWeek(week));
+    window.print();
+    setPrintWeek(null);
+  };
   const lessonCount = draft?.plan.weeks.reduce((sum, week) => sum + week.lessons.length, 0) ?? 0;
   const pill = (active: boolean) => `min-h-11 cursor-pointer rounded-pill border-[1.5px] px-4 font-display font-bold transition-colors ${active ? 'border-action bg-action text-on-action' : 'border-line-soft bg-surface text-ink hover:border-action'}`;
   const outcomeName = (id: string) => practiceLabel(id) ?? catalogue.objectives.find((candidate) => candidate.id === id)?.topic ?? id;
@@ -161,13 +170,17 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
               </div>
             </li>;
           })}</ol>}
+          {week.lessons.length > 0 && <div className="flex flex-wrap items-center gap-3 border-t border-line-soft px-5 py-3 max-md:px-4">
+            <button className="button secondary" disabled={!printable} onClick={() => printOneWeek(week.week)}>Print week {week.week}</button>
+            {!printable && <span className="text-sm text-ink-muted">Tick the review box below to print.</span>}
+          </div>}
         </details>;
       })}</div>
 
       {/* For printing only: the A4 landscape table, read-only. */}
       {/* The wrapper hides it on screen: the stylesheet still turns .term-table into stacked blocks on small screens. */}
-      <div className="hidden print:block"><table className="term-table"><caption>Term scheme of work · each row is one period</caption><thead><tr><th>Week</th><th>Verified syllabus outcome</th><th>Lesson title</th><th>Activity</th></tr><tr className="term-print-context"><th colSpan={4}>Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term} · {draft.label} · {reviewed ? 'Reviewed by teacher' : 'Awaiting review'} · Not an official resource</th></tr></thead>
-        <tbody>{draft.plan.weeks.map((week) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
+      <div className="hidden print:block"><table className="term-table"><caption>{printWeek === null ? 'Term scheme of work' : `Week ${printWeek} plan`} · each row is one period</caption><thead><tr><th>Week</th><th>Verified syllabus outcome</th><th>Lesson title</th><th>Activity</th></tr><tr className="term-print-context"><th colSpan={4}>Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term} · {draft.label} · {reviewed ? 'Reviewed by teacher' : 'Awaiting review'} · Not an official resource</th></tr></thead>
+        <tbody>{draft.plan.weeks.filter((week) => printWeek === null || week.week === printWeek).map((week) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
           const outcome = catalogue.objectives.find((candidate) => candidate.id === lesson.outcomeId);
           return <tr key={`${week.week}-${lessonIndex}`}><td>{week.week} · {lessonIndex + 1}</td>
             <td><ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome ? <SyllabusText text={outcome.objectiveText} /> : lesson.outcomeId}</ProvenanceBlock></td>
