@@ -3,8 +3,8 @@ import { IconCheck } from '@tabler/icons-react';
 export type Step = 'choose' | 'review' | 'export';
 const STEPS: { id: Step; label: string; more?: string }[] = [
   { id: 'choose', label: 'Choose' },
-  { id: 'review', label: 'Review', more: ' and edit' },
-  { id: 'export', label: 'Export' },
+  { id: 'review', label: 'Check' },
+  { id: 'export', label: 'Print' },
 ];
 
 /**

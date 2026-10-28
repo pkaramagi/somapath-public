@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { IconSparkles } from '@tabler/icons-react';
+import { IconCheck, IconSparkles } from '@tabler/icons-react';
 import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
@@ -38,10 +38,11 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   const museItems = workbook.museItems ?? [];
   const preparedPassages = museWriting ? [] : workbook.preparedPassages ?? [];
   const outcomeTitle = practiceLabel(workbook.objectiveId) ?? objective?.topic ?? 'Practice workbook';
+  const checkedCount = workbook.activities.filter((activity) => review.checkedIds.includes(activity.id)).length;
   
   return <div>
     <div className="step-heading">
-      <h1 id="step-title" tabIndex={-1}>Review and edit</h1>
+      <h1 id="step-title" tabIndex={-1}>Check and edit</h1>
       <p>{workbook.activities.some((activity) => activity.speaking) ? 'The studio checked the card structure. You assess speaking by listening and check the wording suits your class.' : 'The studio checked every answer. You check the wording suits your class.'}</p>
     </div>
 
@@ -66,11 +67,17 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
                   <li>Muse reworded the other stories; SomaPath calculated every answer.</li>
                 </ul>}
         </section>}
+        {/* Check each part: a tick per section, so nothing is skipped. */}
         <nav aria-label="Sections in this draft" className="rounded-control border border-line-soft bg-surface-subtle p-3" id="section-links" tabIndex={-1}>
-          <span className="mb-2 block text-sm font-bold text-ink-muted">Jump to section</span>
+          <span className="block font-display font-bold">Check each part</span>
+          <div className="my-2 h-2 rounded-full bg-line-soft" aria-hidden="true"><div className="h-2 rounded-full bg-lime transition-[width]" style={{ width: `${Math.round(100 * checkedCount / workbook.activities.length)}%` }} /></div>
+          <span className="mb-2 block text-sm text-ink-muted" role="status">{checkedCount} of {workbook.activities.length} parts checked</span>
           <ul className="m-0 grid list-none gap-1 p-0">{workbook.activities.map((activity) => {
             const count = studio.errors.filter((issue) => issue.activityId === activity.id).length;
-            return <li key={activity.id}><a href={`#${activity.id}`} className="inline-flex min-h-11 items-center font-semibold no-underline hover:underline">{sectionHeading(workbook.activities, activity.id)}</a>{count > 0 && <span className="text-sm font-bold text-error"> ({count} to fix)</span>}</li>;
+            const done = review.checkedIds.includes(activity.id);
+            return <li key={activity.id}><a href={`#${activity.id}`} className="inline-flex min-h-11 items-center gap-2 font-semibold no-underline hover:underline">
+              <span className={`grid h-5 w-5 flex-none place-items-center rounded-full ${done ? 'bg-action text-on-action' : 'border-2 border-line-soft'}`} aria-hidden="true">{done && <IconCheck size={13} stroke={3} />}</span>
+              {sectionHeading(workbook.activities, activity.id)}<span className="sr-only">{done ? ', checked' : ', not checked yet'}</span></a>{count > 0 && <span className="text-sm font-bold text-error"> ({count} to fix)</span>}</li>;
           })}</ul>
         </nav>
         <WordingReview workbook={workbook} demo={studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock'} onApply={(next) => studio.dispatch({ type: 'edit', activity: next })} />
@@ -107,6 +114,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           issues={studio.issues.filter((issue) => issue.activityId === activity.id)} busy={busy} museWriting={museWriting}
           regenerating={{ active: studio.regenerating?.id === activity.id, error: studio.regenerating?.id === activity.id ? studio.regenerating.error : null }}
           canUndo={review.undo?.activity.id === activity.id}
+          checked={review.checkedIds.includes(activity.id)} onCheck={(checked) => studio.dispatch({ type: 'check', activityId: activity.id, checked })}
           onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
           onRevert={() => studio.dispatch({ type: 'revert', activityId: activity.id })}
           onRegenerate={(adjust) => void studio.regenerate(activity, adjust)}
@@ -126,7 +134,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
       <div className="ml-auto flex items-center gap-3">
         {/* On narrow screens the section list is far above; this link returns to it. */}
         <a className="inline-flex min-h-11 items-center xl:hidden" href="#section-links">Sections</a>
-        <button className="button primary" disabled={museWriting} onClick={onContinue}>Continue to export</button>
+        <button className="button primary" disabled={museWriting} onClick={onContinue}>Continue to print</button>
       </div>
     </div>
   </div>;

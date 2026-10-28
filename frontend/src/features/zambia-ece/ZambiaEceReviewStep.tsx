@@ -135,7 +135,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Review and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
 
     <nav className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line-soft bg-surface px-4 py-3 shadow-panel" aria-label="Jump to page in this pack">
@@ -213,7 +213,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
 
     <section className="panel mt-4 flex flex-wrap items-center justify-between gap-3 border-2 border-action max-xs:items-stretch [&_.field-help]:basis-full [&_.message]:basis-full">
       <label className="check-field"><input type="checkbox" checked={draft.reviewSigned} onChange={(event) => onSign(event.target.checked)} /><span><strong>I have read the pack and checked the pictures.</strong><small>If you change the wording, tick this again.</small></span></label>
-      <button className="button primary max-xs:w-full" disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to export'}</button>
+      <button className="button primary max-xs:w-full" disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to print'}</button>
       {!draft.reviewSigned && <p id="review-disabled-reason" className="field-help">Tick the box when you have read the pack.</p>}
       {checkState.message && <p className="message message-error" role="alert">{checkState.message} Your changes have been kept.</p>}
     </section>

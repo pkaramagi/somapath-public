@@ -4,10 +4,21 @@ import { makeWorkbook } from './workbook-fixture.test-data.ts';
 
 function ready(reviewed = true): ReviewSession {
   const workbook = makeWorkbook();
-  return { phase: 'reviewing', workbook, original: workbook, editedIds: [], reviewed, reviewCleared: false, dirty: false, undo: null };
+  return { phase: 'reviewing', workbook, original: workbook, editedIds: [], checkedIds: [], reviewed, reviewCleared: false, dirty: false, undo: null };
 }
 
 describe('workbook session', () => {
+  it('ticks a checked part, and clears the tick when that part changes', () => {
+    const start = ready(false);
+    const [first, second] = start.workbook.activities;
+    if (!first || !second) throw new Error('Missing activities.');
+    let state = sessionReducer(sessionReducer(start, { type: 'check', activityId: first.id, checked: true }), { type: 'check', activityId: second.id, checked: true });
+    expect(state.phase === 'reviewing' && state.checkedIds).toEqual([first.id, second.id]);
+    state = sessionReducer(state, { type: 'edit', activity: { ...first, title: `${first.title} (edited)` } });
+    expect(state.phase === 'reviewing' && state.checkedIds).toEqual([second.id]);
+    state = sessionReducer(state, { type: 'check', activityId: second.id, checked: false });
+    expect(state.phase === 'reviewing' && state.checkedIds).toEqual([]);
+  });
   it('replaces one activity, keeps other edits, and can undo the replacement', () => {
     const start = ready();
     const [guided, short] = start.workbook.activities;

@@ -10,8 +10,8 @@ import { TermTestReview } from './TermTestReview.tsx';
 type View = 'settings' | 'blueprint' | 'review' | 'export';
 type Confirm = (options: { title: string; body: string; confirmLabel: string }) => Promise<boolean>;
 const NUMBER_FIELD = 'min-h-11 w-full min-w-0 rounded-control border-[1.5px] border-line bg-surface px-3 py-2';
-const STEP_NAMES: Record<View, string> = { settings: 'Settings', blueprint: 'Blueprint', review: 'Review', export: 'Export' };
-const TITLES: Record<View, string> = { settings: 'Build a term test', blueprint: 'Check the blueprint', review: 'Review the test', export: 'Export the test' };
+const STEP_NAMES: Record<View, string> = { settings: 'Settings', blueprint: 'Blueprint', review: 'Check', export: 'Print' };
+const TITLES: Record<View, string> = { settings: 'Build a term test', blueprint: 'Check the blueprint', review: 'Check the test', export: 'Print the test' };
 const STYLE_NOTES = {
   'Senior 1': 'School papers commonly use 2–5 compulsory items and 90–120 minutes.',
   'Senior 2': 'School papers commonly use 3–6 items and 90–135 minutes. Formats vary.',
@@ -143,7 +143,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
     {view === 'review' && draft && ready && <>
       <div className="panel mb-5"><label className="flex min-h-11 items-center gap-3"><input type="checkbox" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />Show answers and worked solutions</label>
         <p>Check the item wording, calculations, proposed scores and curriculum coverage. Drawing tasks need teacher assessment.</p>
-        <button className="button primary" onClick={() => go('export')}>Continue to export</button></div>
+        <button className="button primary" onClick={() => go('export')}>Continue to print</button></div>
       <TermTestReview test={draft.test} showAnswers={showAnswers} />
     </>}
     {view === 'export' && draft && ready && <div className="panel">

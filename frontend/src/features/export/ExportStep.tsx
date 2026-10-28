@@ -17,6 +17,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
   const review = studio.review;
   if (!review) return null;
   const errorCount = studio.errors.length;
+  const partsChecked = review.workbook.activities.filter((activity) => review.checkedIds.includes(activity.id)).length;
   const notes = [...new Map(studio.warnings.map((issue) => [issue.message, issue])).values()];
   const blocked = errorCount > 0 ? `Fix ${errorCount} ${errorCount === 1 ? 'item' : 'items'} in Review first.`
     : !review.reviewed ? 'Tick “I have reviewed this workbook” to download.' : null;
@@ -24,7 +25,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
 
   return <div>
     <div className="step-heading">
-      <h1 id="step-title" tabIndex={-1}>Export</h1>
+      <h1 id="step-title" tabIndex={-1}>Print</h1>
       <p>You get two separate A4 PDFs. The student workbook never contains answers.</p>
     </div>
 
@@ -34,7 +35,13 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
         <ol className="grid list-none gap-3 p-0">
           <CheckItem done={!errorCount}>
             <Icon name={errorCount ? 'alert' : 'check'} />
-            <div>{errorCount ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></> : <strong>All checks passed.</strong>}</div>
+            <div>{errorCount ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></> : <strong>All checks passed.</strong>}</div>
+          </CheckItem>
+          {/* The part checks from Check, as a reminder; the review tick below is the sign-off. */}
+          <CheckItem done={partsChecked === review.workbook.activities.length}>
+            <Icon name={partsChecked === review.workbook.activities.length ? 'check' : 'info'} />
+            <div>{partsChecked === review.workbook.activities.length ? <strong>Every part checked.</strong>
+              : <><strong>{partsChecked} of {review.workbook.activities.length} parts checked.</strong> <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></>}</div>
           </CheckItem>
           {/* One tick for a first-time teacher: the notes are listed right above it, and the tick confirms both. */}
           <CheckItem done={review.reviewed}>

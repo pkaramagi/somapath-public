@@ -14,6 +14,8 @@ export interface ReviewSession {
   /** The draft as generated, kept so a teacher can compare or restore an activity. */
   original: Workbook;
   editedIds: string[];
+  /** Sections the teacher has marked as checked on the Check step. Any change to a section un-checks it. */
+  checkedIds: string[];
   reviewed: boolean;
   /** True when an edit cleared an earlier review sign-off, so the UI can say why. */
   reviewCleared: boolean;
@@ -37,7 +39,8 @@ export type SessionAction =
   | { type: 'revert'; activityId: string }
   | { type: 'replace'; activity: Activity; preparedPassages?: string[]; museItems?: string[] }
   | { type: 'undo' }
-  | { type: 'review'; reviewed: boolean };
+  | { type: 'review'; reviewed: boolean }
+  | { type: 'check'; activityId: string; checked: boolean };
 
 export function currentReview(session: Session): ReviewSession | null {
   if (session.phase === 'reviewing') return session;
@@ -48,8 +51,9 @@ function withActivity(workbook: Workbook, activity: Activity): Workbook {
   return { ...workbook, activities: workbook.activities.map((current) => current.id === activity.id ? activity : current) };
 }
 /** Any change to content needs a fresh review before export. */
-function changed(kept: ReviewSession, workbook: Workbook, editedIds: string[], extra: Partial<ReviewSession> = {}): ReviewSession {
-  return { ...kept, ...extra, workbook, editedIds, reviewed: false, reviewCleared: kept.reviewed || kept.reviewCleared, dirty: true };
+function changed(kept: ReviewSession, workbook: Workbook, editedIds: string[], extra: Partial<ReviewSession> = {}, touched?: string): ReviewSession {
+  const checkedIds = touched ? kept.checkedIds.filter((id) => id !== touched) : kept.checkedIds;
+  return { ...kept, ...extra, workbook, editedIds, checkedIds, reviewed: false, reviewCleared: kept.reviewed || kept.reviewCleared, dirty: true };
 }
 
 export function sessionReducer(state: Session, action: SessionAction): Session {
@@ -57,7 +61,7 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
   switch (action.type) {
     case 'clear': return { phase: 'choosing' };
     case 'generate': return { phase: 'generating', kept };
-    case 'generated': return { phase: 'reviewing', workbook: action.workbook, original: action.workbook, editedIds: [], reviewed: false, reviewCleared: false, dirty: false, undo: null,
+    case 'generated': return { phase: 'reviewing', workbook: action.workbook, original: action.workbook, editedIds: [], checkedIds: [], reviewed: false, reviewCleared: false, dirty: false, undo: null,
       ...(action.museWriting ? { muse: { status: 'writing' } } : {}) };
     case 'upgraded': {
       // Muse's draft replaces the prepared one card by card, except cards the teacher has already edited.
@@ -73,18 +77,20 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       const { preparedPassages: _prepared, museItems: _muse, ...base } = action.workbook;
       const workbook: Workbook = { ...base, activities: action.workbook.activities.map((next) => keepEdited(state.workbook, next)),
         ...(preparedPassages.length ? { preparedPassages } : {}), ...(museItems.length ? { museItems } : {}) };
+      // Cards Muse replaced are new to the teacher, so only edited cards keep their tick.
       return { ...state, workbook, original: { ...action.workbook, activities: action.workbook.activities.map((next) => keepEdited(state.original, next)) },
-        reviewed: false, reviewCleared: state.reviewed || state.reviewCleared, undo: null,
+        checkedIds: state.checkedIds.filter((id) => edited.has(id)), reviewed: false, reviewCleared: state.reviewed || state.reviewCleared, undo: null,
         muse: { status: 'done', kept: (action.workbook.preparedPassages ?? []).length, authored: museItems.length } };
     }
     case 'museFailed': return state.phase === 'reviewing' ? { ...state, muse: { status: 'failed', message: action.message } } : state;
     case 'failed': return { phase: 'failed', error: action.error, kept };
     case 'cancel': return kept ?? { phase: 'choosing' };
     case 'review': return kept ? { ...kept, reviewed: action.reviewed, reviewCleared: action.reviewed ? false : kept.reviewCleared } : state;
-    case 'edit': return kept ? changed(kept, withActivity(kept.workbook, action.activity), [...new Set([...kept.editedIds, action.activity.id])]) : state;
+    case 'check': return kept ? { ...kept, checkedIds: action.checked ? [...new Set([...kept.checkedIds, action.activityId])] : kept.checkedIds.filter((id) => id !== action.activityId) } : state;
+    case 'edit': return kept ? changed(kept, withActivity(kept.workbook, action.activity), [...new Set([...kept.editedIds, action.activity.id])], {}, action.activity.id) : state;
     case 'revert': {
       const original = kept?.original.activities.find((activity) => activity.id === action.activityId);
-      return kept && original ? changed(kept, withActivity(kept.workbook, original), kept.editedIds.filter((id) => id !== action.activityId)) : state;
+      return kept && original ? changed(kept, withActivity(kept.workbook, original), kept.editedIds.filter((id) => id !== action.activityId), {}, action.activityId) : state;
     }
     case 'replace': {
       const previous = kept?.workbook.activities.find((activity) => activity.id === action.activity.id);
@@ -97,17 +103,17 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       return changed(kept, { ...base, ...(prepared.length ? { preparedPassages: prepared } : {}), ...(muse.length ? { museItems: muse } : {}) }, kept.editedIds.filter((id) => id !== previous.id), {
         original: withActivity(kept.original, action.activity),
         undo: { activity: previous, wasEdited: kept.editedIds.includes(previous.id) },
-      });
+      }, previous.id);
     }
     case 'undo': {
       if (!kept?.undo) return state;
       const { activity, wasEdited } = kept.undo;
-      return changed(kept, withActivity(kept.workbook, activity), wasEdited ? [...new Set([...kept.editedIds, activity.id])] : kept.editedIds.filter((id) => id !== activity.id), { undo: null });
+      return changed(kept, withActivity(kept.workbook, activity), wasEdited ? [...new Set([...kept.editedIds, activity.id])] : kept.editedIds.filter((id) => id !== activity.id), { undo: null }, activity.id);
     }
   }
 }
 
-const SavedSessionSchema = z.strictObject({ workbook: WorkbookSchema, original: WorkbookSchema, editedIds: z.array(z.string()), reviewed: z.boolean() });
+const SavedSessionSchema = z.strictObject({ workbook: WorkbookSchema, original: WorkbookSchema, editedIds: z.array(z.string()), checkedIds: z.array(z.string()).max(40).default([]), reviewed: z.boolean() });
 /** Versioned: drafts saved before the section redesign do not load into the new editor. */
 export const STORAGE_KEY = 'somapath-s1-workbook-v2';
 
@@ -121,7 +127,7 @@ export function loadSavedSession(): ReviewSession | null {
 export function saveSession(session: ReviewSession | null): boolean {
   try {
     if (!session) localStorage.removeItem(STORAGE_KEY);
-    else localStorage.setItem(STORAGE_KEY, JSON.stringify({ workbook: session.workbook, original: session.original, editedIds: session.editedIds, reviewed: session.reviewed }));
+    else localStorage.setItem(STORAGE_KEY, JSON.stringify({ workbook: session.workbook, original: session.original, editedIds: session.editedIds, checkedIds: session.checkedIds, reviewed: session.reviewed }));
     return true;
   } catch { return false; }
 }

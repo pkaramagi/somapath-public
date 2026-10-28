@@ -21,6 +21,8 @@ interface Props {
   /** True while Muse's rewrite of an AI draft is still on its way; the card then shows the prepared wording as pending. */
   museWriting?: boolean;
   regenerating: { active: boolean; error: string | null }; canUndo: boolean;
+  /** Whether the teacher has marked this section as checked; undefined hides the control. */
+  checked?: boolean; onCheck?: (checked: boolean) => void;
   onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: (adjust?: 'easier' | 'harder') => void; onUndo: () => void; onDismissError: () => void;
 }
 
@@ -169,7 +171,7 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   </form>;
 }
 
-export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, museWriting = false, regenerating, canUndo, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
+export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, museWriting = false, regenerating, canUndo, checked, onCheck, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
   // While Muse writes, every passage is prepared wording by design, so the "failed a check" label waits for Muse's result.
   const prepared = new Set(museWriting ? [] : workbook.preparedPassages ?? []);
   // Muse rewrites every English item, and the maths stories and extended items; short maths items are fixed exam wording.
@@ -264,6 +266,9 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
     </details>}
 
     {!editing && <footer className="mt-3 flex flex-wrap gap-2 border-t border-line-soft pt-3 print:hidden">
+      {/* The teacher's own check of this part; any change to the part clears it again. */}
+      {onCheck && <button type="button" className={`button ${checked ? 'primary' : 'secondary'}`} aria-pressed={checked} disabled={busy || working || museWriting} onClick={() => onCheck(!checked)}>
+        <Icon name="check" />{checked ? 'Checked' : 'This part is right'}<span className="sr-only"> {name}</span></button>}
       <button className="button secondary" disabled={busy || working || museWriting} onClick={() => onRegenerate()}><Icon name="refresh" />New version<span className="sr-only"> of {name}</span></button>
       {activity.section === 'extended' && workbook.countryCode === 'UG' && workbook.objectiveId.includes('-MATH-') && <>
         <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('easier')}>Easier<span className="sr-only"> version of {heading}</span></button>

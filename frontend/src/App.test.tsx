@@ -24,7 +24,7 @@ const generated = (workbook = makeWorkbook()) => ({ workbook, validation: { issu
 async function openDraft() {
   render(<App />);
   fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));
-  await screen.findByRole('heading', { name: 'Review and edit' });
+  await screen.findByRole('heading', { name: 'Check and edit' });
 }
 function card(id: string): HTMLElement {
   const element = document.getElementById(id);
@@ -163,7 +163,7 @@ async function openZambiaPack() {
   await switchCountry('Zambia');
   await screen.findByRole('heading', { name: 'Choose an activity pack' });
   fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
-  await screen.findByRole('heading', { name: 'Review and edit' });
+  await screen.findByRole('heading', { name: 'Check and edit' });
 }
 
 describe('Welcome screen', () => {
@@ -184,7 +184,7 @@ describe('Welcome screen', () => {
     expect(screen.getByRole('heading', { name: /Find the path/ })).toBeTruthy();
     expect(localStorage.getItem('somapath.country')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
-    expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Check and edit' })).toBeTruthy();
   });
 
   it('explains a demo draft once, in the banner, without a second Muse panel', async () => {
@@ -220,7 +220,7 @@ describe('Zambia ECE studio', () => {
     await screen.findByRole('heading', { name: 'Choose an activity pack' });
     fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[0]).toEqual({ competenceId: zambiaCatalogueFixture().id, provider: 'meta' });
   });
 
@@ -236,7 +236,7 @@ describe('Zambia ECE studio', () => {
     fireEvent.click(screen.getByText('Syllabus details'));
     expect(screen.getByText('Numbers 1-20 recognised correctly')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Create activity pack' }));
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[0]).toMatchObject({ competenceId: 'zm-ece-2024-pms-b-0.2.1.2.1' });
   });
 
@@ -263,8 +263,8 @@ describe('Zambia ECE studio', () => {
     await openZambiaPack();
     for (const name of ['Teacher card', 'Picture sheet', 'Checklist', 'Parent page']) expect(screen.getByRole('heading', { name: new RegExp(name) })).toBeTruthy();
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    expect(await screen.findByRole('heading', { name: 'Export' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    expect(await screen.findByRole('heading', { name: 'Print' })).toBeTruthy();
     for (const label of [/private information/, /practises only part of the competence/]) fireEvent.click(screen.getByLabelText(label));
     const downloads = screen.getAllByRole('button', { name: /Download the whole pack|^Teacher card|^Picture sheet|^Checklist|^Parent page/ }) as HTMLButtonElement[];
     expect(downloads).toHaveLength(5);
@@ -296,7 +296,7 @@ describe('Zambia ECE studio', () => {
     await switchCountry('Uganda');
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     await switchCountry('Zambia');
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect(screen.getByText(editedStory)).toBeTruthy();
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
   });
@@ -319,21 +319,21 @@ describe('Zambia ECE studio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Edit teacher card' }));
     fireEvent.change(screen.getByLabelText('Story to read aloud'), { target: { value: editedStory } });
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    await screen.findByRole('heading', { name: 'Export' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    await screen.findByRole('heading', { name: 'Print' });
     for (const checkbox of screen.getAllByRole('checkbox')) fireEvent.click(checkbox);
     vi.mocked(api.exportZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Export unavailable', 'EXPORT_FAILED'));
     fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));
     expect(await screen.findByText(/Your changes are still here/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: /Review/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(await screen.findByText(editedStory)).toBeTruthy();
   });
 
   it('explains once why the downloads are disabled', async () => {
     await openZambiaPack();
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    await screen.findByRole('heading', { name: 'Export' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    await screen.findByRole('heading', { name: 'Print' });
     expect(screen.getAllByText('Tick both boxes above to download.')).toHaveLength(1);
     expect((screen.getByRole('button', { name: /Download the whole pack/ }) as HTMLButtonElement).disabled).toBe(true);
   });
@@ -396,7 +396,7 @@ describe('Choose step', () => {
     fireEvent.click(screen.getByLabelText(/Situation of Integration/));
     fireEvent.click(screen.getByLabelText(/More challenging/));
     fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect(vi.mocked(api.generateDraft).mock.calls[0]?.[0]).toMatchObject({ objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002', difficulty: 'challenging',
       sections: { guided: 2, short: 6, extended: 1, integration: true } });
     expect(screen.getByRole('heading', { name: 'Section A: Guided practice' })).toBeTruthy();
@@ -415,7 +415,7 @@ describe('Choose step', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'AI (Muse)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect(vi.mocked(api.generateDraft).mock.calls[0]?.[0]).toMatchObject({ provider: 'meta', stage: 'prepared' });
     expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).not.toHaveProperty('stage');
     expect(screen.getAllByText(/Muse is writing the stories/).length).toBeGreaterThan(0);
@@ -424,12 +424,12 @@ describe('Choose step', () => {
     for (const name of ['Easier version of Section C: Item 1', 'Harder version of Section C: Item 1']) {
       expect((screen.getByRole('button', { name }) as HTMLButtonElement).disabled).toBe(true);
     }
-    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(true);
+    expect((screen.getByRole('button', { name: 'Continue to print' }) as HTMLButtonElement).disabled).toBe(true);
     finish(generated({ ...base, provider: 'meta', museItems: ['extended-1'], activities: base.activities.map((activity) => activity.id === 'extended-1' ? { ...activity, title: 'A new situation from Muse' } : activity) }));
     expect(await screen.findByText('A new situation from Muse')).toBeTruthy();
     expect(screen.queryAllByText(/Muse is writing the stories/)).toHaveLength(0);
     expect(screen.getByText('Written by Muse')).toBeTruthy();
-    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Continue to print' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('keeps the prepared draft, labelled, when Muse fails after it was shown', async () => {
@@ -439,12 +439,12 @@ describe('Choose step', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'AI (Muse)' }));
     fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
-    await screen.findByRole('heading', { name: 'Review and edit' });
+    await screen.findByRole('heading', { name: 'Check and edit' });
     expect((await screen.findAllByText(/Muse could not reword this draft/)).length).toBeGreaterThan(0);
     expect(screen.queryByText(/private provider text/)).toBeNull();
     expect(screen.getByRole('heading', { name: 'Section C: Item 1' })).toBeTruthy();
     expect(screen.getAllByText('Prepared wording').length).toBeGreaterThan(0);
-    expect((screen.getByRole('button', { name: 'Continue to export' }) as HTMLButtonElement).disabled).toBe(false);
+    expect((screen.getByRole('button', { name: 'Continue to print' }) as HTMLButtonElement).disabled).toBe(false);
   });
 
   it('keeps the current draft and shows a plain message when generation fails', async () => {
@@ -454,7 +454,7 @@ describe('Choose step', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
     expect(await screen.findByText(/Drafting took too long/)).toBeTruthy();
     expect(screen.queryByText(/private provider text/)).toBeNull();
-    fireEvent.click(screen.getByRole('button', { name: /Review/ }));
+    fireEvent.click(screen.getByRole('button', { name: 'Check' }));
     expect(screen.getByRole('heading', { name: 'Section A: Guided practice' })).toBeTruthy();
   });
 });
@@ -483,7 +483,7 @@ describe('Review step', () => {
     fireEvent.click(within(card('short')).getByRole('button', { name: 'Save changes' }));
     expect(await within(card('short')).findByText(/The answer should be 39/)).toBeTruthy();
     expect(screen.getByText(/1 item needs fixing/)).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     expect(screen.getAllByRole('button', { name: /^Download the/ }).every((button) => (button as HTMLButtonElement).disabled)).toBe(true);
     expect(screen.getByText('Fix 1 item in Review first.')).toBeTruthy();
   });
@@ -545,7 +545,7 @@ describe('Review step', () => {
     const workbook = makeWorkbook();
     localStorage.setItem(STORAGE_KEY, JSON.stringify({ workbook, original: workbook, editedIds: [], reviewed: false }));
     render(<App />);
-    expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
+    expect(await screen.findByRole('heading', { name: 'Check and edit' })).toBeTruthy();
   });
 
   it('asks in the page, not with a browser prompt, before replacing an edited draft', async () => {
@@ -564,7 +564,7 @@ describe('Review step', () => {
 describe('Export step', () => {
   it('requires one review sign-off that covers the notes, then downloads two separate PDFs', async () => {
     await openDraft();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     const [student, key] = screen.getAllByRole('button', { name: /^Download the/ }) as HTMLButtonElement[];
     expect(student?.disabled).toBe(true);
     expect(screen.getByText('Tick “I have reviewed this workbook” to download.')).toBeTruthy();
@@ -616,13 +616,13 @@ describe('Focus and accessible names', () => {
   it('explains unavailable steps to keyboard users and focuses the Review heading after Generate', async () => {
     render(<App />);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
-    const reviewStep = screen.getByRole('button', { name: /Review/ });
+    const reviewStep = screen.getByRole('button', { name: 'Check' });
     expect(reviewStep.getAttribute('aria-disabled')).toBe('true');
     expect(document.getElementById(reviewStep.getAttribute('aria-describedby') ?? '')?.textContent).toMatch(/Generate a draft first/);
     fireEvent.click(reviewStep);
     expect(screen.getByRole('heading', { name: 'Choose what to practise' })).toBeTruthy();
     fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));
-    const heading = await screen.findByRole('heading', { name: 'Review and edit' });
+    const heading = await screen.findByRole('heading', { name: 'Check and edit' });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(screen.queryByText(/No AI service is used/)).toBeNull();
     expect(screen.getByText(/Switch to AI \(Muse\) to have Muse write it/)).toBeTruthy();
@@ -659,8 +659,8 @@ describe('Focus and accessible names', () => {
 
   it('focuses the Export heading and keeps focus on Download while announcing its status', async () => {
     await openDraft();
-    fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
-    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Export' })));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Print' })));
     fireEvent.click(screen.getByLabelText(/I have reviewed this workbook/));
     const download = screen.getByRole('button', { name: 'Download the student workbook' });
     download.focus();
@@ -707,6 +707,6 @@ describe('Focus and accessible names', () => {
 
 it('shows the lesson plan row on the Uganda Export step', async () => {
   await openDraft();
-  fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
   expect(await screen.findByText('Lesson plan (40 minutes)')).toBeTruthy();
 });

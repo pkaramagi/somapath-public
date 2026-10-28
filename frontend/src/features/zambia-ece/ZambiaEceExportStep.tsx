@@ -15,7 +15,7 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
   const [checks, setChecks] = useState(CHECKS.map(() => false));
   const [status, setStatus] = useState<{ part: ZambiaEceExportPart; state: 'working' | 'done' | 'failed'; message: string } | null>(null);
   const ready = checks.every(Boolean) && draft.reviewSigned;
-  const blocked = !draft.reviewSigned ? 'Go back to Review and tick the sign-off first.' : !checks.every(Boolean) ? 'Tick both boxes above to download.' : null;
+  const blocked = !draft.reviewSigned ? 'Go back to Check and tick the sign-off first.' : !checks.every(Boolean) ? 'Tick both boxes above to download.' : null;
   const name = (part: ZambiaEceExportPart) => part === 'whole-pack' ? 'Whole pack' : pageName(part);
   const download = async (part: ZambiaEceExportPart) => {
     if (!ready) return;
@@ -33,8 +33,8 @@ export function ZambiaEceExportStep({ draft, onBackToReview }: { draft: ZambiaEc
   const busy = status?.state === 'working';
   const pages = packPages(hasPictureSheet(draft.pack));
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Export</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
-    {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Review</button></p>}
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Print</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
+    {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></p>}
     <section className="panel" aria-labelledby="ece-export-checklist">
       <h2 id="ece-export-checklist" className="mb-2">Before you print</h2>
       <div className="grid gap-1">{CHECKS.map((label, index) => <label key={label} className="check-field"><input type="checkbox" checked={checks[index]} onChange={(event) => setChecks(checks.map((value, itemIndex) => itemIndex === index ? event.target.checked : value))} /><span>{label}</span></label>)}</div>

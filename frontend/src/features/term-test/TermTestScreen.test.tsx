@@ -48,12 +48,12 @@ it('checks score, swap and remove edits, retains them after a failed request and
   fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '30' } });
   expect((screen.getByLabelText('Scores for item 1 (5–40)') as HTMLInputElement).value).toBe('30');
   fireEvent.click(screen.getByRole('button', { name: 'Build and review test' }));
-  await screen.findByRole('heading', { name: 'Review the test' });
+  await screen.findByRole('heading', { name: 'Check the test' });
   expect(api.buildTermTest).toHaveBeenLastCalledWith(expect.objectContaining({ itemCount: 2, blueprint: expect.objectContaining({ total: 50 }) }), expect.any(AbortSignal));
   expect(screen.queryByText('Answer:', { exact: true })).toBeNull();
   fireEvent.click(screen.getByLabelText('Show answers and worked solutions'));
   expect(screen.getAllByText('Answer:', { exact: true }).length).toBeGreaterThan(0);
-  fireEvent.click(screen.getByRole('button', { name: 'Continue to export' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
   const student = screen.getByRole('button', { name: 'Download student paper' });
   expect(student.hasAttribute('disabled')).toBe(true);
   fireEvent.click(screen.getByLabelText('I have reviewed the items, worked solutions, scores and curriculum coverage.'));
@@ -63,7 +63,7 @@ it('checks score, swap and remove edits, retains them after a failed request and
   expect(api.exportTermTest).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'scoring-guide', reviewed: true }), expect.any(AbortSignal));
   fireEvent.click(screen.getByRole('button', { name: '2. Blueprint' }));
   fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '31' } });
-  expect(screen.getByRole('button', { name: '4. Export' }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: '4. Print' }).hasAttribute('disabled')).toBe(true);
 }, 15_000);
 
 it('offers a rejected-output fallback without replacing earlier edits until acceptance', async () => {
