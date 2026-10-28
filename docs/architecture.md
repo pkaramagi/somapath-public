@@ -102,3 +102,12 @@ The frontend chooses the country before entering the existing three steps. Ugand
 Routine verification is offline: mathematical reference cases, scope rejection, all supported prepared plans across difficulty/variation/size boundaries, fake Meta transport responses, Fastify injection, React interaction/loading/recovery tests, typechecks, lint and production build. Temporary A4 rendering checks cover separate student and answer-key PDFs for every available outcome. The maths update passed an actual desktop and 360-pixel browser review, including clipboard/selection copying and row spacing. Broader keyboard, zoom and accessibility review across every flow remains pending; browser maths/copy screenshots are temporary QA artifacts.
 
 Remaining work includes the 38 other S1 outcomes, deeper exercise coverage within broad outcomes, source discrepancies/current-edition confirmation, classroom content review, live protocol/latency checks after expansion, and production hosting/usage monitoring. No database is required for this slice.
+
+
+### Lesson plan (Job 11)
+
+`shared/src/lesson-plan.ts` fixes the five stages and their 5/10/10/10/5 minutes, builds the demo plan from the workbook and checks references, text bounds, expected-answer leaks, numbers and wording. `ModelClient.draftLessonPlan` returns untrusted text; the service keeps prepared text and reports a reason for rejected passages. No new dependencies or environment variables. Official outcome wording is resolved from the catalogue on the server.
+
+`POST /api/lesson-plans` uses the generation rate limit and the saved workbook provider. The mock client needs no credentials. The Meta adapter uses the existing JSON-schema transport with minimal reasoning and zero retries. `POST /api/lesson-plans/preview` draws the actual teacher PDF; `/export` requires `reviewed: true`. Both parse the edited plan and check changed passages. Student and answer-key rendering are untouched.
+
+The Export row owns its editor state, invalidates review and preview after edits, and preserves edits after failed requests. It uses `PdfPages` for preview. Name detection deliberately rejects unfamiliar capitalised words as well as personal-data patterns; it can reject legitimate subject terminology. British spelling checks catch common variants, not every possible wording error. Teachers still review every plan. Live Muse testing remains for the lead.

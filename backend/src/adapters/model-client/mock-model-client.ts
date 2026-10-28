@@ -1,3 +1,4 @@
+import { preparedLessonPlan } from '@somapath/shared';
 import type { ModelClient } from './model-client.ts';
 import { demoReview } from './muse-prompts.ts';
 
@@ -5,6 +6,7 @@ import { demoReview } from './muse-prompts.ts';
 export function createMockModelClient(): ModelClient {
   return {
     provider: 'mock',
+    async draftLessonPlan(workbook) { return preparedLessonPlan(workbook); },
     async generateWorkbookDraft(input) {
       return {
         provider: 'mock', raw: input.preparedDraft,

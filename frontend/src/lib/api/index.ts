@@ -1,3 +1,4 @@
+import { LessonResponseSchema, type LessonPlan } from '@somapath/shared';
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
@@ -119,4 +120,14 @@ export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePa
 
 export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal) {
   return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true }, signal)));
+}
+
+export async function draftLessonPlan(workbook: Workbook) {
+  const response = await request('/lesson-plans', postOptions({ workbook }));
+  const parsed = LessonResponseSchema.safeParse(await response.json());
+  if (!parsed.success) throw new RequestError('The lesson plan could not be read.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
+}
+export async function lessonPlanPdf(workbook: Workbook, plan: LessonPlan, reviewed: boolean) {
+  return pdf(await request(`/lesson-plans/${reviewed ? 'export' : 'preview'}`, postOptions({ workbook, plan, reviewed })));
 }

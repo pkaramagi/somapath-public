@@ -1,3 +1,4 @@
+import { LessonPlanRow } from './LessonPlanRow.tsx';
 import { useState } from 'react';
 import type { ExportKind } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
@@ -68,6 +69,7 @@ export function ExportStep({ studio, onBackToReview }: { studio: Studio; onBackT
             {/* Always present, so screen readers announce each change in the download status. */}
             <p id={`download-status-${kind}`} role="status" className={status?.kind === kind ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'sr-only'}>{status?.kind === kind ? status.message : ''}</p>
           </div>)}
+          <LessonPlanRow key={review.workbook.id} workbook={review.workbook} />
         </div>
         {blocked && <p id="download-blocked" className="field-help">{blocked}</p>}
       </section>

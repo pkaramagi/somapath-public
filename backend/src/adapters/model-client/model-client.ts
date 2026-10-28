@@ -48,6 +48,7 @@ export interface ZambiaEceModelDraft {
 }
 
 export interface ModelClient {
+  draftLessonPlan(workbook: import('@somapath/shared').Workbook): Promise<unknown>;
   readonly provider: ModelProvider;
   generateWorkbookDraft(input: WorkbookGenerationInput, options?: { signal?: AbortSignal }): Promise<ModelDraft>;
   /** Generates only the bounded Zambia ECE scene, story and spoken-prompt response. */

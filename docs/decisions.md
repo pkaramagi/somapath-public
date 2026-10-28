@@ -360,3 +360,6 @@ In AI mode, Muse used to write only the two count-and-trace packs; the other 22 
 
 - **Scene mode** (the two counting packs, unchanged): Muse also chooses the place, names, counting object and counts; code checks every count and choice.
 - **Wording mode** (every other pack): the scene, pictures and learner sheet stay prepared and checked. Muse rewrites the read-aloud story and the spoken prompts. Code checks that the story keeps the place and every name; that no story or prompt adds a number its prepared text did not have; that every quoted phrase a prompt practises ("My name is ...", "Wash the fruit!") survives word for word; that every action word (circle, trace, wash, …) is kept; and the usual URL, personal-data, safety, answer-hint and British-spelling rules. A text that fails keeps its prepared wording with the reason shown; a malformed reply keeps the whole prepared pack, labelled.
+
+
+- 2026-10-28 (Job 11): Add a separate, teacher-only 40-minute lesson plan on Uganda Export. Code fixes stage order/times and official outcome wording. Demo text is assembled from the workbook; Muse drafts bounded teaching text in AI mode, with labelled prepared passages when checks reject it. Teacher review gates its separate PDF download. No paid calls made during implementation.
