@@ -103,16 +103,16 @@
   --radius-full: 9999px;
 
   --shadow-*: initial;
-  --shadow-panel: 0 1px 2px rgb(60 45 20 / 0.05), 0 2px 8px rgb(60 45 20 / 0.04);
-  --shadow-card: 0 2px 4px rgb(60 45 20 / 0.04), 0 12px 32px rgb(60 45 20 / 0.08);
-  --shadow-sheet: 0 2px 6px rgb(60 45 20 / 0.06), 0 16px 40px rgb(60 45 20 / 0.1);
-  --shadow-bar: 0 -8px 24px rgb(60 45 20 / 0.1);
-  --shadow-header: 0 1px 0 rgb(60 45 20 / 0.08);
-  --shadow-lift: 0 16px 40px rgb(11 122 85 / 0.18);
-  --shadow-menu: 0 8px 24px rgb(60 45 20 / 0.14);
-  --shadow-action: 0 4px 14px rgb(11 122 85 / 0.3);
+  --shadow-panel: 0 1px 2px rgb(14 57 120 / 0.05), 0 2px 8px rgb(14 57 120 / 0.04);
+  --shadow-card: 0 2px 4px rgb(14 57 120 / 0.04), 0 12px 32px rgb(14 57 120 / 0.08);
+  --shadow-sheet: 0 2px 6px rgb(14 57 120 / 0.06), 0 16px 40px rgb(14 57 120 / 0.1);
+  --shadow-bar: 0 -8px 24px rgb(14 57 120 / 0.1);
+  --shadow-header: 0 1px 0 rgb(14 57 120 / 0.08);
+  --shadow-lift: 0 16px 40px rgb(35 117 42 / 0.18);
+  --shadow-menu: 0 8px 24px rgb(14 57 120 / 0.14);
+  --shadow-action: 0 4px 14px rgb(35 117 42 / 0.3);
   --shadow-muse: 0 4px 14px rgb(79 70 229 / 0.3);
-  --shadow-selected: 0 4px 14px rgb(11 122 85 / 0.12);
+  --shadow-selected: 0 4px 14px rgb(35 117 42 / 0.12);
 
   --container-content: 1200px;
 

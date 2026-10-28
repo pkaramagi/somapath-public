@@ -267,7 +267,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
     </div>
 
     {/* The one action of this screen, always in reach. */}
-    <div className="fixed inset-x-0 bottom-0 z-5 border-t border-line-soft bg-surface/95 shadow-bar backdrop-blur print:hidden" aria-live="polite">
+    <div className="fixed inset-x-0 bottom-0 z-5 border-t border-line-soft bg-surface/95 shadow-bar backdrop-blur print:hidden xl:left-[248px]" aria-live="polite">
       <div className="mx-auto flex max-w-content flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 xl:px-6">
         <div className="min-w-0 flex-1 max-md:text-sm">
           <p className="m-0 truncate font-display font-bold">{selected ? practiceLabel(selected.id) ?? selected.topic : 'No outcome chosen'}</p>

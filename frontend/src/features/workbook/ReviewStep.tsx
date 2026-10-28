@@ -117,7 +117,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
     </div>
 
     {/* A compact bar covers less of a phone screen; scroll padding (set from its height) keeps focus above it. */}
-    <div className="fixed inset-x-0 bottom-0 z-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-action bg-surface px-4 py-3 shadow-bar max-md:gap-x-3 max-md:gap-y-1 max-md:px-3 max-md:py-2 max-md:text-sm xl:px-[max(24px,calc((100vw-1200px)/2+24px))] print:hidden" ref={bar}>
+    <div className="fixed inset-x-0 bottom-0 z-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-action bg-surface px-4 py-3 shadow-bar max-md:gap-x-3 max-md:gap-y-1 max-md:px-3 max-md:py-2 max-md:text-sm xl:left-[248px] xl:px-6 print:hidden" ref={bar}>
       <p className="m-0" role="status">{errorCount > 0
         ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
         : museWriting

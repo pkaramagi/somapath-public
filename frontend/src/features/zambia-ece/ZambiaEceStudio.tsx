@@ -1,9 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { OPENMOJI_CREDIT, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
-import { ContextBar } from '../../components/ContextBar.tsx';
-import { DemoBanner } from '../../components/DemoBanner.tsx';
 import { PAGE } from '../../components/layout.ts';
+import { IconBook, IconFolder } from '@tabler/icons-react';
 import { StepNav, type Step } from '../../components/StepNav.tsx';
+import { StudioShell } from '../../components/StudioShell.tsx';
+import { supportGroup } from '../../components/support-group.tsx';
 import { listZambiaEceCatalogue } from '../../lib/api/index.ts';
 import { useModelProvider } from '../workbook/useModelProvider.ts';
 import { ZambiaEceChooseStep } from './ZambiaEceChooseStep.tsx';
@@ -40,18 +41,21 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
   const updateDraft = (pack: ZambiaEcePack, editedKeys: string[]) => setDraft((current) => current ? { ...current, pack, editedKeys, reviewSigned: false } : current);
   const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : null;
   const available = modelProvider.state.status === 'ready' ? modelProvider.state.available : [];
-  const contentProvider = step === 'choose' ? provider : draft?.pack.provider ?? provider;
 
-  return <>
-    <ContextBar country="Zambia" grade="Early childhood" subject={null} topic={draft?.pack.context.level ?? 'Choose a class'} periods={null}
-      outcome={draft?.pack.context.exactCompetence ?? null} mode={provider} available={available} onMode={modelProvider.choose} onChangeCountry={onChangeCountry} />
+  return <StudioShell country="Zambia" countryNote="Early childhood · 2024 syllabi" mode={provider} available={available} onMode={modelProvider.choose} onChangeCountry={onChangeCountry}
+    groups={[
+      { label: 'Make', items: [{ id: 'pack', label: 'New activity pack', icon: <IconBook size={20} aria-hidden="true" />, current: step === 'choose', onSelect: () => go('choose') }] },
+      ...(draft ? [{ label: 'Your work', items: [{ id: 'current', label: 'Current pack', icon: <IconFolder size={20} aria-hidden="true" />, current: step !== 'choose', onSelect: () => go('review') }] }] : []),
+      supportGroup(),
+    ]}>
     <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: draft ? null : 'Create an activity pack first.',
       export: draft ? null : 'Create an activity pack first.',
     }} />
     <main id="main" className={PAGE}>
-      {contentProvider === 'mock' && <DemoBanner />}
+      {/* A pack keeps the label of the mode it was made in, even after the mode for new packs changes. */}
+      {step !== 'choose' && draft?.pack.provider === 'mock' && <p className="badge badge-demo mb-4" role="status">Demo pack: prepared content, checked by the studio.</p>}
       {modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved pack. <button className="button quiet" onClick={modelProvider.retry}>Check again</button></p>}
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>
@@ -61,5 +65,5 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
       {/* CC BY-SA 4.0 credit for the OpenMoji pictures shown on these screens. */}
       <p className="mt-8 text-sm text-ink-muted">{OPENMOJI_CREDIT}.</p>
     </main>
-  </>;
+  </StudioShell>;
 }

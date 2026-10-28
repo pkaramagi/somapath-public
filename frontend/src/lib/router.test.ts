@@ -4,6 +4,8 @@ import { parseRoute, studioPath } from './router.ts';
 describe('routes', () => {
   it('reads every studio address', () => {
     expect(parseRoute('/')).toEqual({ kind: 'welcome' });
+    expect(parseRoute('/about')).toEqual({ kind: 'site', page: 'about' });
+    expect(parseRoute('/team/')).toEqual({ kind: 'site', page: 'team' });
     expect(parseRoute('/uganda')).toEqual({ kind: 'studio', country: 'UG', screen: null });
     expect(parseRoute('/uganda/review/')).toEqual({ kind: 'studio', country: 'UG', screen: 'review' });
     expect(parseRoute('/uganda/term-plan')).toEqual({ kind: 'studio', country: 'UG', screen: 'term-plan' });

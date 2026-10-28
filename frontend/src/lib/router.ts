@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
  * work. Only these paths exist; anything else goes to the welcome page.
  *
  *   /                      welcome (a returning teacher goes straight to their country)
+ *   /about, /team          the website's About and Team pages
  *   /uganda                the Uganda studio: the saved draft if there is one, otherwise Choose
  *   /uganda/choose | /review | /export | /term-plan | /term-test
  *   /zambia                the Zambia studio, likewise
@@ -12,7 +13,8 @@ import { useEffect, useState } from 'react';
  */
 export type CountryCode = 'UG' | 'ZM';
 export type Screen = 'choose' | 'review' | 'export' | 'term-plan' | 'term-test';
-export type Route = { kind: 'welcome' } | { kind: 'studio'; country: CountryCode; screen: Screen | null };
+export type SitePage = 'about' | 'team';
+export type Route = { kind: 'welcome' } | { kind: 'site'; page: SitePage } | { kind: 'studio'; country: CountryCode; screen: Screen | null };
 
 const SLUG: Record<CountryCode, string> = { UG: 'uganda', ZM: 'zambia' };
 const SCREENS: Record<CountryCode, readonly Screen[]> = { UG: ['choose', 'review', 'export', 'term-plan', 'term-test'], ZM: ['choose', 'review', 'export'] };
@@ -21,6 +23,7 @@ const SCREENS: Record<CountryCode, readonly Screen[]> = { UG: ['choose', 'review
 export function parseRoute(path: string): Route | null {
   const parts = path.split('/').filter(Boolean);
   if (parts.length === 0) return { kind: 'welcome' };
+  if (parts.length === 1 && (parts[0] === 'about' || parts[0] === 'team')) return { kind: 'site', page: parts[0] };
   const country = (Object.keys(SLUG) as CountryCode[]).find((code) => SLUG[code] === parts[0]);
   if (!country || parts.length > 2) return null;
   const screen = parts[1];

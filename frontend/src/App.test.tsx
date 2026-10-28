@@ -169,7 +169,7 @@ describe('Welcome screen', () => {
   it('opens on the welcome screen when no country is remembered, and starting Zambia goes to its studio', async () => {
     localStorage.removeItem('somapath.country');
     render(<App />);
-    expect(screen.getByRole('heading', { name: 'Exam-ready practice, in minutes.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Find the path/ })).toBeTruthy();
     expect(screen.getByRole('heading', { name: 'What Muse does here' })).toBeTruthy();
     expect(await screen.findByText('This server runs in demo mode: no Meta API key is set.')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Zambia' }));
@@ -180,7 +180,7 @@ describe('Welcome screen', () => {
   it('returns to the welcome screen from the header and keeps the Uganda draft', async () => {
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Change country' }));
-    expect(screen.getByRole('heading', { name: 'Exam-ready practice, in minutes.' })).toBeTruthy();
+    expect(screen.getByRole('heading', { name: /Find the path/ })).toBeTruthy();
     expect(localStorage.getItem('somapath.country')).toBeNull();
     fireEvent.click(screen.getByRole('button', { name: 'Uganda' }));
     expect(await screen.findByRole('heading', { name: 'Review and edit' })).toBeTruthy();
@@ -189,7 +189,7 @@ describe('Welcome screen', () => {
   it('explains a demo draft once, in the banner, without a second Muse panel', async () => {
     await openDraft();
     expect(screen.queryByRole('heading', { name: 'Muse in this draft' })).toBeNull();
-    expect(screen.getByText(/Switch to AI \(Muse\) at the top/)).toBeTruthy();
+    expect(screen.getByText(/Switch to AI \(Muse\) to have Muse write it/)).toBeTruthy();
   });
 });
 
@@ -242,11 +242,11 @@ describe('Zambia ECE studio', () => {
   it('keeps an existing Zambia pack labelled with its original provider when the next-draft mode changes', async () => {
     vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock', 'meta'], promptVersion: 'test' });
     await openZambiaPack();
-    expect(screen.getByText(/Demo mode: prepared content/)).toBeTruthy();
+    expect(screen.getByText(/Demo pack: prepared content/)).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'AI (Muse)' }));
     expect(screen.getByRole('button', { name: 'AI (Muse)' }).getAttribute('aria-pressed')).toBe('true');
-    // The pack on screen was made in demo mode, so its banner stays until a new pack is created.
-    expect(screen.getByText(/Demo mode: prepared content/)).toBeTruthy();
+    // The pack on screen was made in demo mode, so its label stays until a new pack is created.
+    expect(screen.getByText(/Demo pack: prepared content/)).toBeTruthy();
   });
 
   it('shows what a pack contains before creating it', async () => {
@@ -606,7 +606,7 @@ describe('Focus and accessible names', () => {
     const heading = await screen.findByRole('heading', { name: 'Review and edit' });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     expect(screen.queryByText(/No AI service is used/)).toBeNull();
-    expect(screen.getByText(/Switch to AI \(Muse\) at the top/)).toBeTruthy();
+    expect(screen.getByText(/Switch to AI \(Muse\) to have Muse write it/)).toBeTruthy();
   });
 
   it('focuses the first editor field, returns focus to Edit after Cancel and Save, and names repeated controls', async () => {
@@ -678,12 +678,13 @@ describe('Focus and accessible names', () => {
   });
 
   it('describes S1 to S4 mathematics in About, with coverage counted from the catalogue', async () => {
+    window.history.replaceState(null, '', '/about');
     render(<App />);
-    await screen.findByRole('heading', { name: 'Choose what to practise' });
-    const about = document.querySelector('dialog') as HTMLDialogElement;
+    await screen.findByRole('heading', { name: /Good practice should not take/ });
+    const about = document.getElementById('main') as HTMLElement;
     expect(about.textContent).toMatch(/Senior 1 to Senior 4/);
     expect(about.textContent).toMatch(/NCDC has not reviewed or approved it/);
-    expect(about.querySelectorAll('.about-coverage li').length).toBeGreaterThan(0);
+    await waitFor(() => expect(about.querySelectorAll('.about-coverage li').length).toBeGreaterThan(0));
   });
 });
 
