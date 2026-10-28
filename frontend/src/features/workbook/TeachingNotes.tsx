@@ -14,10 +14,10 @@ export function TeachingNotes({ workbook }: { workbook: Workbook }) {
   if (!guide) return null;
   const example = guide.example;
   const integer = example.kind === 'signed-integer' || example.kind === 'integer-expression' ? calculateIntegerAnswer(example) : null;
-  return <details className="mb-4 rounded-control border-[1.5px] border-l-6 border-official-border border-l-official bg-official-bg">
+  return <details className="mb-4 rounded-control border border-official-border bg-official-bg">
     <summary className="flex min-h-11 cursor-pointer flex-wrap items-center justify-between gap-x-3 gap-y-1 px-4 py-3 font-bold text-official"><span>Learn the idea: key words, steps and a worked example</span><small>Prints as page 1 of the student workbook</small></summary>
     <div className="border-t border-official-border bg-surface px-4 pb-4 pt-3 [&_h3]:mb-2 [&_h3]:text-base [&_h3]:text-official [&_ol]:grid [&_ol]:gap-1 [&_ol]:pl-6 [&_section]:mb-4 [&_ul]:grid [&_ul]:gap-1 [&_ul]:pl-6">
-      {guide.teacherNote && <aside className="mb-4 rounded-r-control border-l-4 border-edited bg-edited-bg px-4 py-3 [&_p]:my-1" aria-label="For the teacher">
+      {guide.teacherNote && <aside className="mb-4 rounded-control border border-edited-border bg-edited-bg px-4 py-3 [&_p]:my-1" aria-label="For the teacher">
         <strong>For the teacher</strong>
         <p>{guide.teacherNote.opening}</p>
         <small>Source: {guide.teacherNote.source}</small>

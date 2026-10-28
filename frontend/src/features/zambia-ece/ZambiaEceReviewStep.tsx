@@ -168,7 +168,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
             <div className={SUBBOX}><h4>Get ready</h4><ul>{card.preparation.map((item) => <li key={item}>{item}</li>)}</ul></div>
           </div>
           <h4>How to run it</h4><ol>{card.steps.map((item) => <li key={item}>{item}</li>)}</ol>
-          <h4>Story to read aloud</h4><blockquote className="my-2 rounded-r-control border-l-6 border-action bg-action-tint px-4 py-3 text-md leading-[1.6]">{card.readAloud.text}</blockquote>
+          <h4>Story to read aloud</h4><blockquote className="my-2 rounded-control border border-action-border bg-action-tint px-4 py-3 text-md leading-[1.6]">{card.readAloud.text}</blockquote>
           <h4>Questions to ask</h4><ol>{card.spokenPrompts.map((item) => <li key={item.slotId}>{item.text}</li>)}</ol>
           <div className="my-2 grid gap-x-4 gap-y-3 lg:grid-cols-2">
             <div className={SUBBOX}><h4>Keep children safe</h4><ul>{card.safetyNotes.map((item) => <li key={item}>{item}</li>)}</ul></div>
@@ -206,7 +206,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onContinue }: {
           <h3 className="mb-1 font-sheet text-lg">{parent.title}</h3>
           <p>{parent.purpose}</p>
           <h4>At home</h4><ol>{parent.steps.map((item) => <li key={item}>{item}</li>)}</ol>
-          <p className="mt-3! rounded-sm border-l-4 border-warn bg-warn-bg px-3 py-2"><strong>Safety:</strong> {parent.safetyNote}</p>
+          <p className="mt-3! rounded-control border border-warn-border bg-warn-bg px-3 py-2"><strong>Safety:</strong> {parent.safetyNote}</p>
         </div>
       </PackCard>
     </div>

@@ -1,9 +1,10 @@
 @import 'tailwindcss';
 
 /*
- * SomaPath design tokens. Clean and modern in structure, warm like a friendly classroom, and rooted in
- * East and Southern Africa: cream paper, a deep green for actions, sun yellow and terracotta accents, and
- * indigo for anything Muse does. Every text pair meets WCAG AA (4.5:1) and UI borders meet 3:1.
+ * SomaPath design tokens, taken from the logo: navy text (#0e3978, the "Soma" wordmark), green actions
+ * (the logo's #359d3b deepened to #23752a so white text passes), blue for syllabus wording (from #0093f6),
+ * sun yellow highlights with navy text, and indigo for anything Muse does, on a cool white page.
+ * Every text pair meets WCAG AA (4.5:1) and UI borders meet 3:1. See docs/design/ui-overhaul/v3.html.
  * The default palette, type scale, radii and shadows are replaced, so nothing off-system or under 14px can be written.
  */
 @theme {
@@ -18,25 +19,25 @@
   --color-*: initial;
   --color-white: #ffffff;
   /* Surfaces: warm cream paper, white cards */
-  --color-paper: #fbf7f0;
-  --color-paper-warm: #fdf6e7;
+  --color-paper: #f5f8fc;
+  --color-paper-warm: #eef3f9;
   --color-surface: #ffffff;
-  --color-surface-subtle: #fdfaf4;
+  --color-surface-subtle: #f7f9fc;
   /* Text */
-  --color-ink: #14213d;
-  --color-ink-muted: #5b5348;
+  --color-ink: #0e3978;
+  --color-ink-muted: #4a5d7e;
   /* Lines: line meets 3:1 on cream and white for controls; line-soft is for quiet dividers */
-  --color-line: #8c8273;
-  --color-line-soft: #ebe4d8;
+  --color-line: #7d8fa9;
+  --color-line-soft: #e2e9f2;
   /* Action: deep green */
-  --color-action: #0b7a55;
-  --color-action-hover: #08623f;
-  --color-action-press: #064c31;
-  --color-action-tint: #e3f4ec;
-  --color-action-border: #8fcdb2;
+  --color-action: #23752a;
+  --color-action-hover: #1d6524;
+  --color-action-press: #17521d;
+  --color-action-tint: #e8f5e6;
+  --color-action-border: #a9d6a4;
   /* Accents: sun yellow (fills only; ink text on it) and terracotta */
-  --color-sun: #ffc53d;
-  --color-sun-tint: #fff3cf;
+  --color-sun: #fec80f;
+  --color-sun-tint: #fff6d4;
   --color-terracotta: #b5401c;
   --color-terracotta-bright: #e2602f;
   --color-terracotta-tint: #fdebe4;
@@ -46,9 +47,9 @@
   --color-muse-tint: #eeedfd;
   --color-muse-border: #c7c3fa;
   /* Meaning colours */
-  --color-official: #1b3664;
-  --color-official-bg: #ebf0fa;
-  --color-official-border: #c5d4ee;
+  --color-official: #005fb8;
+  --color-official-bg: #e5f1fd;
+  --color-official-border: #b9d6f5;
   --color-draft: #5b5348;
   --color-edited: #6d28d9;
   --color-edited-bg: #f3ecfd;
@@ -60,10 +61,14 @@
   --color-error: #a61e16;
   --color-error-bg: #fdecea;
   --color-error-border: #f2b8b5;
-  --color-success: #1b5e34;
-  --color-success-bg: #e6f4ec;
-  --color-success-border: #b5dfc5;
-  --color-success-tick: #7ce8c8;
+  --color-success: #1d6524;
+  --color-success-bg: #e8f5e6;
+  --color-success-border: #b5dcb0;
+  --color-success-tick: #8acd37;
+  /* SomaPath logo colours, for the logo, large brand text and decoration only (not for small text). */
+  --color-brand-logo: #359d3b;
+  --color-sky-logo: #0093f6;
+  --color-lime: #8acd37;
   --color-focus: #4f46e5;
   --color-on-action: #ffffff;
 
@@ -191,16 +196,16 @@
   .badge .spinner { @apply h-3 w-3 border-2; }
 
   /* Messages */
-  .message { @apply my-3 rounded-control border-l-4 px-4 py-3; }
+  .message { @apply my-3 rounded-control border px-4 py-3; }
   .message p:last-child { @apply mb-0; }
-  .message-info { @apply border-official bg-official-bg; }
-  .message-muse { @apply border-muse bg-muse-tint; }
-  .message-warn { @apply border-warn bg-warn-bg text-ink; }
-  .message-error { @apply border-error bg-error-bg; }
-  .message-success { @apply border-success bg-success-bg; }
+  .message-info { @apply border-official-border bg-official-bg; }
+  .message-muse { @apply border-muse-border bg-muse-tint; }
+  .message-warn { @apply border-warn-border bg-warn-bg text-ink; }
+  .message-error { @apply border-error-border bg-error-bg; }
+  .message-success { @apply border-success-border bg-success-bg; }
 
   /* Official curriculum text: the heavy left rule carries the meaning in greyscale. */
-  .provenance { @apply rounded-r-control border-l-6 border-official bg-official-bg px-4 py-3 text-official; }
+  .provenance { @apply rounded-control border border-official-border bg-official-bg px-4 py-3 text-official; }
   .provenance-label { @apply mb-1 block text-sm font-bold; }
   .provenance p { @apply m-0 text-ink; }
   .source-line { @apply mt-2 flex flex-wrap gap-x-3 gap-y-1 text-sm; }

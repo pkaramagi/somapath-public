@@ -52,7 +52,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           <p>{objective.objectiveText}</p>
         </ProvenanceBlock>}
         {/* In demo mode the banner at the top already explains where the content comes from. */}
-        {workbook.provider !== 'mock' && <section className="rounded-control border-l-4 border-muse bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
+        {workbook.provider !== 'mock' && <section className="rounded-control border border-muse-border bg-muse-tint px-4 py-3 text-sm [&_li+li]:mt-1 [&_p]:m-0 [&_ul]:m-0 [&_ul]:pl-4" aria-labelledby="muse-summary-heading">
           <h2 id="muse-summary-heading" className="mb-2 flex items-center gap-1.5 text-sm font-bold text-muse"><IconSparkles size={16} aria-hidden="true" />Muse in this draft</h2>
           {museWriting
               ? <p>Muse is writing the stories and extended items now. You can read and edit the checked prepared draft while you wait; cards you edit are kept.</p>

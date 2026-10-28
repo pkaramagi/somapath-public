@@ -25,7 +25,7 @@ interface Props {
 }
 
 const MARKS = 'whitespace-nowrap rounded-pill border border-line-soft bg-surface-subtle px-2 py-0.5 text-sm font-bold text-ink-muted';
-const SITUATION = 'mb-3 rounded-control border-[1.5px] border-l-[5px] border-ink border-l-official bg-paper-warm px-4 py-3';
+const SITUATION = 'mb-3 rounded-control border border-official-border bg-paper-warm px-4 py-3';
 const EDITOR_FIELDSET = 'mb-3 rounded-control border border-line-soft bg-surface p-3 [&_legend]:px-1 [&_legend]:font-bold [&_legend]:text-official';
 
 function withAnswer(question: Question, answer: string): Question {
@@ -238,7 +238,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice: {activity.script.title}</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p>
             {activity.script.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
           </section>}
-          {activity.passage && <section className="my-3 border-l-[3px] border-line bg-surface-subtle px-3 py-2 leading-[1.6] [&_p]:mb-2 [&_p:last-child]:mb-0" aria-label={`Passage: ${activity.passage.title}`}><h3 className="mb-2 text-center text-base">{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
+          {activity.passage && <section className="my-3 rounded-control border border-line-soft bg-surface-subtle px-3 py-2 leading-[1.6] [&_p]:mb-2 [&_p:last-child]:mb-0" aria-label={`Passage: ${activity.passage.title}`}><h3 className="mb-2 text-center text-base">{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}
           {!edited && workbook.museItems?.includes(activity.id) && <p className="field-help rounded-control bg-muse-tint px-3 py-2">{english
             ? 'Muse wrote these items; SomaPath checked their structure. Check the answer keys before marking.'
