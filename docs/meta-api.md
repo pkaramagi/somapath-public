@@ -133,7 +133,9 @@ On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 5
 
 | 2026-10-29 | Reception English pack wording, 6 competences (script `backend/scripts/zambia-pack-authoring.ts`) | 6 | All HTTP 200 in 5.9–11.0 s; all six passed the schema, story and step checks, every pack check and the one-page print check first time. One take-home line ("Let the child name it.") later tripped the personal-details check as a false positive; the check was corrected and the saved replies re-checked offline with no new call. Reviewed: all six set in Chipata; two small grammar slips kept as written. |
 
-Running total for this batch: about 45 of the approved 50.
+| 2026-10-29 | Baseten probe: open Muse model `meta-models/muse-spark-open-1026` at `https://inference.baseten.co/v1`, tiny JSON-schema request | 2 | Both HTTP 200 (4.4 s, 2.8 s). With a 300-token cap and `reasoning_effort: minimal` the model spent 297 tokens reasoning and returned no content (`finish_reason: length`); with `low` and room to spare it used about 340 reasoning tokens and returned valid schema JSON. Hence `MODEL_REASONING_HEADROOM`. |
+
+Running total for this batch: about 47 of the approved 50.
 
 ## Zambia ECE scene authoring (Stage 3b)
 
@@ -147,3 +149,19 @@ Job 8: workbook_sections_v15 adds bounded easier/harder instructions. Existing a
 
 ## Job 12: optional common-mistake explanations
 One additional call after the checked draft, only when supported short-response tasks have diagnostics. The studio supplies mistake codes, computed wrong answers and task data; Muse explains them in at most 200 characters without solving. The call uses reasoning minimal, zero retries, a bounded schema and token allowance. Every note must contain its exact wrong answer, omit the calculated correct answer, use British spelling and contain no URL; otherwise a fixed sentence is retained. Any call failure retains all fixed notes. Development and tests are offline; no live verification has been performed. Existing workbook authoring prompts and their version are unchanged.
+
+## Baseten (open Muse model)
+
+Baseten serves the open Muse model through an OpenAI-compatible Chat Completions endpoint, so the same client works. In `backend/.env`:
+
+```
+MODEL_PROVIDER=meta
+MODEL_API_KEY=<the Baseten API key>
+META_MODEL_BASE_URL=https://inference.baseten.co/v1
+META_MODEL_ID=meta-models/muse-spark-open-1026
+MODEL_REASONING_EFFORT=low
+MODEL_REASONING_HEADROOM=2000
+```
+
+The model reasons before it answers (about 350 tokens on a tiny request) even at `minimal`, so `MODEL_REASONING_HEADROOM` adds that room to every request's output cap; without it, small requests end with `finish_reason: length` and no content. Its replies carry an extra `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Live calls are billed by Baseten.
+

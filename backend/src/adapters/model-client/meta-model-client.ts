@@ -84,7 +84,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
     const body = JSON.stringify({
       model: config.modelId, messages: request.messages, stream: false,
       reasoning_effort: request.reasoning ?? config.reasoningEffort,
-      max_completion_tokens: Math.min(config.maxOutputTokens, request.maxTokens),
+      max_completion_tokens: Math.min(config.maxOutputTokens, request.maxTokens + config.reasoningHeadroom),
       response_format: { type: 'json_schema', json_schema: { name: request.schemaName, schema: z.toJSONSchema(request.schema, { target: 'draft-7' }) } },
     });
     try {

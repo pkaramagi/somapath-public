@@ -41,6 +41,17 @@ describe('Meta workbook adapter', () => {
     expect(String(options?.body)).not.toContain('test-key-never-live');
   });
 
+  it('sends the open Muse model to Baseten with extra room for its reasoning', async () => {
+    const request = input;
+    const baseten = loadConfig({ MODEL_PROVIDER: 'meta', MODEL_API_KEY: 'test-key-never-live', META_MODEL_BASE_URL: 'https://inference.baseten.co/v1',
+      META_MODEL_ID: 'meta-models/muse-spark-open-1026', MODEL_REASONING_EFFORT: 'low', MODEL_REASONING_HEADROOM: '2000' }).model;
+    const fetch = vi.fn<typeof globalThis.fetch>().mockResolvedValue(completion(JSON.stringify(fixture(request))));
+    await createMetaModelClient(baseten, { fetch }).generateWorkbookDraft(request);
+    expect(fetch.mock.calls[0]?.[0]).toBe('https://inference.baseten.co/v1/chat/completions');
+    expect(JSON.parse(String(fetch.mock.calls[0]?.[1]?.body))).toMatchObject({ model: 'meta-models/muse-spark-open-1026',
+      max_completion_tokens: 400 + passagesFor(request.preparedDraft).length * 450 + 2000 });
+  });
+
   it('sends teaching passages only, never the fixed exam wording, and keeps the teaching rules', () => {
     const prompt = JSON.stringify(buildWorkbookMessages(input));
     expect(prompt).toContain(input.objectiveText);

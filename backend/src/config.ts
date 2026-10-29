@@ -24,13 +24,16 @@ const EnvSchema = z
 
     MODEL_PROVIDER: withDefault(z.enum(MODEL_PROVIDERS), 'mock'),
     MODEL_API_KEY: optionalString,
-    META_MODEL_BASE_URL: withDefault(z.enum(['https://api.meta.ai/v1', 'https://api.meta.ai/v1/']), 'https://api.meta.ai/v1'),
+    // Meta's own API, or Baseten's OpenAI-compatible endpoint serving the open Muse model (meta-models/muse-spark-open-1026).
+    META_MODEL_BASE_URL: withDefault(z.enum(['https://api.meta.ai/v1', 'https://api.meta.ai/v1/', 'https://inference.baseten.co/v1', 'https://inference.baseten.co/v1/']), 'https://api.meta.ai/v1'),
     META_MODEL_ID: withDefault(z.string().min(1), 'muse-spark-1.3'),
     ALLOW_CONTRIBUTOR_MODE: withDefault(z.stringbool(), 'false'),
     MODEL_TIMEOUT_MS: withDefault(z.coerce.number().int().min(1000).max(180_000), 60_000),
     MODEL_MAX_RETRIES: withDefault(z.coerce.number().int().min(0).max(2), 0),
     MODEL_MAX_OUTPUT_TOKENS: withDefault(z.coerce.number().int().min(256).max(32_000), 8000),
     MODEL_REASONING_EFFORT: withDefault(z.enum(['minimal', 'low']), 'minimal'),
+    // Extra output tokens per request for models that reason before answering (the open Muse model on Baseten used about 350).
+    MODEL_REASONING_HEADROOM: withDefault(z.coerce.number().int().min(0).max(8000), 0),
 
     GENERATE_RATE_LIMIT_PER_MINUTE: withDefault(z.coerce.number().int().min(1).max(600), 5),
 
@@ -87,6 +90,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
       maxRetries: e.MODEL_MAX_RETRIES,
       maxOutputTokens: e.MODEL_MAX_OUTPUT_TOKENS,
       reasoningEffort: e.MODEL_REASONING_EFFORT,
+      reasoningHeadroom: e.MODEL_REASONING_HEADROOM,
       promptVersion: PROMPT_VERSION,
     }),
     limits: Object.freeze({

@@ -138,7 +138,7 @@ if (args[0] === '--dry') {
     const response = await fetch(`${config.model.baseUrl.replace(/\/$/, '')}/chat/completions`, {
       method: 'POST', redirect: 'error', signal: AbortSignal.timeout(config.model.timeoutMs),
       headers: { authorization: `Bearer ${config.model.apiKey}`, 'content-type': 'application/json' },
-      body: JSON.stringify({ model: config.model.modelId, messages: messages(plan), stream: false, reasoning_effort: 'low', max_completion_tokens: 3000,
+      body: JSON.stringify({ model: config.model.modelId, messages: messages(plan), stream: false, reasoning_effort: 'low', max_completion_tokens: Math.min(config.model.maxOutputTokens, 3000 + config.model.reasoningHeadroom),
         response_format: { type: 'json_schema', json_schema: { name: 'zambia_pack_wording', schema: z.toJSONSchema(textSchema(plan), { target: 'draft-7' }) } } }),
     });
     const body = await response.text();
