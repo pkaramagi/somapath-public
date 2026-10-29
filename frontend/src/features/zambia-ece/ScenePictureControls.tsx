@@ -47,7 +47,7 @@ export function ScenePictureControls({ pack, onChange }: { pack: ZambiaEcePack; 
       <img className="h-auto max-w-full" src={'data:image/png;base64,' + picture.data}
         alt={'Market stall in ' + pack.scene.setting.place + ' with ' + scene.count + ' ' + plural + ' on the table'}
         width={picture.width} height={picture.height} />
-    </> : <p className="m-0 text-sm">Studio-drawn scene{picture?.origin === 'prepared' ? ': ' + picture.reason : ''}</p>}
+    </> : <p className="m-0 text-sm">Studio-drawn scene{picture?.origin === 'prepared' && !message ? ': ' + picture.reason : ''}</p>}
     {picture && <details><summary>Picture checks</summary><p>{picture.imageModel}; {picture.segmentModel}; {picture.promptVersion}.
       Required count: {picture.requiredCount}. SAM count: {picture.samCount ?? 'not checked'}. Confidences: {picture.confidences.join(', ') || 'not checked'}.
       Attempts: {picture.attempts}. Time: {(picture.durationMs / 1000).toFixed(1)} seconds.</p></details>}

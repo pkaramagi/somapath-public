@@ -20,6 +20,13 @@ interface Dependencies {
   client: SceneImageClient;
   signingSecret: string;
   timeoutMs: number;
+  /** Logs only the failure category and step, never the story, prompt or reply. */
+  logger?: { warn: (details: object, message: string) => void };
+}
+
+/** The category of a failure, safe to log: our own error kind, or the error's class name. */
+function failureKind(error: unknown): string {
+  return error instanceof ModelClientError ? error.kind : error instanceof Error ? error.name : 'unknown';
 }
 
 /** The noun itself first; if SAM finds none in line art, its group ("fruit" or "animal"). */
@@ -87,7 +94,8 @@ export async function drawWorkbookScene(
       placeNames: UGANDA_PLACES,
       ...(counted || otherCounted.length ? { avoidObjects: [...(counted ? [counted.noun] : []), ...otherCounted] } : {}),
     }, options);
-  } catch {
+  } catch (error) {
+    deps.logger?.warn({ step: 'describe-scene', kind: failureKind(error), aborted: deadline.aborted }, 'Story picture: scene description failed');
     const reason = deadline.aborted ? 'Scene description took too long.' : 'Muse could not describe the scene.';
     return fallback(`${reason} The story was kept without a picture.`);
   }
@@ -160,7 +168,8 @@ export async function drawWorkbookScene(
         const picture: StoryPicture = signStoryPicture(workbook, activity, unsigned, deps.signingSecret);
         return { accepted: true, picture, message: 'Drawn by Muse Image - checked by SAM 3.1.' };
       }
-    } catch {
+    } catch (error) {
+      deps.logger?.warn({ step: 'draw-or-check', kind: failureKind(error), attempt: attempts }, 'Story picture: drawing or checking failed');
       reason = deadline.aborted ? 'Picture drawing or checking took too long.' : 'The picture service could not complete a reliable check.';
       break;
     }

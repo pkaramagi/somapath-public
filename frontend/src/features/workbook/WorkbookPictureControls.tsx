@@ -128,7 +128,7 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
             </p>
           </details>
         </div>
-      ) : picture?.origin === 'prepared' ? (
+      ) : picture?.origin === 'prepared' && !message.includes(picture.reason.replace(' The story was kept without a picture.', '')) ? (
         <p className="m-0 text-sm text-ink-muted">{picture.reason}</p>
       ) : null}
     </section>

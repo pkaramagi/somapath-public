@@ -190,6 +190,7 @@ export function buildApp(deps: Dependencies) {
         client: sceneClient,
         signingSecret: deps.config.scene.signingSecret,
         timeoutMs: deps.config.model.timeoutMs,
+        logger: request.log,
       }, clientGone(reply));
     });
     routes.post('/api/workbooks/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {

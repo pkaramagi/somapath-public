@@ -144,10 +144,10 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       options?.onModel?.(config.modelId);
       return result.raw;
     },
-    // 1,200 output tokens: Muse Spark spent 248 tokens reasoning at 'minimal' (live, 29 October), so 250 cut off every answer.
+    // 2,000 output tokens: Muse Spark spent 248 tokens reasoning at 'minimal' on a short story (live, 29 October); longer stories need more.
     async describeStoryScene(input, options) {
       const result = await completeJson({ messages: buildStorySceneMessages(input), schemaName: STORY_SCENE_PROMPT_VERSION,
-        schema: StorySceneDescriptionSchema, maxTokens: 1200, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+        schema: StorySceneDescriptionSchema, maxTokens: 2000, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
       return result.raw;
     },
     async draftLessonPlan(workbook, options) {
