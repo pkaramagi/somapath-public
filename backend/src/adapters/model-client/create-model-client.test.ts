@@ -2,13 +2,14 @@ import { describe, expect, it, vi } from 'vitest';
 import { loadConfig } from '../../config.ts';
 import { createMockModelClient } from './mock-model-client.ts';
 import { createModelClient, withBackup } from './create-model-client.ts';
+import type { ReviewWordingRequest } from '@somapath/shared';
 import { ModelClientError, type ModelClient } from './model-client.ts';
 
 const failing = (kind: ModelClientError['kind']): ModelClient => ({ ...createMockModelClient(), provider: 'meta',
   reviewWording: vi.fn().mockRejectedValue(new ModelClientError(kind, 'test failure')) });
 
 describe('Muse hosts', () => {
-  const input = { workbook: undefined as never };
+  const input: ReviewWordingRequest = { passages: [{ id: 'guided-q1', text: 'Okello counts 33 bags of coffee in Gulu.' }], grade: 'Senior 1' };
   it('asks Baseten once when Meta is down, busy or slow, and says why', async () => {
     for (const kind of ['unavailable', 'timeout', 'rate_limited', 'auth', 'billing'] as const) {
       const backup = { ...createMockModelClient(), reviewWording: vi.fn().mockResolvedValue({ suggestions: [] }) };
