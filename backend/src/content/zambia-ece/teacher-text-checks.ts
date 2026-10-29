@@ -1,7 +1,8 @@
 import type { ZambiaEceCheckIssue, ZambiaEcePack } from '@somapath/shared';
 
 const URL_OR_HTML = /(?:https?:\/\/|www\.|<\/?[a-z][^>]*>)/i;
-const PERSONAL_DATA = /\b(?:learner|child|parent|caregiver)(?:'s)?\s+(?:full\s+)?(?:name|address|phone|telephone|contact|date of birth)\b|\b(?:home address|phone number|telephone number|date of birth)\b/i;
+// "Name" as a verb ("let the child name it") is not a request for a name.
+const PERSONAL_DATA = /\b(?:learner|child|parent|caregiver)(?:'s)?\s+(?:full\s+)?(?:name(?!\s+(?:it|them|the|a|an|each|this|that|these|those|one|every)\b)|address|phone|telephone|contact|date of birth)\b|\b(?:home address|phone number|telephone number|date of birth)\b/i;
 
 function issue(path: string, message: string): ZambiaEceCheckIssue {
   return { code: 'TEACHER_TEXT_INVALID', path, message };

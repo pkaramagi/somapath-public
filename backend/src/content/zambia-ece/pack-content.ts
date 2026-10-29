@@ -27,6 +27,8 @@ export interface PackContent {
   parent: { title: string; purpose: string; materials: string[]; steps: string[] };
   /** Only for packs that count a pictured object; the parent page then shows a stall scene to colour and count. */
   colouring?: { iconKey: ZambiaEceObjectIconKey; count: number };
+  /** The label on the story and prompts when it is not demo wording, e.g. wording Muse wrote ahead of time. */
+  textLabel?: string;
 }
 
 export const OBJECT_SAFETY = 'Use objects too large to swallow. Keep bottle tops under adult supervision.';

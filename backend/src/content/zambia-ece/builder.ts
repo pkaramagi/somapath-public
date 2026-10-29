@@ -12,12 +12,13 @@ import {
 import { ZAMBIA_ECE_STARTER_RECORD, findZambiaEceRecord } from './bank.ts';
 import { OBJECT_SAFETY, OBSERVE_STEP, type PackContent, type Place } from './pack-content.ts';
 import { STARTER_SET_2 } from './starter-set-2.ts';
+import { RECEPTION_ENGLISH_CONTENT } from './reception-english.ts';
 
-const preparedText = (slotId: string, text: string) => ({
+const preparedText = (slotId: string, text: string, label: string = ZAMBIA_ECE_DEMO_LABEL) => ({
   slotId,
   text,
   origin: 'prepared' as const,
-  statusLabel: ZAMBIA_ECE_DEMO_LABEL,
+  statusLabel: label,
 });
 
 /** The count-and-trace packs, whose prompt slots Muse also writes. */
@@ -608,7 +609,8 @@ const RECEPTION_INITIAL_SOUNDS: PackContent = {
   colouring: { iconKey: 'banana-outline', count: 3 },
 };
 
-function buildPack(record: ZambiaEceCatalogueRecord, content: PackContent): ZambiaEcePack {
+/** Builds a prepared pack and runs every pack check; throws when a check fails. */
+export function buildPack(record: ZambiaEceCatalogueRecord, content: PackContent): ZambiaEcePack {
   const pack = ZambiaEcePackSchema.parse({
     id: content.packId,
     competenceId: record.id,
@@ -655,8 +657,8 @@ function buildPack(record: ZambiaEceCatalogueRecord, content: PackContent): Zamb
       materials: content.materials,
       preparation: content.preparation,
       steps: content.steps,
-      spokenPrompts: content.prompts.map(([slotId, text]) => preparedText(slotId, text)),
-      readAloud: preparedText('story', content.story),
+      spokenPrompts: content.prompts.map(([slotId, text]) => preparedText(slotId, text, content.textLabel)),
+      readAloud: preparedText('story', content.story, content.textLabel),
       safetyNotes: content.safetyNotes,
       accessibilityAlternatives: ['Replace loose objects with large picture cards where a learner may mouth objects.', 'Let a learner point, touch or speak instead of holding a pencil.'],
       competenceLink: content.competenceLink,
@@ -693,6 +695,7 @@ const PREPARED_CONTENT: Record<string, (record: ZambiaEceCatalogueRecord) => Pac
   'zm-ece-2024-pms-b-0.2.1.3.1': () => RECEPTION_MONEY,
   'zm-ece-2024-eng-b-0.2.8.2.1': () => RECEPTION_INITIAL_SOUNDS,
   ...Object.fromEntries(Object.entries(STARTER_SET_2).map(([id, content]) => [id, () => content])),
+  ...Object.fromEntries(Object.entries(RECEPTION_ENGLISH_CONTENT).map(([id, content]) => [id, () => content])),
 };
 
 /** Competence IDs that have a prepared, checked pack. */

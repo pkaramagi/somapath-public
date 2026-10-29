@@ -1549,5 +1549,378 @@
     "coverageNotes": [
       "This pack practises holding a book, turning pages gently and putting books away through discussion and role play."
     ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.7.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.2.7",
+      "exactName": "VISUAL DESCRIMINATION"
+    },
+    "subTopic": {
+      "code": "0.2.7.1",
+      "exactName": "Matching"
+    },
+    "canonicalCode": "0.2.7.1.1",
+    "printedCode": "0.2.7.1.1",
+    "exactCompetence": "Demonstrate left to right eye movement.",
+    "exactLearningActivities": [
+      "Practising left to right eye movement by:-Tracking with fingers to follow lines from left to right.-Reading pointer sticks (use pointer sticks to follow words or lines from left to right.)-Singing and moving (movement from left to right)",
+      "Matching similar things from left to right (pictures, objects, patterns, numbers shapes, size, colour...)"
+    ],
+    "exactExpectedStandard": "Left to right eye movement demonstrated accordingly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        67
+      ],
+      "printedPages": [
+        60
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "trace-pattern"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises following lines from left to right, from one picture to the next. Finger tracking, pointer sticks and moving to songs happen in the teacher-led activity."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.7.2.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.2.7",
+      "exactName": "VISUAL DESCRIMINATION"
+    },
+    "subTopic": {
+      "code": "0.2.7.2",
+      "exactName": "Identification"
+    },
+    "canonicalCode": "0.2.7.2.1",
+    "printedCode": "0.2.7.2.1",
+    "exactCompetence": "Identify objects according to their attributes",
+    "exactLearningActivities": [
+      "Matching items according to their relationship (car –road – boat - water, mother – baby, chicken – egg... )",
+      "Identifying and sorting objects of similar properties (by colour, size, shape, length...)Odd One Out -Picking an old one from given shapes and objects (circle, triangle, square, fruits...)"
+    ],
+    "exactExpectedStandard": "Items identified according to their attributes correctly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        67
+      ],
+      "printedPages": [
+        60
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises sorting pictures by kind (fruit, animals, things we wear) and by size. Matching items by their relationship, such as chicken and egg, happens with real objects and cards in the teacher-led activity."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.8.1.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.2.8",
+      "exactName": "SOUNDS"
+    },
+    "subTopic": {
+      "code": "0.2.8.1",
+      "exactName": "Natural Sounds"
+    },
+    "canonicalCode": "0.2.8.1.1",
+    "printedCode": "0.2.8.1.1",
+    "exactCompetence": "Recognise sounds",
+    "exactLearningActivities": [
+      "Naming domestic animals and associating them to the sounds they produce (cow - moo, cat - meow, dog - woof, sheep - baa)",
+      "Listening, watch and producing recorded domestic animal sound",
+      "Naming the musical instruments producing sound",
+      "Identifying and imitating natural sounds heard",
+      "Dramatising (blind folding for voice recognition)"
+    ],
+    "exactExpectedStandard": "Sounds recognised correctly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        68
+      ],
+      "printedPages": [
+        61
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises linking four farm animals to the sounds they make: moo, baa, meow and woof. Musical instruments and recorded sounds are used in the teacher-led activity."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.8.6.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.2.8",
+      "exactName": "SOUNDS"
+    },
+    "subTopic": {
+      "code": "0.2.8.6",
+      "exactName": "Recognition"
+    },
+    "canonicalCode": "0.2.8.6.1",
+    "printedCode": "0.2.8.6.1",
+    "exactCompetence": "Identify sounds found in words",
+    "exactLearningActivities": [
+      "Identifying positions of target sounds in words. (in the word po;, sound /p/ is found at the beginning of the word)"
+    ],
+    "exactExpectedStandard": "Sounds in given words identified correctly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        69
+      ],
+      "printedPages": [
+        62
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [
+      {
+        "fieldPath": "exactLearningActivities.0",
+        "printed": "po;",
+        "correctedBritish": "pot",
+        "reason": "spelling-or-obvious-print-error"
+      }
+    ],
+    "allowedTaskKinds": [
+      "initial-sound"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises finding the sound at the beginning of a word, for the sounds i, l, n and p, with pictures whose names the teacher says aloud. Sounds in the middle and at the end of words are not covered yet."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.8.7.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-reading",
+    "topic": {
+      "code": "0.2.8",
+      "exactName": "SOUNDS"
+    },
+    "subTopic": {
+      "code": "0.2.8.7",
+      "exactName": "Rhyming"
+    },
+    "canonicalCode": "0.2.8.7.1",
+    "printedCode": "0.2.8.7.1",
+    "exactCompetence": "Identify rhyming words in rhymes and songs.",
+    "exactLearningActivities": [
+      "Playing games or singing to identify rhyming words"
+    ],
+    "exactExpectedStandard": "Rhyming words in rhymes and songs identified correctly.",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        69
+      ],
+      "printedPages": [
+        62
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "circle-pictures"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises hearing words that rhyme with cat and with log, with pictures whose names the teacher says aloud. Rhymes and songs are sung in the teacher-led activity."
+    ]
+  },
+  {
+    "id": "zm-ece-2024-eng-b-0.2.9.8.1",
+    "curriculumId": "zm-ece-2024",
+    "countryCode": "ZM",
+    "educationStage": "early-childhood",
+    "section": "B",
+    "level": "Reception",
+    "ageBand": "4–5 years",
+    "learningArea": "English Language",
+    "component": "Pre-writing",
+    "topic": {
+      "code": "0.2.9",
+      "exactName": "HANDWRITING"
+    },
+    "subTopic": {
+      "code": "0.2.9.8",
+      "exactName": "Patterns"
+    },
+    "canonicalCode": "0.2.9.8.1",
+    "printedCode": "0.2.9.8.1",
+    "exactCompetence": "Draw lines, patterns and shapes.",
+    "exactLearningActivities": [
+      "Drawing patterns (strokes; horizontal, vertical, right-slanting, left-slanting, semi-circle all directions)"
+    ],
+    "exactExpectedStandard": "Lines and patterns drawn accordingly",
+    "source": {
+      "title": "Early Childhood Education Syllabi",
+      "year": 2024,
+      "physicalPages": [
+        71
+      ],
+      "printedPages": [
+        64
+      ],
+      "verification": "checked-against-rendered-page"
+    },
+    "teacherTextCorrections": [],
+    "allowedTaskKinds": [
+      "trace-pattern"
+    ],
+    "limits": {
+      "oral": {
+        "min": 1,
+        "max": 10
+      },
+      "picture": {
+        "min": 1,
+        "max": 10
+      },
+      "written": {
+        "min": 1,
+        "max": 10
+      },
+      "maxTaskBands": 2,
+      "maxResponses": 10
+    },
+    "coverageNotes": [
+      "This pack practises tracing standing lines, right-slanting and left-slanting lines and humps (semicircles) from left to right. Lying (horizontal) lines and semicircles in other directions are practised on the board and in sand."
+    ]
   }
 ]

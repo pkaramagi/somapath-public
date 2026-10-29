@@ -121,9 +121,9 @@ describe('Zambia ECE Stage 3b API', () => {
     const catalogue = await app.inject({ url: '/api/zambia-ece/catalogue' });
     expect(catalogue.statusCode).toBe(200);
     const competences = catalogue.json().competences as Array<{ id: string; level: string }>;
-    expect(competences).toHaveLength(24);
+    expect(competences).toHaveLength(30);
     expect(competences.filter((record) => record.level === 'Nursery')).toHaveLength(15);
-    expect(competences.filter((record) => record.level === 'Reception')).toHaveLength(9);
+    expect(competences.filter((record) => record.level === 'Reception')).toHaveLength(15);
     expect(competences).toEqual(expect.arrayContaining([
       expect.objectContaining({ id: ZAMBIA_ECE_STARTER_COMPETENCE_ID, level: 'Nursery' }),
       expect.objectContaining({ id: 'zm-ece-2024-pms-b-0.2.1.2.1', level: 'Reception', exactExpectedStandard: 'Numbers 1-20 recognised correctly' }),

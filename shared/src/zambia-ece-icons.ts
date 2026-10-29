@@ -218,6 +218,16 @@ export const ZAMBIA_ECE_CIRCLE_RULES = {
   'see-with': { say: 'Circle the part of the body we see with.', yes: ['eye-outline'], no: ['ear-outline', 'hand-outline'] },
   'hear-with': { say: 'Circle the part of the body we hear with.', yes: ['ear-outline'], no: ['eye-outline', 'hand-outline'] },
   'touch-with': { say: 'Circle the part of the body we touch and feel with.', yes: ['hand-outline'], no: ['eye-outline', 'ear-outline'] },
+  // Reception English (added 2026-10-29). Each picture is reviewed as fitting or not fitting the spoken rule.
+  moo: { say: 'Circle the animal that says moo.', yes: ['cow-outline'], no: ['sheep-outline', 'cat-outline', 'dog-outline', 'chicken-outline', 'pig-outline'] },
+  baa: { say: 'Circle the animal that says baa.', yes: ['sheep-outline'], no: ['cow-outline', 'cat-outline', 'dog-outline', 'chicken-outline', 'pig-outline'] },
+  meow: { say: 'Circle the animal that says meow.', yes: ['cat-outline'], no: ['cow-outline', 'sheep-outline', 'dog-outline', 'chicken-outline', 'pig-outline'] },
+  woof: { say: 'Circle the animal that says woof.', yes: ['dog-outline'], no: ['cow-outline', 'sheep-outline', 'cat-outline', 'chicken-outline', 'pig-outline'] },
+  'rhymes-with-cat': { say: 'Circle the pictures that rhyme with cat.', yes: ['hat-outline', 'bat-outline'], no: ['dog-outline', 'sun-outline', 'cup-outline', 'pen-outline', 'egg-outline'] },
+  'rhymes-with-log': { say: 'Circle the pictures that rhyme with log.', yes: ['dog-outline', 'frog-outline'], no: ['cat-outline', 'sun-outline', 'cup-outline', 'hat-outline', 'bed-outline'] },
+  fruit: { say: 'Circle the fruit.', yes: ['orange-outline', 'mango-outline', 'banana-outline', 'apple-outline'], no: ['ball-outline', 'cup-outline', 'stone-outline', 'shoe-outline', 'pen-outline', 'chair-outline'] },
+  animals: { say: 'Circle the animals.', yes: ['cow-outline', 'goat-outline', 'dog-outline', 'cat-outline', 'pig-outline', 'sheep-outline'], no: ['cup-outline', 'ball-outline', 'chair-outline', 'bucket-outline', 'house-outline', 'apple-outline'] },
+  'we-wear': { say: 'Circle the things we wear.', yes: ['hat-outline', 'cap-outline', 'shoe-outline'], no: ['cup-outline', 'ball-outline', 'chair-outline', 'bucket-outline', 'egg-outline'] },
   big: { say: 'Circle the big one.', size: 'big' },
   small: { say: 'Circle the small one.', size: 'small' },
 } as const satisfies Record<string, { say: string; yes?: readonly ZambiaEceObjectIconKey[]; no?: readonly ZambiaEceObjectIconKey[]; size?: 'big' | 'small' }>;
@@ -234,6 +244,11 @@ export type ZambiaEceShapeTrace = keyof typeof ZAMBIA_ECE_SHAPE_TRACES;
 /** Wide pre-writing patterns traced from left to right, in a 200 x 64 box. */
 export const ZAMBIA_ECE_PATTERN_TRACES = {
   'sideways-line': { path: 'M 14 32 L 186 32', start: { x: 14, y: 32 }, viewBox: { y: 16, height: 32 } },
+  // Reception pre-writing strokes (0.2.9.8.1): standing, right-slanting and left-slanting lines, and humps (semicircles).
+  'standing-lines': { path: 'M 20 10 L 20 54 M 46 10 L 46 54 M 72 10 L 72 54 M 98 10 L 98 54 M 124 10 L 124 54 M 150 10 L 150 54 M 176 10 L 176 54', start: { x: 20, y: 10 } },
+  'right-slanting-lines': { path: 'M 14 54 L 32 10 M 40 54 L 58 10 M 66 54 L 84 10 M 92 54 L 110 10 M 118 54 L 136 10 M 144 54 L 162 10 M 170 54 L 188 10', start: { x: 14, y: 54 } },
+  'left-slanting-lines': { path: 'M 14 10 L 32 54 M 40 10 L 58 54 M 66 10 L 84 54 M 92 10 L 110 54 M 118 10 L 136 54 M 144 10 L 162 54 M 170 10 L 188 54', start: { x: 14, y: 10 } },
+  humps: { path: 'M 14 50 A 12 12 0 0 1 38 50 A 12 12 0 0 1 62 50 A 12 12 0 0 1 86 50 A 12 12 0 0 1 110 50 A 12 12 0 0 1 134 50 A 12 12 0 0 1 158 50 A 12 12 0 0 1 182 50', start: { x: 14, y: 50 } },
   'tall-short-lines': { path: 'M 20 10 L 20 54 M 46 30 L 46 54 M 72 10 L 72 54 M 98 30 L 98 54 M 124 10 L 124 54 M 150 30 L 150 54 M 176 10 L 176 54', start: { x: 20, y: 10 } },
   zigzag: { path: 'M 14 50 L 38 14 L 62 50 L 86 14 L 110 50 L 134 14 L 158 50 L 182 14', start: { x: 14, y: 50 } },
   circles: { path: 'M 22 32 C 22 21 31 16 38 16 C 47 16 54 23 54 32 C 54 41 47 48 38 48 C 29 48 22 41 22 32 M 72 32 C 72 21 81 16 88 16 C 97 16 104 23 104 32 C 104 41 97 48 88 48 C 79 48 72 41 72 32 M 122 32 C 122 21 131 16 138 16 C 147 16 154 23 154 32 C 154 41 147 48 138 48 C 129 48 122 41 122 32', start: { x: 22, y: 32 } },

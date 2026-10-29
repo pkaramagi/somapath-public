@@ -131,7 +131,9 @@ On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 5
 
 | 2026-10-28 | Zambia pack, Nursery 0.1.1.2.1 Recognise numbers, AI mode (made by a browser check of the new Check page; not planned) | 1 | Accepted: "Scene chosen by Muse; pictures and counts checked" (mangoes). |
 
-Running total for this batch: about 39 of the approved 50.
+| 2026-10-29 | Reception English pack wording, 6 competences (script `backend/scripts/zambia-pack-authoring.ts`) | 6 | All HTTP 200 in 5.9–11.0 s; all six passed the schema, story and step checks, every pack check and the one-page print check first time. One take-home line ("Let the child name it.") later tripped the personal-details check as a false positive; the check was corrected and the saved replies re-checked offline with no new call. Reviewed: all six set in Chipata; two small grammar slips kept as written. |
+
+Running total for this batch: about 45 of the approved 50.
 
 ## Zambia ECE scene authoring (Stage 3b)
 
