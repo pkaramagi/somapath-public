@@ -577,7 +577,7 @@ describe('Review step', () => {
     fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^New version/ }));
     expect(await within(card('extended-1')).findByText('A new situation')).toBeTruthy();
     expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).toMatchObject({ focus: 'extended-1', sections: { guided: 2, short: 2, extended: 1, integration: false } });
-    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo last change/ }));
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });
 
@@ -590,7 +590,7 @@ describe('Review step', () => {
     fireEvent.click(within(card('extended-1')).getByRole('button', { name: adjust === 'easier' ? 'Easier version of Section C: Item 1' : 'Harder version of Section C: Item 1' }));
     expect(await within(card('extended-1')).findByText('A new situation')).toBeTruthy();
     expect(vi.mocked(api.generateDraft).mock.calls[1]?.[0]).toMatchObject({ focus: 'extended-1', adjust, sections: { guided: 2, short: 2, extended: 1, integration: false } });
-    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo last change/ }));
     expect(within(card('extended-1')).getByText("A coffee cooperative's record in Nebbi")).toBeTruthy();
   });
 
@@ -735,7 +735,7 @@ describe('Focus and accessible names', () => {
     const heading = within(card('extended-1')).getByRole('heading', { level: 2 });
     await waitFor(() => expect(document.activeElement).toBe(heading));
     heading.blur();
-    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo new version/ }));
+    fireEvent.click(within(card('extended-1')).getByRole('button', { name: /^Undo last change/ }));
     await waitFor(() => expect(document.activeElement).toBe(within(card('extended-1')).getByRole('heading', { level: 2 })));
   });
 
@@ -791,4 +791,22 @@ it('shows the lesson plan row on the Uganda Export step', async () => {
   await openDraft();
   fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
   expect(await screen.findByText('Lesson plan (40 minutes)')).toBeTruthy();
+});
+
+it('reorders Section B questions and undoes the move', async () => {
+  const writeText = vi.fn().mockResolvedValue(undefined);
+  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText } });
+  await openDraft();
+  const section = card('short');
+  const before = Array.from(section.querySelectorAll('ol > li')).map((item) => item.id);
+  fireEvent.click(within(section).getByRole('button', { name: 'Move question 2 in Section B: Short-response items earlier' }));
+  expect(Array.from(section.querySelectorAll('ol > li')).map((item) => item.id)).toEqual([before[1], before[0]]);
+  expect(within(section).getByRole('button', { name: 'Move question 1 in Section B: Short-response items earlier' })).toHaveProperty('disabled', true);
+  expect(within(card('extended-1')).queryByRole('button', { name: /Move question/ })).toBeNull();
+  const first = section.querySelector('ol > li');
+  if (!(first instanceof HTMLElement)) throw new Error('Missing question');
+  fireEvent.click(within(first).getByRole('button', { name: 'Question as text' }));
+  await waitFor(() => expect(writeText).toHaveBeenCalledWith(expect.stringMatching(/^1\. /)));
+  fireEvent.click(within(section).getByRole('button', { name: /Undo last change/ }));
+  expect(Array.from(section.querySelectorAll('ol > li')).map((item) => item.id)).toEqual(before);
 });

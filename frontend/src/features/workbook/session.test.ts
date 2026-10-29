@@ -69,3 +69,16 @@ describe('workbook session', () => {
   });
 
 });
+
+it('moves only within A/B, clears the section tick and review, and Undo restores order', () => {
+  const start = ready();
+  start.checkedIds = ['guided', 'short'];
+  const activity = start.workbook.activities[1];
+  if (!activity) throw new Error('Missing short section');
+  const moved = sessionReducer(start, { type: 'moveQuestion', activityId: activity.id, questionId: activity.questions[1]?.id ?? '', direction: -1 });
+  expect(moved).toMatchObject({ reviewed: false, checkedIds: ['guided'], dirty: true, editedIds: ['short'] });
+  expect(moved.phase === 'reviewing' && moved.workbook.activities[1]?.questions.map((question) => question.id)).toEqual([...activity.questions].reverse().map((question) => question.id));
+  expect(sessionReducer(moved, { type: 'undo' })).toMatchObject({ workbook: start.workbook, editedIds: [] });
+  expect(sessionReducer(start, { type: 'moveQuestion', activityId: activity.id, questionId: activity.questions[0]?.id ?? '', direction: -1 })).toBe(start);
+  expect(sessionReducer(start, { type: 'moveQuestion', activityId: 'extended-1', questionId: 'extended-1-b', direction: -1 })).toBe(start);
+});

@@ -117,6 +117,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           regenerating={{ active: studio.regenerating?.id === activity.id, error: studio.regenerating?.id === activity.id ? studio.regenerating.error : null }}
           canUndo={review.undo?.activity.id === activity.id}
           checked={review.checkedIds.includes(activity.id)} onCheck={(checked) => studio.dispatch({ type: 'check', activityId: activity.id, checked })}
+          onMoveQuestion={(questionId, direction) => studio.dispatch({ type: 'moveQuestion', activityId: activity.id, questionId, direction })}
           onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
           onRevert={() => studio.dispatch({ type: 'revert', activityId: activity.id })}
           onRegenerate={(adjust) => void studio.regenerate(activity, adjust)}
