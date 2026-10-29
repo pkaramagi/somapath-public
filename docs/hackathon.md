@@ -101,3 +101,8 @@ The core design choice: **Muse writes, code checks.** Muse writes the assessment
 ## Phase-1 picture-loop demo (Job 23, pending live review)
 
 In an AI-mode Zambia counting pack, open Check > Take-home assignment and choose **Draw a picture with Muse**. Show the result's required/SAM counts and confidence/attempt details, then the preview and take-home PDF credit. Show a failed/refused attempt keeping the current picture, and **Use the drawn scene** as the reversible alternative. In demo mode explain that the studio scene is retained with no image call. Do not claim a measured live pass rate yet: this implementation used fake transports and the supplied lead fixture. Guided-story and speaking-card picture demos belong to phase 2 and have not been implemented.
+
+
+## Phase-2 picture-loop demo (Job 23 phase 2, pending live measurement)
+
+In an AI-mode Uganda mathematics or English workbook on **Check**, open **Section A: Guided practice** (or a speaking-card set) and click **Draw picture with Muse**. Muse Spark extracts a number-free, name-free scene description from the first guided story (or shared speaking situation), Muse Image draws black-and-white line art, and SAM 3.1 verifies that every listed object is present, the person count matches, no text appears, and any counted maths object appears either 0 times or in the exact quantity from the question. Show the `"Drawn by Muse Image · checked by SAM 3.1"` badge, then open **Print** to show the illustration and credit line in the learners' PDF (and omitted from the answer key). Editing the first guided story or speaking cards clears the picture automatically.

@@ -22,3 +22,8 @@ Muse Image output is labelled "Picture drawn by Muse Image (Meta) and counted by
 [Meta Model API terms](https://dev.meta.ai/legal/terms-of-service), checked 29 October 2026 (last updated 9 October), govern API outputs. Section 4.1 allocates content rights as between the parties to the extent permitted by law, while retaining responsibility for output use and recognising possible third-party rights. This is not an assurance of unique output or absence of third-party rights. Standard model IDs are used, tools/search are disabled and store:false is requested; this does not override Meta's safety-processing terms.
 
 The backend uses sharp 0.34.5 under Apache-2.0 for print conversion and size bounds. Its binary libvips dependencies carry their own bundled licences/notices, including LGPL-2.1-or-later for libvips; retain those notices and normal dynamic native packages. [Installation/platform guidance](https://sharp.pixelplumbing.com/install/) covers Linux glibc/musl builds. Conversion runs locally and sends no new data to a third-party converter. The learner-sheet OpenMoji assets and their credits are unchanged.
+
+
+## Generated Uganda guided-story and speaking-card pictures (Job 23 phase 2)
+
+Guided-story and speaking-card illustrations generated through `POST /api/workbooks/picture` use the same Muse Image (`muse-image-1.0`) and SAM 3.1 (`sam-3.1`) endpoints, local `sharp` greyscale PNG conversion (`<= 1200 px`, `<= 250 KB`), and Meta Model API terms as phase 1, and are credited in the student PDF as `"Picture drawn by Muse Image (Meta) and checked by SAM 3.1"`. Runtime image bytes remain inside the signed workbook draft.

@@ -179,3 +179,12 @@ The separate `zambia_ece_picture_v1` prompt uses only checked pack scene fields.
 | 2026-10-29 | Lead's live check, run 2, after the parser fix and the name-then-group SAM word | 10 | 35 | **8 of 10 accepted first time** (15 to 25 s each). All 8 checked by eye: exactly the required count. The 2 refusals were correct: the drawings showed 8 tomatoes and 9 oranges for 7 required. No person or text found in any drawing. | $0.19 |
 
 Measured first-attempt pass rate (run 2): **8 of 10**, with no wrong acceptance found by eye; the two refusals were drawings with the wrong number. With two attempts per request, a teacher should rarely get the studio-drawn fallback. Phase 1 live use so far: 20 Muse Image and 63 SAM 3.1 calls (about US$0.36) of the 30 and 90 allowed.
+
+
+## Job 23 phase 2 - Uganda guided-story and speaking-card picture protocol (29 October 2026)
+
+Phase 2 adds one structured Muse Spark call (`uganda_story_picture_v1`, `reasoning_effort: "minimal"`, `max_completion_tokens: 300`, zero retries) before the existing Muse Image + SAM 3.1 pipeline for `POST /api/workbooks/picture`. Muse Spark proposes `{ setting, place, people, objects }` from the first guided question or speaking-card set; deterministic code refuses any description with missing story nouns/place, digits or number words, prices/quantities/answers, or capitalised names/titles. Muse Image then draws black-and-white line art (up to 2 attempts) and SAM 3.1 verifies 0 `text` boxes, exact `person` count, `>= 1` box per listed object (`confidence >= 0.5`), and—when the guided question has a counted object—either 0 boxes or the exact `allowedCount` (`confidence >= 0.5`, overlap `<= 0.2`), querying the noun first and then its group (`fruit` or `animal`).
+
+| Date | New live batch | Muse Spark calls | Muse Image calls | SAM calls | Results | Cost |
+|---|---|---:|---:|---:|---|---:|
+| 2026-10-29 | Job 23 phase 2 implementation | 0 | 0 | 0 | Offline implementation and test suite only (no live key in worktree; `backend/.env` not opened). Tested against fake transports and the saved `23-muse-mangoes.webp` + `sam-live-reply.test-data.txt` fixtures. Live batch (10 guided sections across >=5 topics + 3 speaking-card sets) ready for the lead. | $0.00 |

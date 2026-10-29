@@ -429,3 +429,18 @@ The Responses API supports PNG through image_generation.output_format. Backend-o
 An HMAC binds the final bytes, dimensions, check metadata and current competence/place/object/count. Preview/export reverify it; failed proofs print the labelled studio scene instead. SCENE_SIGNING_SECRET is generated once per development process if missing, never written to a file. With a Meta key in production it is mandatory and must be shared across containers; key rotation/restarts of an ephemeral development key invalidate old pictures safely. The UI keeps the current picture and edits if a redraw fails, and changes clear sign-off.
 
 Docker/Modal dependency execution still needs an available Docker daemon; optional Linux glibc/musl packages are recorded in the lockfile. Existing Muse Spark prompts are unchanged. Phase 2 is explicitly deferred until phase-1 review.
+
+
+## 2026-10-29: Job 23 phase 2 - Uganda guided-story and speaking-card pictures
+
+Phase 2 extends the Muse Image + SAM 3.1 verified picture loop to Uganda workbooks in two places only:
+- **Section A (`guided`):** at most one picture per guided section, illustrating the first guided story (`questions[0]`). Sections B (`short`), C (`extended`), and Situations of Integration never carry generated pictures so an illustration cannot hint at or alter an independent assessment method.
+- **English speaking-card sets (`speaking`):** at most one picture per speaking-card set, built from the set's shared situation and printed at the top of the learners' cut-out cards page while keeping all six cards on one A4 page.
+
+The four-step pipeline (`POST /api/workbooks/picture`, prompt version `uganda_story_picture_v1`) runs in AI mode only:
+1. **Muse Spark scene description (`ModelClient.describeStoryScene`):** returns a strict JSON object (`setting`, `place`, `people` 0–2 generic phrases, `objects` 1–3 nouns).
+2. **Deterministic description check (`checkStorySceneDescription`):** refuses (never repairs) any description whose `place` or `objects` do not appear in the story/card text (allowing standard plural inflection), or that contains any digit, number word, price/currency/quantity word, answer value, or capitalised name/title in `people`.
+3. **Muse Image line-art prompt (`buildStoryImagePrompt`):** requests clean black-and-white line art of everyday life in Uganda on a white background with no text, numbers, signs, labels or money.
+4. **SAM 3.1 verification (`storySceneRefusal` and `countStoryNoun`):** accepts an image only when `text` has 0 boxes, `person` boxes at confidence >= 0.5 equal `description.people.length` (and 0 boxes at any confidence when `people` is empty), every listed `object` has at least 1 box at confidence >= 0.5, and—for a maths guided story with a countable noun—the counted object is either not drawn at all (0 boxes) or drawn in the exact quantity stated in the question (`allowedCount` in 1..12, confidence >= 0.5, overlap <= 20%). `countStoryNoun` tries the noun first, then its group (`fruit` or `animal`).
+
+Accepted pictures are HMAC-signed (`signStoryPicture`) over the PNG SHA-256 digest, dimensions, activity ID, section, source text, description and SAM counts. Editing the first guided story or speaking cards clears the picture in the UI, `checkWorkbook` flags stale descriptions (`ITEM_TEXT_CHANGED`), and preview/export strip any tampered or stale picture with `X-Scene-Warning: picture-unverified`. Offline tests cover all refusal and acceptance paths; live pass-rate measurement is left for the lead's key.
