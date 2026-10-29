@@ -1,7 +1,7 @@
 # Job 22: Release review before the Modal deployment
 
 **Reader:** a helper agent doing a review job, and the lead agent and project owner who act on its report.
-**Worktree and branch:** `git worktree add -c core.longpaths=true ../somapath-job22 -b job22-release-review s2-mathematics`, then `npm ci`. If the worktree fails with "Filename too long", run `git config --global core.longpaths true` first. Use ports 3122 and 5294. Run in demo mode only: set `MODEL_PROVIDER=mock` in your shell.
+**Worktree and branch:** `git -c core.longpaths=true worktree add ../somapath-job22 -b job22-release-review s2-mathematics`, then `npm ci`. If the worktree fails with "Filename too long", run `git config --global core.longpaths true` first. Use ports 3122 and 5294. Run in demo mode only: set `MODEL_PROVIDER=mock` in your shell.
 
 ## Goal
 
