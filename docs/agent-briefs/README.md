@@ -27,6 +27,7 @@ SomaPath has two subjects: **Mathematics** (built) and **English** (starting now
 | 22 | Release review before the Modal deployment: test, check errors and architecture, report a verdict (review only, no fixes) | [22-release-review.md](22-release-review.md) | Branch `job22-release-review` |
 | 23 | Muse Image draws pictures, SAM 3.1 checks them: phase 1 Zambia take-home colouring scene; phase 2 Uganda guided-story and speaking-card pictures (code) | [23-drawn-and-counted-scenes.md](23-drawn-and-counted-scenes.md) | Branch `job23-drawn-scenes` |
 | 24 | Job 22's release fixes, page numbers on every PDF, reordering questions, and visible checks (the "What the studio checked" receipt and "What the checks caught") (code). Due Friday 30 October | [24-release-fixes-and-visible-checks.md](24-release-fixes-and-visible-checks.md) | Branch `job24-release-fixes` |
+| 25 | Final UI and UX review before shipping: walk every screen at 1280 and 360 px, fix small UI problems, test, report a ship verdict. Due Friday 30 October | [25-final-ui-review.md](25-final-ui-review.md) | Branch `job25-final-ui`, `docs/reviews/2026-10-30-final-ui-review.md` |
 
 **Jobs 8, 10, 11, 12 and 13 are code jobs** (Job 9, local language, was dropped on 2026-10-28). For them, ground rule 3 is replaced: change only the files the brief needs, in your own worktree and branch; the lead reviews and merges. Muse writes all content; helper agents write code, prompts and tests only.
 
