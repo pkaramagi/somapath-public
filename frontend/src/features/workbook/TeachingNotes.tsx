@@ -23,17 +23,17 @@ export function TeachingNotes({ workbook }: { workbook: Workbook }) {
         <small>Source: {guide.teacherNote.source}</small>
       </aside>}
       {guide.keyWords && <section><h3>Key words</h3>
-        <dl className="m-0 grid gap-2">{guide.keyWords.map((word) => <div key={word.term} className="grid gap-x-3 gap-y-1 sm:grid-cols-[180px_minmax(0,1fr)]"><dt className="font-bold">{word.term}</dt><dd className="m-0 text-ink-muted">{word.meaning}</dd></div>)}</dl>
+        <dl className="m-0 grid gap-2">{guide.keyWords.map((word) => <div key={word.term} className="grid gap-x-3 gap-y-1 sm:grid-cols-[180px_minmax(0,1fr)]"><dt className="font-bold">{word.term}</dt><dd className="m-0 text-ink-muted"><MathText text={word.meaning} /></dd></div>)}</dl>
       </section>}
-      {guide.startingPoint && <section><h3>What you already know</h3><p>{guide.startingPoint}</p></section>}
-      <section><h3>The idea</h3><p>{guide.context}</p><p><MathText text={guide.explanation} /></p></section>
+      {guide.startingPoint && <section><h3>What you already know</h3><p><MathText text={guide.startingPoint} /></p></section>}
+      <section><h3>The idea</h3><p><MathText text={guide.context} /></p><p><MathText text={guide.explanation} /></p></section>
       {guide.steps && <section><h3>Steps</h3><ol>{guide.steps.map((step) => <li key={step}><MathText text={step} /></li>)}</ol></section>}
       <section><h3>Worked example</h3>
         {integer?.ok && <IntegerNumberLine value={Number(integer.answer)} />}
         <QuestionView question={example} printed showAnswer />
         <div className={WORKING}><MathText text={explainAnswer(example)} /></div>
       </section>
-      {guide.mistakes && guide.mistakes.length > 0 && <section><h3>Watch out</h3><ul>{guide.mistakes.map((mistake) => <li key={mistake}>{mistake}</li>)}</ul></section>}
+      {guide.mistakes && guide.mistakes.length > 0 && <section><h3>Watch out</h3><ul>{guide.mistakes.map((mistake) => <li key={mistake}><MathText text={mistake} /></li>)}</ul></section>}
       {guide.summary && <section className="rounded-control bg-official-bg px-4 py-3"><h3>Summary</h3><ul>{guide.summary.map((point) => <li key={point}><MathText text={point} /></li>)}</ul></section>}
     </div>
   </details>;

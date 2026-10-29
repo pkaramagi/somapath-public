@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import App from './App.tsx';
 import { syllabusKinds } from './lib/syllabus-kinds.ts';
 import * as api from './lib/api/index.ts';
@@ -161,6 +161,13 @@ describe('Term planning', () => {
 });
 
 /** The sidebar switches straight to the other studio. */
+/** Text as written, with each typeset expression read back from its plain source. */
+function plainText(element: Element): string {
+  const copy = element.cloneNode(true) as Element;
+  for (const math of copy.querySelectorAll('[data-math-plain]')) math.replaceWith(math.getAttribute('data-math-plain') ?? '');
+  return copy.textContent ?? '';
+}
+
 async function switchCountry(name: 'Uganda' | 'Zambia') {
   fireEvent.click(await screen.findByRole('button', { name: `Switch to ${name}` }));
 }
@@ -184,6 +191,22 @@ describe('Welcome screen', () => {
     expect(slides[2]?.getAttribute('aria-hidden')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Next example' }));
     expect(slides[0]?.getAttribute('aria-hidden')).toBe('false');
+    fireEvent.click(screen.getByRole('button', { name: 'Pause the examples' }));
+    expect(screen.getByRole('button', { name: 'Play the examples' })).toBeTruthy();
+  });
+
+  it('moves the carousel on by itself', () => {
+    vi.useFakeTimers();
+    try {
+      localStorage.removeItem('somapath.country');
+      render(<App />);
+      const slides = screen.getAllByRole('group', { hidden: true }).filter((slide) => slide.getAttribute('aria-roledescription') === 'slide');
+      act(() => { vi.advanceTimersByTime(6100); });
+      expect(slides[1]?.getAttribute('aria-hidden')).toBe('false');
+      fireEvent.click(screen.getByRole('button', { name: 'Pause the examples' }));
+      act(() => { vi.advanceTimersByTime(20_000); });
+      expect(slides[1]?.getAttribute('aria-hidden')).toBe('false');
+    } finally { vi.useRealTimers(); }
   });
 
   it('opens on the welcome screen when no country is remembered, and starting Zambia goes to its studio', async () => {
@@ -585,7 +608,7 @@ describe('Review step', () => {
     await openDraft();
     expect(screen.queryByText(/Common mistake:/)).toBeNull();
     fireEvent.click(screen.getByLabelText('Show answers and scoring'));
-    expect(screen.getByText('Common mistake: 2000.')).toBeTruthy();
+    expect(screen.getByText((_, element) => element?.tagName === 'STRONG' && plainText(element) === 'Common mistake: 2000.')).toBeTruthy();
     fireEvent.click(screen.getByLabelText('Show answers and scoring'));
     expect(screen.queryByText(/Common mistake:/)).toBeNull();
   });
@@ -665,9 +688,9 @@ describe('Muse features', () => {
     await openDraft();
     fireEvent.click(await screen.findByRole('button', { name: 'Check wording with Muse' }));
     expect(await screen.findByText('Says where the count happens.')).toBeTruthy();
-    expect(card('guided').textContent).toContain('counts 33 (base 5) bags of coffee');
+    expect(plainText(card('guided'))).toContain('counts 33 (base 5) bags of coffee');
     fireEvent.click(screen.getByRole('button', { name: /^Apply/ }));
-    await waitFor(() => expect(card('guided').textContent).toContain('records 33 (base 5) bags of coffee at the store'));
+    await waitFor(() => expect(plainText(card('guided'))).toContain('records 33 (base 5) bags of coffee at the store'));
   });
 });
 

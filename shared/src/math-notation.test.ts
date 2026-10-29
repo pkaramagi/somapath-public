@@ -7,6 +7,14 @@ describe('maths display and copy source', () => {
   it.each(['1/2 + 1/4 = 3/4 litres', '(1 + 2)/(3 + 4) = 3/7', '3x + (-2) = 10', '23 (base 5) = ____ (base ten)', 'Cost: 20,000 shillings. Rate: 12.5%.', ' x-axis; (x, y); -3; 1/0 ', '<img src=x> \\input{private}'])('preserves all source characters in %s', (text) => {
     expect(mathTextParts(text).map((part) => part.plain).join('')).toBe(text);
   });
+  it('reads letter constants next to a maths sign as maths, and keeps the article "a" as a word', () => {
+    const show = (text: string) => mathTextParts(text).map((part) => part.kind === 'math' ? `[${part.latex}]` : part.plain).join('');
+    expect(show('A perfect square has the form x^2 + 2ax + a^2 = (x + a)^2.')).toBe('A perfect square has the form [x^{2} + 2 ax + a^{2} = \\left(x + a\\right)^{2}].');
+    expect(show('Write x^2 + bx + c.')).toBe('Write [x^{2} + bx + c].');
+    expect(show('If it is, write it as a perfect square.')).toBe('If it is, write it as a perfect square.');
+    expect(show('There is a 3 × 4 grid.')).toBe('There is a [3 \\times  4] grid.');
+  });
+
   it('keeps grouped numerators and denominators, powers, signs and thousands separators', () => {
     expect(mathTextLatex('(1 + 2)/(3 + 4)')).toContain('\\frac{1 + 2}{3 + 4}');
     expect(mathTextLatex('1/x^2')).toContain('\\frac{1}{x^{2}}');

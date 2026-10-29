@@ -10,6 +10,9 @@ export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: 
 type Token = { latex: string; atom: boolean; fraction?: string };
 const VARIABLES = new Set(['x', 'y', 'm', 'c', 'n', 'P', 'A', 'B', 'C', 'U']);
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
+/** Letter constants and products such as a, b, ax, bx and ab. They count as maths only next to a maths sign, so the article "a" stays a word. */
+const LETTER_TERM = /^[abcxy]{1,3}$/;
+const OPERATOR = /^[+−×÷=/^()[\]-]$/;
 const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ', '∪': '\\cup ', '∩': '\\cap ', '≤': '\\le ', '≥': '\\ge ', '<': '\\lt ', '>': '\\gt ' };
 /** Symbols that make a run of text a formula, beyond the arithmetic operators. */
 const FORMULA_SYMBOLS = '√∪∩≤≥<>π′';
@@ -40,7 +43,7 @@ function formulaTokens(source: readonly string[]): Token[] | null {
       tokens.push({ atom: true, latex: `\\left${value}${content}\\right${close}`, fraction: content });
       index = end;
     } else if (NUMBER.test(value)) tokens.push({ atom: true, latex: value.replace(/,/g, '{,}') });
-    else if (VARIABLES.has(value)) tokens.push({ atom: true, latex: value });
+    else if (VARIABLES.has(value) || LETTER_TERM.test(value)) tokens.push({ atom: true, latex: value });
     else if (value === 'π') tokens.push({ atom: true, latex: '\\pi ' });
     else if (value === '′') {
       const previous = tokens.at(-1);
@@ -90,8 +93,12 @@ function arithmeticParts(text: string): MathPart[] {
     candidate = '';
   };
   const tokens = text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|\s+|./gu) ?? [];
-  for (const token of tokens) {
-    if (NUMBER.test(token) || VARIABLES.has(token) || /^_{2,}$/.test(token) || (/^[+−×÷=/^%°→()[\],-]$/.test(token) || FORMULA_SYMBOLS.includes(token)) || /^\s+$/.test(token)) candidate += token;
+  const neighbour = (index: number, step: number) => { let at = index + step; while (/^\s+$/.test(tokens[at] ?? '')) at += step; return tokens[at]; };
+  // "2ax" splits into 2 and ax, so a number just before a letter term counts as a maths neighbour too.
+  const letterTerm = (token: string, index: number) => LETTER_TERM.test(token) && !VARIABLES.has(token)
+    && [neighbour(index, -1), neighbour(index, 1)].some((next) => next !== undefined && (OPERATOR.test(next) || (NUMBER.test(next) && tokens[index - 1] === next)));
+  for (const [index, token] of tokens.entries()) {
+    if (NUMBER.test(token) || VARIABLES.has(token) || letterTerm(token, index) || /^_{2,}$/.test(token) || (/^[+−×÷=/^%°→()[\],-]$/.test(token) || FORMULA_SYMBOLS.includes(token)) || /^\s+$/.test(token)) candidate += token;
     else { flush(); literal += token; }
   }
   flush();

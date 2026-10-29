@@ -56,14 +56,14 @@ function GuidePage(input: PdfInput) {
     <Text style={styles.heading}>Learn the idea</Text>
     {guide.keyWords && <View style={styles.box} wrap={false}>
       <Text style={styles.subheading}>Key words</Text>
-      {guide.keyWords.map((word) => <Text key={word.term} style={styles.listItem}><Text style={styles.bold}>{word.term}: </Text>{printable(word.meaning)}</Text>)}
+      {guide.keyWords.map((word) => <View key={word.term} style={[styles.listItem, { flexDirection: 'row' }]}><Text style={styles.bold}>{word.term}: </Text><View style={{ flex: 1 }}><MathContent text={word.meaning} /></View></View>)}
     </View>}
-    {guide.startingPoint && <><Text style={styles.subheading}>What you already know</Text><Text>{printable(guide.startingPoint)}</Text></>}
+    {guide.startingPoint && <><Text style={styles.subheading}>What you already know</Text><MathContent text={guide.startingPoint} /></>}
     <Text style={styles.subheading}>The idea</Text>
-    <Text>{printable(guide.context)}</Text>
-    <Text style={{ marginTop: 6 }}>{printable(guide.explanation)}</Text>
+    <MathContent text={guide.context} />
+    <View style={{ marginTop: 6 }}><MathContent text={guide.explanation} /></View>
     {guide.steps && <View wrap={false}><Text style={styles.subheading}>Steps</Text>
-      {guide.steps.map((step, index) => <Text key={step} style={styles.listItem}>{index + 1}. {printable(step)}</Text>)}</View>}
+      {guide.steps.map((step, index) => <View key={step} style={styles.listItem}><MathContent text={`${index + 1}. ${step}`} /></View>)}</View>}
     <View wrap={false}>
       <Text style={styles.subheading}>Worked example</Text>
       {guide.example.kind !== 'open' && <MathContent size={13} text={questionMathText(guide.example)} />}
@@ -71,9 +71,9 @@ function GuidePage(input: PdfInput) {
     </View>
     <MathContent text={explainAnswer(guide.example)} />
     {guide.mistakes && guide.mistakes.length > 0 && <View wrap={false}><Text style={styles.subheading}>Watch out</Text>
-      {guide.mistakes.map((mistake) => <Text key={mistake} style={styles.listItem}>• {printable(mistake)}</Text>)}</View>}
+      {guide.mistakes.map((mistake) => <View key={mistake} style={styles.listItem}><MathContent text={`• ${mistake}`} /></View>)}</View>}
     {guide.summary && <View style={styles.box} wrap={false}><Text style={styles.subheading}>Summary</Text>
-      {guide.summary.map((point) => <Text key={point} style={styles.listItem}>• {printable(point)}</Text>)}</View>}
+      {guide.summary.map((point) => <View key={point} style={styles.listItem}><MathContent text={`• ${point}`} /></View>)}</View>}
   </Page>;
 }
 
@@ -81,7 +81,9 @@ function mathTexts({ workbook, kind }: PdfInput): string[] {
   const guide = kind === 'student' ? workbook.guide : undefined;
   return [
     ...workbook.activities.flatMap((activity) => activityMathTexts(activity, kind)),
-    ...(guide ? [guide.explanation, explainAnswer(guide.example), ...(guide.example.kind === 'open' ? [] : [questionMathText(guide.example)])] : []),
+    ...(guide ? [guide.explanation, guide.context, guide.startingPoint ?? '', ...(guide.keyWords ?? []).map((word) => word.meaning), ...(guide.steps ?? []).map((step, index) => `${index + 1}. ${step}`),
+      ...(guide.mistakes ?? []).map((mistake) => `• ${mistake}`), ...(guide.summary ?? []).map((point) => `• ${point}`),
+      explainAnswer(guide.example), ...(guide.example.kind === 'open' ? [] : [questionMathText(guide.example)])] : []),
   ];
 }
 

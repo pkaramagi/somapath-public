@@ -32,9 +32,10 @@ export const styles = StyleSheet.create({
 export function activityMathTexts(activity: Activity, kind: ExportKind, scoring?: (question: Question) => ScoringCriterion[]): string[] {
   return activity.questions.flatMap((question) => [
     ...(question.kind !== 'open' && activity.section === 'guided' ? [printedTask(question)] : []),
-    ...(activity.section === 'short' ? [question.prompt] : []),
-    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question), ...(scoring?.(question) ?? questionCriteria(question, activity.section)).map((criterion) => criterion.evidence)] : []),
-  ]).concat(activity.situation ? [activity.situation] : []);
+    // Every prompt goes through the maths renderer, so "x^2 + 8x + 16" in a guided story prints as maths too.
+    question.prompt,
+    ...(kind === 'answer-key' ? [...(question.kind === 'open' ? [] : [displayQuestionAnswer(question)]), explainAnswer(question), ...(scoring?.(question) ?? questionCriteria(question, activity.section)).map((criterion) => criterion.evidence), ...scoringNotes(question, activity.section)] : []),
+  ]).concat(activity.situation ? [activity.situation] : [], [activity.instructions]);
 }
 
 function printedTask(question: Question): string {
@@ -64,7 +65,7 @@ function ScoringTable({ question, activity, MathContent, criteria }: { question:
     {criteria.map((criterion, index) => <View key={index} style={styles.tableRow}>
       <Text style={styles.cellMarks}>{criterion.marks}</Text><View style={styles.cell}><MathContent text={criterion.evidence} size={9} /></View>
     </View>)}
-    {scoringNotes(question, activity.section).map((note) => <View key={note} style={styles.tableRow}><Text style={styles.cellMarks}>Note</Text><Text style={styles.cell}>{note}</Text></View>)}
+    {scoringNotes(question, activity.section).map((note) => <View key={note} style={styles.tableRow}><Text style={styles.cellMarks}>Note</Text><View style={styles.cell}><MathContent text={note} size={10} /></View></View>)}
   </View>;
 }
 
@@ -91,7 +92,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent, scoring }
       <View style={styles.row}>
         <View style={{ flex: 1, flexDirection: 'row' }}>
           <Text style={{ width: 22 }}>{questionLabel(activity.section, index)}</Text>
-          <View style={{ flex: 1 }}>{activity.section === 'short' ? <MathContent text={question.prompt} /> : <Text>{printable(question.prompt)}</Text>}</View>
+          <View style={{ flex: 1 }}><MathContent text={question.prompt} /></View>
         </View>
         {marks > 0 && <Text style={styles.marks}>({scoreText(marks)})</Text>}
       </View>
@@ -149,7 +150,7 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
     {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
-    <Text style={styles.instructions}>{activity.instructions}</Text>
+    <View style={styles.instructions}><MathContent text={activity.instructions} /></View>
   </View>;
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;
   return <View>

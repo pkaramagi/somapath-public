@@ -1,5 +1,5 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { IconCamera, IconCheck, IconChevronLeft, IconChevronRight, IconPencilStar, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
+import { IconCamera, IconCheck, IconChevronLeft, IconChevronRight, IconPencilStar, IconPlayerPause, IconPlayerPlay, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
 import { ObjectPicture } from '../features/zambia-ece/ObjectPicture.tsx';
 import { useModelProvider } from '../features/workbook/useModelProvider.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
@@ -50,19 +50,24 @@ const SLIDES: ReadonlyArray<{ name: string; muse: string; check: string; sheet: 
 ];
 const SLIDE_SECONDS = 6;
 
-/** The hero carousel: it moves on by itself, pauses on hover or focus, and stays still for reduced motion. */
+/**
+ * The hero carousel moves on by itself every few seconds, also for reduced motion (then without the fade).
+ * The Pause button stops it, and it waits while a keyboard user is inside it.
+ */
 function HeroSlider() {
   const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const [stopped, setStopped] = useState(false);
+  const [keyboard, setKeyboard] = useState(false);
+  // A new timer after every change, so a manual choice gets the full time before the next slide.
   useEffect(() => {
-    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
-    if (paused || still) return;
-    const timer = window.setInterval(() => setIndex((current) => (current + 1) % SLIDES.length), SLIDE_SECONDS * 1000);
-    return () => window.clearInterval(timer);
-  }, [paused]);
+    if (stopped || keyboard) return;
+    const timer = window.setTimeout(() => setIndex((current) => (current + 1) % SLIDES.length), SLIDE_SECONDS * 1000);
+    return () => window.clearTimeout(timer);
+  }, [index, stopped, keyboard]);
   const slide = SLIDES[index]!;
   return <section aria-roledescription="carousel" aria-label="Examples of printed pages" className="relative mx-auto w-full max-w-[380px] max-md:hidden"
-    onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)} onFocus={() => setPaused(true)} onBlur={() => setPaused(false)}>
+    onFocus={(event) => setKeyboard(event.target.matches(':focus-visible'))}
+    onBlur={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setKeyboard(false); }}>
     <div className="relative grid select-none">
       {SLIDES.map((item, itemIndex) => <div key={item.name} role="group" aria-roledescription="slide" aria-label={`${itemIndex + 1} of ${SLIDES.length}: ${item.name}`}
         aria-hidden={itemIndex !== index} inert={itemIndex !== index}
@@ -81,6 +86,9 @@ function HeroSlider() {
       </button>)}
       <button type="button" className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink" aria-label="Next example"
         onClick={() => setIndex((index + 1) % SLIDES.length)}><IconChevronRight size={20} aria-hidden="true" /></button>
+      <button type="button" className="ml-1 grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink"
+        aria-label={stopped ? 'Play the examples' : 'Pause the examples'} onClick={() => setStopped(!stopped)}>
+        {stopped ? <IconPlayerPlay size={18} aria-hidden="true" /> : <IconPlayerPause size={18} aria-hidden="true" />}</button>
     </div>
   </section>;
 }

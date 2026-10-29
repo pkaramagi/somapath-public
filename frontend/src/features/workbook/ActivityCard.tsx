@@ -46,12 +46,12 @@ export function Answer({ question, activity, criteria: proposed }: { question: Q
     <p className={ANSWER_LINE}><strong>{question.kind === 'open' ? 'Assessment guidance' : 'Answer:'}</strong> {question.kind !== 'open' && <MathText text={displayQuestionAnswer(question)} />}</p>
     <div className={WORKING}><MathText text={explainAnswer(question)} /></div>
     {activity.section === 'short' && question.kind === 'math-task' && question.mistakes?.map((mistake) =>
-      <p key={mistake.code} className="text-sm text-ink-muted"><strong>Common mistake: {mistake.wrongAnswer}.</strong> {mistake.note} <span>({mistake.origin === 'muse' ? 'Muse explanation' : 'Prepared explanation'})</span></p>)}
+      <p key={mistake.code} className="text-sm text-ink-muted"><strong>Common mistake: <MathText text={mistake.wrongAnswer} />.</strong> <MathText text={mistake.note} /> <span>({mistake.origin === 'muse' ? 'Muse explanation' : 'Prepared explanation'})</span></p>)}
     {criteria.length > 0 && <table className="scoring">
       <caption>Proposed scoring (not an official scheme)</caption>
       <thead><tr><th scope="col">Score</th><th scope="col">Award for</th></tr></thead>
-      <tbody>{criteria.map((criterion, index) => <tr key={index}><td>{criterion.marks}</td><td>{criterion.evidence}</td></tr>)}
-        {scoringNotes(question, activity.section).map((note) => <tr key={note}><td>Note</td><td>{note}</td></tr>)}</tbody>
+      <tbody>{criteria.map((criterion, index) => <tr key={index}><td>{criterion.marks}</td><td><MathText text={criterion.evidence} /></td></tr>)}
+        {scoringNotes(question, activity.section).map((note) => <tr key={note}><td>Note</td><td><MathText text={note} /></td></tr>)}</tbody>
     </table>}
   </div>;
 }
@@ -105,7 +105,7 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
   return <li className="scroll-mt-4 border-t border-line-soft py-3 first:border-t-0" id={question.id}>
     <div className="grid grid-cols-[36px_minmax(0,1fr)_auto] items-start gap-2">
       <span className="inline-grid h-7 min-w-7 place-items-center rounded-md bg-official-bg px-1.5 text-sm font-bold text-official">{label}</span>
-      <div className="[&_.math-text-line]:leading-[2] [&_p]:m-0">{activity.section === 'short' ? <MathText text={question.prompt} /> : <p>{question.prompt}</p>}{prepared && <PreparedLabel />}
+      <div className="[&_.math-text-line]:leading-[2] [&_p]:m-0"><p><MathText text={question.prompt} /></p>{prepared && <PreparedLabel />}
         {activity.section !== 'extended' && <QuestionData question={question} />}</div>
       {marks > 0 ? <span className={MARKS}>{scoreText(marks)}</span> : <span />}
     </div>
@@ -228,10 +228,10 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
     {regenerating.active && !regenerating.error ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing a new version of this section. The current one stays until it is ready.</p>
       : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { onSave(next); closeEditor(); }} />
         : <>
-          <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted">{activity.instructions}</p>
+          <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted"><MathText text={activity.instructions} /></p>
           {activity.speaking && <SpeakingCards item={activity.speaking} showAnswers={showAnswers} />}
           {activity.section === 'integration' && activity.integration ? <div className={`${SITUATION} [&_p]:mb-2 [&_p:last-child]:mb-0`}>
-            <p><strong>Scenario:</strong> {activity.situation}</p>
+            <p><strong>Scenario:</strong> <MathText text={activity.situation ?? ''} /></p>
             <p><strong>Support:</strong> {activity.integration.support}</p>
             <p><strong>Resources:</strong> {activity.integration.resources}</p>
             <p><strong>Task:</strong> {activity.questions[0]?.prompt}</p>
