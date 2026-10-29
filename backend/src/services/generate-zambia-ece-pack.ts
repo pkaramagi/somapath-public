@@ -71,5 +71,5 @@ export async function generateZambiaEcePack(
     rejectedTextSlots: accepted.rejectedTextSlots,
     wholeResponseRejected: accepted.wholeResponseRejected,
   }, 'Zambia ECE Muse response checked');
-  return { pack: withServerIdentity(accepted.pack) };
+  return { pack: withServerIdentity({ ...accepted.pack, model: draft.meta.model }) };
 }

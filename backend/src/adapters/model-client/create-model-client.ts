@@ -1,3 +1,4 @@
+import { withRequestDeadline } from './request-deadline.ts';
 import type { Config } from '../../config.ts';
 import { createMockModelClient } from './mock-model-client.ts';
 import { createMetaModelClient } from './meta-model-client.ts';
@@ -18,24 +19,36 @@ function basetenConfig(modelConfig: Config['model']): Config['model'] {
  * wrote it (a workbook keeps it in `model`, so the teacher sees "open Muse model on Baseten").
  */
 export function withBackup(primary: ModelClient, backup: ModelClient, onBackup?: (reason: string) => void): ModelClient {
-  async function run<T>(call: (client: ModelClient) => Promise<T>): Promise<T> {
+  async function run<T>(call: (client: ModelClient) => Promise<T>, signal?: AbortSignal): Promise<T> {
     try { return await call(primary); }
     catch (error) {
       if (!(error instanceof ModelClientError) || !BACKUP_KINDS.has(error.kind)) throw error;
+      if (signal?.aborted) throw error;
       onBackup?.(error.kind);
       return call(backup);
     }
   }
-  return {
+  const combined: ModelClient = {
     provider: 'meta',
-    draftLessonPlan: (workbook) => run((client) => client.draftLessonPlan(workbook)),
-    planTerm: (input, options) => run((client) => client.planTerm(input, options)),
-    planTermTest: (input, options) => run((client) => client.planTermTest(input, options)),
-    generateWorkbookDraft: (input, options) => run((client) => client.generateWorkbookDraft(input, options)),
-    generateZambiaEcePack: (input, options) => run((client) => client.generateZambiaEcePack(input, options)),
-    analysePaper: (input, options) => run((client) => client.analysePaper(input, options)),
-    explainMistakes: (patterns, options) => run(async (client) => client.explainMistakes ? client.explainMistakes(patterns, options) : undefined),
-    reviewWording: (input, options) => run((client) => client.reviewWording(input, options)),
+    draftLessonPlan: (workbook, options) => run((client) => client.draftLessonPlan(workbook, options), options?.signal),
+    planTerm: (input, options) => run((client) => client.planTerm(input, options), options?.signal),
+    planTermTest: (input, options) => run((client) => client.planTermTest(input, options), options?.signal),
+    generateWorkbookDraft: (input, options) => run((client) => client.generateWorkbookDraft(input, options), options?.signal),
+    generateZambiaEcePack: (input, options) => run((client) => client.generateZambiaEcePack(input, options), options?.signal),
+    analysePaper: (input, options) => run((client) => client.analysePaper(input, options), options?.signal),
+    explainMistakes: (patterns, options) => run(async (client) => client.explainMistakes ? client.explainMistakes(patterns, options) : undefined, options?.signal),
+    reviewWording: (input, options) => run((client) => client.reviewWording(input, options), options?.signal),
+  };
+  return {
+    ...combined,
+    draftLessonPlan: (input, options) => withRequestDeadline(combined).draftLessonPlan(input, options),
+    planTerm: (input, options) => withRequestDeadline(combined).planTerm(input, options),
+    planTermTest: (input, options) => withRequestDeadline(combined).planTermTest(input, options),
+    generateWorkbookDraft: (input, options) => withRequestDeadline(combined).generateWorkbookDraft(input, options),
+    generateZambiaEcePack: (input, options) => withRequestDeadline(combined).generateZambiaEcePack(input, options),
+    analysePaper: (input, options) => withRequestDeadline(combined).analysePaper(input, options),
+    reviewWording: (input, options) => withRequestDeadline(combined).reviewWording(input, options),
+    explainMistakes: (input, options) => withRequestDeadline(combined).explainMistakes?.(input, options) ?? Promise.resolve(undefined),
   };
 }
 

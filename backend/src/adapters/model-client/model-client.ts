@@ -51,20 +51,22 @@ export interface ZambiaEceModelDraft {
   meta: { model: string; durationMs: number; demo: boolean };
 }
 
+export interface ModelRequestOptions { signal?: AbortSignal; onModel?: (model: string) => void }
+
 export interface ModelClient {
-  draftLessonPlan(workbook: import('@somapath/shared').Workbook): Promise<unknown>;
+  draftLessonPlan(workbook: import('@somapath/shared').Workbook, options?: ModelRequestOptions): Promise<unknown>;
   readonly provider: ModelProvider;
-  planTerm(input: TermPlanningInput, options?: { signal?: AbortSignal }): Promise<unknown>;
-  planTermTest(input: TermTestPlanningInput, options?: { signal?: AbortSignal }): Promise<unknown>;
-  generateWorkbookDraft(input: WorkbookGenerationInput, options?: { signal?: AbortSignal }): Promise<ModelDraft>;
+  planTerm(input: TermPlanningInput, options?: ModelRequestOptions): Promise<unknown>;
+  planTermTest(input: TermTestPlanningInput, options?: ModelRequestOptions): Promise<unknown>;
+  generateWorkbookDraft(input: WorkbookGenerationInput, options?: ModelRequestOptions): Promise<ModelDraft>;
   /** Generates only the bounded Zambia ECE scene, story and spoken-prompt response. */
-  generateZambiaEcePack(input: ZambiaEceGenerationInput, options?: { signal?: AbortSignal }): Promise<ZambiaEceModelDraft>;
+  generateZambiaEcePack(input: ZambiaEceGenerationInput, options?: ModelRequestOptions): Promise<ZambiaEceModelDraft>;
   /** Reads a teacher's exam page and maps each question to a verified outcome. The page is not stored. */
-  analysePaper(input: AnalysePaperInput, options?: { signal?: AbortSignal }): Promise<AnalysePaperResponse>;
+  analysePaper(input: AnalysePaperInput, options?: ModelRequestOptions): Promise<AnalysePaperResponse>;
   /** Explains code-computed wrong answers in one line each; untrusted until the note checks pass. Optional: the mock client has none. */
-  explainMistakes?(patterns: MistakeNoteInput[], options?: { signal?: AbortSignal }): Promise<unknown>;
+  explainMistakes?(patterns: MistakeNoteInput[], options?: ModelRequestOptions): Promise<unknown>;
   /** Suggests clearer wording for teaching passages; suggestions are verified and never applied automatically. */
-  reviewWording(input: ReviewWordingRequest, options?: { signal?: AbortSignal }): Promise<ReviewWordingResponse>;
+  reviewWording(input: ReviewWordingRequest, options?: ModelRequestOptions): Promise<ReviewWordingResponse>;
 }
 
 export const MODEL_CLIENT_ERROR_KINDS = [

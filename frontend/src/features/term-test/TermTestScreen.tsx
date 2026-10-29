@@ -1,3 +1,4 @@
+import { isOpenMuseModel } from '@somapath/shared';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { checkBlueprint, scoreText, termTestCatalogue, TermTestSettingsSchema,
@@ -78,7 +79,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
     setDownload({ phase: 'working', message: 'Preparing the checked PDF…' });
     try {
       const blob = await exportTermTest({ settings: draft.settings, blueprint: draft.blueprint, provider: draft.test.provider,
-        planningLabel: draft.test.planningLabel, kind, reviewed: true }, controller.signal);
+        ...(draft.test.model ? { model: draft.test.model } : {}), planningLabel: draft.test.planningLabel, kind, reviewed: true }, controller.signal);
       if (controller.signal.aborted) return;
       downloadBlob(blob, `term-test-${draft.settings.gradeOrAgeBand.toLowerCase().replaceAll(' ', '-')}-term-${draft.settings.term}-${kind}.pdf`);
       setDownload({ phase: 'done', message: kind === 'student' ? 'Student paper downloaded.' : 'Scoring guide downloaded.' });
@@ -93,7 +94,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
       <p>Muse plans the paper. The studio builds the items and checks every answer. A teacher reviews before download.</p></div>
     {draft && <div className="mb-5 rounded-control border border-line-soft bg-surface p-4">
       <p className="m-0 font-bold">Uganda · {draft.settings.gradeOrAgeBand} · Mathematics · Term {draft.settings.term} · {draft.settings.durationMinutes} minutes</p>
-      <p className="mt-2"><span className={`badge ${draft.test.planningLabel === 'Muse planned this paper' ? 'badge-muse' : 'badge-draft'}`}>{draft.test.planningLabel}</span> <span className="badge badge-draft">Prepared items and worked solutions</span>{draft.dirty && <span className="badge badge-edited">Edited by you · rebuild required</span>}</p>
+      <p className="mt-2"><span className={`badge ${draft.test.planningLabel === 'Muse planned this paper' ? 'badge-muse' : 'badge-draft'}`}>{draft.test.planningLabel}{isOpenMuseModel(draft.test.model) ? ' (open Muse model on Baseten)' : ''}</span> <span className="badge badge-draft">Prepared items and worked solutions</span>{draft.dirty && <span className="badge badge-edited">Edited by you · rebuild required</span>}</p>
       {draft.test.provider === 'mock' && <p>Demo mode: no live Muse call.</p>}
       <p className="mb-0 text-sm">Not an official or approved paper. Proposed scores, not an official marking scheme. Catalogue practice coverage is partial.</p>
     </div>}

@@ -54,6 +54,12 @@ export function isOpenMuseModel(model: string | undefined): boolean {
   return model?.startsWith('meta-models/') ?? false;
 }
 
+export function workbookModelLabel(workbook: Workbook): string {
+  const models = [...new Set(workbook.activities.map((activity) => activity.model ?? workbook.model).filter((model): model is string => !!model))];
+  if (models.some(isOpenMuseModel) && models.some((model) => !isOpenMuseModel(model))) return 'AI draft (Meta and open Muse model on Baseten)';
+  return workbookOriginLabel(workbook.provider, models[0]);
+}
+
 export function workbookOriginLabel(provider: ModelProvider, model?: string): string {
   return provider === 'mock' ? 'Demo draft' : isOpenMuseModel(model) ? 'AI draft (open Muse model on Baseten)' : 'AI draft';
 }
@@ -118,6 +124,7 @@ export const IntegrationSchema = z.strictObject({
 export type Integration = z.infer<typeof IntegrationSchema>;
 
 export const ActivitySchema = z.strictObject({
+  model: z.string().min(1).max(80).optional(),
   speaking: SpeakingItemSchema.optional(),
   id: IdSchema,
   section: SectionSchema,

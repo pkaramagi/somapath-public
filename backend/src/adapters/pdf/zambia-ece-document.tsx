@@ -1,3 +1,4 @@
+import { isOpenMuseModel } from '@somapath/shared';
 import { PageNumber } from './page-number.tsx';
 import {
   Circle,
@@ -186,7 +187,7 @@ function TraceGlyph({ numeral }: { numeral: number }) {
 }
 
 function PackOrigin({ pack }: { pack: ZambiaEcePack }) {
-  return <Text>{pack.provider === 'mock' ? 'Demo pack: prepared content' : pack.scene.statusLabel}</Text>;
+  return <Text>{pack.provider === 'mock' ? 'Demo pack: prepared content' : pack.scene.statusLabel}{isOpenMuseModel(pack.model) ? ' | open Muse model on Baseten' : ''}</Text>;
 }
 
 function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {

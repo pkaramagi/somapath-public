@@ -83,3 +83,7 @@ All other variables keep the defaults in `backend/.env.example`.
 - [ ] `docs/` is not in the image, so no copyrighted syllabus PDFs are served.
 - [ ] Open the address on a phone: Choose, Generate draft, Show answers, Export, and the PDF preview must all work.
 - [ ] `/api/health` returns `availableProviders` with `meta` when AI mode is intended.
+
+## Shared request deadline (Job 24)
+
+All drafting HTTP handlers share one 90-second model budget, including Meta, Baseten and optional notes. MODEL_TIMEOUT_MS (default 60000) caps a host within that budget. Optional notes are skipped below 5 seconds remaining and capped at 8 seconds; prepared notes remain. Leave local validation/PDF response time within Modal's 150-second HTTP window; verify the actual remote route before release.

@@ -1,6 +1,6 @@
 import { PageNumber } from './page-number.tsx';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
-import { termTestQuestionCriteria, type ExportTermTestRequest, type TermTest, type TermCatalogue } from '@somapath/shared';
+import { isOpenMuseModel, termTestQuestionCriteria, type ExportTermTestRequest, type TermTest, type TermCatalogue } from '@somapath/shared';
 import { ActivitySection, activityMathTexts, type MathRenderer } from './sections.tsx';
 import { PdfMathText, preparePdfMath } from './math-svg.tsx';
 import { printable } from './diagrams.tsx';
@@ -16,7 +16,7 @@ const styles = StyleSheet.create({
 
 function TermTestFooter({ test, item }: { test: TermTest; item?: number }) {
   return <><PageNumber /><View fixed style={styles.footer}>
-    <Text>Uganda / {test.settings.gradeOrAgeBand} / Mathematics / Term {test.settings.term} / {test.planningLabel} / Prepared items</Text>
+    <Text>Uganda / {test.settings.gradeOrAgeBand} / Mathematics / Term {test.settings.term} / {test.planningLabel}{isOpenMuseModel(test.model) ? ' (open Muse model on Baseten)' : ''} / Prepared items</Text>
     <Text>{test.provider === 'mock' ? 'Demo mode - no live Muse content. ' : ''}Reviewed by the teacher. Not an official or approved paper.</Text>
     <Text>{item ? `Item ${item}` : 'Front page'}</Text>
   </View></>;

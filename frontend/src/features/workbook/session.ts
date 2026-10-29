@@ -20,7 +20,7 @@ export interface ReviewSession {
   /** True when an edit cleared an earlier review sign-off, so the UI can say why. */
   reviewCleared: boolean;
   dirty: boolean;
-  undo: { activity: Activity; wasEdited: boolean } | null;
+  undo: { activity: Activity; wasEdited: boolean; workbook: Workbook } | null;
 }
 export type Session =
   | { phase: 'choosing' }
@@ -103,7 +103,7 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       const { preparedPassages: _old, museItems: _oldMuse, ...base } = withActivity(kept.workbook, action.activity);
       return changed(kept, { ...base, ...(prepared.length ? { preparedPassages: prepared } : {}), ...(muse.length ? { museItems: muse } : {}) }, kept.editedIds.filter((id) => id !== previous.id), {
         original: withActivity(kept.original, action.activity),
-        undo: { activity: previous, wasEdited: kept.editedIds.includes(previous.id) },
+        undo: { activity: previous, wasEdited: kept.editedIds.includes(previous.id), workbook: kept.workbook },
       }, previous.id);
     }
     case 'moveQuestion': {
@@ -117,12 +117,17 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       if (!question) return state;
       questions.splice(to, 0, question);
       return changed(kept, withActivity(kept.workbook, { ...activity, questions }), [...new Set([...kept.editedIds, activity.id])],
-        { undo: { activity, wasEdited: kept.editedIds.includes(activity.id) } }, activity.id);
+        { undo: { activity, wasEdited: kept.editedIds.includes(activity.id), workbook: kept.workbook } }, activity.id);
     }
     case 'undo': {
       if (!kept?.undo) return state;
-      const { activity, wasEdited } = kept.undo;
-      return changed(kept, withActivity(kept.workbook, activity), wasEdited ? [...new Set([...kept.editedIds, activity.id])] : kept.editedIds.filter((id) => id !== activity.id), { undo: null }, activity.id);
+      const { activity, wasEdited, workbook: previous } = kept.undo;
+      const ids = new Set([activity.id, ...activity.questions.map((question) => question.id)]);
+      const preparedPassages = [...(kept.workbook.preparedPassages ?? []).filter((id) => !ids.has(id)), ...(previous.preparedPassages ?? []).filter((id) => ids.has(id))];
+      const museItems = [...(kept.workbook.museItems ?? []).filter((id) => id !== activity.id), ...(previous.museItems ?? []).filter((id) => id === activity.id)];
+      const { preparedPassages: _prepared, museItems: _muse, ...base } = withActivity(kept.workbook, activity);
+      const workbook = { ...base, ...(preparedPassages.length ? { preparedPassages } : {}), ...(museItems.length ? { museItems } : {}) };
+      return changed(kept, workbook, wasEdited ? [...new Set([...kept.editedIds, activity.id])] : kept.editedIds.filter((id) => id !== activity.id), { undo: null }, activity.id);
     }
   }
 }

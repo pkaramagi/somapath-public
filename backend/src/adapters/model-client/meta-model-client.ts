@@ -131,26 +131,30 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
     async planTermTest(input, options) {
       const result = await completeJson({ messages: termTestMessages(input), schemaName: 'term_test_blueprint_v1', schema: TermTestBlueprintSchema,
         maxTokens: 400 + input.settings.itemCount * 250, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      options?.onModel?.(config.modelId);
       return result.raw;
     },
     async explainMistakes(patterns, options) {
       const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
         schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      options?.onModel?.(config.modelId);
       return result.raw;
     },
-    async draftLessonPlan(workbook) {
+    async draftLessonPlan(workbook, options) {
       const { raw } = await completeJson({ schemaName: 'lesson_plan', schema: LessonPlanSchema,
-        maxTokens: 1800, reasoning: 'minimal', maxRetries: 0,
+        maxTokens: 1800, reasoning: 'minimal', maxRetries: 0, signal: options?.signal,
         messages: [
           { role: 'system', content: 'Draft teacher instructions for one 40-minute lesson using only this workbook. Return the five stages in schema order. Code assigns 5,10,10,10,5 minutes; do not write times. Each text is 10–400 characters. Use British English. No answers, URLs, personal names or learner data. Refer to items using exact labels from references. Numbers may only come from the referenced item or assigned times. Use the worked example for Teach, startingPoint for Starter, summary for Plenary. Materials: at most five short lines. Differentiation: support and earlyFinishers. Never write official outcome wording or a header.' },
           { role: 'user', content: JSON.stringify({ guide: workbook.guide, references: lessonReferences(workbook).map(({ label, activity, questions }) => ({ label, situation: activity.situation, questions: questions.map((q) => ({ ...q, expectedAnswer: undefined, assessmentGuide: undefined })) })) }) },
         ] });
+      options?.onModel?.(config.modelId);
       return raw;
     },
     async planTerm(input, options) {
       const lessons = input.catalogue.topics.reduce((total, topic) => total + (topic.plannedPeriods ?? 0), 0);
       const result = await completeJson({ messages: termPlanMessages(input), schemaName: 'term_plan_v1', schema: TermPlanSchema,
         maxTokens: 500 + lessons * 140, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
+      options?.onModel?.(config.modelId);
       return result.raw;
     },
     async generateWorkbookDraft(input, options) {

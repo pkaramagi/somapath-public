@@ -252,6 +252,7 @@ export const ZambiaEcePackSchema = z.strictObject({
   catalogueVersion: z.string().regex(/^zm-ece-2024-[a-z0-9-]+$/),
   countryCode: z.literal('ZM'),
   language: z.literal('en'),
+  model: z.string().min(1).max(80).optional(),
   provider: z.enum(['mock', 'meta']),
   promptVersion: z.string().min(1).max(80),
   generatedAt: z.iso.datetime(),

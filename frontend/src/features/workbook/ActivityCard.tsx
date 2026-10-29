@@ -2,7 +2,7 @@ import { SpeakingCards, SpeakingEditor } from './SpeakingCards.tsx';
 import { speakingGuide } from '@somapath/shared';
 import { useEffect, useRef, useState } from 'react';
 import {
-  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  isOpenMuseModel, activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
   type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
@@ -223,6 +223,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           : pending ? <Badge kind="muse"><span className="spinner border-muse-border border-t-muse" aria-hidden="true" />Muse writing…</Badge>
             : workbook.museItems?.includes(activity.id) ? <Badge kind="muse">Written by Muse</Badge>
               : <Badge kind={provider === 'mock' ? 'demo' : 'muse'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
+        {provider === 'meta' && activity.model && <span className="text-sm text-ink-muted">{isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
         {/* One Edit for the whole section, at the top; each question also has its own quiet Edit question. */}

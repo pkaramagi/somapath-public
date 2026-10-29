@@ -2,7 +2,7 @@ import { SpeakingTeacherGuide } from './speaking-cards.tsx';
 import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
-  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  isOpenMuseModel, activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   type Activity, type DataTable, type ExportKind, type Question, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
 import { printable, QuestionDiagram } from './diagrams.tsx';
@@ -150,6 +150,7 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
     {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
+    {workbook.provider === 'meta' && activity.model && <Text style={styles.note}>{isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
     <View style={styles.instructions}><MathContent text={activity.instructions} /></View>
   </View>;
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;

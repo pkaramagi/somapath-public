@@ -1,3 +1,4 @@
+import { withRequestDeadline } from './adapters/model-client/request-deadline.ts';
 import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
 import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
 import { gzipSync } from 'node:zlib';
@@ -103,10 +104,10 @@ export function buildApp(deps: Dependencies) {
   const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
   /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
   const clientFor = (provider: ModelProvider | undefined): ModelClient => {
-    if (!provider) return deps.modelClient;
+    if (!provider) return withRequestDeadline(deps.modelClient);
     const client = clients.find((candidate) => candidate.provider === provider);
     if (!client) throw new AppError('MODEL_UNAVAILABLE', provider === 'meta' ? 'AI mode is not available on this server: no Meta API key is set. Use demo mode, or add the key and restart the server.' : 'That mode is not available on this server.');
-    return client;
+    return withRequestDeadline(client);
   };
   app.register(async function studioRoutes(routes) {
     routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));

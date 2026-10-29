@@ -26,11 +26,11 @@ afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close(
 
 describe('term plan API', () => {
   it('accepts a checked plan from a fake meta client and labels it', async () => {
-    const { app, catalogue, settings } = await setup({ provider: 'meta', planTerm: async (input) => preparedTermPlan(input.catalogue, input.settings) });
+    const { app, catalogue, settings } = await setup({ provider: 'meta', planTerm: async (input, options) => { options?.onModel?.('meta-models/muse-spark-open-1026'); return preparedTermPlan(input.catalogue, input.settings); } });
     const response = await app.inject({ method: 'POST', url: '/api/plans/term', payload: settings });
     expect(response.statusCode).toBe(200);
     const body = TermPlanResponseSchema.parse(response.json());
-    expect(body.label).toBe('Muse draft'); expect(body.reasons).toEqual([]);
+    expect(body.model).toBe('meta-models/muse-spark-open-1026'); expect(body.label).toBe('Muse draft'); expect(body.reasons).toEqual([]);
     expect(checkTermPlan(body.plan, catalogue, settings)).toEqual([]);
   });
   it('keeps the Muse plan when one lesson line breaks a wording rule', async () => {

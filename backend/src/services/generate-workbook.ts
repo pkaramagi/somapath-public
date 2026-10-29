@@ -80,7 +80,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   const authored = draft.meta.authored ?? [];
   if (kept.length) deps.logger?.warn({ kept }, 'Some passages kept their prepared wording');
   const workbook = WorkbookSchema.parse({
-    ...parsed.data, ...metadata, ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
+    ...parsed.data, ...metadata, activities: parsed.data.activities.map((activity) => ({ ...activity, ...(draft.provider === 'meta' ? { model: draft.meta.model } : {}) })), ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
     ...(authored.length ? { museItems: authored } : {}),
     ...(draft.provider === 'meta' ? { model: draft.meta.model } : {}),
   });
