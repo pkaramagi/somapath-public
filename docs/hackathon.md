@@ -97,3 +97,7 @@ The core design choice: **Muse writes, code checks.** Muse writes the assessment
 5. Change the chips to English, Senior 2, "Report what people said". Generate: Muse writes new items; show the accepted answers and the note that SomaPath checked their structure.
 6. **Continue to print**: download the Learners' copy and the Teacher's copy, and show the worked solutions, the scoring tables and the writing rubric.
 7. **Switch to Zambia**: open a Reception English pack (wording written by Muse and reviewed), page through Check one page at a time, and print the picture sheet in colour.
+
+## Phase-1 picture-loop demo (Job 23, pending live review)
+
+In an AI-mode Zambia counting pack, open Check > Take-home assignment and choose **Draw a picture with Muse**. Show the result's required/SAM counts and confidence/attempt details, then the preview and take-home PDF credit. Show a failed/refused attempt keeping the current picture, and **Use the drawn scene** as the reversible alternative. In demo mode explain that the studio scene is retained with no image call. Do not claim a measured live pass rate yet: this implementation used fake transports and the supplied lead fixture. Guided-story and speaking-card picture demos belong to phase 2 and have not been implemented.

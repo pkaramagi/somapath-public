@@ -2,6 +2,7 @@ import {
   Circle,
   Document,
   Ellipse,
+  Image,
   G,
   Page,
   Path,
@@ -205,8 +206,8 @@ function PictureCredit({ pack }: { pack: ZambiaEcePack }) {
   return usesOpenMoji(pack) ? <Text>{OPENMOJI_CREDIT}</Text> : null;
 }
 
-function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
-  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text><PictureCredit pack={pack} /></View>;
+function QuietFooter({ pack, label, notice }: { pack: ZambiaEcePack; label: string; notice?: string | undefined }) {
+  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}{notice ? ' | ' + notice : ''}</Text><PictureCredit pack={pack} /></View>;
 }
 
 function LearnerFooter({ pack, label = 'Learner picture sheet' }: { pack: ZambiaEcePack; label?: string }) {
@@ -513,7 +514,9 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     .filter((key) => !['shape', 'money'].includes(ZAMBIA_ECE_OBJECT_ICONS[key].category)).slice(0, 4);
   const sounds = pack.learnerSheet.tasks.some((task) => task.kind === 'initial-sound');
   return <Page size="A4" style={styles.page}>
-    <QuietFooter pack={pack} label="Take-home assignment" />
+    <QuietFooter pack={pack} label="Take-home assignment" notice={parent.picture?.origin === 'muse'
+      ? 'Picture drawn by Muse Image (Meta) and counted by SAM 3.1'
+      : parent.picture?.origin === 'prepared' ? parent.picture.reason : undefined} />
     <Text style={styles.eyebrow}>Take-home assignment · do it together with an adult</Text>
     <Text style={styles.title}>{printable(parent.title)}</Text>
     <Text style={[styles.subtitle, { fontSize: 11 }]}>{printable(parent.purpose)}</Text>
@@ -523,7 +526,9 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     {scene && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>
       <Text style={styles.heading}>Colour and count</Text>
       <Text style={{ marginBottom: 4 }}>Colour the picture together. Ask your child to touch and count the {ZAMBIA_ECE_OBJECT_ICONS[scene.iconKey].plural} on the table.</Text>
-      <MarketScene iconKey={scene.iconKey} count={scene.count} width={330} />
+      {parent.picture?.origin === 'muse'
+        ? <Image src={'data:image/png;base64,' + parent.picture.data} style={{ width: 330, height: 214.5, objectFit: 'contain' }} />
+        : <MarketScene iconKey={scene.iconKey} count={scene.count} width={330} />}
     </View>}
     {/* Every take-home page has pictures: the stall scene for counting packs, otherwise the pack's own objects to colour and name. */}
     {!scene && homePictures.length > 0 && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>

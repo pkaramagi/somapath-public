@@ -8,7 +8,7 @@ const failing = (kind: ModelClientError['kind']): ModelClient => ({ ...createMoc
   reviewWording: vi.fn().mockRejectedValue(new ModelClientError(kind, 'test failure')) });
 
 describe('Muse hosts', () => {
-  const input = { workbook: undefined as never };
+  const input = { passages: [], grade: 'Senior 1' };
   it('asks Baseten once when Meta is down, busy or slow, and says why', async () => {
     for (const kind of ['unavailable', 'timeout', 'rate_limited', 'auth', 'billing'] as const) {
       const backup = { ...createMockModelClient(), reviewWording: vi.fn().mockResolvedValue({ suggestions: [] }) };

@@ -1,3 +1,4 @@
+import { DrawZambiaSceneResponseSchema } from '@somapath/shared';
 import { LessonResponseSchema, type LessonPlan } from '@somapath/shared';
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
@@ -149,4 +150,11 @@ export async function draftLessonPlan(workbook: Workbook) {
 }
 export async function lessonPlanPdf(workbook: Workbook, plan: LessonPlan, reviewed: boolean) {
   return pdf(await request(`/lesson-plans/${reviewed ? 'export' : 'preview'}`, postOptions({ workbook, plan, reviewed })));
+}
+
+export async function drawZambiaScene(pack: ZambiaEcePack, signal: AbortSignal) {
+  const response = await request('/zambia-ece/packs/scene', postOptions({ pack, target: 'take-home' }, signal));
+  const parsed = DrawZambiaSceneResponseSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The picture check could not be read. Your current picture is safe.', 'MODEL_OUTPUT_INVALID');
+  return parsed.data;
 }

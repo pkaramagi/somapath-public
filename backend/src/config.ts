@@ -1,7 +1,10 @@
 import { z } from 'zod';
+import { randomBytes } from 'node:crypto';
 import { MODEL_PROVIDERS, WORKBOOK_LIMITS } from '@somapath/shared';
 import { loadEnvFile } from 'node:process';
 import { fileURLToPath } from 'node:url';
+
+const developmentSceneSecret = randomBytes(32).toString('hex');
 
 /**
  * The only module that reads process.env.
@@ -47,10 +50,14 @@ const EnvSchema = z
     SHOW_UNVERIFIED_OBJECTIVES: withDefault(z.stringbool(), 'false'),
 
     // Hosting: serve the built frontend from this server (one origin, no CORS) and trust X-Forwarded-* from a reverse proxy.
+    SCENE_SIGNING_SECRET: z.string().min(32).optional(),
     STATIC_DIR: optionalString,
     TRUST_PROXY: withDefault(z.stringbool(), 'false'),
   })
   .superRefine((env, ctx) => {
+    if (env.NODE_ENV === 'production' && env.MODEL_API_KEY && !env.SCENE_SIGNING_SECRET) {
+      ctx.addIssue({ code: 'custom', path: ['SCENE_SIGNING_SECRET'], message: 'is required for Meta image drawing in production' });
+    }
     if (env.MODEL_PROVIDER === 'meta' && env.MODEL_API_KEY === undefined && (env.BASETEN_API_KEY ?? env.BASTENX_API_KEY) === undefined) {
       ctx.addIssue({ code: 'custom', path: ['MODEL_API_KEY'], message: 'or BASETEN_API_KEY is required when MODEL_PROVIDER=meta' });
     }
@@ -87,6 +94,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     frontendOrigin: e.FRONTEND_ORIGIN,
     staticDir: e.STATIC_DIR ?? null,
     trustProxy: e.TRUST_PROXY,
+    scene: Object.freeze({ signingSecret: e.SCENE_SIGNING_SECRET ?? developmentSceneSecret, persistent: !!e.SCENE_SIGNING_SECRET }),
     model: Object.freeze({
       provider: e.MODEL_PROVIDER,
       apiKey: e.MODEL_API_KEY ?? null,

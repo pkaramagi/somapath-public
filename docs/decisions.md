@@ -415,3 +415,17 @@ The owner has keys for Meta's API and for Baseten, which serves the open Muse mo
 ## 2026-10-29: Push the models through image generation, not marking
 To use Meta's models more fully for the hackathon, the owner chose image generation: Muse Image draws pictures and SAM 3.1 checks them (Job 23, `docs/agent-briefs/23-drawn-and-counted-scenes.md`). Reading learners' photographed answers for marking is not being built for now; it would also bring children's work into the studio. Learner picture sheets keep the reviewed OpenMoji drawings.
 
+
+## 2026-10-29: Job 23 phase 1 - drawn and counted take-home scenes
+
+Muse Image draws; SAM 3.1 counts; the studio decides. Only counting packs' take-home colouring scenes may receive a generated image. The learner picture sheet still uses reviewed OpenMoji drawings. This narrow scope supersedes the Job 19 prohibition only for this verified take-home scene. No Uganda picture support or teacher-card story picture was added.
+
+A fixed `zambia_ece_picture_v1` prompt uses the checked place, approved object's English label and required count. One request allows at most two image attempts, with three SAM noun checks per attempt (object, person, text) and one shared configured deadline. Every required object needs confidence >=0.5; any pair overlapping more than 20% of the smaller inclusive-pixel box refuses the drawing. Any person or text detection refuses it, even at low confidence. An incomplete/malformed stream is an error, never evidence of zero matches.
+
+The initial 0.5 threshold follows the brief and leaves room below the lead's reported mango detections (0.75-0.77). It is not a calibrated reliability claim. No new live experiment was possible without an inherited Meta credential; object/person/text reliability and the ten-drawing pass rate remain for review.
+
+The Responses API supports PNG through image_generation.output_format. Backend-only sharp 0.34.5 (Apache-2.0) is still needed to bound dimensions/storage, flatten and greyscale the result, and handle the supplied WebP fixture. PNGs fit within 1200x1200 and 250,000 bytes; input decoding is capped at 8 megapixels/10MiB. SAM checks these final printable pixels, not a different source image. No model count or wrong image is repaired.
+
+An HMAC binds the final bytes, dimensions, check metadata and current competence/place/object/count. Preview/export reverify it; failed proofs print the labelled studio scene instead. SCENE_SIGNING_SECRET is generated once per development process if missing, never written to a file. With a Meta key in production it is mandatory and must be shared across containers; key rotation/restarts of an ephemeral development key invalidate old pictures safely. The UI keeps the current picture and edits if a redraw fails, and changes clear sign-off.
+
+Docker/Modal dependency execution still needs an available Docker daemon; optional Linux glibc/musl packages are recorded in the lockfile. Existing Muse Spark prompts are unchanged. Phase 2 is explicitly deferred until phase-1 review.

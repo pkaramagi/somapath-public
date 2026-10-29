@@ -160,3 +160,19 @@ There are two Muse hosts. Meta's API (`MODEL_API_KEY`, `muse-spark-1.3`) answers
 - **Labelled:** a workbook keeps the model that wrote it (`model`); Baseten drafts read "AI draft (open Muse model on Baseten)" on screen and in the PDF header, and the server logs only the reason for the switch.
 - **Baseten alone:** with no `MODEL_API_KEY`, Baseten answers every request.
 - **Reasoning room:** the open model reasons before it answers (about 350 tokens on a tiny request, even at `minimal`), so `BASETEN_REASONING_HEADROOM` (default 2000) is added to each request's output cap; without it small requests end with `finish_reason: length` and no content. Its replies carry a `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Calls are billed by Baseten.
+
+## Job 23 phase 1 - image and segmentation protocol (29 October 2026)
+
+Official sources checked before implementation:
+- [SAM concept prompts, streamed records and confidence](https://dev.meta.ai/docs/sam/segmenting).
+- [Muse Image cookbook](https://github.com/meta-models/meta-model-cookbook/tree/main/05_muse_image).
+- [Image generation controls](https://dev.meta.ai/docs/image-generation): Responses output items carry image_generation_call.result; the image_generation tool accepts output_format:png. Default WebP is therefore not required.
+- [Pricing](https://dev.meta.ai/docs/pricing-rate-limits): $0.01/generated image and $0.0025/image segmentation.
+
+The separate `zambia_ece_picture_v1` prompt uses only checked pack scene fields. Both calls use POST https://api.meta.ai/v1/responses and MODEL_API_KEY, not Baseten. Image generation asks for PNG and disables search/shell, store:false. SAM uses stream:true, include_confidence:"true", mask_encoding:"one_bit", store:false. Its completed deltas are joined and parsed strictly. A malformed stream is refused; it never becomes an empty detection result. The complete request shares a configured deadline and permits at most two drawings, with three noun checks per drawing. No existing Spark prompt/version was changed.
+
+| Date | New live batch | Muse Image calls | SAM calls | Results | Cost |
+|---|---|---:|---:|---|---:|
+| 2026-10-29 | Job 23 implementation | 0 | 0 | No live batch: no MODEL_API_KEY was inherited by the process. backend/.env was not opened. Fake transports and the supplied lead WebP fixture were used. | $0.00 |
+
+Measured new first-attempt pass rate: **not measured (0 live trials), not 0%**. The brief's lead test (five mangoes) is prior evidence, not a new ten-drawing study. The phase-1 budget remains at most 30 new Image and 90 new SAM calls; the required ten drawings across three objects/counts 3-7 remain pending authorised credential availability. Every accepted live image must still be reviewed by eye and each batch logged here before phase-1 sign-off. No phase-2 calls were made.
