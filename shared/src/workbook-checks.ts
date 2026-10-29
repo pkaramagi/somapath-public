@@ -1,5 +1,6 @@
 import { speakingProblem, speakingGuide } from './speaking.ts';
-import { WorkbookSchema, RUBRIC_CRITERIA, RUBRIC_MARKS, WORKBOOK_LIMITS, type Activity, type Workbook, type Question } from './workbook.ts';
+import { storyTermInText } from './scene-picture.ts';
+import { WorkbookSchema, RUBRIC_CRITERIA, RUBRIC_MARKS, WORKBOOK_LIMITS, storyPictureSourceText, type Activity, type Workbook, type Question } from './workbook.ts';
 import { calculateBaseAnswer, readBaseNumber } from './number-bases.ts';
 import { calculateIntegerAnswer, describeSignedSituation, formatIntegerExpression, integerAnswerUnit, readIntegerAnswer } from './integers.ts';
 import { isSupportedPracticeObjective, PRACTICE_OBJECTIVES, practiceDefinition, taskFitsOutcome } from './practice-objectives.ts';
@@ -28,6 +29,15 @@ export function isTrivialQuestion(question: Question): boolean {
 function checkSection(activity: Activity, objectiveId: string, issue: Report) {
   const structure = (message: string) => issue('SECTION_STRUCTURE', message, activity.id, null);
   const { section } = activity;
+  const pictureText = storyPictureSourceText(activity);
+  if (activity.picture && pictureText === null) {
+    structure('Pictures are only used for the first guided story or a speaking-card set.');
+  } else if (activity.picture?.origin === 'muse' && pictureText !== null) {
+    const { place, objects } = activity.picture.description;
+    if ((place && !storyTermInText(place, pictureText)) || objects.some((noun) => !storyTermInText(noun, pictureText))) {
+      issue('ITEM_TEXT_CHANGED', 'The story changed after the picture was drawn. Remove the picture or draw another.', activity.id, activity.section === 'guided' ? activity.questions[0]?.id ?? null : null);
+    }
+  }
   if ((section === 'guided' || section === 'short') && (activity.situation || activity.integration || activity.facts)) structure('Guided and short-response items do not use a shared situation.');
   if (section === 'extended') {
     if (!activity.situation) structure('An extended item needs one situation that all its parts use.');
