@@ -180,8 +180,14 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
       {/* For printing only: the A4 landscape table, read-only. */}
       {/* The wrapper hides it on screen: the stylesheet still turns .term-table into stacked blocks on small screens. */}
       <div className="hidden print:block"><table className="term-table"><caption>{printWeek === null ? 'Term scheme of work' : `Week ${printWeek} plan`} · each row is one period</caption><thead><tr><th>Week</th><th>Verified syllabus outcome</th><th>Lesson title</th><th>Activity</th></tr><tr className="term-print-context"><th colSpan={4}>Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term} · {draft.label} · {reviewed ? 'Reviewed by teacher' : 'Awaiting review'} · Not an official resource</th></tr></thead>
-        <tbody>{draft.plan.weeks.filter((week) => printWeek === null || week.week === printWeek).map((week) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
+        <tbody>{draft.plan.weeks.filter((week) => printWeek === null || week.week === printWeek).map((week, printedWeek, printedWeeks) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
           const outcome = catalogue.objectives.find((candidate) => candidate.id === lesson.outcomeId);
+          // The syllabus wording prints once per run of lessons on the same outcome, which keeps the term to fewer pages.
+          const before = lessonIndex > 0 ? week.lessons[lessonIndex - 1] : printedWeeks.slice(0, printedWeek).flatMap((candidate) => candidate.lessons).at(-1);
+          if (before?.outcomeId === lesson.outcomeId) return <tr key={`${week.week}-${lessonIndex}`}><td>{week.week} · {lessonIndex + 1}</td>
+            <td className="text-sm">As above</td>
+            <td><span className="term-print-text">{lesson.title}</span></td>
+            <td><span className="term-print-text">{lesson.activity || 'Activity to be completed by teacher'}</span></td></tr>;
           return <tr key={`${week.week}-${lessonIndex}`}><td>{week.week} · {lessonIndex + 1}</td>
             <td><ProvenanceBlock kind="official" source={<>{outcome?.source.title} · {outcome?.source.pageOrSection} · {lesson.outcomeId}</>}>{outcome ? <SyllabusText text={outcome.objectiveText} /> : lesson.outcomeId}</ProvenanceBlock></td>
             <td><span className="term-print-text">{lesson.title}</span></td>

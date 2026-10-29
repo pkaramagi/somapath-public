@@ -287,7 +287,7 @@
   body:has(.term-planner) main { max-width: none; padding: 0; margin: 0; }
   .term-planner { color: black; font-size: 10pt; }
   .term-table { table-layout: fixed; }
-  .term-table th, .term-table td { padding: 2mm; border: 1pt solid black; }
+  .term-table th, .term-table td { padding: 1.2mm 2mm; border: 1pt solid black; }
   .term-table th:first-child { width: 7%; }
   .term-table th:nth-child(2) { width: 43%; }
   .term-table tr { break-inside: avoid; }
