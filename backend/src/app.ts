@@ -9,7 +9,7 @@ import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
 import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
 import { gzipSync } from 'node:zlib';
 import { sep } from 'node:path';
-import Fastify from 'fastify';
+import Fastify, { type FastifyReply } from 'fastify';
 import cors from '@fastify/cors';
 import helmet from '@fastify/helmet';
 import fastifyStatic from '@fastify/static';
@@ -51,6 +51,17 @@ interface Dependencies {
   /** Absolute path of the built frontend. When set, the API also serves the app, so one origin covers both. */
   staticRoot?: string;
 }
+/**
+ * Aborts when the teacher goes away before the reply is sent. Fastify's request.signal follows the request
+ * stream, which closes as soon as the body has been read, so it aborted every picture request within
+ * milliseconds; the reply stream closes early only when the connection is really gone.
+ */
+function clientGone(reply: FastifyReply): AbortSignal {
+  const controller = new AbortController();
+  reply.raw.once('close', () => { if (!reply.raw.writableFinished) controller.abort(); });
+  return controller.signal;
+}
+
 function parseInput<T>(schema: z.ZodType<T>, value: unknown): T {
   const parsed = schema.safeParse(value);
   // The log names the failing fields and rules (paths and codes only, never values), so a rejected request can be traced.
@@ -172,14 +183,14 @@ export function buildApp(deps: Dependencies) {
       return reply.type('application/pdf').header('cache-control', 'no-store').header('content-disposition', 'attachment; filename="lesson-plan.pdf"').send(pdf);
     });
     routes.post('/api/workbooks/picture', { bodyLimit: sceneBodyLimit,
-      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
       const { workbook, activityId } = parseInput(DrawWorkbookPictureRequestSchema, request.body);
       return drawWorkbookScene(workbook, activityId, {
         modelClient: clientFor(workbook.provider === 'meta' ? 'meta' : undefined),
         client: sceneClient,
         signingSecret: deps.config.scene.signingSecret,
         timeoutMs: deps.config.model.timeoutMs,
-      }, request.signal);
+      }, clientGone(reply));
     });
     routes.post('/api/workbooks/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
@@ -209,10 +220,10 @@ export function buildApp(deps: Dependencies) {
       return generateZambiaEcePack(input.competenceId, { modelClient: clientFor(input.provider), logger: request.log });
     });
     routes.post('/api/zambia-ece/packs/scene', { bodyLimit: sceneBodyLimit,
-      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
       const { pack } = parseInput(DrawZambiaSceneRequestSchema, request.body);
       return drawZambiaEceScene(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
-        timeoutMs: deps.config.model.timeoutMs }, request.signal);
+        timeoutMs: deps.config.model.timeoutMs }, clientGone(reply));
     });
     routes.post('/api/zambia-ece/packs/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { pack, part, colour = false } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);

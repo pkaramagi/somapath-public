@@ -162,3 +162,16 @@ describe('signed scene API and PDFs', () => {
     expect(loadConfig({}).scene.signingSecret).toBe(loadConfig({}).scene.signingSecret);
   });
 });
+
+describe('picture routes over a real HTTP connection', () => {
+  it('are not cancelled when the request body has been read (only when the teacher goes away)', async () => {
+    const { app } = await appFor();
+    const address = await app.listen({ host: '127.0.0.1', port: 0 });
+    const response = await fetch(`${address}/api/zambia-ece/packs/scene`, { method: 'POST', headers: { 'content-type': 'application/json' },
+      body: JSON.stringify({ pack: aiScenePack(), target: 'take-home' }) });
+    expect(response.status).toBe(200);
+    const body = await response.json() as { accepted: boolean; message: string };
+    expect(body.message).not.toMatch(/took too long/);
+    expect(body.accepted).toBe(true);
+  });
+});
