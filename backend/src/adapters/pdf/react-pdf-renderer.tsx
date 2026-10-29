@@ -80,6 +80,7 @@ function GuidePage(input: PdfInput) {
 function mathTexts({ workbook, kind }: PdfInput): string[] {
   const guide = kind === 'student' ? workbook.guide : undefined;
   return [
+    ...(kind === 'answer-key' && workbook.guide?.teacherNote ? [workbook.guide.teacherNote.opening] : []),
     ...workbook.activities.flatMap((activity) => activityMathTexts(activity, kind)),
     ...(guide ? [guide.explanation, guide.context, guide.startingPoint ?? '', ...(guide.keyWords ?? []).map((word) => word.meaning), ...(guide.steps ?? []).map((step, index) => `${index + 1}. ${step}`),
       ...(guide.mistakes ?? []).map((mistake) => `• ${mistake}`), ...(guide.summary ?? []).map((point) => `• ${point}`),
@@ -97,7 +98,7 @@ function buildWorkbookDocument(input: PdfInput, math: PdfMath): React.ReactEleme
       {workbook.provider === 'meta' && kind === 'answer-key' && !workbook.activities.some((activity) => activity.speaking) && <Text style={styles.note}>AI reworded the teaching passages. The numbers, questions and answers were prepared and checked by the app.</Text>}
       {kind === 'answer-key' && workbook.guide?.teacherNote && <View style={styles.teacherNote} wrap={false}>
         <Text style={styles.bold}>For the teacher: opening the topic</Text>
-        <Text>{printable(workbook.guide.teacherNote.opening)}</Text>
+        <MathContent text={workbook.guide.teacherNote.opening} />
         <Text style={styles.note}>Source: {workbook.guide.teacherNote.source}</Text>
       </View>}
       {workbook.activities.filter((activity) => kind === 'answer-key' || !activity.speaking).map((activity) => <ActivitySection key={activity.id} workbook={workbook} activity={activity} kind={kind} MathContent={MathContent} />)}

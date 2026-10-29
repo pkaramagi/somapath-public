@@ -360,7 +360,7 @@ export const CheckZambiaEcePackResponseSchema = z.strictObject({
 /** `colour` prints the OpenMoji pictures in colour; without it the pack is black outlines, for photocopying and colouring in. */
 export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, colour: z.boolean().optional() });
 /** A single part, or the whole pack as one PDF in print order. */
-export const ZambiaEceExportPartSchema = z.enum([...ZambiaEcePartSchema.options, 'whole-pack']);
+export const ZambiaEceExportPartSchema = z.enum([...ZambiaEcePartSchema.options, 'practice-1', 'practice-2', 'practice-3', 'whole-pack']);
 export type ZambiaEceExportPart = z.infer<typeof ZambiaEceExportPartSchema>;
 export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEceExportPartSchema, reviewed: z.literal(true), colour: z.boolean().optional() });
 

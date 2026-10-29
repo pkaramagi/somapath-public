@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart } from '@somapath/shared';
+import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart, type ZambiaEcePart } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
@@ -22,7 +22,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
   const [status, setStatus] = useState<{ part: ZambiaEceExportPart; state: 'working' | 'done' | 'failed'; message: string } | null>(null);
   const ready = checks.every(Boolean) && draft.reviewSigned;
   const blocked = !draft.reviewSigned ? 'Go back to Check and tick the sign-off first.' : !checks.every(Boolean) ? 'Tick both boxes above to download.' : null;
-  const name = (part: ZambiaEceExportPart) => part === 'whole-pack' ? 'Whole pack' : pageName(part);
+  const name = (part: ZambiaEceExportPart) => part === 'whole-pack' ? 'Whole pack' : part.startsWith('practice-') ? 'Practice page ' + part.slice(-1) : pageName(part as ZambiaEcePart);
   const download = async (part: ZambiaEceExportPart) => {
     if (!ready) return;
     const controller = new AbortController(); setStatus({ part, state: 'working', message: `Preparing the ${name(part).toLowerCase()}…` });
@@ -37,7 +37,10 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     }
   };
   const busy = status?.state === 'working';
-  const pages = packPages(hasPictureSheet(draft.pack));
+  const pages: { part: ZambiaEceExportPart; name: string }[] = [
+    ...packPages(hasPictureSheet(draft.pack)),
+    ...(draft.pack.learnerSheet.practicePages ?? []).map((page, index) => ({ part: ('practice-' + (index + 1)) as ZambiaEceExportPart, name: 'Practice page ' + (index + 1) + ' (' + page.use + ')' })),
+  ];
   return <div>
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Print</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
     {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></p>}
@@ -56,7 +59,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
       </fieldset>
       <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
         <Icon name="download" />Download the whole pack</button>
-      <p className="field-help m-0">All {pages.length + (draft.pack.learnerSheet.practicePages?.length ?? 0)} pages in one PDF, in print order. Or download one page at a time:</p>
+      <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
       <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
         <Icon name="download" />{pageLabel}</button>)}</div>
       <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'sr-only'}>{blocked ?? status?.message ?? ''}</p>

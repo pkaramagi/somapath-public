@@ -8,14 +8,15 @@ import type { Section } from './workbook.ts';
 
 export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
 type Token = { latex: string; atom: boolean; fraction?: string };
-const VARIABLES = new Set(['x', 'y', 'm', 'c', 'n', 'P', 'A', 'B', 'C', 'U']);
+const VARIABLES = new Set(['x', 'y', 'z', 'f', 'g', 'fg', 'gf', 'k', 'm', 'c', 'n', 'r', 't', 'd', 'h', 'l', 'v', 'P', 'A', 'B', 'C', 'U', 'I', 'R', 'V']);
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 /** Letter constants and products such as a, b, ax, bx and ab. They count as maths only next to a maths sign, so the article "a" stays a word. */
-const LETTER_TERM = /^[abcxy]{1,3}$/;
+const LETTER_TERM = /^[abcxyklwh]{1,3}$/;
+const FORMULA_WORDS = new Set(['side', 'base', 'index']);
 const OPERATOR = /^[+−×÷=/^()[\]-]$/;
 const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ', '∪': '\\cup ', '∩': '\\cap ', '≤': '\\le ', '≥': '\\ge ', '<': '\\lt ', '>': '\\gt ' };
 /** Symbols that make a run of text a formula, beyond the arithmetic operators. */
-const FORMULA_SYMBOLS = '√∪∩≤≥<>π′';
+const FORMULA_SYMBOLS = '\u0394√∪∩≤≥<>π′';
 
 /** Escaping is for a LaTeX document, never HTML or executable model commands. */
 export function escapeLatexText(text: string): string {
@@ -43,6 +44,9 @@ function formulaTokens(source: readonly string[]): Token[] | null {
       tokens.push({ atom: true, latex: `\\left${value}${content}\\right${close}`, fraction: content });
       index = end;
     } else if (NUMBER.test(value)) tokens.push({ atom: true, latex: value.replace(/,/g, '{,}') });
+    else if (/^half of [abc]$/.test(value)) tokens.push({ atom: true, latex: '\\frac{' + value.at(-1) + '}{2}' });
+    else if (value === '\u0394') tokens.push({ atom: false, latex: '\\Delta ' });
+    else if (FORMULA_WORDS.has(value)) tokens.push({ atom: true, latex: '\\text{' + value + '}' });
     else if (VARIABLES.has(value) || LETTER_TERM.test(value)) tokens.push({ atom: true, latex: value });
     else if (value === 'π') tokens.push({ atom: true, latex: '\\pi ' });
     else if (value === '′') {
@@ -60,6 +64,13 @@ function formulaTokens(source: readonly string[]): Token[] | null {
     if (!right?.atom) return null;
     tokens.splice(index, 2, { atom: true, latex: `\\sqrt{${right.fraction ?? right.latex}}` });
   }
+  // Negative powers (f^-1, x^-2) have one signed exponent, not a binary subtraction.
+  for (let index = 0; index < tokens.length - 2; index++) {
+    const exponent = tokens[index + 2];
+    if (tokens[index]?.latex === '^' && tokens[index + 1]?.latex === '-' && exponent?.atom) {
+      tokens.splice(index + 1, 2, { atom: true, latex: '-' + exponent.latex });
+    }
+  }
   for (const operator of ['^', '/']) for (let index = 0; index < tokens.length; index++) {
     const token = tokens[index]; const left = tokens[index - 1]; const right = tokens[index + 1];
     if (token?.latex !== operator) continue;
@@ -73,7 +84,7 @@ function formulaTokens(source: readonly string[]): Token[] | null {
 
 /** Recognise only our small arithmetic vocabulary; ambiguous text stays literal. */
 function formulaPart(plain: string): MathPart {
-  const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
+  const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|half of [abc]|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
   if (plain.length > 300 || !/[=×÷/^%°→+−√∪∩≤≥<>π′-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 6) return { kind: 'text', plain };
   const tokens = formulaTokens(values);
   return tokens ? { kind: 'math', plain, latex: tokens.map((token) => token.latex).join(' ') } : { kind: 'text', plain };
@@ -92,13 +103,13 @@ function arithmeticParts(text: string): MathPart[] {
     if (suffix && trimmed) literal = suffix;
     candidate = '';
   };
-  const tokens = text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|[A-Za-z]+|_{2,}|\s+|./gu) ?? [];
+  const tokens = text.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|half of [abc]|[A-Za-z]+|_{2,}|\s+|./gu) ?? [];
   const neighbour = (index: number, step: number) => { let at = index + step; while (/^\s+$/.test(tokens[at] ?? '')) at += step; return tokens[at]; };
   // "2ax" splits into 2 and ax, so a number just before a letter term counts as a maths neighbour too.
   const letterTerm = (token: string, index: number) => LETTER_TERM.test(token) && !VARIABLES.has(token)
     && [neighbour(index, -1), neighbour(index, 1)].some((next) => next !== undefined && (OPERATOR.test(next) || (NUMBER.test(next) && tokens[index - 1] === next)));
   for (const [index, token] of tokens.entries()) {
-    if (NUMBER.test(token) || VARIABLES.has(token) || letterTerm(token, index) || /^_{2,}$/.test(token) || (/^[+−×÷=/^%°→()[\],-]$/.test(token) || FORMULA_SYMBOLS.includes(token)) || /^\s+$/.test(token)) candidate += token;
+    if (NUMBER.test(token) || (/^half of [abc]$/.test(token) || (FORMULA_WORDS.has(token) && (neighbour(index, 1) === '^' || neighbour(index, -1) === '^'))) || VARIABLES.has(token) || letterTerm(token, index) || /^_{2,}$/.test(token) || (/^[+−×÷=/^%°→()[\],-]$/.test(token) || FORMULA_SYMBOLS.includes(token)) || /^\s+$/.test(token)) candidate += token;
     else { flush(); literal += token; }
   }
   flush();

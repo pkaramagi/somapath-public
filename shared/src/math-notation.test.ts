@@ -15,6 +15,12 @@ describe('maths display and copy source', () => {
     expect(show('There is a 3 × 4 grid.')).toBe('There is a [3 \\times  4] grid.');
   });
 
+  it('typesets checked compound-interest formula letters without consuming English words', () => {
+    const parts = mathTextParts('Use A = P x (1 + r/100)^n.'); 
+    expect(parts.filter((part) => part.kind === 'text').map((part) => part.plain).join('')).not.toContain('^');
+    expect(mathTextLatex('A = P (1 + r/100)^n')).toContain('^{n}');
+    expect(mathTextParts('A rate is a number.').every((part) => part.kind === 'text')).toBe(true);
+  });
   it('keeps grouped numerators and denominators, powers, signs and thousands separators', () => {
     expect(mathTextLatex('(1 + 2)/(3 + 4)')).toContain('\\frac{1 + 2}{3 + 4}');
     expect(mathTextLatex('1/x^2')).toContain('\\frac{1}{x^{2}}');

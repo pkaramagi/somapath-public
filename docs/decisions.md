@@ -415,3 +415,5 @@ The owner has keys for Meta's API and for Baseten, which serves the open Muse mo
 ## 2026-10-29: Push the models through image generation, not marking
 To use Meta's models more fully for the hackathon, the owner chose image generation: Muse Image draws pictures and SAM 3.1 checks them (Job 23, `docs/agent-briefs/23-drawn-and-counted-scenes.md`). Reading learners' photographed answers for marking is not being built for now; it would also bring children's work into the studio. Learner picture sheets keep the reviewed OpenMoji drawings.
 
+
+- 2026-10-29 (Job 24): Learners' PDFs include the Learn the idea worked example; practice-item answers/working, scoring notes and common-mistake notes belong only in the separate teacher's copy.
