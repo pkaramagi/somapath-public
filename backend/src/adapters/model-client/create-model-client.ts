@@ -1,18 +1,58 @@
 import type { Config } from '../../config.ts';
 import { createMockModelClient } from './mock-model-client.ts';
 import { createMetaModelClient } from './meta-model-client.ts';
-import type { ModelClient } from './model-client.ts';
+import { ModelClientError, type ModelClient } from './model-client.ts';
+
+/** Service failures, where the other Muse host may still answer. A reply that breaks a rule is not one of them. */
+const BACKUP_KINDS = new Set<ModelClientError['kind']>(['unavailable', 'timeout', 'rate_limited', 'auth', 'billing']);
+
+/** The model settings for the open Muse model on Baseten. */
+function basetenConfig(modelConfig: Config['model']): Config['model'] {
+  const baseten = modelConfig.baseten!;
+  return { ...modelConfig, apiKey: baseten.apiKey, baseUrl: baseten.baseUrl, modelId: baseten.modelId, reasoningEffort: baseten.reasoningEffort, reasoningHeadroom: baseten.reasoningHeadroom };
+}
 
 /**
- * The one place that decides mock vs live. Never falls back silently:
- * if live mode is configured but unavailable, startup fails.
+ * Meta first, Baseten as the backup. Both serve Muse, so the backup is the same model family, not a substitute:
+ * it runs only when Meta's service fails, every reply passes the same checks, and the reply names the model that
+ * wrote it (a workbook keeps it in `model`, so the teacher sees "open Muse model on Baseten").
  */
-export function createModelClient(modelConfig: Config['model']): ModelClient {
+export function withBackup(primary: ModelClient, backup: ModelClient, onBackup?: (reason: string) => void): ModelClient {
+  async function run<T>(call: (client: ModelClient) => Promise<T>): Promise<T> {
+    try { return await call(primary); }
+    catch (error) {
+      if (!(error instanceof ModelClientError) || !BACKUP_KINDS.has(error.kind)) throw error;
+      onBackup?.(error.kind);
+      return call(backup);
+    }
+  }
+  return {
+    provider: 'meta',
+    draftLessonPlan: (workbook) => run((client) => client.draftLessonPlan(workbook)),
+    planTerm: (input, options) => run((client) => client.planTerm(input, options)),
+    planTermTest: (input, options) => run((client) => client.planTermTest(input, options)),
+    generateWorkbookDraft: (input, options) => run((client) => client.generateWorkbookDraft(input, options)),
+    generateZambiaEcePack: (input, options) => run((client) => client.generateZambiaEcePack(input, options)),
+    analysePaper: (input, options) => run((client) => client.analysePaper(input, options)),
+    explainMistakes: (patterns, options) => run(async (client) => client.explainMistakes ? client.explainMistakes(patterns, options) : undefined),
+    reviewWording: (input, options) => run((client) => client.reviewWording(input, options)),
+  };
+}
+
+/**
+ * The one place that decides mock vs live. Never falls back silently: if live mode is configured but
+ * unavailable, startup fails. With both Muse hosts set, Meta answers first and Baseten is the labelled backup;
+ * with only a Baseten key, Baseten answers.
+ */
+export function createModelClient(modelConfig: Config['model'], onBackup?: (reason: string) => void): ModelClient {
   switch (modelConfig.provider) {
     case 'mock':
       return createMockModelClient();
-    case 'meta':
-      return createMetaModelClient(modelConfig);
+    case 'meta': {
+      if (!modelConfig.apiKey) return createMetaModelClient(basetenConfig(modelConfig));
+      const meta = createMetaModelClient(modelConfig);
+      return modelConfig.baseten ? withBackup(meta, createMetaModelClient(basetenConfig(modelConfig)), onBackup) : meta;
+    }
     default: {
       const exhaustive: never = modelConfig.provider;
       return exhaustive;

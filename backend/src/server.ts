@@ -11,12 +11,15 @@ const config = loadServerConfig();
 const backendDirectory = fileURLToPath(new URL('../', import.meta.url));
 const curriculum = await loadJsonCurriculumRepository(resolve(backendDirectory, config.curriculum.dataDir));
 // The configured mode is the default. The other mode is offered too: demo always, AI only when a key is set.
+const live = Boolean(config.model.apiKey ?? config.model.baseten);
+// Only the reason is logged when Baseten stands in for Meta; never the prompt or the reply.
+const onBackup = (reason: string) => console.warn(JSON.stringify({ level: 40, msg: 'Meta was unavailable; the open Muse model on Baseten answered', reason }));
 const other = config.model.provider === 'meta' ? createModelClient({ ...config.model, provider: 'mock' })
-  : config.model.apiKey ? createModelClient({ ...config.model, provider: 'meta' }) : undefined;
+  : live ? createModelClient({ ...config.model, provider: 'meta' }, onBackup) : undefined;
 const app = buildApp({
   config,
   curriculum,
-  modelClient: createModelClient(config.model),
+  modelClient: createModelClient(config.model, onBackup),
   ...(other ? { otherModelClient: other } : {}),
   pdf: createPdfRenderer(),
   zambiaEcePdf: createZambiaEcePdfRenderer(),

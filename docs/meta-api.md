@@ -150,18 +150,11 @@ Job 8: workbook_sections_v15 adds bounded easier/harder instructions. Existing a
 ## Job 12: optional common-mistake explanations
 One additional call after the checked draft, only when supported short-response tasks have diagnostics. The studio supplies mistake codes, computed wrong answers and task data; Muse explains them in at most 200 characters without solving. The call uses reasoning minimal, zero retries, a bounded schema and token allowance. Every note must contain its exact wrong answer, omit the calculated correct answer, use British spelling and contain no URL; otherwise a fixed sentence is retained. Any call failure retains all fixed notes. Development and tests are offline; no live verification has been performed. Existing workbook authoring prompts and their version are unchanged.
 
-## Baseten (open Muse model)
+## Baseten (open Muse model): the backup host
 
-Baseten serves the open Muse model through an OpenAI-compatible Chat Completions endpoint, so the same client works. In `backend/.env`:
+There are two Muse hosts. Meta's API (`MODEL_API_KEY`, `muse-spark-1.3`) answers first. Baseten serves the open Muse model (`meta-models/muse-spark-open-1026`) through an OpenAI-compatible endpoint, so the same client works; set `BASETEN_API_KEY` (the first setup used the name `BASTENX_API_KEY`, which is also read).
 
-```
-MODEL_PROVIDER=meta
-MODEL_API_KEY=<the Baseten API key>
-META_MODEL_BASE_URL=https://inference.baseten.co/v1
-META_MODEL_ID=meta-models/muse-spark-open-1026
-MODEL_REASONING_EFFORT=low
-MODEL_REASONING_HEADROOM=2000
-```
-
-The model reasons before it answers (about 350 tokens on a tiny request) even at `minimal`, so `MODEL_REASONING_HEADROOM` adds that room to every request's output cap; without it, small requests end with `finish_reason: length` and no content. Its replies carry an extra `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Live calls are billed by Baseten.
-
+- **Backup only on service failures** (`create-model-client.ts`): when Meta is unreachable, times out, is rate-limited or rejects the key or billing, the same request goes to Baseten once. A reply that breaks a rule (malformed, truncated, refused) does not switch hosts: the usual checks keep prepared wording and label it.
+- **Labelled:** a workbook keeps the model that wrote it (`model`); Baseten drafts read "AI draft (open Muse model on Baseten)" on screen and in the PDF header, and the server logs only the reason for the switch.
+- **Baseten alone:** with no `MODEL_API_KEY`, Baseten answers every request.
+- **Reasoning room:** the open model reasons before it answers (about 350 tokens on a tiny request, even at `minimal`), so `BASETEN_REASONING_HEADROOM` (default 2000) is added to each request's output cap; without it small requests end with `finish_reason: length` and no content. Its replies carry a `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Calls are billed by Baseten.

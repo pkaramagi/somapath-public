@@ -34,6 +34,12 @@ const EnvSchema = z
     MODEL_REASONING_EFFORT: withDefault(z.enum(['minimal', 'low']), 'minimal'),
     // Extra output tokens per request for models that reason before answering (the open Muse model on Baseten used about 350).
     MODEL_REASONING_HEADROOM: withDefault(z.coerce.number().int().min(0).max(8000), 0),
+    // A second Muse host: the open Muse model on Baseten. Used as the backup when Meta's service is down, busy or slow,
+    // or as the only host when no Meta key is set. BASTENX_API_KEY is the spelling used in the first setup.
+    BASETEN_API_KEY: optionalString,
+    BASTENX_API_KEY: optionalString,
+    BASETEN_MODEL_ID: withDefault(z.string().min(1), 'meta-models/muse-spark-open-1026'),
+    BASETEN_REASONING_HEADROOM: withDefault(z.coerce.number().int().min(0).max(8000), 2000),
 
     GENERATE_RATE_LIMIT_PER_MINUTE: withDefault(z.coerce.number().int().min(1).max(600), 5),
 
@@ -45,8 +51,8 @@ const EnvSchema = z
     TRUST_PROXY: withDefault(z.stringbool(), 'false'),
   })
   .superRefine((env, ctx) => {
-    if (env.MODEL_PROVIDER === 'meta' && env.MODEL_API_KEY === undefined) {
-      ctx.addIssue({ code: 'custom', path: ['MODEL_API_KEY'], message: 'is required when MODEL_PROVIDER=meta' });
+    if (env.MODEL_PROVIDER === 'meta' && env.MODEL_API_KEY === undefined && (env.BASETEN_API_KEY ?? env.BASTENX_API_KEY) === undefined) {
+      ctx.addIssue({ code: 'custom', path: ['MODEL_API_KEY'], message: 'or BASETEN_API_KEY is required when MODEL_PROVIDER=meta' });
     }
     if (env.META_MODEL_ID.endsWith('-contributor') && !env.ALLOW_CONTRIBUTOR_MODE) {
       ctx.addIssue({
@@ -92,6 +98,11 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
       reasoningEffort: e.MODEL_REASONING_EFFORT,
       reasoningHeadroom: e.MODEL_REASONING_HEADROOM,
       promptVersion: PROMPT_VERSION,
+      /** The Baseten host for the open Muse model, when its key is set. Same limits; it reasons first, so it gets headroom. */
+      baseten: (e.BASETEN_API_KEY ?? e.BASTENX_API_KEY) === undefined ? null : Object.freeze({
+        apiKey: (e.BASETEN_API_KEY ?? e.BASTENX_API_KEY)!, baseUrl: 'https://inference.baseten.co/v1' as const, modelId: e.BASETEN_MODEL_ID,
+        reasoningEffort: 'low' as const, reasoningHeadroom: e.BASETEN_REASONING_HEADROOM,
+      }),
     }),
     limits: Object.freeze({
       generatePerMinute: e.GENERATE_RATE_LIMIT_PER_MINUTE,

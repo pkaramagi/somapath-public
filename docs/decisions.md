@@ -409,3 +409,6 @@ The owner approved mock-up v3 (`docs/design/ui-overhaul/v3.html`) and asked for 
 ## 2026-10-29: Practice pages on request
 On Check, a teacher can add up to three practice pages to a pack with a picture sheet: the same task kinds and rules with new pictures and numbers, made by the studio from reviewed pictures and rules (no model call) and run through the same checks as the sheet. Each page is for class (printed after the picture sheet) or to take home (printed after the take-home assignment). Practice pages have no story scene, so their counts and pairs are checked against themselves; every other rule is unchanged. A line "For the adult" names each row's rule and pictures, because the teacher card names only the main sheet.
 
+## 2026-10-29: Two Muse hosts, Meta first and Baseten as backup
+The owner has keys for Meta's API and for Baseten, which serves the open Muse model. Both are Muse, so Baseten is the backup host rather than a different model: it answers only when Meta's service fails (unreachable, timeout, rate limit, key or billing), runs through the same checks, and the draft says which model wrote it. Rule-breaking replies never switch hosts.
+

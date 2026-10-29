@@ -82,6 +82,7 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   const workbook = WorkbookSchema.parse({
     ...parsed.data, ...metadata, ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
     ...(authored.length ? { museItems: authored } : {}),
+    ...(draft.provider === 'meta' ? { model: draft.meta.model } : {}),
   });
   const issues = checkWorkbook(workbook, objective.id);
   if (workbook.activities.length !== (request.focus ? 1 : plannedActivityCount(request.sections))) throw new AppError('MODEL_OUTPUT_INVALID', 'The draft did not contain the requested sections.');

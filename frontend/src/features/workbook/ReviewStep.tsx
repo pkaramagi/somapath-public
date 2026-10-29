@@ -1,7 +1,7 @@
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { IconCheck, IconSparkles } from '@tabler/icons-react';
-import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue } from '@somapath/shared';
+import { classLabel, practiceLabel, sectionHeading, type CurriculumCatalogue, isOpenMuseModel } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { ActivityCard } from './ActivityCard.tsx';
 import { TeachingNotes } from './TeachingNotes.tsx';
@@ -66,6 +66,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
                     : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
                   {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
                   <li>Muse reworded the other stories; SomaPath calculated every answer.</li>
+                  {isOpenMuseModel(workbook.model) && <li>The open Muse model, served by Baseten, wrote this draft (Meta's service was busy or not set up). The same checks ran.</li>}
                 </ul>}
         </section>}
         {/* Check each part: a tick per section, so nothing is skipped. */}

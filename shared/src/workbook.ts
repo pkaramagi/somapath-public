@@ -49,8 +49,13 @@ export const MODEL_PROVIDERS = ['mock', 'meta'] as const;
 export const ModelProviderSchema = z.enum(MODEL_PROVIDERS);
 export type ModelProvider = z.infer<typeof ModelProviderSchema>;
 
-export function workbookOriginLabel(provider: ModelProvider): string {
-  return provider === 'mock' ? 'Demo draft' : 'AI draft';
+/** True when the open Muse model on Baseten wrote the draft (Meta's own models have no "meta-models/" prefix). */
+export function isOpenMuseModel(model: string | undefined): boolean {
+  return model?.startsWith('meta-models/') ?? false;
+}
+
+export function workbookOriginLabel(provider: ModelProvider, model?: string): string {
+  return provider === 'mock' ? 'Demo draft' : isOpenMuseModel(model) ? 'AI draft (open Muse model on Baseten)' : 'AI draft';
 }
 
 /**
@@ -150,6 +155,8 @@ export const WorkbookSchema = z.strictObject({
   preparedPassages: z.array(IdSchema).max(40).optional(),
   /** Server-set: extended items Muse wrote, whose answers the studio calculated and checked. */
   museItems: z.array(IdSchema).max(10).optional(),
+  /** Server-set: the Muse model that wrote an AI draft, e.g. the open model on Baseten when Meta's service was busy. */
+  model: z.string().min(1).max(80).optional(),
   guide: z.strictObject({
     title: z.string().trim().min(1).max(120),
     explanation: z.string().trim().min(1).max(700),
