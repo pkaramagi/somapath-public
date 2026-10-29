@@ -16,7 +16,7 @@ describe('maths display and copy source', () => {
   });
 
   it('typesets checked compound-interest formula letters without consuming English words', () => {
-    const parts = mathTextParts('Use A = P x (1 + r/100)^n.'); 
+    const parts = mathTextParts('Use A = P x (1 + r/100)^n.');
     expect(parts.filter((part) => part.kind === 'text').map((part) => part.plain).join('')).not.toContain('^');
     expect(mathTextLatex('A = P (1 + r/100)^n')).toContain('^{n}');
     expect(mathTextParts('A rate is a number.').every((part) => part.kind === 'text')).toBe(true);

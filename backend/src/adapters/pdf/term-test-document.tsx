@@ -1,3 +1,4 @@
+import { PageNumber } from './page-number.tsx';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import { termTestQuestionCriteria, type ExportTermTestRequest, type TermTest, type TermCatalogue } from '@somapath/shared';
 import { ActivitySection, activityMathTexts, type MathRenderer } from './sections.tsx';
@@ -9,16 +10,16 @@ const styles = StyleSheet.create({
   title: { fontFamily: 'Helvetica-Bold', fontSize: 22, marginVertical: 20 },
   heading: { fontFamily: 'Helvetica-Bold', fontSize: 14, marginVertical: 10 },
   source: { borderLeftWidth: 2, paddingLeft: 8, marginBottom: 8, fontSize: 9 },
-  footer: { position: 'absolute', bottom: 24, left: 42, right: 42, height: 44, fontSize: 8, lineHeight: 1.4, borderTopWidth: 1, paddingTop: 5 },
+  footer: { position: 'absolute', bottom: 24, left: 42, right: 42, height: 56, fontSize: 8, lineHeight: 1.4, borderTopWidth: 1, paddingTop: 5 },
   box: { borderWidth: 1, padding: 16, marginVertical: 20 },
 });
 
 function TermTestFooter({ test, item }: { test: TermTest; item?: number }) {
-  return <View fixed style={styles.footer}>
+  return <><PageNumber /><View fixed style={styles.footer}>
     <Text>Uganda / {test.settings.gradeOrAgeBand} / Mathematics / Term {test.settings.term} / {test.planningLabel} / Prepared items</Text>
     <Text>{test.provider === 'mock' ? 'Demo mode - no live Muse content. ' : ''}Reviewed by the teacher. Not an official or approved paper.</Text>
     <Text>{item ? `Item ${item}` : 'Front page'}</Text>
-  </View>;
+  </View></>;
 }
 
 export async function renderTermTestDocument(test: TermTest, kind: ExportTermTestRequest['kind'], catalogue: TermCatalogue): Promise<Buffer> {

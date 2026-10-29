@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  mathTextParts, activityTables, checkWorkbook, hasMethodHint, questionTable, tableText, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
+  explainAnswer, mathTextParts, activityTables, checkWorkbook, hasMethodHint, questionTable, tableText, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
   type SectionPlan,
 } from '@somapath/shared';
 import { buildPreparedDraft, examMoney, wordingPhrases } from './registry.ts';
@@ -31,7 +31,7 @@ describe('NCDC-style prepared workbooks', () => {
     const failures: string[] = [];
     for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) {
       const draft = buildPreparedDraft(context(objectiveId, { variation: 4 }));
-      const texts = [JSON.stringify(draft.guide ?? {}), ...draft.activities.flatMap((activity) => [activity.instructions, activity.situation ?? '', ...activity.questions.map((question) => question.prompt)])];
+      const texts = [JSON.stringify(draft.guide ?? {}), ...(draft.guide ? [explainAnswer(draft.guide.example)] : []), ...draft.activities.flatMap((activity) => activity.questions.map(explainAnswer)), ...draft.activities.flatMap((activity) => [activity.instructions, activity.situation ?? '', ...activity.questions.map((question) => question.prompt)])];
       for (const text of texts) for (const part of mathTextParts(text)) {
         if (part.kind === 'text' && part.plain.includes('^')) failures.push(objectiveId + ': ' + part.plain);
       }

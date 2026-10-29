@@ -1,3 +1,4 @@
+import { PageNumber } from './page-number.tsx';
 import { SpeakingCardsPage } from './speaking-cards.tsx';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import * as React from 'react';
@@ -27,11 +28,11 @@ const styles = StyleSheet.create({
 });
 
 function Footer({ objective, reviewed, workbook, kind }: PdfInput) {
-  return <View fixed style={styles.footer}>
+  return <><PageNumber /><View fixed style={styles.footer}>
     <Text>{COUNTRY_NAMES[objective.countryCode]} · {objective.gradeOrAgeBand} · {objective.subject} · {workbookOriginLabel(workbook.provider, workbook.model)} · {reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}</Text>
     <Text>Prepared practice, not an official NCDC paper.{kind === 'answer-key' ? ' Scores and rubrics are proposals for teacher review, not an official scoring guide.' : ''}</Text>
     <Text>{objective.id} · NCDC {objective.subject} Syllabus · copyright 2019</Text>
-  </View>;
+  </View></>;
 }
 
 function Header({ workbook, objective, kind, curriculumContext }: PdfInput) {

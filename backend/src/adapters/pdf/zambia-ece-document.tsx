@@ -1,3 +1,4 @@
+import { PageNumber } from './page-number.tsx';
 import {
   Circle,
   Document,
@@ -197,11 +198,11 @@ function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'rev
     : allMuse ? 'Scene and wording by Muse'
       : anyMuse ? `Mixed Muse and prepared content${reason ? `: ${reason}` : ''}`
         : `Prepared content — Muse not used${reason ? `: ${reason}` : ''}`;
-  return <View fixed style={styles.footer}>
+  return <><PageNumber /><View fixed style={styles.footer}>
     <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'].join(' | ')}</Text>
     <Text>{printable(originLabel)} | Not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
     <PackOrigin pack={pack} /><PictureCredit pack={pack} />
-  </View>;
+  </View></>;
 }
 
 /** CC BY-SA 4.0 asks for credit wherever OpenMoji drawings are printed. */
@@ -209,12 +210,12 @@ function PictureCredit({ pack }: { pack: ZambiaEcePack }) {
   return usesOpenMoji(pack) ? <Text>{OPENMOJI_CREDIT}</Text> : null;
 }
 
-function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
-  return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View>;
+function QuietFooter({ pack, label, landscape = false }: { pack: ZambiaEcePack; label: string; landscape?: boolean }) {
+  return <><PageNumber landscape={landscape} /><View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
 }
 
 function LearnerFooter({ pack, label = 'Learner picture sheet' }: { pack: ZambiaEcePack; label?: string }) {
-  return <View fixed style={styles.footer}><Text>{pack.id} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View>;
+  return <><PageNumber /><View fixed style={styles.footer}><Text>{pack.id} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
@@ -466,7 +467,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
 
 export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" orientation="landscape" style={styles.pageLandscape}>
-    <QuietFooter pack={pack} label="Observation checklist" />
+    <QuietFooter pack={pack} label="Observation checklist" landscape />
     <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={[styles.title, { fontSize: 17 }]}>Observation checklist: {pack.context.exactCompetence}</Text>
     <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.observationChecklist.exactExpectedStandard}</Text>

@@ -8,11 +8,11 @@ import type { Section } from './workbook.ts';
 
 export type MathPart = { kind: 'text'; plain: string } | { kind: 'math'; plain: string; latex: string };
 type Token = { latex: string; atom: boolean; fraction?: string };
-const VARIABLES = new Set(['x', 'y', 'z', 'f', 'g', 'fg', 'gf', 'k', 'm', 'c', 'n', 'r', 't', 'd', 'h', 'l', 'v', 'P', 'A', 'B', 'C', 'U', 'I', 'R', 'V']);
+const VARIABLES = new Set(['x', 'y', 'z', 'f', 'g', 'fg', 'gf', 'k', 'm', 'c', 'n', 'r', 't', 'd', 'h', 'l', 'v', 'P', 'A', 'B', 'C', 'K', 'OA', 'U', 'I', 'R', 'V']);
 const NUMBER = /^(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?$/;
 /** Letter constants and products such as a, b, ax, bx and ab. They count as maths only next to a maths sign, so the article "a" stays a word. */
 const LETTER_TERM = /^[abcxyklwh]{1,3}$/;
-const FORMULA_WORDS = new Set(['side', 'base', 'index']);
+const FORMULA_WORDS = new Set(['side', 'base', 'index', 'Diagonal', 'hypotenuse']);
 const OPERATOR = /^[+−×÷=/^()[\]-]$/;
 const SYMBOLS: Readonly<Record<string, string>> = { '−': '-', '×': '\\times ', '÷': '\\div ', '°': '{}^\\circ ', '%': '\\%', '→': '\\to ', '∪': '\\cup ', '∩': '\\cap ', '≤': '\\le ', '≥': '\\ge ', '<': '\\lt ', '>': '\\gt ' };
 /** Symbols that make a run of text a formula, beyond the arithmetic operators. */
@@ -84,6 +84,12 @@ function formulaTokens(source: readonly string[]): Token[] | null {
 
 /** Recognise only our small arithmetic vocabulary; ambiguous text stays literal. */
 function formulaPart(plain: string): MathPart {
+  // A checked matrix/vector can follow a multiplication sign in a separate part.
+  const last = plain.at(-1);
+  if (last && /[\u00d7\u00f7=]/u.test(last)) {
+    const left = formulaPart(plain.slice(0, -1).trimEnd());
+    if (left.kind === 'math') return { kind: 'math', plain, latex: left.latex + ' ' + SYMBOLS[last] };
+  }
   const values = plain.match(/(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d+)?|half of [abc]|[A-Za-z]+|_{2,}|[^\s]/gu) ?? [];
   if (plain.length > 300 || !/[=×÷/^%°→+−√∪∩≤≥<>π′-]/.test(plain) || /[+−×÷/^=-]$/.test(plain) || (plain.match(/\^/g)?.length ?? 0) > 6) return { kind: 'text', plain };
   const tokens = formulaTokens(values);

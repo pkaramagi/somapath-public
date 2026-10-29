@@ -299,3 +299,8 @@
   .term-table .source-line { font-size: 8pt; }
   .term-sheet-heading { margin-block: 0 4mm; }
 }
+
+/* Edge/Chromium page margin boxes also number the browser-printed term plan. */
+@page {
+  @bottom-center { content: "Page " counter(page) " of " counter(pages); font: 9pt sans-serif; }
+}

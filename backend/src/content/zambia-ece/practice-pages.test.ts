@@ -65,7 +65,10 @@ describe('Zambia ECE practice pages', () => {
     expect(practice2[0]).toContain('Take-home practice 1');
     const whole = await pageTexts(await renderer.render({ pack, part: 'whole-pack', reviewed: true }));
     expect(whole).toHaveLength(7);
-    for (const text of whole) expect(text).toContain('Demo pack: prepared content');
+    for (const [index, text] of whole.entries()) {
+      expect(text).toContain('Demo pack: prepared content');
+      expect(text).toContain('Page ' + (index + 1) + ' of ' + whole.length);
+    }
     const live = { ...pack, provider: 'meta' as const };
     for (const text of await pageTexts(await renderer.render({ pack: live, part: 'whole-pack', reviewed: true }))) {
       expect(text).toContain(pack.scene.statusLabel);

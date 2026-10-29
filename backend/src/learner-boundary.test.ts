@@ -32,6 +32,7 @@ describe('learner PDF boundary and checked formula notation', () => {
         let guide = false;
         for (let page = 1; page <= pdf.numPages; page++) {
           const text = (await (await pdf.getPage(page)).getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ');
+          expect(text).toContain('Page ' + page + ' of ' + pdf.numPages);
           if (text.includes('Learn the idea')) guide = true;
           if (text.includes('Section A') || text.includes('Section B') || text.includes('Section C')) guide = false;
           expect(text, objectiveId).not.toMatch(/PRACTICE-SOLUTION-CANARY|Common mistake|Prepared explanation|Award for|Assessment guidance/);
