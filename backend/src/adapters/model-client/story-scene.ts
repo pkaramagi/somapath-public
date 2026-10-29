@@ -19,7 +19,7 @@ export interface StorySceneCheckContext {
   countedObject?: { noun: string; allowedCount: number | null } | null;
 }
 
-const GENERIC_PERSON = /^an?\s+(?:(?:young|older|adult|elderly|local|school|market|village|clinic|health|shop|bus|farm)\s+)*(?:woman|man|person|girl|boy|schoolgirl|schoolboy|child|learner|student|teacher|farmer|vendor|trader|shopkeeper|nurse|worker|driver|passenger|parent|carpenter|tailor|cook|baker|librarian|coach|clerk|builder|customer|visitor|speaker|chairperson|head teacher)$/i;
+const GENERIC_PERSON = /^an?\s+(?:(?:young|older|adult|elderly|local|school|market|village|clinic|health|shop|bus|farm)\s+)*(?:(?:woman|man)\s+(?=[a-z]))?(?:woman|man|person|girl|boy|schoolgirl|schoolboy|child|learner|student|teacher|farmer|vendor|trader|shopkeeper|nurse|worker|driver|passenger|parent|carpenter|tailor|cook|baker|librarian|coach|clerk|builder|customer|visitor|speaker|chairperson|head teacher)$/i;
 
 const NUMBER_WORD = /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|million|millions|dozen|dozens|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|once|twice|thrice|single|double|triple|pair|pairs|both|couple|half|halves|quarter|quarters)\b/i;
 
@@ -34,6 +34,7 @@ const SCENE_RULES = [
   '`setting`: a short setting phrase of two to six words (such as "a market stall", "a school library", "a village clinic"), with no numbers, prices, quantities or personal names.',
   '`place`: the exact town or district name from the text when one appears in the text (such as "Lira" or "Fort Portal"), or null when the text names no town.',
   '`people`: zero to two generic descriptions of people in the scene, each starting with "a" or "an" and using only generic words such as "a young woman", "an older man", "a shopkeeper", "a learner", "a teacher", "a farmer", "a nurse" or "a vendor". Never use a personal name, title or likeness.',
+  'Keep the gender of a person when the text shows it (she or he, her or his): write "a woman carpenter" or "a young man", never a name.',
   '`objects`: one to three concrete, singular nouns that appear in the text and can be drawn and segmented by an object detector (such as "table", "basket", "chair", "book", "pot", "bicycle"). Prefer setting furniture, containers or tools over counted maths items; do not list anything in `avoidObjects` when other nouns are in the text.',
   'Every noun in `objects` and `place` must appear in the given text. Never write any digit or number word anywhere in `setting`, `place`, `people` or `objects`. Never mention the answer, a price, money, a measurement unit or a quantity.',
 ];

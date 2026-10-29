@@ -47,6 +47,7 @@ beforeEach(() => {
   vi.mocked(api.getHealth).mockResolvedValue({ status: 'ok', modelProvider: 'mock', availableProviders: ['mock'], promptVersion: 'test' });
   vi.mocked(api.generateDraft).mockResolvedValue(generated());
   vi.mocked(api.exportPdf).mockResolvedValue(new Blob(['%PDF-test'], { type: 'application/pdf' }));
+  vi.mocked(api.previewPdf).mockResolvedValue(new Blob(['%PDF-preview'], { type: 'application/pdf' }));
   vi.mocked(api.listZambiaEceCatalogue).mockResolvedValue({ competences: [zambiaCatalogueFixture()], previews: [zambiaPreviewFixture()] });
   vi.mocked(api.generateZambiaEcePack).mockResolvedValue({ pack: zambiaPackFixture(), demoLabel: 'Demo content — not from live Muse' });
   vi.mocked(api.checkZambiaEcePack).mockResolvedValue({ valid: true, issues: [] });

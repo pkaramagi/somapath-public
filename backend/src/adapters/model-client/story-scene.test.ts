@@ -94,3 +94,12 @@ describe('counted-object extraction and image prompt', () => {
   });
 });
 
+
+describe('people in the scene keep the story gender, never a name', () => {
+  it('accepts "a woman carpenter" and refuses the character name', () => {
+    const context = { sourceText: 'A carpenter in Isingiro, Lydia, is making a table. She measures it.' };
+    const scene = (person: string) => ({ setting: 'a carpentry workshop', place: 'Isingiro', people: [person], objects: ['table'] });
+    expect(checkStorySceneDescription(scene('a woman carpenter'), context)).toBeNull();
+    expect(checkStorySceneDescription(scene('Lydia'), context)).not.toBeNull();
+  });
+});

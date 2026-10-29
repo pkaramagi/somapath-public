@@ -1,9 +1,11 @@
 import { LessonPlanRow } from './LessonPlanRow.tsx';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import type { ExportKind } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { PrintPreview } from './PrintPreview.tsx';
+import { PdfThumbnail } from '../../components/PdfPages.tsx';
+import { previewPdf } from '../../lib/api/index.ts';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
 const KIND_LABELS: Record<ExportKind, string> = { student: 'Student workbook', 'answer-key': 'Answer key' };
@@ -24,7 +26,19 @@ function PageThumb({ kind }: { kind: ExportKind }) {
 
 export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: Studio; onBackToReview: () => void; onNewWorkbook?: () => void }) {
   const [preview, setPreview] = useState<ExportKind | null>(null);
+  const [thumbnails, setThumbnails] = useState<Record<ExportKind, Blob | null>>({ student: null, 'answer-key': null });
   const review = studio.review;
+  const workbook = review?.workbook;
+  const printable = !!workbook && studio.errors.length === 0;
+  // A small picture of each file's first page, from the same preview the teacher can open. Failures keep the drawn icon.
+  useEffect(() => {
+    if (!workbook || !printable) return;
+    const controller = new AbortController();
+    for (const kind of ['student', 'answer-key'] as const) {
+      void previewPdf(workbook, kind, controller.signal).then((blob) => setThumbnails((current) => ({ ...current, [kind]: blob }))).catch(() => undefined);
+    }
+    return () => controller.abort();
+  }, [workbook, printable]);
   if (!review) return null;
   const errorCount = studio.errors.length;
   const total = review.workbook.activities.length;
@@ -72,7 +86,7 @@ export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: 
       <div className="grid gap-4 md:grid-cols-2">
         {(['student', 'answer-key'] as const).map((kind) => <div key={kind} className={`grid gap-3 rounded-card border-[1.5px] bg-surface p-5 shadow-panel ${kind === 'student' ? 'border-action' : 'border-line-soft'}`}>
           <div className="flex items-start gap-4">
-            <PageThumb kind={kind} />
+            <PdfThumbnail blob={thumbnails[kind]} width={84} fallback={<PageThumb kind={kind} />} />
             <div className="min-w-0">
               <strong className="block font-display text-lg">{COPY_NAMES[kind]}</strong>
               <span className="text-sm font-bold text-ink-muted">{KIND_LABELS[kind]}</span>
