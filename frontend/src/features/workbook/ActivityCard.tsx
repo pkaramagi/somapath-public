@@ -1,5 +1,6 @@
 import { SpeakingCards, SpeakingEditor } from './SpeakingCards.tsx';
-import { speakingGuide } from '@somapath/shared';
+import { WorkbookPictureControls } from './WorkbookPictureControls.tsx';
+import { speakingGuide, storyPictureSourceText, type StoryPicture } from '@somapath/shared';
 import { useEffect, useRef, useState } from 'react';
 import {
   activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
@@ -32,6 +33,13 @@ const EDITOR_FIELDSET = 'mb-3 rounded-control border border-line-soft bg-surface
 
 function withAnswer(question: Question, answer: string): Question {
   return question.kind === 'open' ? question : { ...question, expectedAnswer: answer };
+}
+
+/** Editing the first guided story or the speaking cards clears any picture, because its scene description may no longer match. */
+function withClearedPictureOnStoryEdit(before: Activity, after: Activity): Activity {
+  if (!after.picture || storyPictureSourceText(before) === storyPictureSourceText(after)) return after;
+  const { picture: _cleared, ...rest } = after;
+  return rest;
 }
 
 function Issues({ issues }: { issues: ValidationIssue[] }) {
@@ -207,6 +215,14 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   const openEditor = () => setEditing(true);
   const closeEditor = () => { focusNext.current = 'edit'; setEditing(false); };
   const english = workbook.objectiveId.startsWith('UG-LS-ENG-');
+  const saveActivity = (next: Activity) => onSave(withClearedPictureOnStoryEdit(activity, next));
+  const setPicture = (picture: StoryPicture | undefined) => {
+    if (picture) onSave({ ...activity, picture });
+    else {
+      const { picture: _removed, ...rest } = activity;
+      onSave(rest);
+    }
+  };
   return <article className={`activity-card mb-5 scroll-mt-24 rounded-card border-[1.5px] border-t-4 p-5 shadow-panel max-md:p-4 print:border-0 print:p-0 ${edited ? 'border-edited bg-edited-tint' : 'border-line-soft border-t-action bg-surface'}`} id={activity.id} aria-labelledby={`${activity.id}-heading`} onCopy={copySelectedMath}>
     <header className="mb-3 flex flex-wrap justify-between gap-2 border-b-[1.5px] border-line-soft pb-3">
       <div>
@@ -226,9 +242,10 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
     </header>
 
     {regenerating.active && !regenerating.error ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing a new version of this section. The current one stays until it is ready.</p>
-      : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { onSave(next); closeEditor(); }} />
+      : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { saveActivity(next); closeEditor(); }} />
         : <>
           <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted"><MathText text={activity.instructions} /></p>
+          {storyPictureSourceText(activity) !== null && <WorkbookPictureControls workbook={workbook} activity={activity} disabled={busy || regenerating.active || museWriting || errorCount > 0} onChange={setPicture} />}
           {activity.speaking && <SpeakingCards item={activity.speaking} showAnswers={showAnswers} />}
           {activity.section === 'integration' && activity.integration ? <div className={`${SITUATION} [&_p]:mb-2 [&_p:last-child]:mb-0`}>
             <p><strong>Scenario:</strong> <MathText text={activity.situation ?? ''} /></p>
@@ -254,7 +271,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="m-0 list-none p-0">{!activity.speaking && activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
+          </> : <ol className="m-0 list-none p-0">{!activity.speaking && activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => saveActivity({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 
