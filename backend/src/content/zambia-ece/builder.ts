@@ -249,8 +249,8 @@ const NURSERY_OPERATIONS: PackContent = {
   steps: [
     'I do: show two bottle tops, then put one more beside them. Count all of them aloud.',
     'We do: take one bottle top away together and count what is left.',
-    'You do with objects: give a learner a small group. Ask them to add one or take one away and say how many there are.',
-    'You do on paper: on each row, say "some and some more" or "some are sold". A crossed-out tomato is sold. Do not point to the correct choice.',
+    'You do with objects: give a learner a small group of bottle tops. Ask them to add one or take one away, then say how many there are now.',
+    'You do on paper: for each adding row, say "Here are some tomatoes, and here are some more." For each taking-away row, say "Some tomatoes are sold." A tomato that is crossed out has been sold. Do not point to the correct numeral.',
     OBSERVE_STEP,
   ],
   prompts: [
