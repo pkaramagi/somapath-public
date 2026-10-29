@@ -193,3 +193,16 @@ Phase 2 adds one structured Muse Spark call (`uganda_story_picture_v1`, `reasoni
 | Date | New live batch | Muse Spark calls | Muse Image calls | SAM calls | Results | Cost |
 |---|---|---:|---:|---:|---|---:|
 | 2026-10-29 | Job 23 phase 2 implementation | 0 | 0 | 0 | Offline implementation and test suite only (no live key in worktree; `backend/.env` not opened). Tested against fake transports and the saved `23-muse-mangoes.webp` + `sam-live-reply.test-data.txt` fixtures. Live batch (10 guided sections across >=5 topics + 3 speaking-card sets) ready for the lead. | $0.00 |
+
+## Job 23 phase 2 - lead's live measurement (29 October 2026)
+
+| Run | Spark | Image | SAM | Result |
+|---|---|---|---|---|
+| 1 | 5 | 0 | 0 | Every scene description cut off: Muse Spark spent 248 tokens reasoning at `minimal` and the cap was 250. Cap raised to 1,200. |
+| debug | 1 | 0 | 0 | Confirmed `finish_reason: length`, 248 reasoning tokens. |
+| 2 | 6 | 7 | 30 | 3 of 6 Section A stories accepted (fractions, algebra, profit). Refusals: an abstract object ("record"), "packet" not found, a person description outside the narrow list. English sets not run (the lead's script asked for the wrong sections). A woman carpenter was drawn as a man; the prompt now keeps the story's gender. |
+| 3 | 6 | 8 | 34 | 0 of 6: one unfound object sank each picture ("record", "system", "flour"), speaking roles ("a head cook") failed the person rule, and a picture drew pens the question counts (correctly refused). |
+| 4 | 6 | 6 | 26 | After the fixes (at least one listed object found, short lowercase roles allowed): **5 of 6 accepted first time** (3 stories, 2 speaking sets); 1 failed on a service error and kept no picture. Inspection found one real fault: "44 pens and 40 pencils" drew 1 pencil. Every quantified noun is now guarded (not listed, and refused if SAM finds it). |
+
+Phase 2 live use: 24 Muse Spark, 21 Muse Image and 90 SAM 3.1 calls (about US$0.45), within the brief's 40/40/200. Every accepted picture was checked by eye; the pencil picture is the only one that would now be refused.
+

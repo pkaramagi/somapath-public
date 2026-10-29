@@ -74,3 +74,11 @@ Built on `job23b-story-pictures` from `s2-mathematics` (`c428f56`), preserving b
 - When running the live batch:
   1. Record the first-attempt and two-attempt pass rates, SAM counts, and cost in `docs/meta-api.md` and in this hand-off.
   2. Inspect every accepted guided-story and speaking-card image by eye for visual quality, cultural appropriateness for Ugandan classrooms, and any uncounted background items.
+
+## Phase 2: lead's review, merge and live results (29 October)
+Merged into `s2-mathematics` with Job 24. Merge fixes: the story-scene call passes through the backup host and Job 24's shared deadline (its wrapper listed methods by name and dropped it, so every picture request was refused); a question move that changes the first Section A question removes the picture (Undo restores it).
+
+Live fixes (see `docs/meta-api.md`, Job 23 phase 2): the 250-token cap cut off every description (now 1,200); a picture needs at least one listed object found and keeps only those in its signed description; people may be any short lowercase role, keeping the story's gender; every noun the question gives a number for is guarded. Final run: 5 of 6 accepted first time, all checked by eye.
+
+Known limits: Muse Image sometimes ignores "do not draw"; the checks then refuse the picture and the story prints without one. Pictures take about 20-40 s.
+
