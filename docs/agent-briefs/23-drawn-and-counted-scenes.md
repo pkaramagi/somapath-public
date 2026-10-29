@@ -1,4 +1,4 @@
-# Job 23: Muse Image draws the scene, SAM 3.1 counts it (code)
+# Job 23: Muse Image draws the pictures, SAM 3.1 checks them (code)
 
 **Reader:** a helper agent doing a code job, and the lead agent and project owner who review and merge it.
 **Worktree and branch:** `git -c core.longpaths=true worktree add ../somapath-job23 -b job23-drawn-scenes s2-mathematics`, then `npm ci`. Use ports 3123 and 5295. Build in demo mode (`MODEL_PROVIDER=mock` in your shell). Live calls are allowed only under **Budget** below.
@@ -131,10 +131,52 @@ The preview shows the result. Keep it accessible: alt text from checked data, su
 ### 7. Stretch: a story picture on the teacher card
 Only after 1–6 are done and reviewed. A picture of the story's scene for the teacher to hold up while reading. The prompt comes from the place, the two characters (described only as "two young children", with no names, faces or likeness of real people) and the pack's objects. Verify the counted object if there is one, and "person" equals 2. If it is not reliable, stop and report.
 
+## Phase 2: pictures for Uganda guided stories and speaking cards
+
+Start this only after phase 1 (Tasks 1–6) passes review. Phase 2 reuses the adapter, the verification, the signing and the PDF image handling from phase 1, so build those to be shared, not Zambia-only.
+
+**The rule is the same, with one more checked step.** Uganda stories have no structured scene data: the setting lives only in the checked story text, which Muse may have reworded and the teacher may have edited. So a picture is made in four steps:
+1. **Muse Spark reads the story and returns a structured scene description.** One call, `response_format: json_schema`, with fields such as:
+   - `setting`: "a market stall";
+   - `place`: one of the story's own towns;
+   - `people`: how many, from 0 to 2, described only as "a young woman", "an older man" and so on, never by name or likeness;
+   - `objects`: up to 3 nouns.
+2. **The studio checks that description, and refuses it rather than repairing it.**
+   - Every noun and the place must appear in the story text.
+   - No number may appear anywhere in it.
+   - It must not mention the answer, a price or a quantity.
+3. **Muse Image draws it.** The studio writes the prompt from the checked description plus fixed style text: a simple, friendly illustration of everyday life in Uganda, clean outlines, few colours or line art (decide which prints better), **no text, no numbers, no signs, no labels**, and no money notes.
+4. **SAM 3.1 checks the drawing.** The picture is accepted only if:
+   - every listed object is found at least once;
+   - "person" equals the listed number of people;
+   - "text" equals 0;
+   - **the question's counted object is not drawn at all, or is drawn exactly as many times as the checked task says.**
+
+   The counted object is the unit or object in the item's checked task data: bags, mangoes, chickens, crates and so on. **A maths picture must never show a different quantity from the question.** This is the most important check in phase 2: test it with a deliberately wrong drawing. If SAM cannot tell, refuse.
+
+### Task 8. Guided-story pictures (Uganda workbooks)
+- **One picture per guided section** (Section A), not one per question, for cost and page length. It illustrates the first guided story.
+- Add an optional, strict, signed `picture` to the guided activity in `shared/src/workbook.ts`, with the same fields and limits as phase 1. Editing the story it depicts clears the picture, because the description may no longer match; say so on screen.
+- **Screen:** a **Draw a picture** button on the Section A card on Check, shown in AI mode only. It shows progress, the result with a badge ("Drawn by Muse Image · checked by SAM 3.1"), **Draw another** and **Remove**. Alt text comes from the checked description.
+- **PDF:** the learners' copy prints the picture above the first guided story, as an illustration only, with a credit line. Nothing a learner needs to answer may be in the picture. The teacher's copy may omit it. Pages must stay within today's page counts plus at most one; test this.
+- **Never in Sections B or C**, the short and extended assessment items. A picture there could give away or change the method.
+
+### Task 9. Speaking-card pictures (Uganda English)
+- **One picture per speaking-card set,** from the set's shared situation, such as "a school kitchen" or "a market stall". People are allowed, described generically. "text" must equal 0.
+- Print it at the top of the speaking-cards page in the learners' copy. Use the same Check-screen controls as Task 8.
+
+### Phase 2 tests and checks
+- Unit tests for the description checks: a noun not in the story, a number, a price, and a name are each refused.
+- Tests for the SAM acceptance rules: a missing object, an extra or missing person, text found, and above all the counted object drawn with the wrong number.
+- Tests that editing the story clears the picture, and that a swapped or unsigned picture is dropped at export.
+- A live run of 10 guided sections across at least 5 topics and 3 speaking sets. Report the pass rate, show every accepted picture in the hand-off, and point out anything a Ugandan teacher might find wrong or stereotyped. **Look at each one yourself.**
+
 ## Budget and live calls
 
 - Build and test **offline**, with recorded fixtures and the mock.
-- Live calls: **at most 30 Muse Image calls and 90 SAM calls** (about US$0.55 in total) across the whole job, unless the owner raises it. These are Meta credits, not Muse Spark calls.
+- Live calls, unless the owner raises them. These are Meta credits:
+  - **phase 1:** at most 30 Muse Image calls and 90 SAM 3.1 calls (about US$0.55);
+  - **phase 2:** at most 40 Muse Image calls, 200 SAM 3.1 calls and 40 Muse Spark scene-description calls (about US$1.50 in total).
 - Log every live batch in `docs/meta-api.md` with the date, the counts, the results and the cost.
 - Use the live calls to measure how often the first attempt passes. Run 10 drawings across 3 objects and counts from 3 to 7, and report the pass rate, the SAM counts and any wrong acceptances you spot by eye. **Look at every accepted image yourself.**
 - Never print or log the key. Never open or edit `backend/.env`; read settings through `backend/src/config.ts`.
@@ -142,9 +184,10 @@ Only after 1–6 are done and reviewed. A picture of the story's scene for the t
 ## Out of scope
 
 - The learner picture sheet. It keeps the OpenMoji drawings.
-- Uganda workbooks.
+- Pictures in Uganda assessment sections (B and C) and in Situations of Integration.
 - Muse Voice Transcribe.
-- Changing Muse Spark prompts.
+- Reading or marking learners' work (decided on 29 October 2026; see `docs/decisions.md`).
+- Changing the existing Muse Spark prompts. Phase 2 adds one new scene-description prompt; version it.
 - Baseten (it has no image models).
 - Storing images anywhere except the pack.
 
@@ -164,7 +207,9 @@ Only after 1–6 are done and reviewed. A picture of the story's scene for the t
   - `docs/architecture.md` (the new adapter and service);
   - `docs/meta-api.md` (the call log and the measured pass rate);
   - `docs/THIRD-PARTY.md` (generated images and Meta's terms for them);
-  - `docs/hackathon.md` (one demo step: draw, count, print).
+  - `docs/hackathon.md`: one demo step for draw, count and print, and for phase 2, one step showing a guided story with its picture and the check badge.
 - Hand-off note, `docs/agent-briefs/JOB23-HANDOFF.md`: what was built, the measured pass rate with example images, the known limits, and anything you could not verify.
 
-Commit on `job23-drawn-scenes` in small steps. Do not push or merge. The lead reviews and merges.
+Phase 2 is done when Tasks 8 and 9 meet the same bar as phase 1: `npm run check` passes, the phase 2 tests exist, the live pass rates are measured and reported, and a teacher in AI mode can add a checked picture to a guided story and to a speaking-card set, see it on Check, and print it in the learners' copy.
+
+Commit on `job23-drawn-scenes` in small steps. Hand in phase 1 first: write `JOB23-HANDOFF.md` and stop for review. Start phase 2 only when the lead says so, then add a phase 2 section to the same hand-off. Do not push or merge. The lead reviews and merges.
