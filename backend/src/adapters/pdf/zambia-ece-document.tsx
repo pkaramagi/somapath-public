@@ -24,6 +24,8 @@ import {
   hasPictureSheet,
   type ZambiaEceColourShape,
   type ZambiaEceIconShape,
+  type ZambiaEcePracticePage,
+  type ZambiaEceTask,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
   type ZambiaEceExportPart,
@@ -207,8 +209,8 @@ function QuietFooter({ pack, label }: { pack: ZambiaEcePack; label: string }) {
   return <View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}</Text><PictureCredit pack={pack} /></View>;
 }
 
-function LearnerFooter({ pack }: { pack: ZambiaEcePack }) {
-  return <View fixed style={styles.footer}><Text>{pack.id} | Learner picture sheet</Text><PictureCredit pack={pack} /></View>;
+function LearnerFooter({ pack, label = 'Learner picture sheet' }: { pack: ZambiaEcePack; label?: string }) {
+  return <View fixed style={styles.footer}><Text>{pack.id} | {label}</Text><PictureCredit pack={pack} /></View>;
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
@@ -408,6 +410,40 @@ function SoundBand({ task }: { task: Extract<LearnerTask, { kind: 'initial-sound
   </View>;
 }
 
+/** What the adult says for a practice page's rows: the rule and the picture names, since the teacher card names only the main sheet. */
+function practiceNames(task: ZambiaEceTask): string[] {
+  const names = (keys: readonly ZambiaEceObjectIconKey[]) => keys.map((key) => ZAMBIA_ECE_OBJECT_ICONS[key].label).join(', ');
+  switch (task.kind) {
+    case 'initial-sound': return task.rows.map((row, index) => `Row ${index + 1}, sound ${row.letter}: ${names(row.pictures)}.`);
+    case 'circle-pictures': return task.rows.map((row, index) => `Row ${index + 1}: ${ZAMBIA_ECE_CIRCLE_RULES[row.rule].say} (${names(row.pictures.map((picture) => picture.iconKey))})`);
+    case 'trace-pattern': return task.rows.flatMap((row, index) => row.fromIcon && row.toIcon ? [`Row ${index + 1}: ${names([row.fromIcon])} to ${names([row.toIcon])}.`] : []);
+    default: return [];
+  }
+}
+
+function SheetTasks({ tasks }: { tasks: readonly ZambiaEceTask[] }) {
+  return <>{tasks.map((task) => {
+    if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} />;
+    if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
+    if (task.kind === 'picture-operation') return <OperationBand key={task.id} task={task} />;
+    if (task.kind === 'match-left-to-right') return <MatchBand key={task.id} task={task} />;
+    if (task.kind === 'trace-shape') return <TraceShapeBand key={task.id} task={task} />;
+    if (task.kind === 'trace-pattern') return <TracePatternBand key={task.id} task={task} />;
+    if (task.kind === 'circle-pictures') return <CircleBand key={task.id} task={task} />;
+    return <SoundBand key={task.id} task={task} />;
+  })}</>;
+}
+
+/** One practice page: the same bands as the picture sheet, and a small line for the adult with the rules and picture names. */
+export function PracticeSheetPage({ pack, page, number }: { pack: ZambiaEcePack; page: ZambiaEcePracticePage; number: number }) {
+  const lines = page.tasks.flatMap(practiceNames);
+  return <Page size="A4" style={styles.learnerPage}>
+    <LearnerFooter pack={pack} label={page.use === 'home' ? `Take-home practice ${number}` : `Practice page ${number}`} />
+    <SheetTasks tasks={page.tasks} />
+    {lines.length > 0 && <View style={{ marginTop: 6 }} wrap={false}><Text style={{ fontSize: 8.5, color: MUTED }}>For the adult: say the rule and the picture names for each row. {lines.join(' ')}</Text></View>}
+  </Page>;
+}
+
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" style={styles.learnerPage}>
     <LearnerFooter pack={pack} />
@@ -509,11 +545,15 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
 function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.ComponentProps<typeof Document>> {
   const title = `${input.pack.teacherCard.title} - ${input.part}`;
   const shows = (part: ZambiaEceExportPart) => input.part === part || input.part === 'whole-pack';
+  // Class practice pages print after the picture sheet; take-home ones after the take-home assignment. Each use is numbered from 1.
+  const practice = (use: ZambiaEcePracticePage['use']) => (input.pack.learnerSheet.practicePages ?? []).filter((page) => page.use === use).map((page, index) => ({ page, number: index + 1 }));
   return <Document title={title} author="SomaPath"><ColourPrint.Provider value={input.colour ?? false}>
     {shows('teacher-card') && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
     {shows('learner-sheet') && hasPictureSheet(input.pack) && <ZambiaEceLearnerSheetPage pack={input.pack} />}
+    {shows('learner-sheet') && practice('class').map(({ page, number }) => <PracticeSheetPage key={page.id} pack={input.pack} page={page} number={number} />)}
     {shows('observation-checklist') && <ZambiaEceObservationChecklistPage pack={input.pack} />}
     {shows('parent-take-home') && <ZambiaEceParentTakeHomePage pack={input.pack} />}
+    {shows('parent-take-home') && practice('home').map(({ page, number }) => <PracticeSheetPage key={page.id} pack={input.pack} page={page} number={number} />)}
   </ColourPrint.Provider></Document>;
 }
 

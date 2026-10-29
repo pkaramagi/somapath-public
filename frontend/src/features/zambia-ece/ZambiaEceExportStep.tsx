@@ -56,7 +56,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
       </fieldset>
       <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
         <Icon name="download" />Download the whole pack</button>
-      <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
+      <p className="field-help m-0">All {pages.length + (draft.pack.learnerSheet.practicePages?.length ?? 0)} pages in one PDF, in print order. Or download one page at a time:</p>
       <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
         <Icon name="download" />{pageLabel}</button>)}</div>
       <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'sr-only'}>{blocked ?? status?.message ?? ''}</p>

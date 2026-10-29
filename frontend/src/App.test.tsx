@@ -333,6 +333,25 @@ describe('Zambia ECE studio', () => {
     expect(screen.getAllByText('Edited by you').length).toBeGreaterThan(0);
   });
 
+  it('adds checked practice pages for class or home, which clear the sign-off and reach the export', async () => {
+    await openZambiaPack();
+    fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add a practice page for class' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Add one to take home' }));
+    expect(screen.getByText('Practice page 1')).toBeTruthy();
+    expect((screen.getAllByRole('combobox') as HTMLSelectElement[]).map((select) => select.value)).toEqual(['class', 'home']);
+    expect((screen.getByLabelText(/I have read the pack and checked the pictures/) as HTMLInputElement).checked).toBe(false);
+    fireEvent.click(screen.getByRole('button', { name: 'Remove practice page 1' }));
+    expect((screen.getAllByRole('combobox') as HTMLSelectElement[]).map((select) => select.value)).toEqual(['home']);
+    fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    await screen.findByRole('heading', { name: 'Print' });
+    for (const label of [/private information/, /practises only part of the competence/]) fireEvent.click(screen.getByLabelText(label));
+    fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));
+    await waitFor(() => expect(vi.mocked(api.exportZambiaEcePdf).mock.calls[0]?.[0].learnerSheet.practicePages?.map((page) => page.use)).toEqual(['home']));
+  });
+
   it('uses the reviewed icon plural in the learner-sheet summary', async () => {
     const pack = zambiaPackFixture();
     const countTask = pack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle');

@@ -406,3 +406,6 @@ The owner approved mock-up v3 (`docs/design/ui-overhaul/v3.html`) and asked for 
 - 19 more OpenMoji pictures (outline and colour) and new circling rules (animal sounds, rhymes, fruit, animals, things we wear) and strokes (standing, slanting, humps).
 - The parent page is now the Take-home assignment, done with an adult. Every one has pictures: the stall scene for counting packs, otherwise pictures from the child's sheet to colour and name.
 
+## 2026-10-29: Practice pages on request
+On Check, a teacher can add up to three practice pages to a pack with a picture sheet: the same task kinds and rules with new pictures and numbers, made by the studio from reviewed pictures and rules (no model call) and run through the same checks as the sheet. Each page is for class (printed after the picture sheet) or to take home (printed after the take-home assignment). Practice pages have no story scene, so their counts and pairs are checked against themselves; every other rule is unchanged. A line "For the adult" names each row's rule and pictures, because the teacher card names only the main sheet.
+

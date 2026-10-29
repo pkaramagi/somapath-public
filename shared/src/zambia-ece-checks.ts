@@ -249,6 +249,35 @@ function forbiddenFieldIssues(value: unknown, path = 'pack'): ZambiaEceCheckIssu
   ]);
 }
 
+/** One task's checks: allowed kind, approved words, then the rules for its kind. */
+function checkTask(task: ZambiaEceTask, scene: ZambiaEcePack['scene'], catalogue: ZambiaEceCatalogueRecord, path: string): ZambiaEceCheckIssue[] {
+  const issues: ZambiaEceCheckIssue[] = [];
+  if (!catalogue.allowedTaskKinds.includes(task.kind)) issues.push(issue('CATALOGUE_MISMATCH', `${path}.kind`, 'This task type is not allowed for the selected competence.'));
+  if (task.actionWords.some((word) => !APPROVED_ACTION_WORDS.has(word))) issues.push(issue('LEARNER_TEXT_INVALID', `${path}.actionWords`, 'Learner-sheet words must come from the approved action list.'));
+  switch (task.kind) {
+    case 'count-and-circle': issues.push(...checkCountTask(task, scene, catalogue.limits, path)); break;
+    case 'match-left-to-right': issues.push(...checkMatchTask(task, scene, catalogue.limits, path)); break;
+    case 'trace-number': issues.push(...checkTraceTask(task, catalogue.limits, path)); break;
+    case 'picture-operation': issues.push(...checkOperationTask(task, catalogue.limits, path)); break;
+    case 'trace-shape': break;
+    case 'trace-pattern': issues.push(...checkPatternTask(task, path)); break;
+    case 'initial-sound': issues.push(...checkSoundTask(task, path)); break;
+    case 'circle-pictures': issues.push(...checkCircleTask(task, path)); break;
+    default: { const exhaustive: never = task; return exhaustive; }
+  }
+  return issues;
+}
+
+/** The scene a practice task is checked against: its own groups and pairs, since no story describes them. */
+function practiceScene(scene: ZambiaEcePack['scene'], task: ZambiaEceTask): ZambiaEcePack['scene'] {
+  return {
+    ...scene,
+    groups: task.kind === 'count-and-circle' ? task.groups.map((group) => ({ id: group.sceneGroupId, iconKey: group.iconKey, shownCount: group.shownCount })) : [],
+    matchPairs: task.kind === 'match-left-to-right' ? task.pairs.flatMap((pair) => 'numeral' in pair.left
+      ? [{ pairId: pair.pairId, numeral: pair.left.numeral, iconKey: pair.right.iconKey, shownCount: pair.right.shownCount }] : []) : [],
+  };
+}
+
 export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCatalogueRecord): ZambiaEceCheckIssue[] {
   const issues: ZambiaEceCheckIssue[] = contextIssues(pack, catalogue);
   if ((pack.provider === 'mock') !== (pack.demoLabel !== undefined)) {
@@ -269,21 +298,18 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
   if (pack.learnerSheet.tasks.length > catalogue.limits.maxTaskBands || responses > catalogue.limits.maxResponses) {
     issues.push(issue('TASK_LOAD_EXCEEDED', 'pack.learnerSheet.tasks', `This competence permits at most ${catalogue.limits.maxTaskBands} task bands and ${catalogue.limits.maxResponses} learner responses.`));
   }
-  pack.learnerSheet.tasks.forEach((task, index) => {
-    const path = `pack.learnerSheet.tasks.${index}`;
-    if (!catalogue.allowedTaskKinds.includes(task.kind)) issues.push(issue('CATALOGUE_MISMATCH', `${path}.kind`, 'This task type is not allowed for the selected competence.'));
-    if (task.actionWords.some((word) => !APPROVED_ACTION_WORDS.has(word))) issues.push(issue('LEARNER_TEXT_INVALID', `${path}.actionWords`, 'Learner-sheet words must come from the approved action list.'));
-    switch (task.kind) {
-      case 'count-and-circle': issues.push(...checkCountTask(task, pack.scene, catalogue.limits, path)); break;
-      case 'match-left-to-right': issues.push(...checkMatchTask(task, pack.scene, catalogue.limits, path)); break;
-      case 'trace-number': issues.push(...checkTraceTask(task, catalogue.limits, path)); break;
-      case 'picture-operation': issues.push(...checkOperationTask(task, catalogue.limits, path)); break;
-      case 'trace-shape': break;
-      case 'trace-pattern': issues.push(...checkPatternTask(task, path)); break;
-      case 'initial-sound': issues.push(...checkSoundTask(task, path)); break;
-      case 'circle-pictures': issues.push(...checkCircleTask(task, path)); break;
-      default: { const exhaustive: never = task; return exhaustive; }
+  pack.learnerSheet.tasks.forEach((task, index) => issues.push(...checkTask(task, pack.scene, catalogue, `pack.learnerSheet.tasks.${index}`)));
+  // Practice pages have no story scene: their counts and pairs are checked against themselves, with every other rule unchanged.
+  const pages = pack.learnerSheet.practicePages ?? [];
+  if (pages.length > 0 && pack.learnerSheet.tasks.length === 0) issues.push(issue('DELIVERY_MISMATCH', 'pack.learnerSheet.practicePages', 'A pack without a picture sheet has no practice pages.'));
+  if (new Set(pages.map((page) => page.id)).size !== pages.length) issues.push(issue('CATALOGUE_MISMATCH', 'pack.learnerSheet.practicePages', 'Each practice page needs its own id.'));
+  pages.forEach((page, pageIndex) => {
+    const pagePath = `pack.learnerSheet.practicePages.${pageIndex}`;
+    const responses = page.tasks.reduce((total, task) => total + taskResponses(task), 0);
+    if (page.tasks.length > catalogue.limits.maxTaskBands || responses > catalogue.limits.maxResponses) {
+      issues.push(issue('TASK_LOAD_EXCEEDED', `${pagePath}.tasks`, `A practice page permits at most ${catalogue.limits.maxTaskBands} task bands and ${catalogue.limits.maxResponses} learner responses.`));
     }
+    page.tasks.forEach((task, index) => issues.push(...checkTask(task, practiceScene(pack.scene, task), catalogue, `${pagePath}.tasks.${index}`)));
   });
   pack.scene.objects.forEach((iconKey, index) => {
     if (!isZambiaEceObjectIconKey(iconKey)) issues.push(issue('ICON_UNKNOWN', `pack.scene.objects.${index}`, 'The scene object is not in the reviewed registry.'));

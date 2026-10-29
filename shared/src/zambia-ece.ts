@@ -228,6 +228,15 @@ export const ZambiaEceTaskSchema = z.discriminatedUnion('kind', [
 ]);
 export type ZambiaEceTask = z.infer<typeof ZambiaEceTaskSchema>;
 
+export const ZAMBIA_ECE_MAX_PRACTICE_PAGES = 3;
+/** A practice page is used in class (printed after the picture sheet) or sent home (printed after the take-home assignment). */
+export const ZambiaEcePracticePageSchema = z.strictObject({
+  id: z.string().regex(/^practice-\d{1,6}$/),
+  use: z.enum(['class', 'home']),
+  tasks: z.array(ZambiaEceTaskSchema).min(1).max(10),
+});
+export type ZambiaEcePracticePage = z.infer<typeof ZambiaEcePracticePageSchema>;
+
 export const ZambiaEceAuthoredTextSchema = z.strictObject({
   text: z.string().min(1).max(1800),
   origin: z.enum(['prepared', 'muse', 'teacher', 'rejected-with-reason']),
@@ -282,6 +291,8 @@ export const ZambiaEcePackSchema = z.strictObject({
     /** Empty when the competence is practised by speaking and doing (no picture sheet). */
     tasks: z.array(ZambiaEceTaskSchema).max(10),
     lowInk: z.literal(true),
+    /** Extra pages the teacher asked for: the same task kinds and rules with new pictures, made and checked by the studio. */
+    practicePages: z.array(ZambiaEcePracticePageSchema).max(ZAMBIA_ECE_MAX_PRACTICE_PAGES).optional(),
   }),
   observationChecklist: z.strictObject({
     exactExpectedStandard: z.string().min(1).max(500),

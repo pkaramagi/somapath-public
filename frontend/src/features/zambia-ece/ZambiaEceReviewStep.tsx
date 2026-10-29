@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_OBJECT_ICONS, hasPictureSheet, type ZambiaEcePack, type ZambiaEcePart } from '@somapath/shared';
+import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
@@ -98,9 +98,10 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
   </section>;
 }
 
-export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onContinue }: {
-  draft: ZambiaEceDraft; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void;
+export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour, onContinue }: {
+  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void;
 }) {
+  const [practiceMessage, setPracticeMessage] = useState<string | null>(null);
   const print = { colour: draft.colour, onColour };
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
@@ -131,6 +132,14 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onConti
       setCopyStatus({ ok: false, text: 'Could not copy to the clipboard. Select the text below and copy it manually.' });
     }
   };
+  const practice = pack.learnerSheet.practicePages ?? [];
+  const setPractice = (pages: ZambiaEcePracticePage[]) => { setPracticeMessage(null); change('practice', { ...pack, learnerSheet: { ...pack.learnerSheet, practicePages: pages } }); };
+  const addPractice = (use: ZambiaEcePracticePage['use']) => {
+    if (!record) { setPracticeMessage('The activity list is still loading. Try again in a moment.'); return; }
+    const result = addZambiaEcePracticePage(pack, record, use, Math.floor(Math.random() * 2 ** 31));
+    if ('error' in result) { setPracticeMessage(result.error); return; }
+    setPractice(result.pack.learnerSheet.practicePages ?? []);
+  };
   const card = pack.teacherCard;
   const sheet = hasPictureSheet(pack);
   const parent = pack.parentTakeHome;
@@ -143,7 +152,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onConti
 
   return <div>
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
-    {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the wording, so please read it again and tick the sign-off at the bottom.</p>}
+    {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the pack, so please read it again and tick the sign-off at the bottom.</p>}
 
     {/* One printed page at a time, so the screen stays short; the tabs show which pages have been opened. */}
     <nav className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-2 rounded-card border border-line-soft bg-surface px-4 py-3 shadow-panel" aria-label="Pages in this pack">
@@ -190,6 +199,23 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onConti
 
       {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
+        {/* More practice: new pictures and numbers on the same rules, made and checked by the studio (no Muse call). */}
+        <div className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3">
+          <p className="m-0 font-bold">Need more practice?</p>
+          <p className="field-help m-0">Add a page with the same kinds of task and new pictures. A class page prints after the picture sheet; a take-home page prints after the take-home assignment.</p>
+          {practice.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{practice.map((page, index) => <li key={page.id} className="flex flex-wrap items-center gap-2">
+            <span className="font-semibold">Practice page {index + 1}</span>
+            <label className="text-sm">Use <select className="ml-1 min-h-11 rounded-control border border-line bg-surface px-2" value={page.use}
+              onChange={(event) => setPractice(practice.map((item) => item.id === page.id ? { ...item, use: event.target.value as ZambiaEcePracticePage['use'] } : item))}>
+              <option value="class">In class</option><option value="home">Take home</option></select></label>
+            <button type="button" className="button quiet" onClick={() => setPractice(practice.filter((item) => item.id !== page.id))}>Remove<span className="sr-only"> practice page {index + 1}</span></button>
+          </li>)}</ul>}
+          {practice.length < ZAMBIA_ECE_MAX_PRACTICE_PAGES ? <div className="button-row">
+            <button type="button" className="button secondary" onClick={() => addPractice('class')}><Icon name="plus" />Add a practice page for class</button>
+            <button type="button" className="button secondary" onClick={() => addPractice('home')}><Icon name="plus" />Add one to take home</button>
+          </div> : <p className="field-help m-0">A pack can have up to {ZAMBIA_ECE_MAX_PRACTICE_PAGES} practice pages. Remove one to add another.</p>}
+          {practiceMessage && <p role="status" className="message message-error m-0">{practiceMessage}</p>}
+        </div>
         <details className="rounded-control bg-paper px-3 open:pb-2"><summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Describe the sheet in words</summary><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></details>
       </PackCard>}
 
