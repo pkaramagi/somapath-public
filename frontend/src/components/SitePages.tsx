@@ -1,3 +1,4 @@
+import { ChecksCaught } from './ChecksCaught.tsx';
 import { IconSparkles } from '@tabler/icons-react';
 import { mathsCoverage } from '../lib/coverage.ts';
 import { useCurriculum } from '../features/curriculum/useCurriculum.ts';
@@ -25,18 +26,19 @@ export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
     <p>SomaPath prepares Uganda lower-secondary mathematics workbooks, Senior 1 to Senior 4, from the NCDC syllabus (copyright 2019; we have not confirmed it is the latest edition). SomaPath is independent: NCDC has not reviewed or approved it.</p>
     {coverage.length > 0 ? <ul className="about-coverage mb-3 pl-6">{coverage.map((row) => <li key={row.grade}><strong>{row.grade}:</strong> practice for {row.outcomes === row.total ? `all ${row.total}` : `${row.outcomes} of ${row.total}`} learning outcomes, in {row.covered} of {row.topics} topics{row.outcomes === row.total ? '' : ' (partial)'}.</li>)}</ul>
       : <p>Practice is ready for some learning outcomes in each class. Other outcomes are not available yet.</p>}
-    <p>English has workbooks for 32 outcomes (punctuation, grammar rewriting, letters, composition, comprehension, summary and listening) and speaking cards for more. English answer keys are proposals; writing is marked by the teacher with a rubric. In Zambia, 24 early-childhood activity packs cover Nursery and Reception.</p>
+    <p>English has workbooks for 32 outcomes (punctuation, grammar rewriting, letters, composition, comprehension, summary and listening) and speaking cards for 16 more. English answer keys are proposals; writing is marked by the teacher with a rubric. In Zambia, 30 early-childhood activity packs cover Nursery and Reception (15 Nursery, 15 Reception).</p>
     <p>Each Uganda workbook follows the NCDC sample papers and teacher guide: guided practice, short-response items, extended items with linked parts, and an optional Situation of Integration.</p>
 
     <h2 className="mt-8 text-lg">What Muse does</h2>
     <p>In AI mode, Muse (a Meta AI model) rewords the stories, writes extended items, English items and speaking cards, reads past papers and suggests clearer wording. Muse never writes a mathematics answer: the studio calculates and checks every one. In demo mode, every story is prepared in advance. All people in the stories are fictional.</p>
 
+    <ChecksCaught />
     <h2 className="mt-8 text-lg">Sources and credits</h2>
     <ul className="text-sm">
       <li>Uganda: NCDC lower-secondary Mathematics and English syllabuses (copyright 2019).</li>
       <li>Zambia: Early Childhood Education syllabi (2024).</li>
       <li>Writing: Muse by Meta, through the Meta API.</li>
-      <li>Pictures: all emojis designed by OpenMoji, the open-source emoji and icon project. License: CC BY-SA 4.0.</li>
+      <li>Pictures: all emojis designed by OpenMoji, the open-source emoji and icon project. License: CC BY-SA 4.0. Fonts, icons and maths/PDF libraries: see <a href="/THIRD-PARTY-NOTICES.txt">third-party licence notices</a>.</li>
     </ul>
   </div>;
 }

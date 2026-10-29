@@ -69,3 +69,29 @@ describe('workbook session', () => {
   });
 
 });
+
+it('moves only within A/B, clears the section tick and review, and Undo restores order', () => {
+  const start = ready();
+  start.checkedIds = ['guided', 'short'];
+  const activity = start.workbook.activities[1];
+  if (!activity) throw new Error('Missing short section');
+  const moved = sessionReducer(start, { type: 'moveQuestion', activityId: activity.id, questionId: activity.questions[1]?.id ?? '', direction: -1 });
+  expect(moved).toMatchObject({ reviewed: false, checkedIds: ['guided'], dirty: true, editedIds: ['short'] });
+  expect(moved.phase === 'reviewing' && moved.workbook.activities[1]?.questions.map((question) => question.id)).toEqual([...activity.questions].reverse().map((question) => question.id));
+  expect(sessionReducer(moved, { type: 'undo' })).toMatchObject({ workbook: start.workbook, editedIds: [] });
+  expect(sessionReducer(start, { type: 'moveQuestion', activityId: activity.id, questionId: activity.questions[0]?.id ?? '', direction: -1 })).toBe(start);
+  expect(sessionReducer(start, { type: 'moveQuestion', activityId: 'extended-1', questionId: 'extended-1-b', direction: -1 })).toBe(start);
+});
+
+it('keeps mixed-host section provenance through replacement and Undo in both directions', () => {
+  for (const [originalModel, replacementModel] of [['muse-spark-1.3', 'meta-models/muse-spark-open-1026'], ['meta-models/muse-spark-open-1026', 'muse-spark-1.3']]) {
+    const start = ready();
+    start.workbook = { ...start.workbook, model: originalModel, preparedPassages: ['short-q1'], activities: start.workbook.activities.map((activity) => ({ ...activity, model: originalModel })) };
+    const short = start.workbook.activities[1];
+    if (!short) throw new Error('Missing fixture section');
+    const next = sessionReducer(start, { type: 'replace', activity: { ...short, model: replacementModel }, preparedPassages: ['short-q2'] });
+    expect(next.phase === 'reviewing' && next.workbook.activities.map((activity) => activity.model)).toEqual([originalModel, replacementModel, originalModel]);
+    const restored = sessionReducer(next, { type: 'undo' });
+    expect(restored.phase === 'reviewing' && restored.workbook).toEqual(start.workbook);
+  }
+});

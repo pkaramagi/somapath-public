@@ -1,3 +1,4 @@
+import { PreparedReasonSchema } from './check-receipt.ts';
 import { SpeakingItemSchema } from './speaking.ts';
 import { z } from 'zod';
 import { MistakeSchema } from './common-mistakes.ts';
@@ -52,6 +53,12 @@ export type ModelProvider = z.infer<typeof ModelProviderSchema>;
 /** True when the open Muse model on Baseten wrote the draft (Meta's own models have no "meta-models/" prefix). */
 export function isOpenMuseModel(model: string | undefined): boolean {
   return model?.startsWith('meta-models/') ?? false;
+}
+
+export function workbookModelLabel(workbook: Workbook): string {
+  const models = [...new Set(workbook.activities.flatMap((activity) => [activity.model ?? workbook.model, activity.notesModel]).filter((model): model is string => !!model && model !== 'prepared'))];
+  if (models.some(isOpenMuseModel) && models.some((model) => !isOpenMuseModel(model))) return 'AI draft (Meta and open Muse model on Baseten)';
+  return workbookOriginLabel(workbook.provider, models[0]);
 }
 
 export function workbookOriginLabel(provider: ModelProvider, model?: string): string {
@@ -118,6 +125,10 @@ export const IntegrationSchema = z.strictObject({
 export type Integration = z.infer<typeof IntegrationSchema>;
 
 export const ActivitySchema = z.strictObject({
+  model: z.string().min(1).max(80).optional(),
+  notesModel: z.string().min(1).max(80).optional(),
+  wordingChecks: z.int().min(0).max(20).optional(),
+  preparedReasons: z.array(PreparedReasonSchema).max(40).optional(),
   speaking: SpeakingItemSchema.optional(),
   id: IdSchema,
   section: SectionSchema,

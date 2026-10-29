@@ -14,7 +14,8 @@ export async function planTerm(request: PlanTermRequest, deps: Dependencies): Pr
   const issues = termSettingsIssues(catalogue, settings);
   if (issues.length) throw new AppError('INVALID_INPUT', issues.join(' '));
   try {
-    const raw = await deps.modelClient.planTerm({ catalogue, settings });
+    let model: string | undefined;
+    const raw = await deps.modelClient.planTerm({ catalogue, settings }, { onModel: (value) => { model = value; } });
     const parsed = TermPlanSchema.safeParse(raw);
     // A lesson line that breaks a wording rule keeps the prepared wording; structure problems still reject the plan.
     const { plan: candidate, kept } = parsed.success ? keepPreparedWording(parsed.data, catalogue, settings) : { plan: raw, kept: [] };
@@ -22,7 +23,7 @@ export async function planTerm(request: PlanTermRequest, deps: Dependencies): Pr
     if (reasons.length) return { settings, provider: deps.modelClient.provider, label: 'Prepared plan', reasons,
       plan: preparedTermPlan(catalogue, settings) };
     return { settings, provider: deps.modelClient.provider, label: deps.modelClient.provider === 'mock' ? 'Demo prepared plan' : 'Muse draft',
-      reasons: [], ...(kept.length ? { kept } : {}), plan: TermPlanSchema.parse(candidate) };
+      ...(model && deps.modelClient.provider === 'meta' ? { model } : {}), reasons: [], ...(kept.length ? { kept } : {}), plan: TermPlanSchema.parse(candidate) };
   } catch (error) {
     if (!(error instanceof ModelClientError)) throw error;
     if (['malformed', 'refused', 'truncated'].includes(error.kind)) return { settings, provider: deps.modelClient.provider,

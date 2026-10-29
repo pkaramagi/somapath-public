@@ -25,6 +25,9 @@ export async function renderZambiaEcePack(
   if (options.part === 'learner-sheet' && !hasPictureSheet(pack)) {
     throw new AppError('INVALID_INPUT', 'This activity is done by speaking and doing, so it has no picture sheet.', undefined, 'ZAMBIA_ECE_NO_PICTURE_SHEET');
   }
+  if (options.part.startsWith('practice-') && !(pack.learnerSheet.practicePages ?? [])[Number(options.part.slice(-1)) - 1]) {
+    throw new AppError('INVALID_INPUT', 'That practice page is not in this pack.');
+  }
   try {
     return await pdf.render({ pack, ...options });
   } catch {

@@ -1,4 +1,7 @@
 import { ScenePictureControls } from './ScenePictureControls.tsx';
+import { zambiaCheckReceipt } from '@somapath/shared';
+import { CheckReceipt } from '../../components/CheckReceipt.tsx';
+import { isOpenMuseModel } from '@somapath/shared';
 import { useState, type ReactNode } from 'react';
 import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
@@ -152,7 +155,9 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
+    {isOpenMuseModel(pack.model) && <p className="text-sm text-ink-muted">Wording: open Muse model on Baseten</p>}
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
+    <CheckReceipt lines={zambiaCheckReceipt(pack, editedKeys.length > 0)} />
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the pack, so please read it again and tick the sign-off at the bottom.</p>}
 
     {/* One printed page at a time, so the screen stays short; the tabs show which pages have been opened. */}

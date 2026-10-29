@@ -429,3 +429,9 @@ The Responses API supports PNG through image_generation.output_format. Backend-o
 An HMAC binds the final bytes, dimensions, check metadata and current competence/place/object/count. Preview/export reverify it; failed proofs print the labelled studio scene instead. SCENE_SIGNING_SECRET is generated once per development process if missing, never written to a file. With a Meta key in production it is mandatory and must be shared across containers; key rotation/restarts of an ephemeral development key invalidate old pictures safely. The UI keeps the current picture and edits if a redraw fails, and changes clear sign-off.
 
 Docker/Modal dependency execution still needs an available Docker daemon; optional Linux glibc/musl packages are recorded in the lockfile. Existing Muse Spark prompts are unchanged. Phase 2 is explicitly deferred until phase-1 review.
+
+- 2026-10-29 (Job 24): Learners' PDFs include the Learn the idea worked example; practice-item answers/working, scoring notes and common-mistake notes belong only in the separate teacher's copy.
+
+- 2026-10-29 (Job 24): Every HTTP drafting request has one 90-second model budget across primary, backup and optional notes. Notes are skipped with under 5 seconds left and otherwise capped at 8 seconds; checked prepared notes remain. Per-host MODEL_TIMEOUT_MS remains a shorter cap. Provenance belongs to each workbook section and follows regeneration and Undo.
+
+- 2026-10-29 (Job 24): Check shows a teacher-only evidence receipt. The server records unchanged-passage checks and a bounded refusal code per section; Undo carries that evidence. Old drafts without evidence make no new claim. Edited drafts explicitly need re-checking. The optional SAM count line appears only when Job 23's matching accepted count is present. Receipts never enter learner PDFs.

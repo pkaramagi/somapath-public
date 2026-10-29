@@ -41,12 +41,13 @@ export function buildTermTestItems(blueprint: TermTestBlueprint, catalogue: Term
   });
 }
 
-async function chooseBlueprint(catalogue: TermCatalogue, settings: TermTestSettings, client: ModelClient): Promise<Pick<TermTest, 'blueprint' | 'planningLabel' | 'reasons'>> {
+async function chooseBlueprint(catalogue: TermCatalogue, settings: TermTestSettings, client: ModelClient): Promise<Pick<TermTest, 'blueprint' | 'planningLabel' | 'reasons' | 'model'>> {
   try {
-    const raw = await client.planTermTest({ catalogue, settings });
+    let model: string | undefined;
+    const raw = await client.planTermTest({ catalogue, settings }, { onModel: (value) => { model = value; } });
     const reasons = checkBlueprint(raw, catalogue, settings);
     if (reasons.length) return { blueprint: preparedBlueprint(catalogue, settings), planningLabel: 'Prepared blueprint', reasons };
-    return { blueprint: TermTestBlueprintSchema.parse(raw), planningLabel: client.provider === 'meta' ? 'Muse planned this paper' : 'Demo prepared blueprint', reasons: [] };
+    return { ...(model && client.provider === 'meta' ? { model } : {}), blueprint: TermTestBlueprintSchema.parse(raw), planningLabel: client.provider === 'meta' ? 'Muse planned this paper' : 'Demo prepared blueprint', reasons: [] };
   } catch (error) {
     if (!(error instanceof ModelClientError)) throw error;
     if (['malformed', 'refused', 'truncated'].includes(error.kind)) return { blueprint: preparedBlueprint(catalogue, settings), planningLabel: 'Prepared blueprint',

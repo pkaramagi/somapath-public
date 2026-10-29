@@ -1,3 +1,4 @@
+import { PageNumber } from './page-number.tsx';
 import * as React from 'react';
 import { Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import { SPEAKING_PRINT, type Activity } from '@somapath/shared';
@@ -26,7 +27,7 @@ export function SpeakingCardsPage({ input, activity }: { input: PdfInput; activi
       {card.prompts.map((prompt, i) => <Text key={i}>{i + 1}. {printable(prompt)}</Text>)}
       <Text style={styles.phrases}>Useful phrases: {printable(card.phrases.join(' / '))}</Text>
     </View>)}</View>
-    <Text style={styles.footer}>{objective.id} | {workbook.provider === 'mock' ? 'Demo | ' : ''}{reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}. Not an official curriculum resource.</Text>
+    <PageNumber /><View fixed style={styles.footer}><Text>{objective.id} | {workbook.provider === 'mock' ? 'Demo | ' : ''}{reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}. Not an official curriculum resource.</Text></View>
   </Page></React.Fragment>;
 }
 

@@ -2,7 +2,7 @@ import { SpeakingTeacherGuide } from './speaking-cards.tsx';
 import * as React from 'react';
 import { Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
-  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  isOpenMuseModel, activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   type Activity, type DataTable, type ExportKind, type Question, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
 import { printable, QuestionDiagram } from './diagrams.tsx';
@@ -87,7 +87,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent, scoring }
   // A writing task gets about one line per ten words it asks for, up to two pages of lines.
   const words = Number(/Write \d+–(\d+) words/.exec(question.prompt)?.[1] ?? 0);
   const lines = words ? Math.min(45, Math.ceil(words / 10)) : activity.section === 'extended' ? 6 : activity.section === 'short' ? 3 : 2;
-  return <View style={styles.question} wrap={kind === 'answer-key'}>
+  return <View style={styles.question} wrap={false}>
     <View wrap={false}>
       <View style={styles.row}>
         <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -100,7 +100,7 @@ function QuestionBlock({ question, index, activity, kind, MathContent, scoring }
       {question.kind !== 'open' && showsPrintedTask(activity.section) && activity.section === 'guided' && <View style={{ marginVertical: 6, marginLeft: 22 }}><MathContent size={13} text={printedTask(question)} /></View>}
       <View style={{ marginLeft: 22 }}><QuestionDiagram question={question} withAnswer={kind === 'answer-key'} /></View>
     </View>
-    {kind === 'answer-key' ? <View style={styles.answerBlock}>
+    {kind === 'answer-key' ? <View style={styles.answerBlock} minPresenceAhead={80}>
       {question.kind === 'open' && question.script && <View style={{ marginBottom: 6 }}><Text style={styles.label}>Read aloud twice:</Text><Text>{printable(question.script)}</Text></View>}
       {question.kind === 'open'
         ? <Text style={styles.answer} minPresenceAhead={40}>Assessment guidance</Text>
@@ -150,12 +150,20 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
     {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
+    {workbook.provider === 'meta' && activity.model && <Text style={styles.note}>{activity.model === 'prepared' ? 'Prepared questions' : isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
+    {activity.notesModel && <Text style={styles.note}>Mistake notes: {isOpenMuseModel(activity.notesModel) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
     <View style={styles.instructions}><MathContent text={activity.instructions} /></View>
   </View>;
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;
+  const keepsFirst = !activity.passage && !activity.script;
   return <View>
-    <View wrap={false} minPresenceAhead={180}>{head}</View>
-    {activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
+    {keepsFirst ? <View wrap={false}>
+      {head}
+      {activity.situation && <View style={styles.situation}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
+      {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]}>Task</Text>}
+      {activity.questions[0] && <QuestionBlock question={activity.questions[0]} index={0} activity={activity} kind={kind} MathContent={MathContent} scoring={scoring} />}
+    </View> : <View wrap={false} minPresenceAhead={180}>{head}</View>}
+    {!keepsFirst && activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
     {/* A listening script is for the teacher to read aloud: it is printed only in the answer key. */}
     {activity.script && kind === 'answer-key' && <View style={[styles.situation, { borderStyle: 'dashed' }]}>
       <Text style={styles.label}>Read aloud twice: {printable(activity.script.title)}</Text>
@@ -166,8 +174,8 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
       <Text style={[styles.label, { textAlign: 'center', marginBottom: 4 }]}>{printable(activity.passage.title)}</Text>
       {activity.passage.text.split(/\n+/).map((paragraph, index) => <Text key={index} style={{ marginBottom: 6, lineHeight: 1.45 }}>{printable(paragraph)}</Text>)}
     </View>}
-    {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
-    {activity.questions.map((question, index) => <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} scoring={scoring} />)}
+    {!keepsFirst && activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]} minPresenceAhead={160}>Task</Text>}
+    {activity.questions.map((question, index) => (index === 0 && keepsFirst) ? null : <QuestionBlock key={question.id} question={question} index={index} activity={activity} kind={kind} MathContent={MathContent} scoring={scoring} />)}
     {kind === 'answer-key' && activity.section === 'extended' && <ItemTotal activity={activity} scoring={scoring} />}
   </View>;
 }

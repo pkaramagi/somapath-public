@@ -1,6 +1,6 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import {
-  DIFFICULTIES, checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
+  keptRuleCode, DIFFICULTIES, checkWorkbook, isPracticeObjective, plannedActivityCount, WorkbookDraftSchema, WorkbookSchema,
   type GenerateWorkbookRequest, type GenerateWorkbookResponse,
 } from '@somapath/shared';
 import type { CurriculumRepository } from '../adapters/curriculum/curriculum-repository.ts';
@@ -80,7 +80,16 @@ export async function generateWorkbook(request: GenerateWorkbookRequest, deps: G
   const authored = draft.meta.authored ?? [];
   if (kept.length) deps.logger?.warn({ kept }, 'Some passages kept their prepared wording');
   const workbook = WorkbookSchema.parse({
-    ...parsed.data, ...metadata, ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
+    ...parsed.data, ...metadata, activities: parsed.data.activities.map((activity) => {
+      const ids = new Set([activity.id, ...activity.questions.map((question) => question.id)]);
+      const preparedReasons = kept.filter((passage) => ids.has(passage.id)).map((passage) => ({ id: passage.id, code: keptRuleCode(passage.rule) }));
+      const { wordingChecks: _checks, preparedReasons: _reasons, model: _model, notesModel: _notesModel, ...content } = activity;
+      const checks = (draft.meta.checkedPassages ?? []).filter((id) => ids.has(id)).length;
+      const wrote = checks > 0 || authored.some((id) => ids.has(id));
+      return { ...content, ...(draft.provider === 'meta' ? { model: wrote ? draft.meta.model : 'prepared',
+        wordingChecks: checks,
+        ...(preparedReasons.length ? { preparedReasons } : {}) } : {}) };
+    }), ...(kept.length ? { preparedPassages: kept.map((passage) => passage.id) } : {}),
     ...(authored.length ? { museItems: authored } : {}),
     ...(draft.provider === 'meta' ? { model: draft.meta.model } : {}),
   });

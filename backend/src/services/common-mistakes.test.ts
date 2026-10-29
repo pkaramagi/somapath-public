@@ -20,10 +20,11 @@ describe('mistake explanations', () => {
     expect(workbook.activities[0]?.questions[0]).toHaveProperty('mistakes.0.origin', 'prepared');
   });
   it('batches explanations and falls back per note', async () => {
-    const explainMistakes = vi.fn(async (patterns: import("../adapters/model-client/mistake-notes.ts").MistakeNoteInput[]) => ({ notes: patterns.map((p: { id: string; wrongAnswer: string }, i: number) =>
-      ({ id: p.id, note: i ? 'Missing wrong answer.' : p.wrongAnswer + ' suggests a slip; ask the learner to check the operation.' })) }));
+    const explainMistakes = vi.fn(async (patterns: import("../adapters/model-client/mistake-notes.ts").MistakeNoteInput[], options?: import("../adapters/model-client/model-client.ts").ModelRequestOptions) => { options?.onModel?.("meta-models/muse-spark-open-1026"); return ({ notes: patterns.map((p: { id: string; wrongAnswer: string }, i: number) =>
+      ({ id: p.id, note: i ? 'Missing wrong answer.' : p.wrongAnswer + ' suggests a slip; ask the learner to check the operation.' })) }); });
     const workbook = await attachCommonMistakes(fixture('meta'), { ...createMockModelClient(), explainMistakes });
     expect(explainMistakes).toHaveBeenCalledTimes(1);
+    expect(workbook.activities[0]?.notesModel).toBe('meta-models/muse-spark-open-1026');
     expect(workbook.activities[0]?.questions[0]).toHaveProperty('mistakes.0.origin', 'muse');
     expect(workbook.activities[0]?.questions[0]).toHaveProperty('mistakes.1.origin', 'prepared');
   });

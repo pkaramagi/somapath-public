@@ -53,13 +53,26 @@ describe('Zambia ECE practice pages', () => {
     const renderer = createZambiaEcePdfRenderer();
     const pack = added(added(added(buildPreparedZambiaEcePack('zm-ece-2024-eng-b-0.2.8.7.1'), 'class', 1), 'home', 2), 'class', 3);
     const sheet = await pageTexts(await renderer.render({ pack, part: 'learner-sheet', reviewed: true }));
-    expect(sheet).toHaveLength(3);
-    expect(sheet[1]).toContain('Practice page 1');
-    expect(sheet[2]).toContain('Practice page 2');
-    expect(sheet[1]).toContain('For the adult');
+    expect(sheet).toHaveLength(1);
+    const practice1 = await pageTexts(await renderer.render({ pack, part: 'practice-1', reviewed: true }));
+    const practice3 = await pageTexts(await renderer.render({ pack, part: 'practice-3', reviewed: true }));
+    expect(practice1[0]).toContain('Practice page 1');
+    expect(practice3[0]).toContain('Practice page 2');
+    expect(practice1[0]).toContain('For the adult');
     const home = await pageTexts(await renderer.render({ pack, part: 'parent-take-home', reviewed: true }));
-    expect(home).toHaveLength(2);
-    expect(home[1]).toContain('Take-home practice 1');
-    expect(await pageTexts(await renderer.render({ pack, part: 'whole-pack', reviewed: true }))).toHaveLength(7);
+    expect(home).toHaveLength(1);
+    const practice2 = await pageTexts(await renderer.render({ pack, part: 'practice-2', reviewed: true }));
+    expect(practice2[0]).toContain('Take-home practice 1');
+    const whole = await pageTexts(await renderer.render({ pack, part: 'whole-pack', reviewed: true }));
+    expect(whole).toHaveLength(7);
+    for (const [index, text] of whole.entries()) {
+      expect(text).toContain('Demo pack: prepared content');
+      expect(text).toContain('Page ' + (index + 1) + ' of ' + whole.length);
+    }
+    const live = { ...pack, provider: 'meta' as const };
+    for (const text of await pageTexts(await renderer.render({ pack: live, part: 'whole-pack', reviewed: true }))) {
+      expect(text).toContain(pack.scene.statusLabel);
+      expect(text).not.toContain('Demo pack: prepared content');
+    }
   }, 30_000);
 });

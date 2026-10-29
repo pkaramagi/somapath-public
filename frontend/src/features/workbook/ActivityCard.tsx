@@ -2,7 +2,7 @@ import { SpeakingCards, SpeakingEditor } from './SpeakingCards.tsx';
 import { speakingGuide } from '@somapath/shared';
 import { useEffect, useRef, useState } from 'react';
 import {
-  activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
+  isOpenMuseModel, activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   CONTENT_LIMITS, WORKBOOK_LIMITS,
   type Activity, type ModelProvider, type Question, type ValidationIssue, type Workbook, type ScoringCriterion,
 } from '@somapath/shared';
@@ -23,6 +23,7 @@ interface Props {
   regenerating: { active: boolean; error: string | null }; canUndo: boolean;
   /** Whether the teacher has marked this section as checked; undefined hides the control. */
   checked?: boolean; onCheck?: (checked: boolean) => void;
+  onMoveQuestion?: (questionId: string, direction: -1 | 1) => void;
   onSave: (activity: Activity) => void; onRevert: () => void; onRegenerate: (adjust?: 'easier' | 'harder') => void; onUndo: () => void; onDismissError: () => void;
 }
 
@@ -89,9 +90,9 @@ function InlineQuestionEditor({ question, section, label, sectionName, onSave, o
   </form>;
 }
 
-function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english, disabled, onSaveQuestion }: {
+function QuestionDisplay({ activity, question, index, showAnswers, issues, prepared, sectionName, english, disabled, onMoveQuestion, onSaveQuestion }: {
   activity: Activity; question: Question; index: number; showAnswers: boolean; issues: ValidationIssue[];
-  prepared: boolean; sectionName: string; english: boolean; disabled: boolean; onSaveQuestion: (next: Question) => void;
+  prepared: boolean; sectionName: string; english: boolean; disabled: boolean; onMoveQuestion: ((questionId: string, direction: -1 | 1) => void) | undefined; onSaveQuestion: (next: Question) => void;
 }) {
   const [editingQuestion, setEditingQuestion] = useState(false);
   const editTriggerRef = useRef<HTMLButtonElement>(null);
@@ -118,6 +119,10 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
         <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
         {/* Quiet, right-aligned tools: the question is what the teacher reads first. */}
         <div className="flex flex-wrap items-center justify-end gap-x-1 print:hidden">
+          {onMoveQuestion && (activity.section === 'guided' || activity.section === 'short') && <span className="inline-flex gap-1 print:hidden">
+            <button type="button" className="button quiet" disabled={disabled || index === 0} aria-label={'Move question ' + (index + 1) + ' in ' + sectionName + ' earlier'} onClick={() => onMoveQuestion(question.id, -1)}>&uarr;</button>
+            <button type="button" className="button quiet" disabled={disabled || index === activity.questions.length - 1} aria-label={'Move question ' + (index + 1) + ' in ' + sectionName + ' later'} onClick={() => onMoveQuestion(question.id, 1)}>&darr;</button>
+          </span>}
           <QuestionCopy question={question} showWorking={showAnswers} section={activity.section} textOnly={english} label={label} name={`${sectionName}, question ${cleanLabel}`} {...(activity.situation ? { context: activity.situation } : {})} />
           {/* One question at a time, without opening the whole section. */}
           <button ref={editTriggerRef} type="button" className="button quiet mt-2 text-sm text-ink-muted hover:text-action" disabled={disabled} onClick={() => setEditingQuestion(true)}>
@@ -171,7 +176,7 @@ function Editor({ activity, heading, onSave, onCancel }: { activity: Activity; h
   </form>;
 }
 
-export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, museWriting = false, regenerating, canUndo, checked, onCheck, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
+export function ActivityCard({ workbook, activity, original, provider, edited, showAnswers, issues, busy, museWriting = false, regenerating, canUndo, checked, onCheck, onMoveQuestion, onSave, onRevert, onRegenerate, onUndo, onDismissError }: Props) {
   // While Muse writes, every passage is prepared wording by design, so the "failed a check" label waits for Muse's result.
   const prepared = new Set(museWriting ? [] : workbook.preparedPassages ?? []);
   // Muse rewrites every English item, and the maths stories and extended items; short maths items are fixed exam wording.
@@ -218,6 +223,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           : pending ? <Badge kind="muse"><span className="spinner border-muse-border border-t-muse" aria-hidden="true" />Muse writing…</Badge>
             : workbook.museItems?.includes(activity.id) ? <Badge kind="muse">Written by Muse</Badge>
               : <Badge kind={provider === 'mock' ? 'demo' : 'muse'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
+        {provider === 'meta' && activity.model && <span className="text-sm text-ink-muted">{activity.model === 'prepared' ? 'Prepared questions' : isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
+        {activity.notesModel && <span className="text-sm text-ink-muted">Mistake notes: {isOpenMuseModel(activity.notesModel) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
         {/* One Edit for the whole section, at the top; each question also has its own quiet Edit question. */}
@@ -254,7 +261,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
               <tbody>{activity.integration.rubric.map((criterion) => <tr key={criterion.code}><td><strong>{criterion.code}</strong> /{criterion.marks}<br />{criterion.title}</td><td><ul>{criterion.indicators.map((indicator) => <li key={indicator}>{indicator}</li>)}</ul></td></tr>)}</tbody>
             </table>}
             <Issues issues={issues.filter((issue) => issue.questionId !== null)} />
-          </> : <ol className="m-0 list-none p-0">{!activity.speaking && activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
+          </> : <ol className="m-0 list-none p-0">{!activity.speaking && activity.questions.map((question, index) => <QuestionDisplay english={english} key={question.id} activity={activity} question={question} index={index} showAnswers={showAnswers} issues={issues} prepared={prepared.has(question.id)} sectionName={heading} disabled={busy || regenerating.active || museWriting} onMoveQuestion={onMoveQuestion} onSaveQuestion={(nextQuestion) => onSave({ ...activity, questions: activity.questions.map((candidate) => candidate.id === question.id ? nextQuestion : candidate) })} />)}</ol>}
           <Issues issues={issues.filter((issue) => issue.questionId === null)} />
         </>}
 
@@ -274,7 +281,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
         <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('easier')}>Easier<span className="sr-only"> version of {heading}</span></button>
         <button className="button secondary min-h-11" disabled={busy || working || museWriting} onClick={() => onRegenerate('harder')}>Harder<span className="sr-only"> version of {heading}</span></button>
       </>}
-      {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo new version<span className="sr-only"> of {name}</span></button>}
+      {canUndo && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onUndo(); }}>Undo last change<span className="sr-only"> of {name}</span></button>}
       {edited && original && <button className="button quiet" aria-expanded={comparing} onClick={() => setComparing(!comparing)}>{comparing ? 'Hide original' : 'Show original'}<span className="sr-only"> of {name}</span></button>}
       {edited && original && <button className="button quiet" onClick={() => { focusNext.current = 'heading'; onRevert(); }}>Restore original<span className="sr-only"> of {name}</span></button>}
     </footer>}

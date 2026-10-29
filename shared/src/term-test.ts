@@ -25,6 +25,7 @@ export const TermTestRequestSchema = TermTestSettingsSchema.extend({
 export type TermTestRequest = z.infer<typeof TermTestRequestSchema>;
 export const TermTestPlanningLabelSchema = z.enum(['Muse planned this paper', 'Demo prepared blueprint', 'Prepared blueprint', 'Teacher-edited blueprint']);
 export const TermTestResponseSchema = z.strictObject({
+  model: z.string().min(1).max(80).optional(),
   settings: TermTestSettingsSchema, blueprint: TermTestBlueprintSchema,
   provider: z.enum(['mock', 'meta']), planningLabel: TermTestPlanningLabelSchema,
   reasons: z.array(z.string().max(300)).max(100),
@@ -32,6 +33,7 @@ export const TermTestResponseSchema = z.strictObject({
 });
 export type TermTest = z.infer<typeof TermTestResponseSchema>;
 export const ExportTermTestRequestSchema = z.strictObject({
+  model: z.string().min(1).max(80).optional(),
   settings: TermTestSettingsSchema, blueprint: TermTestBlueprintSchema,
   provider: z.enum(['mock', 'meta']), planningLabel: TermTestPlanningLabelSchema,
   kind: z.enum(['student', 'scoring-guide']), reviewed: z.literal(true),

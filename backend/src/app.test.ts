@@ -31,7 +31,7 @@ describe('Senior 1 and Senior 2 workbook API', () => {
 
   it('uses the mode the teacher chose when the server offers both', async () => {
     const curriculum = await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
-    const live: ModelClient = { ...createMockModelClient(), provider: 'meta', generateWorkbookDraft: async (request) => ({ provider: 'meta', raw: request.preparedDraft, meta: { model: 'test', durationMs: 1 } }) };
+    const live: ModelClient = { ...createMockModelClient(), provider: 'meta', generateWorkbookDraft: async (request) => ({ provider: 'meta', raw: request.preparedDraft, meta: { model: 'meta-models/muse-spark-open-1026', durationMs: 1, checkedPassages: ['guided-q1', 'guided-q2'], authored: ['extended-1'] } }) };
     const app = buildApp({ curriculum, modelClient: live, otherModelClient: createMockModelClient(), pdf: createPdfRenderer(), zambiaEcePdf: createZambiaEcePdfRenderer(), config: loadConfig({ NODE_ENV: 'test' }) });
     apps.push(app);
     expect((await app.inject({ url: '/api/health' })).json().availableProviders).toEqual(['meta', 'mock']);
@@ -39,6 +39,7 @@ describe('Senior 1 and Senior 2 workbook API', () => {
     expect(demo.json().workbook.provider).toBe('mock');
     const ai = await app.inject({ method: 'POST', url: '/api/workbooks/generate', payload: input });
     expect(ai.json().workbook.provider).toBe('meta');
+    expect(ai.json().workbook.activities.map((activity: { model?: string; section: string }) => activity.model)).toEqual(['meta-models/muse-spark-open-1026', 'prepared', 'meta-models/muse-spark-open-1026']);
   });
 
   it('gzips the large curriculum list when the browser accepts it, and leaves it plain otherwise', async () => {
@@ -251,6 +252,8 @@ describe('Senior 1 and Senior 2 workbook API', () => {
     expect(workbook.difficulty).toBe(expected);
     expect(workbook.provider).toBe('meta');
     expect(workbook.preparedPassages).toEqual(['extended-1']);
+    expect(workbook.activities[0]?.preparedReasons).toEqual([{ id: 'extended-1', code: 'decision_margin' }]);
+    expect(workbook.activities[0]?.model).toBe('prepared');
     expect(workbook.museItems ?? []).toEqual([]);
   });
 

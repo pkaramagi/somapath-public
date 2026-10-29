@@ -10,28 +10,32 @@
 
 `term_plan_v1` adds a separately versioned prompt/schema through the existing verified chat-completion transport; it does not change the model, endpoint or global workbook prompt version. The server sends only the selected verified term catalogue (outcome IDs/text and topic periods), timetable settings and a feasible prepared allocation. Muse returns weeks of one-period lesson rows with outcome IDs, titles and activity lines. The shared checker rejects unknown/out-of-scope outcomes, missing coverage, reversed within-topic order, incorrect period totals, weekly capacity errors and bounded wording-rule failures. Rejections produce reasons and an explicit **Prepared plan** offer, never an accepted Muse label. Prepared plans contain topic labels and blank activities; **Demo prepared plan** is used in mock mode.
 
-The call uses minimal reasoning, zero automatic retries and an output budget capped by the existing configuration (requested budget `500 + 140 * termPeriods`). Large terms may reach that configured cap; truncated replies are rejected and offer the prepared allocation. No paid Job 10 call has been made. The lead's live check must inspect teaching quality, impersonal British English, latency and whether the configured output cap is sufficient. Routine tests use fake model and HTTP clients.
+The call uses minimal reasoning, zero automatic retries and an output budget capped by the existing configuration (requested budget `500 + 140 * termPeriods`). Large terms may reach that configured cap; truncated replies are rejected and offer the prepared allocation. Routine tests use fake model and HTTP clients; the live call on 2026-10-28 is recorded in the log below.
 
 Official documentation checked on 2026-10-26. The user reports receiving USD 150 credit through [dev.meta.ai](https://dev.meta.ai/); the account balance and credit expiry were not independently checked.
 
 ## Setup
 
-Copy `backend/.env.example` to `backend/.env` if the local file does not exist. Set the key privately in that file:
+Copy `backend/.env.example` to `backend/.env` if the local file does not exist. Set the keys privately in that file:
 
 ```dotenv
 MODEL_PROVIDER=meta
-MODEL_API_KEY=your-private-key
+MODEL_API_KEY=your-private-meta-key
 META_MODEL_BASE_URL=https://api.meta.ai/v1
 META_MODEL_ID=muse-spark-1.3
+BASETEN_API_KEY=your-private-baseten-key
+BASETEN_MODEL_ID=meta-models/muse-spark-open-1026
+BASETEN_REASONING_HEADROOM=2000
+SCENE_SIGNING_SECRET=your-32-plus-character-random-secret
 ALLOW_CONTRIBUTOR_MODE=false
 MODEL_TIMEOUT_MS=60000
 MODEL_MAX_RETRIES=0
-MODEL_MAX_OUTPUT_TOKENS=4000
+MODEL_MAX_OUTPUT_TOKENS=8000
 MODEL_REASONING_EFFORT=minimal
 GENERATE_RATE_LIMIT_PER_MINUTE=5
 ```
 
-Restart the backend after changing `.env`. The file is ignored by git; never put the key in chat, frontend variables, screenshots or logs. `GET /api/health` reports `modelProvider: "meta"` when live mode is running and never returns credentials. For mock mode, set `MODEL_PROVIDER=mock`; it requires no key. A live failure never falls back to mock content.
+Restart the backend after changing `.env`. The file is ignored by git; never put keys in chat, frontend variables, screenshots or logs. `GET /api/health` reports `modelProvider: "meta"` when live mode is running and never returns credentials. For mock mode, set `MODEL_PROVIDER=mock`; it requires no key. A live failure never falls back to mock content.
 
 The backend dev/start commands use Node's `--use-system-ca` flag so HTTPS calls trust the operating system's certificate store alongside Node's bundled certificates. This resolves the certificate-chain error observed on this Windows machine. Certificate verification remains enabled. Node 22.15 or newer is required; see the [Node 22.15 release](https://nodejs.org/en/blog/release/v22.15.0). For other Node commands, use `NODE_OPTIONS=--use-system-ca` when needed.
 
@@ -39,36 +43,37 @@ The backend dev/start commands use Node's `--use-system-ca` flag so HTTPS calls 
 
 - [Authentication](https://dev.meta.ai/docs/authentication): server-side bearer token in the Authorization header.
 - [Chat completions](https://dev.meta.ai/docs/protocols/chat-completions): POST `https://api.meta.ai/v1/chat/completions`; `model`, `messages`, `max_completion_tokens`, configured reasoning effort, and non-streaming responses. Output is read from `choices[0].message.content`; only a normal `stop` finish is accepted.
-- [Reasoning](https://dev.meta.ai/docs/reasoning): minimal is the shortest supported reasoning pass. Scenario rewriting now defaults to minimal; low remains configurable. None is unsupported and is not sent.
-- [Structured output](https://dev.meta.ai/docs/structured-output): `response_format.type: "json_schema"`. The compact wording schema is generated with Zod and requires the prepared activity count and two prompt entries per activity. IDs are checked against the prepared plan. Strict mode is omitted: Meta documents normalization in this mode, and the server parses returned JSON against the exact Zod contract.
+- [Reasoning](https://dev.meta.ai/docs/reasoning): minimal is the shortest supported reasoning pass. Passage rewriting, term plans, blueprints, lesson plans, mistake notes and Zambia packs default to `minimal`; extended-item and English authoring use `low`. `none` is unsupported and is not sent.
+- [Structured output](https://dev.meta.ai/docs/structured-output): `response_format.type: "json_schema"`. Schemas are generated with Zod (`z.toJSONSchema(schema, { target: 'draft-7' })`). Strict mode is omitted: Meta documents normalization in this mode, and the server parses returned JSON against the exact Zod contract.
 - [Errors](https://dev.meta.ai/docs/error-handling): authentication, billing, rate limits, invalid requests, timeouts and transient server failures are handled separately. Provider bodies and keys are never returned to the browser or logged.
-- [Pricing and limits](https://dev.meta.ai/docs/pricing-rate-limits) and [terms](https://dev.meta.ai/legal/terms-of-service): the standard `muse-spark-1.3` model is the default. Contributor variants remain blocked unless explicitly opted into in configuration.
+- [Pricing and limits](https://dev.meta.ai/docs/pricing-rate-limits) and [terms](https://dev.meta.ai/legal/terms-of-service): the standard `muse-spark-1.3` model is the default on Meta, with `meta-models/muse-spark-open-1026` on Baseten as the service-failure backup. Contributor variants remain blocked unless explicitly opted into in configuration.
 
-The configured destination is restricted to the official Meta API URL; redirects are rejected. No additional SDK dependency is required: the adapter uses Node's native fetch.
+The configured destination is restricted to the official Meta API URL (and Baseten's inference URL for the backup host); redirects are rejected. No additional SDK dependency is required: the adapter uses Node's native fetch.
 
-## What the model generates
+## What the model generates (current `workbook_sections_v16` protocol)
 
-The current `workbook_scenarios_v5` protocol rewrites only question prompts. The content layer prepares and checks the mathematics first. The model receives the exact verified outcome, source-backed term/theme/topic competency, class/topic context, original fictional stories and printed task descriptions. It returns compact activity/question IDs and clear rewritten prompts with enough context for learners with limited English. It does not generate or change official hierarchy, expected answers, mathematical operands, title, guide, source references or provider claims. It does not receive credentials in the prompt, existing teacher edits, full source documents or learner data.
+- **Mathematics workbooks** default to **2 guided items, 4 short-response items and 1 extended item** (with an optional Situation of Integration). Two requests run in parallel:
+  1. **Extended-item authoring (`extended_items`, `item-authoring.ts`):** for calculated skills, Muse proposes the Ugandan situation, 1–3 linked calculation parts with structured `MathTask` data in the outcome's own schema, and the closing decision (`part`, `comparison`, `threshold`, `unit`, `ifMet`, `ifNotMet`). SomaPath calculates every expected answer and worked solution, checks that every task number and threshold is stated in the situation, refuses answer leaks (numbers ≥ 100 from a part's answer stated in the situation), method hints, gendered job titles, directions between real towns, duplicate or trivial parts and decision margins under 10%, and builds the decision guide. If an item fails a rule or its reply is incomplete, the prepared item is kept and its refusal reason is recorded in `preparedReasons`.
+  2. **Teaching-passage rewording (`workbook_practice`, `workbook-prompt.ts`):** Muse rewords guided stories, non-authored extended situations and integration scenarios (with optional teacher `localContext`). Short-response items, part questions, support, resources and tasks remain fixed exam wording. Each accepted passage increments the section's `wordingChecks`; each refused passage keeps its prepared wording and records a bounded refusal code in `preparedReasons`.
+- **English workbooks (`english_items`, `english-authoring.ts`):** Muse writes short items and extended items (reading passages with questions, listening scripts, situational summaries, writing tasks or speaking-card sets). Deterministic checks verify punctuation-only changes, required grammar structures, exact word-for-word passage evidence, word-count ranges, full-sentence answers, card line budgets and safety rules. Guided items remain prepared.
+- **Provenance and check receipt:** each section records `model` (`muse-spark-1.3`, `meta-models/muse-spark-open-1026` or `prepared`), optional `notesModel`, `wordingChecks` and `preparedReasons`. On Check, the teacher-only **What the studio checked** receipt (`shared/src/check-receipt.ts`) summarises the calculated answers, checked passages and any refusal reasons.
+- **Historical note (pre-sections `workbook_scenarios_v5` protocol):** an earlier two-activity protocol rewrote only question prompts before the NCDC sections redesign (`workbook_sections_v9`–`v16`). References to that earlier protocol in the verification notes below are historical.
 
-Returned prompts must retain the plan's numeric quantities, measurement units, required fictional names and Ugandan settings. Unknown output fields or mismatches are rejected, without a repair call or silent replacement. The prepared guide and mathematics remain unchanged. The UI distinguishes **AI practice draft**, **Prepared learning guide**, **Demo content** and **Edited by you**. Saved earlier live drafts keep their provenance. Source wording remains read-only, and provenance survives PDF export.
+## Bounded calls, backup host and shared request deadline
 
-Prepared answers are checked before the provider call and again after the wording is attached. Human edits are rechecked too. Invalid answers, missing fields, wrong task subtypes and unsupported arithmetic are rejected. Numerical/text guards do not establish that a story is realistic or educationally suitable: an adult reviews wording, units and answers before export. Printed drawings and data tasks require explicit human assessment.
-
-## Bounded calls and recovery
-
-- One deadline covers the complete provider operation, including any retry wait and response reads; the default is 60 seconds.
-- The default permits zero retries to avoid an unexpected second wait or paid request. Configuration permits up to two for explicit HTTP 429, 500, 502 or 503 responses only. Enabled retry waits honour Retry-After, otherwise use exponential backoff with jitter. A wait beyond ten seconds or the remaining deadline is returned to the caller.
-- Authentication, billing, invalid requests, malformed/truncated/refused output, network failures and timeouts do not trigger another paid request automatically.
-- Completion output is capped at the smaller of `MODEL_MAX_OUTPUT_TOKENS` and `700 + 700 × activityCount`; HTTP response bodies are capped at 256 KiB. The UI defaults to two activities. Generation retains the per-IP rate limit. These limits do not read or enforce the account's remaining dollar balance.
-- Previous edits survive failures. Single-activity regeneration is blocked when the saved draft's provider differs from the current server mode; this prevents mixing demo and live content under one provenance label. Start a new draft to change modes.
+- **One 90-second shared request deadline (`request-deadline.ts`):** every HTTP drafting request shares one 90-second overall model budget across the primary host (Meta), the backup host (Baseten) and optional common-mistake notes. `MODEL_TIMEOUT_MS` (default 60 seconds) caps an individual host attempt within the remaining budget. When under 5 seconds remain after the draft arrives, optional mistake notes are skipped; otherwise they are capped at 8 seconds. Prepared notes remain if the optional call is skipped or fails.
+- **Zero retries by default:** `MODEL_MAX_RETRIES` defaults to `0` to avoid unexpected waits or duplicate paid calls. Configuration permits up to two retries for explicit HTTP 429, 500, 502 or 503 responses within the remaining deadline (waiting at most 10 seconds).
+- **Backup host on service failure only (`create-model-client.ts`):** if Meta fails with `unavailable`, `timeout`, `rate_limited`, `auth` or `billing`, the client calls Baseten once within the remaining shared deadline. Malformed, truncated, refused or bad-request replies do not switch hosts.
+- **Output caps:** `MODEL_MAX_OUTPUT_TOKENS` defaults to `8000` (with `BASETEN_REASONING_HEADROOM=2000` added on Baseten). Operation caps are `400 + 450 × passages` for passage rewording, `1500 + 2500 × items` for extended items, `1500 + 700 × items` for English items, `250 + 100 × patterns` for mistake notes, `1800` for lesson plans and Zambia packs, `500 + 140 × lessons` for term plans, and `400 + 250 × items` for term-test blueprints. HTTP response bodies are capped at 256 KiB.
+- **Recovery:** previous edits survive failures. Single-section regeneration uses the draft's own provider mode and preserves per-section host provenance and Undo state.
 
 ## Verification and manual smoke test
 
-Routine tests use prepared plans and fake HTTP responses and never require the local key or spend credit. They cover all 31 supported outcomes, quantity/unit/name/ID preservation, rejected answer injection, safe errors, retries, deadlines, malformed/refused/truncated output, size limits, wrong-answer rejection, source scope, loading skeletons, recovery, provider labels, session restoration and separate PDFs.
+Routine tests use prepared plans and fake HTTP responses and never require the local key or spend credit. They cover all supported outcomes, quantity/unit/name/ID preservation, rejected answer injection, safe errors, retries, shared deadlines, mixed-host provenance, malformed/refused/truncated output, size limits, wrong-answer rejection, learner-PDF boundaries, source scope, loading skeletons, recovery, provider labels, session restoration and separate PDFs.
 
-To smoke-test live mode, start the API and frontend, confirm the live service status, choose one supported outcome, select one activity and generate once. Inspect the story, its units, the expression and both expected answers; preview the actual PDF. After human review, download the student workbook and answer key separately. Check that AI draft labels remain visible and practice answers stay out of the student file. Avoid automatic loops or a full outcome sweep against a paid account.
+To smoke-test live mode, start the API and frontend, confirm the live service status, choose one supported outcome and generate once. Inspect the check receipt, the story, its units, the expression and expected answers; preview the actual PDF. After human review, download the student workbook and answer key separately. Check that AI draft labels remain visible and practice answers stay out of the student file. Avoid automatic loops or a full outcome sweep against a paid account.
 
-Historical live verification used two small Working with Integers outcome-e requests under the earlier full-question protocol, taking roughly 8 and 10 seconds. That protocol asked the model to generate structured maths as well as wording. During the subsequent 14-topic expansion, no additional paid request was made, at the user's request. The new compact scenario protocol and its latency still need a live smoke check after expansion; no measured speedup is claimed. Temporary earlier artifacts stay under ignored `tmp/meta-review/`, and offline expansion PDFs under `tmp/s1-expansion-review/`; neither contains a key.
+*Historical note:* initial live verification used two small Working with Integers outcome-e requests under the earliest full-question protocol (8–10 seconds), followed by the recorded hackathon week live calls below.
 
 ## Live call log (approved budget: about 50 small calls during the hackathon week)
 
@@ -139,25 +144,25 @@ On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 5
 
 Running total for this batch: about 47 Muse Spark calls (plus the 2 image/SAM calls above) of the approved 50.
 
-## Zambia ECE scene authoring (Stage 3b)
+## Zambia ECE scene and wording authoring (Stage 3b–3d and later batches)
 
-Zambia ECE uses a separate `zambia_ece_scene_v2` structured-output call for the single implemented competence `0.1.1.2.1`. The request contains only the catalogue competence, catalogue limits, the prepared task kinds and counts, fixed prompt slot IDs, and reviewed allow-lists for places, fictional names and SVG icon keys. It does not send the expected standard, source pages, full syllabus activities, checklist indicators, IDs, credentials or child data.
+Zambia ECE has 30 implemented competences (15 Nursery, 15 Reception). Competence `0.1.1.2.1` uses `zambia_ece_scene_v2` (scene + read-aloud story + spoken prompts); the other 29 competences use `zambia_ece_wording_v1` (rewording the read-aloud story, spoken prompts and take-home instructions while keeping prepared tasks, pictures and counts fixed). The request contains only the catalogue competence, catalogue limits, the prepared task kinds and counts, fixed prompt slot IDs, and reviewed allow-lists for places, fictional names and SVG icon keys. It does not send the expected standard, source pages, full syllabus activities, checklist indicators, IDs, credentials or child data.
 
-Muse proposes the scene, read-aloud story and spoken prompts. The response schema rejects unknown fields. Code then checks all counts and choices against the catalogue, enforces the task-load limit and allow-lists, checks that the story shows counting and that each spoken prompt still does its stated job (count aloud across the oral range; touch and ask how many; circle the matching numeral; trace each numeral), and screens every text slot for unapproved number tokens, answer hints, personal-data requests, unsafe instructions, URLs, HTML and a small American-spelling list. The complete assembled pack passes the shared deterministic pack checker before it is returned. No response is repaired and no retry is made automatically. A refused component keeps prepared wording with a plain visible reason; malformed or transport-failed calls keep the complete prepared pack under Meta—not demo—provenance.
+Code checks all counts and choices against the catalogue, enforces the task-load limit and allow-lists, checks that each spoken prompt still does its stated job, and screens every text slot for unapproved number tokens, answer hints, personal-data requests, unsafe instructions, URLs, HTML and a small American-spelling list. The complete assembled pack passes the shared deterministic pack checker before it is returned. No response is repaired and no retry is made automatically. A refused component keeps prepared wording with a plain visible reason; malformed or transport-failed calls keep the complete prepared pack under Meta—not demo—provenance.
 
-The call uses minimal reasoning and a maximum of 1,800 completion tokens, further bounded by the server-wide configured ceiling. Offline tests use fake transports. The first live run is recorded in the call log above. Any further live check must be one reviewed request within the approved budget.
+The call uses minimal reasoning and a maximum of 1,800 completion tokens within the 90-second shared request deadline. Offline tests use fake transports.
 
-Job 8: workbook_sections_v15 adds bounded easier/harder instructions. Existing acceptance checks remain unchanged. Live verification is deferred to the lead; development uses mock mode.
+Job 8: `workbook_sections_v15`–`v16` adds bounded easier/harder instructions and command-punctuation rules. Existing acceptance checks remain unchanged.
 
 ## Job 12: optional common-mistake explanations
-One additional call after the checked draft, only when supported short-response tasks have diagnostics. The studio supplies mistake codes, computed wrong answers and task data; Muse explains them in at most 200 characters without solving. The call uses reasoning minimal, zero retries, a bounded schema and token allowance. Every note must contain its exact wrong answer, omit the calculated correct answer, use British spelling and contain no URL; otherwise a fixed sentence is retained. Any call failure retains all fixed notes. Development and tests are offline; no live verification has been performed. Existing workbook authoring prompts and their version are unchanged.
+One additional call after the checked draft, only when supported short-response tasks have diagnostics and at least 5 seconds remain in the 90-second request budget (capped at 8 seconds). The studio supplies mistake codes, computed wrong answers and task data; Muse explains them in at most 200 characters without solving. The call uses reasoning minimal, zero retries, a bounded schema and token allowance. Every note must contain its exact wrong answer, omit the calculated correct answer, use British spelling and contain no URL; otherwise a fixed sentence is retained. Any call failure retains all fixed notes. Notes are rendered only in on-screen answers and the separate answer-key PDF, with `notesModel` recorded per section.
 
 ## Baseten (open Muse model): the backup host
 
 There are two Muse hosts. Meta's API (`MODEL_API_KEY`, `muse-spark-1.3`) answers first. Baseten serves the open Muse model (`meta-models/muse-spark-open-1026`) through an OpenAI-compatible endpoint, so the same client works; set `BASETEN_API_KEY` (the first setup used the name `BASTENX_API_KEY`, which is also read).
 
-- **Backup only on service failures** (`create-model-client.ts`): when Meta is unreachable, times out, is rate-limited or rejects the key or billing, the same request goes to Baseten once. A reply that breaks a rule (malformed, truncated, refused) does not switch hosts: the usual checks keep prepared wording and label it.
-- **Labelled:** a workbook keeps the model that wrote it (`model`); Baseten drafts read "AI draft (open Muse model on Baseten)" on screen and in the PDF header, and the server logs only the reason for the switch.
+- **Backup only on service failures** (`create-model-client.ts`): when Meta is unreachable, times out, is rate-limited or rejects the key or billing, the same request goes to Baseten once within the shared 90-second request deadline. A reply that breaks a rule (malformed, truncated, refused) does not switch hosts: the usual checks keep prepared wording and label it.
+- **Labelled per section:** each workbook section (and term plan, term test or Zambia pack) keeps the model that wrote it (`model`, `notesModel`); Baseten sections read `open Muse model on Baseten` on screen and in the PDF, and mixed drafts after single-section regeneration or Undo show `AI draft (Meta and open Muse model on Baseten)`. The server logs only the reason for the switch.
 - **Baseten alone:** with no `MODEL_API_KEY`, Baseten answers every request.
 - **Reasoning room:** the open model reasons before it answers (about 350 tokens on a tiny request, even at `minimal`), so `BASETEN_REASONING_HEADROOM` (default 2000) is added to each request's output cap; without it small requests end with `finish_reason: length` and no content. Its replies carry a `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Calls are billed by Baseten.
 

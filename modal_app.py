@@ -3,11 +3,15 @@
 First time:
     pip install modal
     modal setup                                  # signs in to your Modal workspace
-    modal secret create somapath MODEL_PROVIDER=mock         # demo only; add MODEL_API_KEY=... MODEL_PROVIDER=meta for AI mode
+    modal secret create somapath MODEL_PROVIDER=mock SHOW_UNVERIFIED_OBJECTIVES=false
     modal deploy modal_app.py                    # prints the public https://...modal.run address
 
-Then put that address in the secret as FRONTEND_ORIGIN (dashboard or `modal secret create somapath ... FRONTEND_ORIGIN=https://...`)
-and deploy again. `modal serve modal_app.py` gives a temporary address that reloads while you edit.
+For AI mode, edit the `somapath` secret privately in Modal's dashboard to add `MODEL_API_KEY`, `BASETEN_API_KEY`,
+`SCENE_SIGNING_SECRET` (32+ random characters), `FRONTEND_ORIGIN` and the Baseten settings
+(`BASETEN_MODEL_ID=meta-models/muse-spark-open-1026`, `BASETEN_REASONING_HEADROOM=2000`,
+`MODEL_MAX_OUTPUT_TOKENS=8000`, `MODEL_TIMEOUT_MS=60000`), then run `modal deploy modal_app.py`.
+Do not recreate the secret with `--force` unless you include every existing field, or earlier keys will be dropped.
+`modal serve modal_app.py` gives a temporary address that reloads while you edit.
 See docs/hosting.md.
 """
 
@@ -32,8 +36,9 @@ app = modal.App("somapath", image=image)
 
 
 @app.function(
-    # The secret holds the server environment: MODEL_PROVIDER, MODEL_API_KEY, FRONTEND_ORIGIN and any other
-    # backend/.env.example variable. The key never leaves Modal and is never in this file or in git.
+    # The secret holds the server environment: MODEL_PROVIDER, MODEL_API_KEY, BASETEN_API_KEY,
+    # SCENE_SIGNING_SECRET, FRONTEND_ORIGIN, BASETEN_MODEL_ID, BASETEN_REASONING_HEADROOM and any other
+    # backend/.env.example variable. Keys never leave Modal and are never in this file or in git.
     secrets=[modal.Secret.from_name("somapath")],
     cpu=1.0,
     memory=1024,  # A4 PDF rendering with embedded fonts and MathJax

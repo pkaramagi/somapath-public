@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import {
-  activityTables, checkWorkbook, hasMethodHint, questionTable, tableText, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
+  explainAnswer, mathTextParts, activityTables, checkWorkbook, hasMethodHint, questionTable, tableText, isDecisionPart, keyNumbers, missingFacts, PRACTICE_DEFINITIONS, PRACTICE_TOPIC_KEYS, plannedActivityCount, WorkbookSchema,
   type SectionPlan,
 } from '@somapath/shared';
 import { buildPreparedDraft, examMoney, wordingPhrases } from './registry.ts';
@@ -27,6 +27,17 @@ describe('NCDC-style prepared workbooks', () => {
     }
   }, 60_000); // 15 full drafts per outcome; some builders redraw to keep decision margins clear
 
+  it('typesets every prepared outcome caret as maths rather than literal text', () => {
+    const failures: string[] = [];
+    for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) {
+      const draft = buildPreparedDraft(context(objectiveId, { variation: 4 }));
+      const texts = [JSON.stringify(draft.guide ?? {}), ...(draft.guide ? [explainAnswer(draft.guide.example)] : []), ...draft.activities.flatMap((activity) => activity.questions.map(explainAnswer)), ...draft.activities.flatMap((activity) => [activity.instructions, activity.situation ?? '', ...activity.questions.map((question) => question.prompt)])];
+      for (const text of texts) for (const part of mathTextParts(text)) {
+        if (part.kind === 'text' && part.plain.includes('^')) failures.push(objectiveId + ': ' + part.plain);
+      }
+    }
+    expect(failures).toEqual([]);
+  });
   it('keeps assessment wording free of method hints and keeps every checked number in the text', () => {
     for (const objectiveId of Object.keys(PRACTICE_DEFINITIONS)) for (const variation of [3, 41]) {
       const draft = buildPreparedDraft(context(objectiveId, { variation }));

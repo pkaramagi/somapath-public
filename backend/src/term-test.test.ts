@@ -29,10 +29,10 @@ const post = (app: ReturnType<typeof buildApp>, payload: object = settings) => a
 describe('term test builder', () => {
   it('uses and labels a good fake Meta blueprint, with prepared checked items only', async () => {
     const generateWorkbookDraft = vi.fn();
-    const { app } = await setup({ provider: 'meta', generateWorkbookDraft, planTermTest: async (input) => preparedBlueprint(input.catalogue, input.settings) });
+    const { app } = await setup({ provider: 'meta', generateWorkbookDraft, planTermTest: async (input, options) => { options?.onModel?.('meta-models/muse-spark-open-1026'); return preparedBlueprint(input.catalogue, input.settings); } });
     const response = await post(app); expect(response.statusCode).toBe(200);
     const test = TermTestResponseSchema.parse(response.json());
-    expect(test.planningLabel).toBe('Muse planned this paper'); expect(test.reasons).toEqual([]);
+    expect(test.model).toBe('meta-models/muse-spark-open-1026'); expect(test.planningLabel).toBe('Muse planned this paper'); expect(test.reasons).toEqual([]);
     expect(generateWorkbookDraft).not.toHaveBeenCalled();
     for (const [index, item] of test.items.entries()) {
       expect(item.workbook.guide).toBeUndefined();

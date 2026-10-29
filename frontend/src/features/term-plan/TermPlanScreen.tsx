@@ -1,3 +1,4 @@
+import { isOpenMuseModel } from '@somapath/shared';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
 import { flushSync } from 'react-dom';
@@ -68,7 +69,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
     const rows = draft.plan.weeks.flatMap((week) => week.lessons.length ? week.lessons.map((lesson) => [week.week, lesson.outcomeId,
       catalogue.objectives.find((outcome) => outcome.id === lesson.outcomeId)?.objectiveText ?? '', lesson.title, lesson.activity].join('\t'))
       : [[week.week, '', '', 'No lessons allocated', ''].join('\t')]);
-    try { await navigator.clipboard.writeText([context, `${draft.label}${draft.provider === 'mock' ? ' | Demo content' : ''} | Reviewed by teacher`,
+    try { await navigator.clipboard.writeText([context, `${draft.label}{isOpenMuseModel(draft.model) ? ' (open Muse model on Baseten)' : ''}${draft.provider === 'mock' ? ' | Demo content' : ''} | Reviewed by teacher`,
       'Not an official curriculum resource. Each row is one 40-minute period.', 'Week\tOutcome ID\tSyllabus outcome\tLesson title\tActivity', ...rows].join('\n')); setCopyStatus('Term plan copied.'); }
     catch { setCopyStatus('Copy failed. Check clipboard permission and try again.'); }
   }
@@ -121,7 +122,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
     {draft && <>
       <header className="term-sheet-heading rounded-card border border-line-soft bg-surface p-5 shadow-panel print:border-0 print:p-0 print:shadow-none">
         <h2 className="mb-1">Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term}</h2>
-        <p className="mb-1 flex flex-wrap gap-2"><span className={`badge ${draft.provider === 'mock' ? 'badge-demo' : 'badge-muse'}`}>{draft.label}{draft.provider === 'mock' ? ' · Demo content' : ''}</span><span className={`badge ${state.edited ? 'badge-edited' : 'badge-draft'}`}>{state.edited ? 'Edited by you' : 'Draft for review'}</span></p>
+        <p className="mb-1 flex flex-wrap gap-2"><span className={`badge ${draft.provider === 'mock' ? 'badge-demo' : 'badge-muse'}`}>{draft.label}{isOpenMuseModel(draft.model) ? ' (open Muse model on Baseten)' : ''}{draft.provider === 'mock' ? ' · Demo content' : ''}</span><span className={`badge ${state.edited ? 'badge-edited' : 'badge-draft'}`}>{state.edited ? 'Edited by you' : 'Draft for review'}</span></p>
         <p className="mb-1 text-sm">{draft.settings.weeks} teaching weeks · up to {draft.settings.lessonsPerWeek} lessons per week · {lessonCount} periods of 40 minutes</p>
         <p className="m-0 text-sm text-ink-muted">Independent draft, not an official curriculum resource. {reviewed ? 'Reviewed by teacher.' : 'Awaiting teacher review.'} Catalogue coverage may be partial; check the source syllabus before using it as a full-term scheme.</p>
       </header>
@@ -179,7 +180,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
 
       {/* For printing only: the A4 landscape table, read-only. */}
       {/* The wrapper hides it on screen: the stylesheet still turns .term-table into stacked blocks on small screens. */}
-      <div className="hidden print:block"><table className="term-table"><caption>{printWeek === null ? 'Term scheme of work' : `Week ${printWeek} plan`} · each row is one period</caption><thead><tr><th>Week</th><th>Verified syllabus outcome</th><th>Lesson title</th><th>Activity</th></tr><tr className="term-print-context"><th colSpan={4}>Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term} · {draft.label} · {reviewed ? 'Reviewed by teacher' : 'Awaiting review'} · Not an official resource</th></tr></thead>
+      <div className="hidden print:block"><table className="term-table"><caption>{printWeek === null ? 'Term scheme of work' : `Week ${printWeek} plan`} · each row is one period</caption><thead><tr><th>Week</th><th>Verified syllabus outcome</th><th>Lesson title</th><th>Activity</th></tr><tr className="term-print-context"><th colSpan={4}>Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term} · {draft.label}{isOpenMuseModel(draft.model) ? ' (open Muse model on Baseten)' : ''} · {reviewed ? 'Reviewed by teacher' : 'Awaiting review'} · Not an official resource</th></tr></thead>
         <tbody>{draft.plan.weeks.filter((week) => printWeek === null || week.week === printWeek).map((week, printedWeek, printedWeeks) => week.lessons.length === 0 ? <tr key={`empty-${week.week}`}><td>{week.week}</td><td colSpan={3}>No lessons allocated</td></tr> : week.lessons.map((lesson, lessonIndex) => {
           const outcome = catalogue.objectives.find((candidate) => candidate.id === lesson.outcomeId);
           // The syllabus wording prints once per run of lessons on the same outcome, which keeps the term to fewer pages.

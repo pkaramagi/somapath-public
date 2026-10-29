@@ -18,6 +18,7 @@ export const TermPlanSchema = z.strictObject({
 export type TermPlan = z.infer<typeof TermPlanSchema>;
 export type TermCatalogue = Pick<CurriculumCatalogue, 'topics' | 'objectives'>;
 export const TermPlanResponseSchema = z.strictObject({
+  model: z.string().min(1).max(80).optional(),
   plan: TermPlanSchema, settings: TermPlanSettingsSchema, provider: z.enum(['mock', 'meta']),
   label: z.enum(['Muse draft', 'Demo prepared plan', 'Prepared plan']), reasons: z.array(z.string().max(300)).max(200),
   /** Lessons whose Muse wording broke a rule and kept the prepared wording instead. */

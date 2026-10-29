@@ -8,7 +8,7 @@ What makes that work (all in `backend/`):
 - `TRUST_PROXY=true` makes the per-IP generation rate limit read the visitor's address from the proxy's `X-Forwarded-For` header. Set it only behind a proxy you control.
 - The Content Security Policy allows the `blob:` PDF preview and the pdf.js worker, and upgrades insecure requests only when `FRONTEND_ORIGIN` is `https:`.
 
-The API key stays in the server environment. It is never in the frontend bundle, in git or in logs.
+The API keys stay in the server environment. They are never in the frontend bundle, in git or in logs.
 
 ## Option A: Modal (serverless container)
 
@@ -17,19 +17,35 @@ The API key stays in the server environment. It is never in the frontend bundle,
 ```powershell
 pip install modal
 modal setup
-# Demo mode only (no key):
-modal secret create somapath MODEL_PROVIDER=mock
-# Or AI mode (the key is typed once here and stored by Modal, never in the repository):
-modal secret create somapath MODEL_PROVIDER=meta MODEL_API_KEY=<your Meta key>
+# First smoke deployment in demo mode (no paid keys needed):
+modal secret create somapath MODEL_PROVIDER=mock SHOW_UNVERIFIED_OBJECTIVES=false
 modal deploy modal_app.py
 ```
 
-`modal deploy` prints the public address, `https://<workspace>--somapath-web.modal.run`. Add it to the secret as `FRONTEND_ORIGIN` and deploy again:
+`modal deploy` prints the public address, `https://<workspace>--somapath-web.modal.run`.
 
-```powershell
-modal secret create somapath MODEL_PROVIDER=meta MODEL_API_KEY=<key> FRONTEND_ORIGIN=https://<workspace>--somapath-web.modal.run --force
-modal deploy modal_app.py
-```
+> **Important — do not overwrite existing secret fields:** `modal secret create somapath ... --force` replaces the entire secret and drops any field you omit (such as `MODEL_API_KEY`, `BASETEN_API_KEY` or `SCENE_SIGNING_SECRET`). Prefer editing the `somapath` secret privately in the Modal dashboard so existing keys and settings are preserved, or include every field from the table below when updating it.
+
+### Modal `somapath` secret fields
+
+| Field | Value |
+|---|---|
+| `MODEL_PROVIDER` | `mock` for the first smoke deployment; `meta` only for the authorised live stage |
+| `MODEL_API_KEY` | Owner's Meta key, only in the Modal secret |
+| `BASETEN_API_KEY` | Owner's Baseten key for the open Muse backup host (`meta-models/muse-spark-open-1026`), in the same secret |
+| `SCENE_SIGNING_SECRET` | 32+ random characters, required in production when a Meta key is set (signs verified Muse Image + SAM 3.1 scene tokens) |
+| `FRONTEND_ORIGIN` | Exact public `https://<workspace>--somapath-web.modal.run` address once known |
+| `SHOW_UNVERIFIED_OBJECTIVES` | `false` |
+| `GENERATE_RATE_LIMIT_PER_MINUTE` | `5` initially |
+| `MODEL_TIMEOUT_MS` | `60000` (per-host cap within the 90-second shared request budget) |
+| `MODEL_MAX_RETRIES` | `0` |
+| `MODEL_MAX_OUTPUT_TOKENS` | `8000` with existing operation caps |
+| `MODEL_REASONING_EFFORT` | `minimal` |
+| `BASETEN_MODEL_ID` | `meta-models/muse-spark-open-1026` |
+| `BASETEN_REASONING_HEADROOM` | `2000` |
+| `ALLOW_CONTRIBUTOR_MODE` | `false` |
+
+Keep `META_MODEL_BASE_URL=https://api.meta.ai/v1` and `META_MODEL_ID=muse-spark-1.3` for the primary host; do not point `META_MODEL_BASE_URL` at Baseten when intending Meta-first fallback. `modal_app.py` already sets `NODE_ENV=production`, `HOST=0.0.0.0`, `PORT=3001`, `STATIC_DIR=../frontend/dist` and `TRUST_PROXY=true`. After editing the secret in the Modal dashboard to add `FRONTEND_ORIGIN` (preserving `MODEL_API_KEY`, `BASETEN_API_KEY` and `SCENE_SIGNING_SECRET`), run `modal deploy modal_app.py` again.
 
 Useful commands:
 
@@ -70,7 +86,13 @@ somapath.example.org {
 | `TRUST_PROXY` | `true` | Correct per-visitor rate limiting behind a proxy |
 | `FRONTEND_ORIGIN` | the public `https://` address | CORS and the HTTPS upgrade directive |
 | `MODEL_PROVIDER` | `mock` or `meta` | Default mode; demo mode is always offered as well |
-| `MODEL_API_KEY` | the key, only in the host's secret store | AI (Muse) mode |
+| `MODEL_API_KEY` | the Meta key, only in the host's secret store | Primary AI (Muse on Meta, `muse-spark-1.3`) |
+| `BASETEN_API_KEY` | the Baseten key, only in the host's secret store | Backup AI host (`meta-models/muse-spark-open-1026`) on Meta service failures |
+| `SCENE_SIGNING_SECRET` | 32+ random characters, only in the host's secret store | Required in production when a Meta key is set; signs verified scene tokens |
+| `BASETEN_MODEL_ID` | `meta-models/muse-spark-open-1026` | Open Muse model ID on Baseten |
+| `BASETEN_REASONING_HEADROOM` | `2000` | Extra completion token room for the open model's reasoning pass |
+| `MODEL_TIMEOUT_MS` | `60000` | Per-host cap within the 90-second shared request deadline |
+| `MODEL_MAX_OUTPUT_TOKENS` | `8000` | Ceiling above per-operation token budgets |
 | `GENERATE_RATE_LIMIT_PER_MINUTE` | `5` | Paid calls per visitor IP per minute |
 
 All other variables keep the defaults in `backend/.env.example`.
@@ -79,7 +101,7 @@ All other variables keep the defaults in `backend/.env.example`.
 
 - [ ] `NODE_ENV=production`, `SHOW_UNVERIFIED_OBJECTIVES` unset or false.
 - [ ] `FRONTEND_ORIGIN` is the exact public `https://` address.
-- [ ] The key is only in the host's secret store; `backend/.env` is not in the image (`.dockerignore` excludes it).
+- [ ] `MODEL_API_KEY`, `BASETEN_API_KEY` and `SCENE_SIGNING_SECRET` are only in the host's secret store; `backend/.env` is not in the image (`.dockerignore` excludes it).
 - [ ] `docs/` is not in the image, so no copyrighted syllabus PDFs are served.
 - [ ] Open the address on a phone: Choose, Generate draft, Show answers, Export, and the PDF preview must all work.
 - [ ] `/api/health` returns `availableProviders` with `meta` when AI mode is intended.
@@ -89,3 +111,7 @@ All other variables keep the defaults in `backend/.env.example`.
 Image/SAM calls use only MODEL_API_KEY on Meta's host; BASETEN_API_KEY cannot draw/check pictures. Add a separate, high-entropy **SCENE_SIGNING_SECRET** (at least 32 characters) to the same Modal secret/runtime environment before enabling Meta in production. Keep it identical across containers and preserve it when editing other secret fields. Startup refuses production Meta image access without it. Never put it in a VITE variable or the image. Development generates an ephemeral process key if absent; saved pictures then safely revert to the labelled studio scene after a restart.
 
 sharp is a backend runtime dependency. Do not omit optional native dependencies during npm ci/prune. The lockfile contains Linux glibc (Modal's Debian image) and Linux musl (Docker's Alpine image) packages. Test both clean image paths before deployment; the local Docker daemon was unavailable during Job 23. No Modal build or deployment was attempted.
+
+## Shared request deadline (Job 24)
+
+All drafting HTTP handlers share one 90-second model budget, including Meta, Baseten and optional notes. `MODEL_TIMEOUT_MS` (default 60000) caps a host within that budget. Optional notes are skipped below 5 seconds remaining and capped at 8 seconds; prepared notes remain. Leave local validation/PDF response time within Modal's 150-second HTTP window; verify the actual remote route before release.

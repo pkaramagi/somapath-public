@@ -103,3 +103,15 @@ node --import tsx scripts/decision-audit.ts                                   # 
 ## Credits
 
 Zambia ECE pictures: all emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0. See [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
+
+## What the checks caught
+
+These are recorded cases, not hypothetical examples. See [the live-call record](docs/meta-api.md) (27-29 October) and [the decisions](docs/decisions.md).
+
+- A harder item stated a part's answer in the story and changed its decision. Human review found it; an answer-leak check now refuses that pattern and keeps the prepared item.
+- Six speaking sets failed the full-sentence rule. Review found that commands were missing from the verb list; the check was corrected and the refused sets were not used.
+- A later speaking set printed "oclock". Review left it out and added a spelling guard. A checked prepared set remains available.
+- "Let the child name it." in a Zambia take-home line triggered the personal-details check. This was a false positive: the check was corrected and saved replies passed offline re-checking, without another paid call.
+- A 27 October extended-item reply hit its output cap and was rejected. The current rule keeps checked prepared items, labelled, when an item reply is incomplete.
+
+The teacher-facing **What the studio checked** receipt shows the calculations, wording checks and refusal reasons actually recorded for the draft. It never appears in a learner PDF. Automatic checks do not prove teaching quality.

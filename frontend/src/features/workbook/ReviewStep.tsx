@@ -1,3 +1,5 @@
+import { workbookCheckReceipt } from '@somapath/shared';
+import { CheckReceipt } from '../../components/CheckReceipt.tsx';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { IconCheck, IconSparkles } from '@tabler/icons-react';
@@ -47,6 +49,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
       <p>{workbook.activities.some((activity) => activity.speaking) ? 'The studio checked the card structure. You assess speaking by listening and check the wording suits your class.' : 'The studio checked every answer. You check the wording suits your class.'}</p>
     </div>
 
+    <CheckReceipt lines={workbookCheckReceipt(workbook, review.editedIds.length > 0)} />
     <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
       {/* Below the wide layout the draft comes first: a first-time teacher sees the work, not the side notes. */}
       <aside className="order-2 flex flex-col gap-3 rounded-card xl:order-1 border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
@@ -66,7 +69,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
                     : 'No extended item was written by Muse this time, so the prepared, checked item was kept.'}</li>
                   {preparedPassages.length > 0 && <li>{preparedPassages.length} {preparedPassages.length === 1 ? 'passage keeps' : 'passages keep'} the prepared wording because the Muse version failed a check: {preparedPassages.map((id, index) => <span key={id}>{index > 0 && ', '}<a href={`#${id}`}>{index + 1}</a></span>)}.</li>}
                   <li>Muse reworded the other stories; SomaPath calculated every answer.</li>
-                  {isOpenMuseModel(workbook.model) && <li>The open Muse model, served by Baseten, wrote this draft (Meta's service was busy or not set up). The same checks ran.</li>}
+                  {workbook.activities.some((activity) => isOpenMuseModel(activity.model ?? workbook.model) || isOpenMuseModel(activity.notesModel)) && <li>Some sections used the open Muse model on Baseten. Each section names its model; the same checks ran.</li>}
                 </ul>}
         </section>}
         {/* Check each part: a tick per section, so nothing is skipped. */}
@@ -117,6 +120,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
           regenerating={{ active: studio.regenerating?.id === activity.id, error: studio.regenerating?.id === activity.id ? studio.regenerating.error : null }}
           canUndo={review.undo?.activity.id === activity.id}
           checked={review.checkedIds.includes(activity.id)} onCheck={(checked) => studio.dispatch({ type: 'check', activityId: activity.id, checked })}
+          onMoveQuestion={(questionId, direction) => studio.dispatch({ type: 'moveQuestion', activityId: activity.id, questionId, direction })}
           onSave={(next) => studio.dispatch({ type: 'edit', activity: next })}
           onRevert={() => studio.dispatch({ type: 'revert', activityId: activity.id })}
           onRegenerate={(adjust) => void studio.regenerate(activity, adjust)}

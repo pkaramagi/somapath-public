@@ -1,7 +1,8 @@
+import { PageNumber } from './page-number.tsx';
 import { SpeakingCardsPage } from './speaking-cards.tsx';
 import { Document, Page, Text, View, StyleSheet, renderToBuffer } from '@react-pdf/renderer';
 import * as React from 'react';
-import { COUNTRY_NAMES, periodTimeText, questionMathText, explainAnswer, workbookOriginLabel } from '@somapath/shared';
+import { COUNTRY_NAMES, periodTimeText, questionMathText, explainAnswer, workbookModelLabel } from '@somapath/shared';
 import type { PdfInput, PdfRenderer } from './pdf-renderer.ts';
 import { PdfMathText, preparePdfMath, type PdfMath } from './math-svg.tsx';
 import { ExampleDiagram, printable } from './diagrams.tsx';
@@ -27,11 +28,11 @@ const styles = StyleSheet.create({
 });
 
 function Footer({ objective, reviewed, workbook, kind }: PdfInput) {
-  return <View fixed style={styles.footer}>
-    <Text>{COUNTRY_NAMES[objective.countryCode]} · {objective.gradeOrAgeBand} · {objective.subject} · {workbookOriginLabel(workbook.provider, workbook.model)} · {reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}</Text>
+  return <><PageNumber /><View fixed style={styles.footer}>
+    <Text>{COUNTRY_NAMES[objective.countryCode]} · {objective.gradeOrAgeBand} · {objective.subject} · {workbookModelLabel(workbook)} · {reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}</Text>
     <Text>Prepared practice, not an official NCDC paper.{kind === 'answer-key' ? ' Scores and rubrics are proposals for teacher review, not an official scoring guide.' : ''}</Text>
     <Text>{objective.id} · NCDC {objective.subject} Syllabus · copyright 2019</Text>
-  </View>;
+  </View></>;
 }
 
 function Header({ workbook, objective, kind, curriculumContext }: PdfInput) {
@@ -80,6 +81,7 @@ function GuidePage(input: PdfInput) {
 function mathTexts({ workbook, kind }: PdfInput): string[] {
   const guide = kind === 'student' ? workbook.guide : undefined;
   return [
+    ...(kind === 'answer-key' && workbook.guide?.teacherNote ? [workbook.guide.teacherNote.opening] : []),
     ...workbook.activities.flatMap((activity) => activityMathTexts(activity, kind)),
     ...(guide ? [guide.explanation, guide.context, guide.startingPoint ?? '', ...(guide.keyWords ?? []).map((word) => word.meaning), ...(guide.steps ?? []).map((step, index) => `${index + 1}. ${step}`),
       ...(guide.mistakes ?? []).map((mistake) => `• ${mistake}`), ...(guide.summary ?? []).map((point) => `• ${point}`),
@@ -97,7 +99,7 @@ function buildWorkbookDocument(input: PdfInput, math: PdfMath): React.ReactEleme
       {workbook.provider === 'meta' && kind === 'answer-key' && !workbook.activities.some((activity) => activity.speaking) && <Text style={styles.note}>AI reworded the teaching passages. The numbers, questions and answers were prepared and checked by the app.</Text>}
       {kind === 'answer-key' && workbook.guide?.teacherNote && <View style={styles.teacherNote} wrap={false}>
         <Text style={styles.bold}>For the teacher: opening the topic</Text>
-        <Text>{printable(workbook.guide.teacherNote.opening)}</Text>
+        <MathContent text={workbook.guide.teacherNote.opening} />
         <Text style={styles.note}>Source: {workbook.guide.teacherNote.source}</Text>
       </View>}
       {workbook.activities.filter((activity) => kind === 'answer-key' || !activity.speaking).map((activity) => <ActivitySection key={activity.id} workbook={workbook} activity={activity} kind={kind} MathContent={MathContent} />)}

@@ -193,7 +193,7 @@ describe('Zambia ECE Stage 3b API', () => {
       const modes: Array<string | undefined> = [];
       return { modes, client: { ...createMockModelClient(), provider: 'meta', async generateZambiaEcePack(input) {
         modes.push(input.mode);
-        return { provider: 'meta', raw: respond(input.preparedPack.teacherCard.spokenPrompts.map((prompt) => ({ slotId: prompt.slotId, text: prompt.text }))), meta: { model: 'test', durationMs: 1, demo: false } };
+        return { provider: 'meta', raw: respond(input.preparedPack.teacherCard.spokenPrompts.map((prompt) => ({ slotId: prompt.slotId, text: prompt.text }))), meta: { model: 'meta-models/muse-spark-open-1026', durationMs: 1, demo: false } };
       } } };
     };
     const generate = async (client: ModelClient) => {
@@ -208,6 +208,7 @@ describe('Zambia ECE Stage 3b API', () => {
       const { client, modes } = wordingClient((prompts) => ({ story, prompts: prompts.map((prompt) => ({ ...prompt, text: `Well done, everyone! ${prompt.text}` })) }));
       const pack = await generate(client);
       expect(modes).toEqual(['wording']);
+      expect(pack.model).toBe('meta-models/muse-spark-open-1026');
       expect(pack.provider).toBe('meta');
       expect(pack.teacherCard.readAloud).toMatchObject({ origin: 'muse', text: story });
       expect(pack.teacherCard.spokenPrompts.every((prompt) => prompt.origin === 'muse' && prompt.text.startsWith('Well done'))).toBe(true);

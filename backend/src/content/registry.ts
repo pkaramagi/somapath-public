@@ -188,7 +188,7 @@ const ASK = /\?$|^(?:find|write|solve|work out|calculate|simplify|express|list|h
  */
 export function trimRepeatedSentences(stories: readonly string[]): string[] {
   const seen = new Set<string>();
-  const keep = (sentence: string) => /\d/.test(sentence) || (ASK.test(sentence) && !/to help you\.$/.test(sentence)) || !seen.has(sentence);
+  const keep = (sentence: string) => /\d/.test(sentence) || (ASK.test(sentence) && !sentence.endsWith('to help you.')) || !seen.has(sentence);
   return stories.map((story) => {
     const sentences = story.split(/(?<=[.?!])\s+(?=[A-Z(])/);
     const kept = sentences.filter((sentence) => keep(sentence.trim()));
