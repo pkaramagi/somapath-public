@@ -122,7 +122,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border-[1.5px] border-action-border bg-surface-subtle px-4 py-3">
           <div>
             <strong>Ready to build: {chosen?.title ?? selected.exactCompetence}</strong>
-            <small>{selected.level} ({selected.ageBand}) · {pages.length} printable A4 pages including parent take-home</small>
+            <small>{selected.level} ({selected.ageBand}) · {pages.length} printable A4 pages including a take-home assignment</small>
           </div>
           <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
         </div>

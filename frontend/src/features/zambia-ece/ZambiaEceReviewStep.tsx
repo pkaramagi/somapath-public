@@ -126,7 +126,7 @@ export function ZambiaEceReviewStep({ draft, onUpdate, onSign, onColour, onConti
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(formatParentTakeHomeText(pack.parentTakeHome));
-      setCopyStatus({ ok: true, text: 'Copied parent take-home text for WhatsApp or SMS.' });
+      setCopyStatus({ ok: true, text: 'Copied the take-home assignment for WhatsApp or SMS.' });
     } catch {
       setCopyStatus({ ok: false, text: 'Could not copy to the clipboard. Select the text below and copy it manually.' });
     }

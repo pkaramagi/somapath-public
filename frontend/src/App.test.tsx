@@ -286,7 +286,7 @@ describe('Zambia ECE studio', () => {
     await openZambiaPack();
     // One page at a time: Next walks through the pack in print order.
     expect(screen.getByRole('heading', { name: /Teacher card/ })).toBeTruthy();
-    for (const name of ['Picture sheet', 'Checklist', 'Parent page']) {
+    for (const name of ['Picture sheet', 'Checklist', 'Take-home assignment']) {
       fireEvent.click(screen.getByRole('button', { name: `Next: ${name}` }));
       expect(screen.getByRole('heading', { name: new RegExp(name) })).toBeTruthy();
     }
@@ -296,7 +296,7 @@ describe('Zambia ECE studio', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     expect(await screen.findByRole('heading', { name: 'Print' })).toBeTruthy();
     for (const label of [/private information/, /practises only part of the competence/]) fireEvent.click(screen.getByLabelText(label));
-    const downloads = screen.getAllByRole('button', { name: /Download the whole pack|^Teacher card|^Picture sheet|^Checklist|^Parent page/ }) as HTMLButtonElement[];
+    const downloads = screen.getAllByRole('button', { name: /Download the whole pack|^Teacher card|^Picture sheet|^Checklist|^Take-home assignment/ }) as HTMLButtonElement[];
     expect(downloads).toHaveLength(5);
     expect(downloads.every((button) => !button.disabled)).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));

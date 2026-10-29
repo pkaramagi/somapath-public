@@ -451,26 +451,53 @@ export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInp
   </Page>;
 }
 
+/** The pictures a learner-sheet task shows, in order. */
+function taskPictures(task: ZambiaEcePack['learnerSheet']['tasks'][number]): ZambiaEceObjectIconKey[] {
+  switch (task.kind) {
+    case 'count-and-circle': return task.groups.map((group) => group.iconKey);
+    case 'match-left-to-right': return task.pairs.flatMap((pair) => [...('iconKey' in pair.left ? [pair.left.iconKey] : []), pair.right.iconKey]);
+    case 'picture-operation': return task.rows.map((row) => row.iconKey);
+    case 'trace-pattern': return task.rows.flatMap((row) => [row.fromIcon, row.toIcon].filter((key): key is ZambiaEceObjectIconKey => key !== undefined));
+    case 'initial-sound': return task.rows.flatMap((row) => row.pictures);
+    case 'circle-pictures': return task.rows.flatMap((row) => row.pictures.map((picture) => picture.iconKey));
+    default: return [];
+  }
+}
+
 export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   const parent = pack.parentTakeHome;
   // The numeral strip belongs to packs that count; other packs do not print numerals for the child.
   const counting = pack.learnerSheet.tasks.some((task) => task.kind === 'count-and-circle' || task.kind === 'picture-operation' || task.kind === 'trace-number');
   const range = pack.learnerSheet.tasks.find((task) => task.kind === 'count-and-circle')?.writtenNumeralRange ?? { min: 1, max: 5 };
   const strip = counting ? Array.from({ length: range.max - range.min + 1 }, (_, index) => range.min + index) : [];
+  // The stall scene suits counting packs only. Other packs take up to four pictures from the child's own sheet
+  // (or the scene's objects when there is no sheet); shapes and money are not things to colour and name at home.
+  const scene = counting ? parent.colouring : undefined;
+  const homePictures = [...new Set([...pack.learnerSheet.tasks.flatMap(taskPictures), ...pack.scene.objects])]
+    .filter((key) => !['shape', 'money'].includes(ZAMBIA_ECE_OBJECT_ICONS[key].category)).slice(0, 4);
+  const sounds = pack.learnerSheet.tasks.some((task) => task.kind === 'initial-sound');
   return <Page size="A4" style={styles.page}>
-    <QuietFooter pack={pack} label="Parent take-home activity" />
-    <Text style={styles.eyebrow}>A simple activity to do together</Text>
+    <QuietFooter pack={pack} label="Take-home assignment" />
+    <Text style={styles.eyebrow}>Take-home assignment · do it together with an adult</Text>
     <Text style={styles.title}>{printable(parent.title)}</Text>
     <Text style={[styles.subtitle, { fontSize: 11 }]}>{printable(parent.purpose)}</Text>
     <View style={[styles.box, { marginTop: 8 }]}><Text style={styles.heading}>You need</Text><BulletList items={parent.materials} /></View>
     <Text style={styles.heading}>Try this</Text><BulletList items={parent.steps} numbered />
     <View style={[styles.box, { backgroundColor: PALE }]}><Text style={styles.smallHeading}>Stay safe</Text><Text>{printable(parent.safetyNote)}</Text></View>
-    {parent.colouring && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>
+    {scene && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>
       <Text style={styles.heading}>Colour and count</Text>
-      <Text style={{ marginBottom: 4 }}>Colour the picture together. Ask your child to touch and count the {ZAMBIA_ECE_OBJECT_ICONS[parent.colouring.iconKey].plural} on the table.</Text>
-      <MarketScene iconKey={parent.colouring.iconKey} count={parent.colouring.count} width={330} />
+      <Text style={{ marginBottom: 4 }}>Colour the picture together. Ask your child to touch and count the {ZAMBIA_ECE_OBJECT_ICONS[scene.iconKey].plural} on the table.</Text>
+      <MarketScene iconKey={scene.iconKey} count={scene.count} width={330} />
     </View>}
-    {strip.length > 0 && <View style={{ alignItems: 'center', marginVertical: parent.colouring ? 6 : 24 }}>
+    {/* Every take-home page has pictures: the stall scene for counting packs, otherwise the pack's own objects to colour and name. */}
+    {!scene && homePictures.length > 0 && <View style={{ alignItems: 'center', marginTop: 4 }} wrap={false}>
+      <Text style={styles.heading}>Colour and name</Text>
+      <Text style={{ marginBottom: 6 }}>Colour each picture together. Point to each one and ask: What is this? Say the name together{sounds ? ', then its first sound' : ''}.</Text>
+      <ColourPrint.Provider value={false}><View style={{ flexDirection: 'row', gap: 18 }}>{homePictures.map((key) => <View key={key} style={{ alignItems: 'center' }}>
+        <ObjectIcon iconKey={key} size={homePictures.length > 3 ? 84 : 100} /><View style={{ width: 70, marginTop: 6, borderBottomWidth: 1, borderBottomColor: BORDER }} />
+      </View>)}</View></ColourPrint.Provider>
+    </View>}
+    {strip.length > 0 && <View style={{ alignItems: 'center', marginVertical: scene ? 6 : 24 }}>
       <Text style={styles.smallHeading}>Numeral strip</Text>
       <View style={{ flexDirection: 'row', gap: strip.length > 5 ? 5 : 10 }}>{strip.map((numeral) => <View key={numeral} style={strip.length > 5 ? styles.smallChoice : styles.choice}><Text style={strip.length > 5 ? styles.smallTokenText : styles.tokenText}>{numeral}</Text></View>)}</View>
     </View>}
