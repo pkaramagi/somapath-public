@@ -209,12 +209,19 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
         <div className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3">
           <p className="m-0 font-bold">Need more practice?</p>
           <p className="field-help m-0">Add a page with the same kinds of task and new pictures. A class page prints after the picture sheet; a take-home page prints after the take-home assignment.</p>
-          {practice.length > 0 && <ul className="m-0 grid list-none gap-2 p-0">{practice.map((page, index) => <li key={page.id} className="flex flex-wrap items-center gap-2">
-            <span className="font-semibold">Practice page {index + 1}</span>
-            <label className="text-sm">Use <select className="ml-1 min-h-11 rounded-control border border-line bg-surface px-2" value={page.use}
-              onChange={(event) => setPractice(practice.map((item) => item.id === page.id ? { ...item, use: event.target.value as ZambiaEcePracticePage['use'] } : item))}>
-              <option value="class">In class</option><option value="home">Take home</option></select></label>
-            <button type="button" className="button quiet" onClick={() => setPractice(practice.filter((item) => item.id !== page.id))}>Remove<span className="sr-only"> practice page {index + 1}</span></button>
+          {/* One small card per page, two columns on wider screens; "Use" sits on the same line as its choice. */}
+          {practice.length > 0 && <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">{practice.map((page, index) => <li key={page.id}
+            className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-control border border-line-soft bg-surface px-3 py-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+              <span className="font-semibold">Practice page {index + 1}</span>
+              <label className="m-0 flex items-center gap-2 text-sm font-normal">
+                <span className="text-ink-muted">Use</span>
+                <select className="min-h-11 rounded-control border border-line bg-surface px-2" value={page.use}
+                  onChange={(event) => setPractice(practice.map((item) => item.id === page.id ? { ...item, use: event.target.value as ZambiaEcePracticePage['use'] } : item))}>
+                  <option value="class">In class</option><option value="home">Take home</option></select>
+              </label>
+            </div>
+            <button type="button" className="button quiet ml-auto" onClick={() => setPractice(practice.filter((item) => item.id !== page.id))}>Remove<span className="sr-only"> practice page {index + 1}</span></button>
           </li>)}</ul>}
           {practice.length < ZAMBIA_ECE_MAX_PRACTICE_PAGES ? <div className="button-row">
             <button type="button" className="button secondary" onClick={() => addPractice('class')}><Icon name="plus" />Add a practice page for class</button>
