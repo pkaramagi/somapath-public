@@ -1,5 +1,5 @@
 import { speakingProblem, speakingGuide } from './speaking.ts';
-import { storyTermInText } from './scene-picture.ts';
+import { sceneObjectAllowed, storyTermInText } from './scene-picture.ts';
 import { WorkbookSchema, RUBRIC_CRITERIA, RUBRIC_MARKS, WORKBOOK_LIMITS, storyPictureSourceText, type Activity, type Workbook, type Question } from './workbook.ts';
 import { calculateBaseAnswer, readBaseNumber } from './number-bases.ts';
 import { calculateIntegerAnswer, describeSignedSituation, formatIntegerExpression, integerAnswerUnit, readIntegerAnswer } from './integers.ts';
@@ -34,7 +34,7 @@ function checkSection(activity: Activity, objectiveId: string, issue: Report) {
     structure('Pictures are only used for the first guided story or a speaking-card set.');
   } else if (activity.picture?.origin === 'muse' && pictureText !== null) {
     const { place, objects } = activity.picture.description;
-    if ((place && !storyTermInText(place, pictureText)) || objects.some((noun) => !storyTermInText(noun, pictureText))) {
+    if ((place && !storyTermInText(place, pictureText)) || objects.some((noun) => !sceneObjectAllowed(noun, pictureText))) {
       issue('ITEM_TEXT_CHANGED', 'The story changed after the picture was drawn. Remove the picture or draw another.', activity.id, activity.section === 'guided' ? activity.questions[0]?.id ?? null : null);
     }
   }

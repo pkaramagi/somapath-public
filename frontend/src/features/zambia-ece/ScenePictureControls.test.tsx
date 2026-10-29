@@ -40,8 +40,11 @@ describe('take-home picture controls', () => {
     vi.mocked(api.drawZambiaScene).mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: 'Draw a picture with Muse' }));
-    expect((screen.getByRole('button', { name: 'Draw a picture with Muse' }) as HTMLButtonElement).disabled).toBe(true);
-    expect(screen.getByRole('status').textContent).toContain('SAM');
+    // While Muse works, the button says so and a busy panel lists the steps with a Cancel button.
+    expect((screen.getByRole('button', { name: /Drawing/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByRole('status').textContent).toContain('Muse is drawing');
+    expect(screen.getByText(/SAM 3.1 counts/)).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Teacher title'), { target: { value: 'Edited while drawing' } });
     finish({ accepted: true, picture, message: 'Picture checked.' });
     expect(await screen.findByRole('img', { name: /Market stall in Chipata with 3 oranges/ })).toBeTruthy();
@@ -50,6 +53,15 @@ describe('take-home picture controls', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Use the drawn scene' }));
     expect(screen.queryByRole('img')).toBeNull();
   });
+  it('lets the teacher cancel a slow drawing and keeps everything as it was', () => {
+    vi.mocked(api.drawZambiaScene).mockReturnValueOnce(new Promise(() => undefined));
+    render(<Harness />);
+    fireEvent.click(screen.getByRole('button', { name: 'Draw a picture with Muse' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
+    expect(screen.getByRole('status').textContent).toContain('Drawing cancelled');
+    expect((screen.getByRole('button', { name: 'Draw a picture with Muse' }) as HTMLButtonElement).disabled).toBe(false);
+  });
+
   it('keeps an existing picture and edits when a new attempt is refused', async () => {
     const { data: _data, mime: _mime, width: _w, height: _h, signature: _sig, ...metadata } = picture;
     vi.mocked(api.drawZambiaScene).mockResolvedValue({ accepted: false, picture: { ...metadata, origin: 'prepared', reason: 'SAM found text. The studio-drawn scene was kept.' }, message: 'No picture accepted.' });

@@ -4,6 +4,7 @@ import {
   type Activity, type StoryPicture, type Workbook,
 } from '@somapath/shared';
 import { Badge } from '../../components/Badge.tsx';
+import { MuseWorking } from '../../components/MuseWorking.tsx';
 import { drawWorkbookPicture } from '../../lib/api/index.ts';
 
 interface Props {
@@ -54,6 +55,12 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
     }
   };
 
+  const cancel = () => {
+    request.current?.abort();
+    setBusy(false);
+    setMessage('Drawing cancelled. Your current picture and edits have been kept.');
+  };
+
   const remove = () => {
     request.current?.abort();
     setBusy(false);
@@ -78,7 +85,7 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
             disabled={busy || disabled}
             onClick={() => void draw()}
           >
-            {picture?.origin === 'muse' ? 'Draw another' : 'Draw picture with Muse'}
+            {busy ? <><span className="spinner" aria-hidden="true" />Drawing…</> : picture?.origin === 'muse' ? 'Draw another' : 'Draw picture with Muse'}
           </button>
           {picture && (
             <button type="button" className="button quiet" disabled={disabled} onClick={remove}>
@@ -91,11 +98,13 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
         </div>
       )}
 
-      {(busy || message) && (
-        <p role="status" aria-live="polite" className="m-0 text-sm">
-          {busy ? 'Muse is describing the scene, drawing the picture and checking it with SAM 3.1…' : message}
-        </p>
-      )}
+      {busy ? (
+        <MuseWorking title={`Muse is drawing a picture for the ${targetLabel}…`} expected="This usually takes 20 to 40 seconds."
+          steps={['Muse Spark describes the scene from the story.', 'Muse Image draws it.', 'SAM 3.1 checks the people, the objects, any counted items and that there is no text.']}
+          onCancel={cancel} />
+      ) : message ? (
+        <p role="status" aria-live="polite" className="m-0 text-sm">{message}</p>
+      ) : null}
 
       {picture?.origin === 'muse' ? (
         <div className="grid gap-2">

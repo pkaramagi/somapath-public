@@ -96,6 +96,18 @@ function wordForms(word: string): string[] {
   return [...forms].map((f) => f.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
 }
 
+/**
+ * Everyday things a drawing of almost any Ugandan scene can show, which SAM finds reliably. A scene may list
+ * them even when the story does not name them (a story may name only "a stage"); any of them the question gives
+ * a number for is still refused by the counted-noun checks.
+ */
+export const SETTING_OBJECTS: readonly string[] = ['table', 'chair', 'bench', 'tree', 'basket', 'bag', 'book', 'pot', 'cup', 'bucket', 'bicycle', 'house', 'door', 'window', 'plant', 'mat'];
+
+/** A scene object is allowed when the story names it or it is an everyday setting object. */
+export function sceneObjectAllowed(noun: string, text: string): boolean {
+  return storyTermInText(noun, text) || SETTING_OBJECTS.includes(noun.trim().toLowerCase());
+}
+
 /** True when `term` (or its singular/plural inflection) appears as a whole word or phrase in `text`. */
 export function storyTermInText(term: string, text: string): boolean {
   const words = term.trim().split(/\s+/).filter(Boolean);

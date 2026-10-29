@@ -112,3 +112,12 @@ describe('generic people', () => {
     for (const person of ['a Head Cook', 'Okello', 'cook']) expect(checkStorySceneDescription(scene(person), context)).not.toBeNull();
   });
 });
+
+describe('scene objects', () => {
+  it('allows everyday setting objects the story does not name, but not other unnamed things', () => {
+    const context = { sourceText: 'You speak to the school from the stage at assembly.' };
+    const scene = (objects: string[]) => ({ setting: 'a school assembly', place: null, people: ['a learner'], objects });
+    expect(checkStorySceneDescription(scene(['chair', 'bench']), context)).toBeNull();
+    expect(checkStorySceneDescription(scene(['microphone']), context)).not.toBeNull();
+  });
+});

@@ -1,7 +1,6 @@
 import {
   displayQuestionAnswer, readBaseNumber, StorySceneDescriptionSchema, storyTermInText,
-  type Question, type StorySceneDescription,
-} from '@somapath/shared';
+  type Question, type StorySceneDescription, sceneObjectAllowed, SETTING_OBJECTS } from '@somapath/shared';
 import { FICTIONAL_NAMES, UGANDA_PLACES } from '../../content/characters.ts';
 
 export interface StorySceneInput {
@@ -37,7 +36,7 @@ const SCENE_RULES = [
   '`place`: the exact town or district name from the text when one appears in the text (such as "Lira" or "Fort Portal"), or null when the text names no town.',
   '`people`: zero to two generic descriptions of people in the scene, each starting with "a" or "an" and using only generic words such as "a young woman", "an older man", "a shopkeeper", "a learner", "a teacher", "a farmer", "a nurse" or "a vendor". Never use a personal name, title or likeness.',
   'Keep the gender of a person when the text shows it (she or he, her or his): write "a woman carpenter" or "a young man", never a name.',
-  '`objects`: one to three concrete, singular nouns that appear in the text and can be drawn and segmented by an object detector (such as "table", "basket", "chair", "book", "pot", "bicycle"). Prefer setting furniture, containers or tools over counted maths items; do not list anything in `avoidObjects` when other nouns are in the text.',
+  '`objects`: two or three concrete, singular nouns for everyday physical things a child would recognise in a drawing: furniture, containers, tools, plants, animals or food (such as "table", "basket", "chair", "book", "pot", "bicycle"). Never list a place or part of a place ("stage", "field", "market", "kitchen", "room", "record", "system"). Use things named in the text first; if fewer than two are drawable, add from `settingObjects`. Never list anything in `avoidObjects`.',
   'Every noun in `objects` and `place` must appear in the given text. Never write any digit or number word anywhere in `setting`, `place`, `people` or `objects`. Never mention the answer, a price, money, a measurement unit or a quantity.',
 ];
 
@@ -49,6 +48,7 @@ export function buildStorySceneMessages(input: StorySceneInput) {
       text: input.sourceText,
       ...(input.placeNames?.length ? { knownPlaces: input.placeNames } : {}),
       ...(input.avoidObjects?.length ? { avoidObjects: input.avoidObjects } : {}),
+      settingObjects: SETTING_OBJECTS,
     }) },
   ];
 }
@@ -85,7 +85,7 @@ export function checkStorySceneDescription(raw: unknown, context: StorySceneChec
   if (new Set(lowerObjects).size !== lowerObjects.length) return 'listed the same object twice';
   for (const noun of description.objects) {
     if (/\b(?:and|or|with|of)\b/i.test(noun) || noun.trim().split(/\s+/).length > 2) return 'object must be a simple noun';
-    if (!storyTermInText(noun, context.sourceText)) return `object "${noun}" is not in the story`;
+    if (!sceneObjectAllowed(noun, context.sourceText)) return `object "${noun}" is not in the story`;
   }
 
   if (context.countedObject && context.countedObject.allowedCount === null) {

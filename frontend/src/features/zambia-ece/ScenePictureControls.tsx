@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { ZAMBIA_ECE_OBJECT_ICONS, type ScenePicture, type ZambiaEcePack } from '@somapath/shared';
 import { drawZambiaScene } from '../../lib/api/index.ts';
+import { MuseWorking } from '../../components/MuseWorking.tsx';
 
 export function ScenePictureControls({ pack, onChange }: { pack: ZambiaEcePack; onChange: (picture: ScenePicture | undefined) => void }) {
   const [busy, setBusy] = useState(false);
@@ -35,9 +36,12 @@ export function ScenePictureControls({ pack, onChange }: { pack: ZambiaEcePack; 
     {pack.provider === 'mock'
       ? <p>Demo mode uses the studio-drawn scene. Muse Image is not called.</p>
       : <div className="button-row"><button type="button" className="button secondary" disabled={busy} onClick={() => void draw()}>
-        {picture?.origin === 'muse' ? 'Draw another' : 'Draw a picture with Muse'}</button>
+        {busy ? <><span className="spinner" aria-hidden="true" />Drawing…</> : picture?.origin === 'muse' ? 'Draw another' : 'Draw a picture with Muse'}</button>
         {picture && <button type="button" className="button quiet" onClick={remove}>Use the drawn scene</button>}</div>}
-    <p role="status" aria-live="polite" className="m-0 text-sm">{busy ? 'Muse is drawing, then SAM is counting the ' + plural + ' and checking for people and text.' : message}</p>
+    {busy ? <MuseWorking title="Muse is drawing the take-home picture…" expected="This usually takes 20 to 40 seconds."
+      steps={['Muse Image draws a market stall with ' + scene.count + ' ' + plural + '.', 'SAM 3.1 counts the ' + plural + ' and checks for people and text.', 'If the count is wrong, Muse draws once more.']}
+      onCancel={() => { request.current?.abort(); setBusy(false); setMessage('Drawing cancelled. Your current picture and edits have been kept.'); }} />
+      : <p role="status" aria-live="polite" className="m-0 text-sm">{message}</p>}
     {picture?.origin === 'muse' ? <>
       <p className="m-0 font-bold">Drawn by Muse Image - SAM 3.1 counted {picture.samCount} {plural}</p>
       <img className="h-auto max-w-full" src={'data:image/png;base64,' + picture.data}
