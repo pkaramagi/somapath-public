@@ -180,7 +180,7 @@ describe('Welcome screen', () => {
     const slides = screen.getAllByRole('group', { hidden: true }).filter((slide) => slide.getAttribute('aria-roledescription') === 'slide');
     expect(slides).toHaveLength(3);
     expect(slides.map((slide) => slide.getAttribute('aria-hidden'))).toEqual(['false', 'true', 'true']);
-    fireEvent.click(screen.getByRole('button', { name: 'Show example 3: Zambia Reception' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Show example 3: Zambia Nursery' }));
     expect(slides[2]?.getAttribute('aria-hidden')).toBe('false');
     fireEvent.click(screen.getByRole('button', { name: 'Next example' }));
     expect(slides[0]?.getAttribute('aria-hidden')).toBe('false');

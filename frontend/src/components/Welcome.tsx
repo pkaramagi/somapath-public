@@ -19,29 +19,31 @@ const MUSE = [
 
 const RULED = 'h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]';
 
-/** Three printed sheets in the hero, one per kind of page. Illustrative content only. */
-const SLIDES: ReadonlyArray<{ name: string; check: string; sheet: ReactNode }> = [
-  { name: 'S1 Mathematics', check: 'Answers checked', sheet: <>
-    <p className="mb-0 text-sm font-bold text-official">S1 · Mathematics</p>
-    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Convert between bases</p>
-    <p className="mb-2">1. Lydia makes bricks near Isingiro. Her record shows 1222₄ bricks. How many bricks is that in base ten?</p>
-    <div className={`mb-3 ${RULED}`} />
-    <p className="mb-2">2. Bwambale counts 19 chickens on a farm in Nwoya…</p>
+/**
+ * Three pages Muse wrote in live runs on 27–28 October 2026 and the studio accepted (docs/meta-api.md), quoted as
+ * written; "…" marks text left out to fit. The Zambia slide shows the scene Muse chose: place, names, object, counts.
+ */
+const SLIDES: ReadonlyArray<{ name: string; muse: string; check: string; sheet: ReactNode }> = [
+  { name: 'S1 Mathematics', muse: 'Written by Muse', check: 'Answers checked', sheet: <>
+    <p className="mb-0 text-sm font-bold text-official">S1 · Mathematics · Extended item</p>
+    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Market Trader Monthly Profit Plan</p>
+    <p className="mb-2">Harriet Kyomugisha is a market trader in Hoima town. In January she made a profit of Shs 960,000 from selling beans and maize flour. … She will use 30% for family upkeep. … The family needs at least Shs 250,000 for upkeep in January.</p>
+    <p className="mb-2">(d) Advise Harriet Kyomugisha whether the money for family upkeep is enough. Support your advice with calculations.</p>
     <div className={RULED} />
   </> },
-  { name: 'S1 English', check: 'Wording checked', sheet: <>
+  { name: 'S1 English', muse: 'Written by Muse', check: 'Wording checked', sheet: <>
     <p className="mb-0 text-sm font-bold text-official">S1 · English · Speaking card</p>
-    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">At the market</p>
-    <p className="mb-2">You are buying tomatoes at Akello’s stall in Gulu market. Greet her politely. Then ask the price of one kilogram.</p>
-    <p className="mb-2">1. What do you say first? Answer in a full sentence.</p>
-    <div className={RULED} />
+    <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Head Cook</p>
+    <p className="mb-2">You are leading the team to cook beans and posho. You give each step in clear order.</p>
+    <ul className="mb-2 pl-5"><li>You tell the team how to sort and wash the beans.</li><li>You explain when to add salt and how long to boil.</li></ul>
+    <p className="mb-0 text-sm"><strong>Useful phrases:</strong> First, sort the beans well · Next, boil for one hour</p>
   </> },
-  { name: 'Zambia Reception', check: 'Counts checked', sheet: <>
-    <p className="mb-0 text-sm font-bold text-official">Zambia · Reception · Picture sheet</p>
+  { name: 'Zambia Nursery', muse: 'Scene chosen by Muse', check: 'Counts checked', sheet: <>
+    <p className="mb-0 text-sm font-bold text-official">Zambia · Nursery · Picture sheet</p>
     <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Count and circle</p>
-    <p className="mb-2">Chanda helps her grandmother at the market in Chipata. How many mangoes are on the table?</p>
+    <p className="mb-2">Bwalya and Bupe count oranges at a fruit stall in Chipata.</p>
     <div className="flex items-center justify-between gap-3 rounded-control border border-line-soft p-2">
-      <span className="flex gap-1"><ObjectPicture iconKey="mango-outline" size={56} colour /><ObjectPicture iconKey="mango-outline" size={56} colour /><ObjectPicture iconKey="mango-outline" size={56} colour /></span>
+      <span className="flex gap-1"><ObjectPicture iconKey="orange-outline" size={56} colour /><ObjectPicture iconKey="orange-outline" size={56} colour /><ObjectPicture iconKey="orange-outline" size={56} colour /></span>
       <span className="flex gap-3 border-l border-line pl-3 text-2xl font-bold">2 3 4</span>
     </div>
   </> },
@@ -68,7 +70,7 @@ function HeroSlider() {
         {item.sheet}
       </div>)}
       <span className="absolute -bottom-3 -left-3 flex items-center gap-2 rounded-pill bg-surface px-3 py-1.5 font-display text-sm font-bold shadow-card" aria-hidden="true"><span className="grid h-5 w-5 place-items-center rounded-full bg-action text-on-action"><IconCheck size={14} stroke={3} /></span>{slide.check}</span>
-      <span className="absolute -right-2 -top-3 inline-flex items-center gap-1 rounded-pill bg-muse px-3 py-1.5 font-display text-sm font-bold text-on-action shadow-card" aria-hidden="true"><IconSparkles size={14} />Story by Muse</span>
+      <span className="absolute -right-2 -top-3 inline-flex items-center gap-1 rounded-pill bg-muse px-3 py-1.5 font-display text-sm font-bold text-on-action shadow-card" aria-hidden="true"><IconSparkles size={14} />{slide.muse}</span>
     </div>
     <div className="mt-6 flex items-center justify-center gap-2">
       <button type="button" className="grid h-11 w-11 cursor-pointer place-items-center rounded-full text-ink-muted hover:bg-surface hover:text-ink" aria-label="Previous example"
