@@ -66,11 +66,11 @@ export async function drawWorkbookScene(
     attempts,
     durationMs: Math.min(300_000, Date.now() - started),
   } as const);
-  const fallback = (reason: string): DrawWorkbookPictureResponse => ({
-    accepted: false,
-    message: reason,
-    picture: { origin: 'prepared', ...metadata(), reason },
-  });
+  // Every refusal is logged with its reason (the studio's own wording) and the attempts, never the story itself.
+  const fallback = (reason: string): DrawWorkbookPictureResponse => {
+    deps.logger?.warn({ step: 'refused', reason, attempts }, 'Story picture: kept the story without a picture');
+    return { accepted: false, message: reason, picture: { origin: 'prepared', ...metadata(), reason } };
+  };
 
   if (workbook.provider === 'mock') return fallback('Demo mode makes no image calls. The story was kept without a picture.');
   if (!deps.client.available || !deps.modelClient.describeStoryScene) {
