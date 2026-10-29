@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { readFileSync } from 'node:fs';
 import { parseSamBoxes, samTextFromSse } from './sam-parser.ts';
 /** Wire record from the official SAM segmentation guide, with the mask payload shortened for parser tests. */
 const box = '<0f>1<|box;x1=444;y1=625;x2=679;y2=850;w=1800;h=1200;c=0.9609375|><|mask;x=0;y=0;c=0.9609375;data=226,236,!abc|>';
@@ -17,6 +18,12 @@ describe('SAM completed SSE and box records', () => {
     const frames = [text.slice(0, 15), text.slice(15)].map((delta) => 'data: ' + JSON.stringify({ type: 'response.output_text.delta', delta }) + '\r\n\r\n').join('');
     const completed = stream(text).split('event: response.completed')[1];
     expect(parseSamBoxes(samTextFromSse(frames + 'event: response.completed' + completed))).toHaveLength(2);
+  });
+  it('reads a real SAM 3.1 reply whose one-bit masks contain angle brackets (3 fruit, live 29 October 2026)', () => {
+    const sse = readFileSync(new URL('./sam-live-reply.test-data.txt', import.meta.url), 'utf8');
+    const boxes = parseSamBoxes(samTextFromSse(sse));
+    expect(boxes).toHaveLength(3);
+    expect(boxes.every((item) => item.width === 1200 && item.height === 800 && item.confidence > 0.8)).toBe(true);
   });
   it('accepts zero matches only on a completed empty response', () => { expect(parseSamBoxes(samTextFromSse(stream('')))).toEqual([]); });
   it.each([

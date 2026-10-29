@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { SCENE_MAX_BYTES, ScenePictureSchema } from '@somapath/shared';
 import { buildPreparedZambiaEcePack } from '../content/zambia-ece/builder.ts';
-import { drawZambiaEceScene, scenePrompt } from './draw-zambia-ece-scene.ts';
+import { countObjects, drawZambiaEceScene, scenePrompt } from './draw-zambia-ece-scene.ts';
 import { scenePictureForExport, scenePictureIssue } from './scene-signature.ts';
 import { fixtureBoxes, fixturePng, fixtureWebp, aiScenePack } from '../adapters/image-client/scene-fixture.test-data.ts';
 import { createMockSceneImageClient } from '../adapters/image-client/mock-image-client.ts';
@@ -55,7 +55,8 @@ describe('draw and verify take-home scenes', () => {
     const client = clientFor(); client.segment = vi.fn(async (_image, noun) => noun === 'person' || noun === 'text' ? [] : fixtureBoxes(0));
     const result = await drawZambiaEceScene(aiScenePack(), { client, signingSecret: secret, timeoutMs: 10000 });
     expect(result.accepted).toBe(false); expect(result.picture.attempts).toBe(2); expect(result.message).toContain('studio-drawn');
-    expect(client.draw).toHaveBeenCalledTimes(2); expect(client.segment).toHaveBeenCalledTimes(6);
+    expect(client.draw).toHaveBeenCalledTimes(2); // Per drawing: the name, then its group (none found), then person and text.
+    expect(client.segment).toHaveBeenCalledTimes(8);
   });
   it('keeps prepared wording on a failed call, and never routes pictures to the backup', async () => {
     const client = clientFor(); client.draw = vi.fn(async () => { throw Error('offline'); });
@@ -69,5 +70,18 @@ describe('draw and verify take-home scenes', () => {
   });
   it('rejects external URLs, excessive images and unsigned payloads at the shared boundary', () => {
     expect(ScenePictureSchema.safeParse({ origin: 'muse', data: 'https://example.com/picture.png' }).success).toBe(false);
+  });
+});
+
+describe('the SAM word for the counted object', () => {
+  it('uses the picture name when SAM finds it, and otherwise the group, keeping the exact-count rule', async () => {
+    const asked: string[] = [];
+    const client = { available: true, draw: vi.fn(), segment: vi.fn(async (_image: unknown, noun: string) => { asked.push(noun); return noun === 'fruit' ? fixtureBoxes(3) : []; }) };
+    const image = { bytes: Buffer.alloc(1), mime: 'image/png' as const };
+    expect(await countObjects(client, image, 'mango-outline', {})).toHaveLength(3);
+    expect(asked).toEqual(['mango', 'fruit']);
+    asked.length = 0;
+    expect(await countObjects(client, image, 'ball-outline', {})).toHaveLength(0);
+    expect(asked).toEqual(['ball']);
   });
 });

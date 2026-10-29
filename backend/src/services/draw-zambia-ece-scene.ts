@@ -1,8 +1,8 @@
 import {
   SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SCENE_PROMPT_VERSION, ZAMBIA_ECE_OBJECT_ICONS,
-  type DrawZambiaSceneResponse, type ZambiaEcePack, type ScenePicture,
+  type DrawZambiaSceneResponse, type ZambiaEcePack, type ScenePicture, type ZambiaEceObjectIconKey,
 } from '@somapath/shared';
-import type { SceneImageClient } from '../adapters/image-client/image-client.ts';
+import type { SceneImage, SceneImageClient, SegmentationBox } from '../adapters/image-client/image-client.ts';
 import { ModelClientError } from '../adapters/model-client/model-client.ts';
 import { preparePrintImage } from '../adapters/image-client/print-image.ts';
 import { checkZambiaEcePackForUi } from './render-zambia-ece-pack.ts';
@@ -19,6 +19,17 @@ export function scenePrompt(pack: ZambiaEcePack): string {
     + ' on the table, spaced apart, not overlapping. Thick clean outlines, white background, no shading, no text, no people.';
 }
 interface Dependencies { client: SceneImageClient; signingSecret: string; timeoutMs: number }
+
+/** SAM's word for each group: in live tests SAM found 0 "mango" in clean line art but every mango as "fruit". */
+const GROUP_NOUNS: Partial<Record<string, string>> = { food: 'fruit', animal: 'animal' };
+
+/** The picture's own name first; if SAM finds none, its group. The exact count is still required either way. */
+export async function countObjects(client: SceneImageClient, image: SceneImage, iconKey: ZambiaEceObjectIconKey, options: { signal?: AbortSignal }): Promise<SegmentationBox[]> {
+  const icon = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
+  const named = await client.segment(image, icon.label, options);
+  const group = GROUP_NOUNS[icon.category];
+  return named.length || !group ? named : client.segment(image, group, options);
+}
 export async function drawZambiaEceScene(pack: ZambiaEcePack, deps: Dependencies, signal?: AbortSignal): Promise<DrawZambiaSceneResponse> {
   const issues = checkZambiaEcePackForUi(pack);
   if (issues.length) throw new AppError('INVALID_INPUT', 'Fix the pack checks before drawing a picture.');
@@ -43,9 +54,8 @@ export async function drawZambiaEceScene(pack: ZambiaEcePack, deps: Dependencies
       deadline.throwIfAborted();
       const image = await preparePrintImage(await deps.client.draw(scenePrompt(pack), options));
       deadline.throwIfAborted();
-      const noun = ZAMBIA_ECE_OBJECT_ICONS[scene.iconKey].label;
       const [objects, people, text] = await Promise.all([
-        deps.client.segment(image, noun, options), deps.client.segment(image, 'person', options), deps.client.segment(image, 'text', options),
+        countObjects(deps.client, image, scene.iconKey, options), deps.client.segment(image, 'person', options), deps.client.segment(image, 'text', options),
       ]);
       deadline.throwIfAborted();
       if (objects.some((box) => box.width !== image.width || box.height !== image.height)) {

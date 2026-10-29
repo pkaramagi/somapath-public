@@ -40,11 +40,15 @@ export function samTextFromSse(sse: string): string {
 }
 
 /** Official image grammar; coordinates are inclusive pixels. Masks are ignored, not used as count evidence. */
-export function parseSamBoxes(text: string): SegmentationBox[] {
+export function parseSamBoxes(source: string): SegmentationBox[] {
+  // Live replies end with a newline after the last record; trailing whitespace carries no meaning.
+  const text = source.trimEnd();
   if (text === '') return [];
   if (!text.startsWith('<0f>')) throw malformed();
   let rest = text.slice(4); const boxes: SegmentationBox[] = []; const ids = new Set<string>();
-  const record = /^(\d+)<\|box;x1=(\d+);y1=(\d+);x2=(\d+);y2=(\d+);w=(\d+);h=(\d+);c=(0(?:\.\d+)?|1(?:\.0+)?)\|>(?:<\|mask;[^<>]*\|>)?(,|$)/;
+  // Real one-bit mask data uses printable characters including < and >, so the mask ends at the |> that is
+  // followed by the next record or the end, never at the first angle bracket (found in a live reply, 29 October).
+  const record = /^(\d+)<\|box;x1=(\d+);y1=(\d+);x2=(\d+);y2=(\d+);w=(\d+);h=(\d+);c=(0(?:\.\d+)?|1(?:\.0+)?)\|>(?:<\|mask;[\s\S]*?\|>(?=,\d+<\|box;|$))?(,|$)/;
   while (rest) {
     const match = record.exec(rest);
     if (!match || ids.has(match[1] ?? '') || boxes.length >= 100) throw malformed();
