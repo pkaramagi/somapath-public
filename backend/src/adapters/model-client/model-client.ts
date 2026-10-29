@@ -9,6 +9,7 @@ import type {
 } from '@somapath/shared';
 import type { AnalysePaperInput } from './muse-prompts.ts';
 import type { MistakeNoteInput } from './mistake-notes.ts';
+import type { StorySceneInput } from './story-scene.ts';
 import type { PracticeContext } from '../../content/types.ts';
 import type { TermPlanningInput } from './term-plan-prompt.ts';
 import type { TermTestPlanningInput } from './term-test-prompt.ts';
@@ -63,6 +64,8 @@ export interface ModelClient {
   analysePaper(input: AnalysePaperInput, options?: { signal?: AbortSignal }): Promise<AnalysePaperResponse>;
   /** Explains code-computed wrong answers in one line each; untrusted until the note checks pass. Optional: the mock client has none. */
   explainMistakes?(patterns: MistakeNoteInput[], options?: { signal?: AbortSignal }): Promise<unknown>;
+  /** Reads a guided story or speaking-card set and returns a structured scene description; untrusted until checked. */
+  describeStoryScene?(input: StorySceneInput, options?: { signal?: AbortSignal }): Promise<unknown>;
   /** Suggests clearer wording for teaching passages; suggestions are verified and never applied automatically. */
   reviewWording(input: ReviewWordingRequest, options?: { signal?: AbortSignal }): Promise<ReviewWordingResponse>;
 }

@@ -35,6 +35,7 @@ export function withBackup(primary: ModelClient, backup: ModelClient, onBackup?:
     generateZambiaEcePack: (input, options) => run((client) => client.generateZambiaEcePack(input, options)),
     analysePaper: (input, options) => run((client) => client.analysePaper(input, options)),
     explainMistakes: (patterns, options) => run(async (client) => client.explainMistakes ? client.explainMistakes(patterns, options) : undefined),
+    describeStoryScene: (input, options) => run(async (client) => client.describeStoryScene ? client.describeStoryScene(input, options) : undefined),
     reviewWording: (input, options) => run((client) => client.reviewWording(input, options)),
   };
 }

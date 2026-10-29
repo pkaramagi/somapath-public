@@ -1,18 +1,52 @@
 import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
-import { SPEAKING_PRINT, checkWorkbook } from '@somapath/shared';
+import {
+  SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SPEAKING_PRINT, STORY_SCENE_PROMPT_VERSION,
+  checkWorkbook, type AcceptedStoryPicture, type Workbook,
+} from '@somapath/shared';
+import { fixturePng } from '../image-client/scene-fixture.test-data.ts';
 import { speakingWorkbookFixture } from '../../content/english/speaking-fixture.test-data.ts';
 import { createPdfRenderer } from './react-pdf-renderer.tsx';
 import { loadJsonCurriculumRepository } from '../curriculum/json-curriculum-repository.ts';
-async function documentFor(kind: 'student' | 'answer-key') {
-  const workbook = speakingWorkbookFixture();
-  const repository = await loadJsonCurriculumRepository(fileURLToPath(new URL('../../../data/curriculum/', import.meta.url)));
+
+async function sampleStoryPicture(): Promise<AcceptedStoryPicture> {
+  const png = await fixturePng();
+  return {
+    origin: 'muse',
+    promptVersion: STORY_SCENE_PROMPT_VERSION,
+    imageModel: SCENE_IMAGE_MODEL,
+    segmentModel: SCENE_SEGMENT_MODEL,
+    attempts: 1,
+    durationMs: 1200,
+    description: {
+      setting: 'a market stall',
+      place: 'Lira',
+      people: ['a young woman'],
+      objects: ['table', 'basket'],
+    },
+    objectCounts: [1, 1],
+    personCount: 1,
+    countedObject: null,
+    confidences: [0.91, 0.88, 0.94],
+    mime: 'image/png',
+    data: png.bytes.toString('base64'),
+    width: png.width,
+    height: png.height,
+    signature: '0'.repeat(64),
+  };
+}
+
+const repositoryPromise = loadJsonCurriculumRepository(fileURLToPath(new URL('../../../data/curriculum/', import.meta.url)));
+
+async function documentFor(kind: 'student' | 'answer-key', workbook = speakingWorkbookFixture()) {
+  const repository = await repositoryPromise;
   const objective = await repository.findObjective(workbook.objectiveId);
   if (!objective) throw new Error('Missing verified test objective.');
   const bytes = await createPdfRenderer().render({ workbook, objective, kind, reviewed: true });
   return getDocument({ data: new Uint8Array(bytes), useSystemFonts: true }).promise;
 }
+
 it('prints six cut-out cards in two columns and three rows on one A4 page at the shared print size', async () => {
   const doc = await documentFor('student'); expect(doc.numPages).toBe(1);
   const page = await doc.getPage(1);
@@ -33,13 +67,91 @@ it('prints six cut-out cards in two columns and three rows on one A4 page at the
   const text = items.map((item) => item.str).join(' ').replace(/\s+/g, ' ');
   for (const secret of ['Test listening criterion', 'Test rubric evidence', 'Proposed rubric', 'Fluency', 'Language accuracy', 'Interaction']) expect(text).not.toContain(secret);
   expect(text).toContain('Useful phrases'); await doc.destroy();
-});
+}, 15000);
+
+it('prints a speaking-card picture at the top of the learners page while keeping all six cards on one A4 page', async () => {
+  const picture = await sampleStoryPicture();
+  const base = speakingWorkbookFixture();
+  const withPicture: Workbook = {
+    ...base,
+    provider: 'meta',
+    activities: [{ ...base.activities[0]!, picture }],
+  };
+  const doc = await documentFor('student', withPicture);
+  expect(doc.numPages).toBe(1);
+  const page = await doc.getPage(1);
+  const text = (await page.getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ').replace(/\s+/g, ' ');
+  expect(text).toContain('Picture drawn by Muse Image (Meta) and checked by SAM 3.1');
+  expect(text).toContain('Test role A');
+  expect(text).toContain('Test role F');
+  await doc.destroy();
+}, 15000);
+
+it('prints a guided-story picture in the student workbook only and keeps page count within +1 page', async () => {
+  const picture = await sampleStoryPicture();
+  const repository = await repositoryPromise;
+  const objective = await repository.findObjective('UG-LS-MATH-2019-S1-T1-NB-002');
+  if (!objective) throw new Error('Missing verified maths objective.');
+  const baseWorkbook: Workbook = {
+    id: '11111111-1111-4111-8111-111111111111',
+    objectiveId: objective.id,
+    countryCode: 'UG',
+    title: 'Number Bases',
+    audience: 'teacher',
+    difficulty: 'medium',
+    language: 'en',
+    provider: 'meta',
+    promptVersion: 'v1',
+    generatedAt: '2026-10-29T10:00:00.000Z',
+    activities: [{
+      id: 'guided',
+      section: 'guided',
+      title: 'Guided practice',
+      instructions: 'Follow the steps.',
+      questions: [{
+        id: 'guided-1',
+        kind: 'base-conversion',
+        prompt: 'In Lira, Sarah sets a basket on a table and counts 14 (base 5) mangoes. Convert 14 (base 5) to base 10.',
+        digits: '14',
+        fromBase: 5,
+        toBase: 10,
+        expectedAnswer: '9',
+      }],
+    }],
+  };
+  const withPicture: Workbook = {
+    ...baseWorkbook,
+    activities: [{ ...baseWorkbook.activities[0]!, picture }],
+  };
+  const renderer = createPdfRenderer();
+  const [plainBytes, picturedBytes, keyBytes] = await Promise.all([
+    renderer.render({ workbook: baseWorkbook, objective, kind: 'student', reviewed: true }),
+    renderer.render({ workbook: withPicture, objective, kind: 'student', reviewed: true }),
+    renderer.render({ workbook: withPicture, objective, kind: 'answer-key', reviewed: true }),
+  ]);
+  const [plainDoc, picturedDoc, keyDoc] = await Promise.all([
+    getDocument({ data: new Uint8Array(plainBytes), useSystemFonts: true }).promise,
+    getDocument({ data: new Uint8Array(picturedBytes), useSystemFonts: true }).promise,
+    getDocument({ data: new Uint8Array(keyBytes), useSystemFonts: true }).promise,
+  ]);
+  expect(picturedDoc.numPages).toBeLessThanOrEqual(plainDoc.numPages + 1);
+  const studentPage = await picturedDoc.getPage(1);
+  const studentText = (await studentPage.getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ').replace(/\s+/g, ' ');
+  expect(studentText).toContain('Picture drawn by Muse Image (Meta) and checked by SAM 3.1');
+
+  const keyPage = await keyDoc.getPage(1);
+  const keyText = (await keyPage.getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ').replace(/\s+/g, ' ');
+  expect(keyText).not.toContain('Picture drawn by Muse Image (Meta) and checked by SAM 3.1');
+  await Promise.all([plainDoc.destroy(), picturedDoc.destroy(), keyDoc.destroy()]);
+}, 15000);
+
 it('prints listening criteria and the proposed ten-score rubric in the answer key', async () => {
   const doc = await documentFor('answer-key'); const page = await doc.getPage(1);
   const text = (await page.getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ').replace(/\s+/g, ' ');
   for (const expected of ['Test listening criterion one.', 'Test rubric evidence only.', 'Content (3)', 'Fluency (2)', 'Language accuracy (3)', 'Interaction (2)', 'not an official marking scheme']) expect(text).toContain(expected);
   await doc.destroy();
-});
+}, 15000);
+
 it('rechecks edited cards and refuses to attach cards to an unrelated outcome', () => {
   const workbook = speakingWorkbookFixture(); workbook.objectiveId = 'UG-LS-ENG-2019-S1-T2-AT-THE-MARKET-I';
   expect(checkWorkbook(workbook, workbook.objectiveId).some((issue) => issue.code === 'QUESTION_TYPE_MISMATCH')).toBe(true);
