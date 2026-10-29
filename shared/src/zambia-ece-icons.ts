@@ -42,7 +42,7 @@ interface ZambiaEceIcon {
 }
 
 /** The starter sounds named in the source (s, a, t, i, l, p, n) and reviewed distractor sounds. */
-export type ZambiaEceInitialSound = 's' | 'a' | 't' | 'i' | 'l' | 'p' | 'n' | 'b' | 'c' | 'd' | 'f' | 'g' | 'm';
+export type ZambiaEceInitialSound = 's' | 'a' | 't' | 'i' | 'l' | 'p' | 'n' | 'b' | 'c' | 'd' | 'e' | 'f' | 'g' | 'h' | 'm';
 export const ZAMBIA_ECE_TARGET_SOUNDS = ['s', 'a', 't', 'i', 'l', 'p', 'n'] as const;
 
 const path = (d: string): ZambiaEceIconShape => ({ kind: 'path', d });
@@ -126,6 +126,26 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
   'sun-outline': { label: 'sun', article: 'a', plural: 'suns', category: 'nature', countable: false, initialSound: 's', ...openmoji('2600') },
   'moon-outline': { label: 'moon', article: 'a', plural: 'moons', category: 'nature', countable: false, ...openmoji('1F319') },
   'star-outline': { label: 'star', article: 'a', plural: 'stars', category: 'nature', countable: false, ...openmoji('2B50') },
+  // Added 2026-10-29 (OpenMoji) for Reception English and take-home pages. A first sound is given only when the
+  // spoken name starts with one clear sound: sheep, chair, shoe (digraphs) and broom, frog (blends) have none.
+  'egg-outline': { label: 'egg', article: 'an', plural: 'eggs', category: 'food', countable: true, initialSound: 'e', ...openmoji('1F95A') },
+  'apple-outline': { label: 'apple', article: 'an', plural: 'apples', category: 'food', countable: true, initialSound: 'a', ...openmoji('1F34E') },
+  'bone-outline': { label: 'bone', article: 'a', plural: 'bones', category: 'object', countable: true, museChoice: false, initialSound: 'b', ...openmoji('1F9B4') },
+  'sheep-outline': { label: 'sheep', article: 'a', plural: 'sheep', category: 'animal', countable: true, ...openmoji('1F411') },
+  'pig-outline': { label: 'pig', article: 'a', plural: 'pigs', category: 'animal', countable: true, initialSound: 'p', ...openmoji('1F416') },
+  'bat-outline': { label: 'bat', article: 'a', plural: 'bats', category: 'animal', countable: true, initialSound: 'b', ...openmoji('1F987') },
+  'frog-outline': { label: 'frog', article: 'a', plural: 'frogs', category: 'animal', countable: true, ...openmoji('1F438') },
+  'hat-outline': { label: 'hat', article: 'a', plural: 'hats', category: 'object', countable: true, initialSound: 'h', ...openmoji('1F452') },
+  'cap-outline': { label: 'cap', article: 'a', plural: 'caps', category: 'object', countable: true, initialSound: 'c', ...openmoji('1F9E2') },
+  'axe-outline': { label: 'axe', article: 'an', plural: 'axes', category: 'object', countable: true, museChoice: false, initialSound: 'a', ...openmoji('1FA93') },
+  'pen-outline': { label: 'pen', article: 'a', plural: 'pens', category: 'object', countable: true, initialSound: 'p', ...openmoji('1F58A') },
+  'house-outline': { label: 'house', article: 'a', plural: 'houses', category: 'object', countable: true, museChoice: false, initialSound: 'h', ...openmoji('1F3E0') },
+  'bucket-outline': { label: 'bucket', article: 'a', plural: 'buckets', category: 'object', countable: true, initialSound: 'b', ...openmoji('1FAA3') },
+  'broom-outline': { label: 'broom', article: 'a', plural: 'brooms', category: 'object', countable: true, ...openmoji('1F9F9') },
+  'chair-outline': { label: 'chair', article: 'a', plural: 'chairs', category: 'object', countable: true, ...openmoji('1FA91') },
+  'bed-outline': { label: 'bed', article: 'a', plural: 'beds', category: 'object', countable: true, museChoice: false, initialSound: 'b', ...openmoji('1F6CF') },
+  'shoe-outline': { label: 'shoe', article: 'a', plural: 'shoes', category: 'object', countable: true, ...openmoji('1F45F') },
+  'log-outline': { label: 'log', article: 'a', plural: 'logs', category: 'nature', countable: true, initialSound: 'l', ...openmoji('1FAB5') },
   // Rubbish, for sorting what goes in the bin (not counting objects)
   'peel-outline': { label: 'banana peel', article: 'a', plural: 'banana peels', category: 'object', countable: false, shapes: [
     path('M 29 8 L 35 8 L 35 20 L 29 20 Z'),
@@ -147,6 +167,7 @@ export const ZAMBIA_ECE_OBJECT_ICONS = {
   'eye-outline': { label: 'eye', article: 'an', plural: 'eyes', category: 'body', countable: false, ...openmoji('1F441') },
   'ear-outline': { label: 'ear', article: 'an', plural: 'ears', category: 'body', countable: false, ...openmoji('1F442') },
   'hand-outline': { label: 'hand', article: 'a', plural: 'hands', category: 'body', countable: false, ...openmoji('270B') },
+  'nose-outline': { label: 'nose', article: 'a', plural: 'noses', category: 'body', countable: false, initialSound: 'n', ...openmoji('1F443') },
   // Shapes, for tracing and matching (not counting objects)
   'circle-shape': { label: 'circle', article: 'a', plural: 'circles', category: 'shape', countable: false, shapes: [{ kind: 'circle', cx: 32, cy: 32, r: 24 }] },
   'square-shape': { label: 'square', article: 'a', plural: 'squares', category: 'shape', countable: false, shapes: [path('M 10 10 L 54 10 L 54 54 L 10 54 Z')] },

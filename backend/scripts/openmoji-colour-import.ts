@@ -4,7 +4,7 @@
  *
  * OpenMoji: https://openmoji.org, licence CC BY-SA 4.0. Download the colour SVGs for the codes in
  * openmoji-icons.ts from https://raw.githubusercontent.com/hfg-gmuend/openmoji/master/color/svg/<code>.svg
- * into a folder (the hand and the ear use the medium-dark skin tone, <code>-1F3FE), then run:
+ * into a folder (the hand, the ear and the nose use the medium-dark skin tone, <code>-1F3FE), then run:
  *   node --import tsx scripts/openmoji-colour-import.ts <folder>
  * The downloaded files are read as data only. Everything before the `line` group is the colour layer.
  * A rotated ellipse becomes an arc path; anything else the converter cannot represent stops the import.
@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 import { OPENMOJI_SHAPES } from '../../shared/src/openmoji-icons.ts';
 
 /** Pictures of people's bodies use a skin tone closer to the children who use the packs. */
-const SKIN_TONE: Record<string, string> = { '270B': '270B-1F3FE', '1F442': '1F442-1F3FE' };
+const SKIN_TONE: Record<string, string> = { '270B': '270B-1F3FE', '1F442': '1F442-1F3FE', '1F443': '1F443-1F3FE' };
 
 type Fill = { kind: 'path'; d: string; colour: string } | { kind: 'circle'; cx: number; cy: number; r: number; colour: string }
   | { kind: 'ellipse'; cx: number; cy: number; rx: number; ry: number; colour: string };
@@ -85,7 +85,7 @@ writeFileSync(out, `/**
  * All emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0.
  * https://openmoji.org · https://creativecommons.org/licenses/by-sa/4.0/
  * Changes: only the colour layer is kept, as fill shapes drawn under the black outlines in openmoji-icons.ts;
- * rotated ellipses became arc paths; the hand and the ear use the medium-dark skin tone (1F3FE).
+ * rotated ellipses became arc paths; the hand, the ear and the nose use the medium-dark skin tone (1F3FE).
  */
 import type { OPENMOJI_SHAPES } from './openmoji-icons.ts';
 import type { ZambiaEceColourShape } from './zambia-ece-icons.ts';

@@ -20,6 +20,10 @@ const PICKS: Record<string, string> = {
   '2615': 'cup on a saucer', '1F944': 'spoon', '1F9FA': 'basket', '26BD': 'ball', '270F': 'pencil', '1F4D6': 'open book',
   '1FAA8': 'stone', '1F333': 'tree', '1FABA': 'nest', '2600': 'sun', '1F319': 'moon', '2B50': 'star',
   '1F9FC': 'soap', '1FAA5': 'toothbrush', '1F441': 'eye', '1F442': 'ear', '270B': 'hand',
+  // Added 2026-10-29 for Reception English (sounds, rhymes, matching) and take-home pictures.
+  '1F95A': 'egg', '1F9B4': 'bone', '1F411': 'sheep', '1F34E': 'apple', '1F416': 'pig', '1F443': 'nose',
+  '1F452': 'hat', '1F987': 'bat', '1F438': 'frog (face)', '1FA93': 'axe', '1F58A': 'pen', '1F3E0': 'house',
+  '1FAA3': 'bucket', '1F9F9': 'broom', '1FA91': 'chair', '1FAB5': 'log', '1F9E2': 'cap', '1F45F': 'shoe', '1F6CF': 'bed',
 };
 
 type Shape = { kind: 'path'; d: string; fill?: 'ink' } | { kind: 'circle'; cx: number; cy: number; r: number; fill?: 'ink' }
