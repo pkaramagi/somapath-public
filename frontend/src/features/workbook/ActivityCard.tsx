@@ -9,6 +9,7 @@ import {
 } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { Badge } from '../../components/Badge.tsx';
+import { MuseSkeleton } from '../../components/MuseSkeleton.tsx';
 import { MathText } from '../../components/MathText.tsx';
 import { DataTableView } from '../../components/DataTableView.tsx';
 import { QuestionView } from './QuestionView.tsx';
@@ -191,6 +192,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
   const pending = museWriting && (workbook.objectiveId.startsWith('UG-LS-ENG-') || activity.section !== 'short');
   const [editing, setEditing] = useState(false);
   const [comparing, setComparing] = useState(false);
+  // While Muse writes, the card shows a skeleton; the teacher can still open the prepared wording.
+  const [peek, setPeek] = useState(false);
   const marks = activityMarks(activity);
   const errorCount = issues.filter((issue) => issue.severity === 'error').length;
   const titled = activity.section === 'extended' || activity.section === 'integration';
@@ -248,8 +251,11 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
       </div>
     </header>
 
-    {regenerating.active && !regenerating.error ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing a new version of this section. The current one stays until it is ready.</p>
+    {regenerating.active && !regenerating.error ? <MuseSkeleton label="Preparing a new version of this section. The current one stays until it is ready." parts={Math.min(4, Math.max(1, activity.questions.length))} />
       : editing ? <Editor activity={activity} heading={name} onCancel={closeEditor} onSave={(next) => { saveActivity(next); closeEditor(); }} />
+        : pending && !peek ? <MuseSkeleton label={activity.section === 'extended' ? 'Muse is writing this situation and its parts…' : 'Muse is writing this section…'} parts={Math.min(4, Math.max(1, activity.questions.length))}>
+          <button type="button" className="button quiet justify-self-start" onClick={() => setPeek(true)}>Read the prepared wording while you wait</button>
+        </MuseSkeleton>
         : <>
           <p className="rounded-md bg-surface-subtle px-3 py-2 italic text-ink-muted"><MathText text={activity.instructions} /></p>
           {storyPictureSourceText(activity) !== null && <WorkbookPictureControls workbook={workbook} activity={activity} disabled={busy || regenerating.active || museWriting || errorCount > 0} onChange={setPicture} />}
