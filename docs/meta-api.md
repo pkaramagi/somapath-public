@@ -135,7 +135,9 @@ On 2026-10-28 the owner approved 30 more calls, then raised the batch to up to 5
 
 | 2026-10-29 | Baseten probe: open Muse model `meta-models/muse-spark-open-1026` at `https://inference.baseten.co/v1`, tiny JSON-schema request | 2 | Both HTTP 200 (4.4 s, 2.8 s). With a 300-token cap and `reasoning_effort: minimal` the model spent 297 tokens reasoning and returned no content (`finish_reason: length`); with `low` and room to spare it used about 340 reasoning tokens and returned valid schema JSON. Hence `MODEL_REASONING_HEADROOM`. |
 
-Running total for this batch: about 47 of the approved 50.
+| 2026-10-29 | Model listing (free) for both keys, then one Muse Image + SAM 3.1 check: a line-art market stall with exactly 5 mangoes | 2 (US$0.0125) | The Meta key lists muse-wonder-1.0, muse-image-1.0, sam-3.1, muse-voice-transcribe-1.0 and the Spark models; Baseten lists meta-models/muse-spark-open-1026. Muse Image: HTTP 200 in 11.8 s, a clean 1920 × 1280 WebP colouring page. SAM 3.1 (`mango`): HTTP 200 in 2.9 s, exactly 5 boxes, confidence 0.75–0.77, no overlaps. Basis for Job 23. |
+
+Running total for this batch: about 47 Muse Spark calls (plus the 2 image/SAM calls above) of the approved 50.
 
 ## Zambia ECE scene authoring (Stage 3b)
 
