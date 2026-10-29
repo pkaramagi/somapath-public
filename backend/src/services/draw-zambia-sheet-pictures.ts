@@ -50,7 +50,7 @@ export async function drawZambiaSheetPictures(pack: ZambiaEcePack, deps: Depende
     for (let attempts = 1; attempts <= 2; attempts++) {
       try {
         deadline.throwIfAborted();
-        const image = await preparePrintImage(await deps.client.draw(rowPrompt(row.iconKey, row.count), options), { maxSide: 640, maxBytes: ROW_PICTURE_MAX_BYTES, colours: 16 });
+        const image = await preparePrintImage(await deps.client.draw(rowPrompt(row.iconKey, row.count), options), { maxSide: 640, maxBytes: ROW_PICTURE_MAX_BYTES, colours: 16, trim: true });
         const [objects, people, text] = await Promise.all([
           countObjects(deps.client, image, row.iconKey, options), deps.client.segment(image, 'person', options), deps.client.segment(image, 'text', options),
         ]);

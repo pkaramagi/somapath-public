@@ -206,3 +206,14 @@ Phase 2 adds one structured Muse Spark call (`uganda_story_picture_v1`, `reasoni
 
 Phase 2 live use: 24 Muse Spark, 21 Muse Image and 90 SAM 3.1 calls (about US$0.45), within the brief's 40/40/200. Every accepted picture was checked by eye; the pencil picture is the only one that would now be refused.
 
+
+## Zambia counting rows - Muse Image draws, SAM 3.1 counts (29 October 2026)
+
+`POST /api/zambia-ece/packs/sheet-pictures` (`zambia_ece_row_picture_v1`): Muse Image draws each count-and-circle row of the children's sheet from the checked object and number only; SAM 3.1 counts it (exact count, confidence >= 0.5, overlap <= 0.2, no person or text). Up to 2 attempts per row; refused rows keep the reviewed drawings. Accepted rows are HMAC-signed and re-verified at export.
+
+| Run | Image | SAM | Result |
+|---|---:|---:|---|
+| 1 | 3 | 12 | **3 of 3 accepted first time** (2, 4 and 5 oranges, 23 s); correct by eye; the drawings printed small because of their white margins. |
+| 2 | 3 | 12 | After trimming the white border: **3 of 3 accepted**; the sheet printed on one A4 page with large pictures. |
+
+Live use: 6 Muse Image and 24 SAM 3.1 calls (about US$0.12).

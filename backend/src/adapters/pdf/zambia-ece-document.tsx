@@ -201,7 +201,7 @@ function TeacherFooter({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'rev
     : allMuse ? 'Scene and wording by Muse'
       : anyMuse ? `Mixed Muse and prepared content${reason ? `: ${reason}` : ''}`
         : `Prepared content — Muse not used${reason ? `: ${reason}` : ''}`;
-  return <><PageNumber /><View fixed style={styles.footer}>
+  return <><PageNumber right /><View fixed style={styles.footer}>
     <Text>{[pack.id, 'Teacher activity card', reviewed ? 'Reviewed by the teacher' : 'Draft for teacher review'].join(' | ')}</Text>
     <Text>{printable(originLabel)} | Not an official assessment. Exact syllabus wording is provisional for the hackathon demo.</Text>
     <PackOrigin pack={pack} /><PictureCredit pack={pack} />
@@ -214,11 +214,11 @@ function PictureCredit({ pack }: { pack: ZambiaEcePack }) {
 }
 
 function QuietFooter({ pack, label, notice, landscape = false }: { pack: ZambiaEcePack; label: string; notice?: string | undefined; landscape?: boolean }) {
-  return <><PageNumber landscape={landscape} /><View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}{notice ? ' | ' + notice : ''}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
+  return <><PageNumber landscape={landscape} right /><View fixed style={styles.footer}><Text>SomaPath Zambia ECE | {printable(pack.context.ageBand)} | {label}{notice ? ' | ' + notice : ''}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
 }
 
 function LearnerFooter({ pack, label = 'Learner picture sheet' }: { pack: ZambiaEcePack; label?: string }) {
-  return <><PageNumber /><View fixed style={styles.footer}><Text>{pack.id} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
+  return <><PageNumber right /><View fixed style={styles.footer}><Text>{pack.id} | {label}</Text><PackOrigin pack={pack} /><PictureCredit pack={pack} /></View></>;
 }
 
 export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfInput, 'pack' | 'reviewed'>) {
@@ -293,7 +293,8 @@ function CountBand({ task, rowPictures = [] }: { task: Extract<ZambiaEcePack['le
     {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
       {(() => {
         const drawn = rowPictures.find((row) => row.taskId === task.id && row.groupId === group.sceneGroupId && row.requiredCount === group.shownCount);
-        return drawn ? <DrawnRow picture={drawn} /> : <PictureGroup iconKey={group.iconKey} count={group.shownCount} />;
+        // The picture takes the row's width, so the numbers to circle always sit at the right edge.
+        return <View style={{ flex: 1 }}>{drawn ? <DrawnRow picture={drawn} /> : <PictureGroup iconKey={group.iconKey} count={group.shownCount} />}</View>;
       })()}
       <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
     </View>)}

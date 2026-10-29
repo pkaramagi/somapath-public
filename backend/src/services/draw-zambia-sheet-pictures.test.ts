@@ -12,7 +12,9 @@ import { rowPictureValid, rowPicturesForExport } from './scene-signature.ts';
 const secret = 'test-scene-signing-key-never-production';
 import sharp from 'sharp';
 /** Each fake drawing is a white picture whose width encodes the count asked for, so rows drawn at the same time stay apart. */
-const drawingFor = (count: number) => sharp({ create: { width: 300 + count * 10, height: 200, channels: 3, background: '#ffffff' } }).png().toBuffer();
+// A thin black frame keeps the drawing's size when the service trims the white border (it then adds 12 px each side).
+const drawingFor = async (count: number) => sharp(await sharp({ create: { width: 300 + count * 10, height: 200, channels: 3, background: '#ffffff' } }).png().toBuffer())
+  .extend({ top: 2, bottom: 2, left: 2, right: 2, background: '#000000' }).png().toBuffer();
 const boxes = (count: number, width: number, height: number): SegmentationBox[] => Array.from({ length: count }, (_, i) => ({
   x1: 5 + i * 20, y1: 40, x2: 15 + i * 20, y2: 80, width, height, confidence: 0.8 }));
 /** The counting pack has rows of 2, 4 and 5 oranges; the fake SAM counts what each drawing asked for, or one too many for one row. */
@@ -24,7 +26,7 @@ function client(wrongFor?: number): SceneImageClient & { draw: ReturnType<typeof
       if (noun === 'person' || noun === 'text') return [];
       // The service passes the converted picture, which carries its size.
       const { width = 300, height = 0 } = image as SceneImage & { width?: number; height?: number };
-      const asked = (width - 300) / 10;
+      const asked = (width - 300 - 4 - 24) / 10;
       return boxes(asked === wrongFor ? asked + 1 : asked, width, height);
     }),
   };
