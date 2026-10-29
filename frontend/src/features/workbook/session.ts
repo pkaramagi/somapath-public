@@ -122,7 +122,8 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
     case 'undo': {
       if (!kept?.undo) return state;
       const { activity, wasEdited, workbook: previous } = kept.undo;
-      const ids = new Set([activity.id, ...activity.questions.map((question) => question.id)]);
+      const current = kept.workbook.activities.find((entry) => entry.id === activity.id);
+      const ids = new Set([activity.id, ...activity.questions.map((question) => question.id), ...(current?.questions.map((question) => question.id) ?? [])]);
       const preparedPassages = [...(kept.workbook.preparedPassages ?? []).filter((id) => !ids.has(id)), ...(previous.preparedPassages ?? []).filter((id) => ids.has(id))];
       const museItems = [...(kept.workbook.museItems ?? []).filter((id) => id !== activity.id), ...(previous.museItems ?? []).filter((id) => id === activity.id)];
       const { preparedPassages: _prepared, museItems: _muse, ...base } = withActivity(kept.workbook, activity);

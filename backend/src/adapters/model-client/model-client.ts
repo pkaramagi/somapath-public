@@ -34,7 +34,7 @@ export interface ModelDraft {
   /** Untrusted until the domain schema accepts it. */
   raw: unknown;
   /** `kept`: passages that kept their prepared wording because the reworded text broke a rule. */
-  meta: { model: string; durationMs: number; kept?: KeptPassage[]; authored?: string[] };
+  meta: { model: string; durationMs: number; kept?: KeptPassage[]; authored?: string[]; checkedPassages?: string[] };
 }
 
 export interface ZambiaEceGenerationInput {

@@ -1,3 +1,4 @@
+import { ChecksCaught } from './ChecksCaught.tsx';
 import { IconSparkles } from '@tabler/icons-react';
 import { mathsCoverage } from '../lib/coverage.ts';
 import { useCurriculum } from '../features/curriculum/useCurriculum.ts';
@@ -31,6 +32,7 @@ export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
     <h2 className="mt-8 text-lg">What Muse does</h2>
     <p>In AI mode, Muse (a Meta AI model) rewords the stories, writes extended items, English items and speaking cards, reads past papers and suggests clearer wording. Muse never writes a mathematics answer: the studio calculates and checks every one. In demo mode, every story is prepared in advance. All people in the stories are fictional.</p>
 
+    <ChecksCaught />
     <h2 className="mt-8 text-lg">Sources and credits</h2>
     <ul className="text-sm">
       <li>Uganda: NCDC lower-secondary Mathematics and English syllabuses (copyright 2019).</li>

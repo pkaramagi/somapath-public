@@ -35,7 +35,7 @@ describe('learner PDF boundary and checked formula notation', () => {
           expect(text).toContain('Page ' + page + ' of ' + pdf.numPages);
           if (text.includes('Learn the idea')) guide = true;
           if (text.includes('Section A') || text.includes('Section B') || text.includes('Section C')) guide = false;
-          expect(text, objectiveId).not.toMatch(/PRACTICE-SOLUTION-CANARY|Common mistake|Prepared explanation|Award for|Assessment guidance/);
+          expect(text, objectiveId).not.toMatch(/PRACTICE-SOLUTION-CANARY|Common mistake|Prepared explanation|Award for|Assessment guidance|Accept any other correct method|Accept either decision|What the studio checked|passages checked for/);
           if (!guide) expect(text, objectiveId).not.toContain('Answer:');
           expect(text, objectiveId).not.toContain('^');
         }

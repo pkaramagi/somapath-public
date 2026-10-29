@@ -150,7 +150,8 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
     </View>
     {(activity.section === 'extended' || activity.section === 'integration') && <Text style={styles.title}>{printable(activity.title)}</Text>}
-    {workbook.provider === 'meta' && activity.model && <Text style={styles.note}>{isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
+    {workbook.provider === 'meta' && activity.model && <Text style={styles.note}>{activity.model === 'prepared' ? 'Prepared questions' : isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
+    {activity.notesModel && <Text style={styles.note}>Mistake notes: {isOpenMuseModel(activity.notesModel) ? 'open Muse model on Baseten' : 'Muse on Meta'}</Text>}
     <View style={styles.instructions}><MathContent text={activity.instructions} /></View>
   </View>;
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;

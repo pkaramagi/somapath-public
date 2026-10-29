@@ -205,7 +205,7 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       // An item that failed its checks keeps the prepared item, which is reported like a kept passage.
       const kept = [...wording.kept, ...(authoring?.rejected ?? []).map((item) => ({ id: item.id, kind: 'extended-item', rule: item.rule }))];
       return { provider: 'meta', raw: { ...input.preparedDraft, activities },
-        meta: { model: config.modelId, durationMs: Date.now() - started, kept, authored: [...(authoring?.activities.keys() ?? [])] } };
+        meta: { model: config.modelId, durationMs: Date.now() - started, kept, checkedPassages: passagesFor(rewordInput.preparedDraft).filter((passage) => !wording.kept.some((entry) => entry.id === passage.id)).map((passage) => passage.id), authored: [...(authoring?.activities.keys() ?? [])] } };
     },
     async generateZambiaEcePack(input, options) {
       const wording = input.mode === 'wording';

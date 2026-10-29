@@ -419,3 +419,5 @@ To use Meta's models more fully for the hackathon, the owner chose image generat
 - 2026-10-29 (Job 24): Learners' PDFs include the Learn the idea worked example; practice-item answers/working, scoring notes and common-mistake notes belong only in the separate teacher's copy.
 
 - 2026-10-29 (Job 24): Every HTTP drafting request has one 90-second model budget across primary, backup and optional notes. Notes are skipped with under 5 seconds left and otherwise capped at 8 seconds; checked prepared notes remain. Per-host MODEL_TIMEOUT_MS remains a shorter cap. Provenance belongs to each workbook section and follows regeneration and Undo.
+
+- 2026-10-29 (Job 24): Check shows a teacher-only evidence receipt. The server records unchanged-passage checks and a bounded refusal code per section; Undo carries that evidence. Old drafts without evidence make no new claim. Edited drafts explicitly need re-checking. The optional SAM count line appears only when Job 23's matching accepted count is present. Receipts never enter learner PDFs.

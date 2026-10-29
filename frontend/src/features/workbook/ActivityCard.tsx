@@ -223,7 +223,8 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           : pending ? <Badge kind="muse"><span className="spinner border-muse-border border-t-muse" aria-hidden="true" />Muse writing…</Badge>
             : workbook.museItems?.includes(activity.id) ? <Badge kind="muse">Written by Muse</Badge>
               : <Badge kind={provider === 'mock' ? 'demo' : 'muse'}>{provider === 'mock' ? 'Demo draft' : 'AI draft'}</Badge>}
-        {provider === 'meta' && activity.model && <span className="text-sm text-ink-muted">{isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
+        {provider === 'meta' && activity.model && <span className="text-sm text-ink-muted">{activity.model === 'prepared' ? 'Prepared questions' : isOpenMuseModel(activity.model) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
+        {activity.notesModel && <span className="text-sm text-ink-muted">Mistake notes: {isOpenMuseModel(activity.notesModel) ? 'open Muse model on Baseten' : 'Muse on Meta'}</span>}
         {errorCount > 0 && <Badge kind="error">{errorCount} to fix</Badge>}
         {marks > 0 && activity.section !== 'guided' && <span className={MARKS}>{scoreText(marks)}</span>}
         {/* One Edit for the whole section, at the top; each question also has its own quiet Edit question. */}

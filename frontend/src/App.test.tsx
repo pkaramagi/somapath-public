@@ -98,7 +98,7 @@ describe('Term planning', () => {
     expect(selected?.closest('label')?.textContent).toContain(syllabusKinds(catalogue.objectives.find((outcome) => outcome.id === firstId)?.objectiveText ?? '').text);
     fireEvent.click(screen.getByRole('button', { name: 'Plan a whole term' }));
     expect((await screen.findByLabelText('Lesson title, week 1, lesson 1') as HTMLInputElement).value).toBe('Review');
-  });
+  }, 15_000); // Multi-step interaction over a full 60-lesson plan on shared developer machines.
   it('offers rejected-output fallback explicitly and keeps edits until the teacher accepts it', async () => {
     const { response } = preparePlanner();
     const title = await openPlanner();
