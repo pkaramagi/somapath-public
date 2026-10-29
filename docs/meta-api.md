@@ -160,3 +160,22 @@ There are two Muse hosts. Meta's API (`MODEL_API_KEY`, `muse-spark-1.3`) answers
 - **Labelled:** a workbook keeps the model that wrote it (`model`); Baseten drafts read "AI draft (open Muse model on Baseten)" on screen and in the PDF header, and the server logs only the reason for the switch.
 - **Baseten alone:** with no `MODEL_API_KEY`, Baseten answers every request.
 - **Reasoning room:** the open model reasons before it answers (about 350 tokens on a tiny request, even at `minimal`), so `BASETEN_REASONING_HEADROOM` (default 2000) is added to each request's output cap; without it small requests end with `finish_reason: length` and no content. Its replies carry a `reasoning_content` field, which the client ignores. Structured output (`response_format: json_schema`) works. Calls are billed by Baseten.
+
+## Job 23 phase 1 - image and segmentation protocol (29 October 2026)
+
+Official sources checked before implementation:
+- [SAM concept prompts, streamed records and confidence](https://dev.meta.ai/docs/sam/segmenting).
+- [Muse Image cookbook](https://github.com/meta-models/meta-model-cookbook/tree/main/05_muse_image).
+- [Image generation controls](https://dev.meta.ai/docs/image-generation): Responses output items carry image_generation_call.result; the image_generation tool accepts output_format:png. Default WebP is therefore not required.
+- [Pricing](https://dev.meta.ai/docs/pricing-rate-limits): $0.01/generated image and $0.0025/image segmentation.
+
+The separate `zambia_ece_picture_v1` prompt uses only checked pack scene fields. Both calls use POST https://api.meta.ai/v1/responses and MODEL_API_KEY, not Baseten. Image generation asks for PNG and disables search/shell, store:false. SAM uses stream:true, include_confidence:"true", mask_encoding:"one_bit", store:false. Its completed deltas are joined and parsed strictly. A malformed stream is refused; it never becomes an empty detection result. The complete request shares a configured deadline and permits at most two drawings, with three noun checks per drawing. No existing Spark prompt/version was changed.
+
+| Date | New live batch | Muse Image calls | SAM calls | Results | Cost |
+|---|---|---:|---:|---|---:|
+| 2026-10-29 | Job 23 implementation | 0 | 0 | No live batch: no MODEL_API_KEY was inherited by the process. backend/.env was not opened. Fake transports and the supplied lead WebP fixture were used. | $0.00 |
+| 2026-10-29 | Lead's live check, run 1 (10 drawings: mango, orange, tomato; counts 3 to 7) | 10 | 18 | 0 of 10 accepted. Every drawing had the right number of objects on inspection, but SAM found 0 "mango"/"orange" in the line art, and the parser refused every non-empty reply: real one-bit masks contain < and >, and the text ends with a newline. | $0.15 |
+| 2026-10-29 | Lead's diagnosis (same saved drawings) | 0 | 10 | "mango" 0, "fruit" 3 (confidence 0.87) on a 3-mango drawing; the lead's original WebP gave 5 both before and after the PNG conversion, so conversion was not the cause. A real reply was saved as the parser fixture. | $0.03 |
+| 2026-10-29 | Lead's live check, run 2, after the parser fix and the name-then-group SAM word | 10 | 35 | **8 of 10 accepted first time** (15 to 25 s each). All 8 checked by eye: exactly the required count. The 2 refusals were correct: the drawings showed 8 tomatoes and 9 oranges for 7 required. No person or text found in any drawing. | $0.19 |
+
+Measured first-attempt pass rate (run 2): **8 of 10**, with no wrong acceptance found by eye; the two refusals were drawings with the wrong number. With two attempts per request, a teacher should rarely get the studio-drawn fallback. Phase 1 live use so far: 20 Muse Image and 63 SAM 3.1 calls (about US$0.36) of the 30 and 90 allowed.

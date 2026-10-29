@@ -1,3 +1,5 @@
+import { createMetaSceneImageClient } from './adapters/image-client/meta-image-client.ts';
+import { createMockSceneImageClient } from './adapters/image-client/mock-image-client.ts';
 import { fileURLToPath } from 'node:url';
 import { resolve } from 'node:path';
 import { buildApp } from './app.ts';
@@ -23,6 +25,7 @@ const app = buildApp({
   ...(other ? { otherModelClient: other } : {}),
   pdf: createPdfRenderer(),
   zambiaEcePdf: createZambiaEcePdfRenderer(),
+  sceneImageClient: config.model.apiKey ? createMetaSceneImageClient(config.model.apiKey, config.model.timeoutMs) : createMockSceneImageClient(),
   ...(config.staticDir ? { staticRoot: resolve(backendDirectory, config.staticDir) } : {}),
 });
 for (const signal of ['SIGTERM', 'SIGINT'] as const) process.once(signal, () => {

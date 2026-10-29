@@ -83,3 +83,9 @@ All other variables keep the defaults in `backend/.env.example`.
 - [ ] `docs/` is not in the image, so no copyrighted syllabus PDFs are served.
 - [ ] Open the address on a phone: Choose, Generate draft, Show answers, Export, and the PDF preview must all work.
 - [ ] `/api/health` returns `availableProviders` with `meta` when AI mode is intended.
+
+## Signed scene pictures (Job 23 phase 1)
+
+Image/SAM calls use only MODEL_API_KEY on Meta's host; BASETEN_API_KEY cannot draw/check pictures. Add a separate, high-entropy **SCENE_SIGNING_SECRET** (at least 32 characters) to the same Modal secret/runtime environment before enabling Meta in production. Keep it identical across containers and preserve it when editing other secret fields. Startup refuses production Meta image access without it. Never put it in a VITE variable or the image. Development generates an ephemeral process key if absent; saved pictures then safely revert to the labelled studio scene after a restart.
+
+sharp is a backend runtime dependency. Do not omit optional native dependencies during npm ci/prune. The lockfile contains Linux glibc (Modal's Debian image) and Linux musl (Docker's Alpine image) packages. Test both clean image paths before deployment; the local Docker daemon was unavailable during Job 23. No Modal build or deployment was attempted.

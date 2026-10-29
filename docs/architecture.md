@@ -154,3 +154,17 @@ The existing English Muse schema accepts speaking sets in extended items. Failed
 Student speaking pages have a dedicated two-column, three-row A4 grid with dashed cuts. The shared 12pt Courier line budget rejects overfilled cards rather than reducing the type or clipping text. Four/five-card sets leave unused grid positions empty. The answer key renders listen-for criteria and the rubric separately; the learner renderer never reads those fields. Review displays editable cards; edited teacher guidance is derived again and checked.
 
 Safety checks reject personal-data requests, URLs, common American spellings and proper-name patterns. These conservative heuristics can reject legitimate capitalised terms and do not prove semantic safety or correctness. A teacher reviews every set.
+
+## Job 23 phase 1: signed, counted take-home pictures
+
+`shared/src/scene-picture.ts` defines bounded accepted/prepared picture metadata. The optional payload lives only at `ZambiaEcePack.parentTakeHome.picture` and in the existing browser draft; there is no image database, external image URL or server image store. Old packs still parse.
+
+`backend/src/adapters/image-client/` contains the Meta Responses adapter, no-network mock, strict completed-SSE/box parser and backend-only sharp print converter. Muse Image requests PNG with store:false and web/image search/shell disabled. SAM requests one noun per call, confidence metadata and compact masks. A completed empty output means no matches; incomplete streams cannot prove absence. Transport has bounded responses, existing ModelClientError kinds, deadlines and no retries. These clients never use the Muse Spark Baseten backup.
+
+`services/draw-zambia-ece-scene.ts` checks the pack, composes the fixed prompt, converts before segmentation, verifies count/confidence/overlap/person/text and signs acceptance. At most two semantic attempts and six SAM calls share the configured model deadline. Failures return a labelled prepared result; a failed redraw does not replace a previously accepted picture in the UI.
+
+`POST /api/zambia-ece/packs/scene` accepts only pack + target:take-home and uses the generation rate limit. Scene/check/preview/export bodies allow 768KiB for the bounded PNG base64 plus pack; ordinary API limits remain unchanged. The image client is dependency-injected; default tests and mock mode cannot call the network.
+
+`services/scene-signature.ts` verifies an HMAC over image hash, current scene context and proof metadata. The check endpoint reports PROVENANCE_INVALID on tampering. Preview/export instead drop the image, set X-Scene-Warning:picture-unverified and print the studio drawing with a reason. Low-level renderers consume only sanitised packs through those service boundaries. Production requires SCENE_SIGNING_SECRET when Meta image access is configured.
+
+`ScenePictureControls.tsx` is limited to the counting take-home card. It uses the API boundary, checked-data alt text and a polite status, retains edits made during a call, aborts on unmount and provides redraw/studio-scene controls. Its parent clears sign-off through the existing onUpdate path. The PDF keeps the image black and white in both print modes, at the existing 330x214.5pt scene size; credit/fallback text is in the fixed footer to preserve one A4 page.

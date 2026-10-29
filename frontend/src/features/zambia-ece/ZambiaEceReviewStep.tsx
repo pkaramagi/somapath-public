@@ -1,3 +1,4 @@
+import { ScenePictureControls } from './ScenePictureControls.tsx';
 import { useState, type ReactNode } from 'react';
 import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
@@ -240,6 +241,10 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
         </>}>
         <div className={PACK_READ}>
           {copyStatus && <p role="status" className={`message ${copyStatus.ok ? 'message-success' : 'message-error'}`}>{copyStatus.text}</p>}
+          {parent.colouring && <ScenePictureControls pack={pack} onChange={(picture) => {
+            const { picture: _old, ...rest } = parent;
+            change('picture', { ...pack, parentTakeHome: { ...rest, ...(picture ? { picture } : {}) } });
+          }} />}
           <h3 className="mb-1 font-sheet text-lg">{parent.title}</h3>
           <p>{parent.purpose}</p>
           <h4>At home</h4><ol>{parent.steps.map((item) => <li key={item}>{item}</li>)}</ol>

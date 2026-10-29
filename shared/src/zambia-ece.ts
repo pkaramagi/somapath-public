@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { ScenePictureSchema } from './scene-picture.ts';
 import {
   ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_NUMERAL_TRACES,
@@ -307,6 +308,7 @@ export const ZambiaEcePackSchema = z.strictObject({
     limitation: PrintableTextSchema,
   }),
   parentTakeHome: z.strictObject({
+    picture: ScenePictureSchema.optional(),
     title: PrintableTextSchema,
     purpose: PrintableTextSchema,
     materials: z.array(PrintableTextSchema).min(1).max(6),
@@ -372,3 +374,9 @@ export function hasPictureSheet(pack: ZambiaEcePack): boolean {
 export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEceExportPart): string {
   return `${pack.competenceId}-${part}.pdf`;
 }
+
+export const DrawZambiaSceneRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, target: z.literal('take-home') });
+export const DrawZambiaSceneResponseSchema = z.strictObject({
+  picture: ScenePictureSchema, accepted: z.boolean(), message: z.string().min(1).max(240),
+}).refine((result) => result.accepted === (result.picture.origin === 'muse'));
+export type DrawZambiaSceneResponse = z.infer<typeof DrawZambiaSceneResponseSchema>;
