@@ -412,3 +412,6 @@ On Check, a teacher can add up to three practice pages to a pack with a picture 
 ## 2026-10-29: Two Muse hosts, Meta first and Baseten as backup
 The owner has keys for Meta's API and for Baseten, which serves the open Muse model. Both are Muse, so Baseten is the backup host rather than a different model: it answers only when Meta's service fails (unreachable, timeout, rate limit, key or billing), runs through the same checks, and the draft says which model wrote it. Rule-breaking replies never switch hosts.
 
+## 2026-10-29: Push the models through image generation, not marking
+To use Meta's models more fully for the hackathon, the owner chose image generation: Muse Image draws pictures and SAM 3.1 checks them (Job 23, `docs/agent-briefs/23-drawn-and-counted-scenes.md`). Reading learners' photographed answers for marking is not being built for now; it would also bring children's work into the studio. Learner picture sheets keep the reviewed OpenMoji drawings.
+
