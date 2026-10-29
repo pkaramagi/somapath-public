@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { IconCamera, IconCheck, IconChevronLeft, IconChevronRight, IconPencilStar, IconPlayerPause, IconPlayerPlay, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
-import { ObjectPicture } from '../features/zambia-ece/ObjectPicture.tsx';
+import { IconCamera, IconCheck, IconPhoto, IconChevronLeft, IconChevronRight, IconPencilStar, IconPlayerPause, IconPlayerPlay, IconSparkles, IconTextSpellcheck } from '@tabler/icons-react';
+import museCountingRow from '../assets/muse-counting-row-4-oranges.png';
 import { useModelProvider } from '../features/workbook/useModelProvider.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
 
@@ -15,13 +15,14 @@ const MUSE = [
   { icon: IconPencilStar, title: 'Writes the practice', text: 'Stories set where your learners live.' },
   { icon: IconCamera, title: 'Reads a past paper', text: 'Snap an exam page; get matching practice.' },
   { icon: IconTextSpellcheck, title: 'Checks the wording', text: 'Clearer English, only if you accept it.' },
+  { icon: IconPhoto, title: 'Draws the pictures', text: 'Pictures for the sheets; SAM 3.1 counts each one.' },
 ];
 
 const RULED = 'h-10 bg-[repeating-linear-gradient(to_bottom,transparent_0_11px,var(--color-line-soft)_11px_12px)]';
 
 /**
  * Three pages Muse wrote in live runs on 27–28 October 2026 and the studio accepted (docs/meta-api.md), quoted as
- * written; "…" marks text left out to fit. The Zambia slide shows the scene Muse chose: place, names, object, counts.
+ * written; "…" marks text left out to fit. The Zambia slide shows a counting row Muse Image drew on 29 October and SAM 3.1 counted.
  */
 const SLIDES: ReadonlyArray<{ name: string; muse: string; check: string; sheet: ReactNode }> = [
   { name: 'S1 Mathematics', muse: 'Written by Muse', check: 'Answers checked', sheet: <>
@@ -38,14 +39,15 @@ const SLIDES: ReadonlyArray<{ name: string; muse: string; check: string; sheet: 
     <ul className="mb-2 pl-5"><li>You tell the team how to sort and wash the beans.</li><li>You explain when to add salt and how long to boil.</li></ul>
     <p className="mb-0 text-sm"><strong>Useful phrases:</strong> First, sort the beans well · Next, boil for one hour</p>
   </> },
-  { name: 'Zambia Nursery', muse: 'Scene chosen by Muse', check: 'Counts checked', sheet: <>
+  { name: 'Zambia Nursery', muse: 'Drawn by Muse Image', check: 'SAM 3.1 counted 4', sheet: <>
     <p className="mb-0 text-sm font-bold text-official">Zambia · Nursery · Picture sheet</p>
     <p className="mb-3 border-b-2 border-ink pb-1 text-lg font-bold">Count and circle</p>
     <p className="mb-2">Bwalya and Bupe count oranges at a fruit stall in Chipata.</p>
     <div className="flex items-center justify-between gap-3 rounded-control border border-line-soft p-2">
-      <span className="flex gap-1"><ObjectPicture iconKey="orange-outline" size={56} colour /><ObjectPicture iconKey="orange-outline" size={56} colour /><ObjectPicture iconKey="orange-outline" size={56} colour /></span>
-      <span className="flex gap-3 border-l border-line pl-3 text-2xl font-bold">2 3 4</span>
+      <img src={museCountingRow} alt="Four oranges drawn by Muse Image" width={640} height={185} className="h-auto min-w-0 flex-1" />
+      <span className="flex gap-3 border-l border-line pl-3 text-2xl font-bold">3 4 5</span>
     </div>
+    <p className="mb-0 mt-2 text-xs text-ink-muted">Drawn by Muse Image (Meta) in a live run; SAM 3.1 counted exactly 4 before it was printed.</p>
   </> },
 ];
 const SLIDE_SECONDS = 6;
@@ -143,7 +145,7 @@ export function Welcome({ onChoose }: { onChoose: (country: Country) => void }) 
       <div className={SITE_SECTION}>
         <span className="mb-3 inline-flex items-center gap-2 rounded-pill bg-muse px-3 py-1 text-sm font-bold"><IconSparkles size={16} aria-hidden="true" />Muse by Meta</span>
         <h2 id="welcome-muse-heading" className="mb-6 text-xl">What Muse does here</h2>
-        <ul className="m-0 grid list-none gap-4 p-0 lg:grid-cols-3">{MUSE.map((item) => <li key={item.title} className="rounded-card bg-white/10 p-5">
+        <ul className="m-0 grid list-none gap-4 p-0 sm:grid-cols-2 lg:grid-cols-4">{MUSE.map((item) => <li key={item.title} className="rounded-card bg-white/10 p-5">
           <item.icon size={26} className="mb-2 text-sun" aria-hidden="true" />
           <h3 className="mb-1">{item.title}</h3><p className="m-0 opacity-90">{item.text}</p>
         </li>)}</ul>

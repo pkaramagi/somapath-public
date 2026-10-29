@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart, type ZambiaEcePart } from '@somapath/shared';
+import { Badge } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
@@ -41,6 +42,11 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     ...packPages(hasPictureSheet(draft.pack)),
     ...(draft.pack.learnerSheet.practicePages ?? []).map((page, index) => ({ part: ('practice-' + (index + 1)) as ZambiaEceExportPart, name: 'Practice page ' + (index + 1) + ' (' + page.use + ')' })),
   ];
+  const rows = draft.pack.learnerSheet.rowPictures?.length ?? 0;
+  const drawn = [
+    ...(rows ? [`${rows} counting ${rows === 1 ? 'row' : 'rows'} on the picture sheet`] : []),
+    ...(draft.pack.parentTakeHome.picture ? ['the take-home picture'] : []),
+  ];
   return <div>
     <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Print</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
     {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></p>}
@@ -50,6 +56,8 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     </section>
     <section className="panel grid justify-items-start gap-3 max-xs:justify-items-stretch" aria-labelledby="ece-download-heading">
       <h2 id="ece-download-heading">Download</h2>
+      {drawn.length > 0 && <p className="m-0 flex flex-wrap items-center gap-2"><Badge kind="muse">Drawn by Muse Image · counted by SAM 3.1</Badge>
+        <span className="text-sm">This pack prints {drawn.join(' and ')} drawn by Muse. The credit is printed on the page.</span></p>}
       <fieldset className="m-0 grid w-full gap-2 border-0 p-0 sm:grid-cols-2">
         <legend className="mb-2 font-bold">How will you print the pictures?</legend>
         {PRINT_CHOICES.map((choice) => <label key={choice.label} className={`flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] p-3 ${draft.colour === choice.colour ? 'border-action bg-action-tint' : 'border-line-soft bg-surface'}`}>
