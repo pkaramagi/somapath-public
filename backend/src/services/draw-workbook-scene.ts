@@ -8,7 +8,7 @@ import { preparePrintImage } from '../adapters/image-client/print-image.ts';
 import { ModelClientError, type ModelClient } from '../adapters/model-client/model-client.ts';
 import {
   answerValuesForQuestion, buildStoryImagePrompt, checkStorySceneDescription,
-  extractCountedObject, singularCountedNoun, storyNounGroup,
+  extractCountedObject, quantifiedNouns, singularCountedNoun, storyNounGroup,
 } from '../adapters/model-client/story-scene.ts';
 import { UGANDA_PLACES } from '../content/characters.ts';
 import { AppError } from '../errors.ts';
@@ -76,6 +76,7 @@ export async function drawWorkbookScene(
 
   const firstQuestion = activity.section === 'guided' ? activity.questions[0] : undefined;
   const counted = firstQuestion && !isEnglishObjective(workbook.objectiveId) ? extractCountedObject(firstQuestion) : null;
+  const otherCounted = firstQuestion && !isEnglishObjective(workbook.objectiveId) ? quantifiedNouns(firstQuestion).filter((noun) => noun !== counted?.noun) : [];
 
   let rawDescription: unknown;
   try {
@@ -84,7 +85,7 @@ export async function drawWorkbookScene(
       kind: activity.speaking ? 'speaking' : 'guided',
       sourceText,
       placeNames: UGANDA_PLACES,
-      ...(counted ? { avoidObjects: [counted.noun] } : {}),
+      ...(counted || otherCounted.length ? { avoidObjects: [...(counted ? [counted.noun] : []), ...otherCounted] } : {}),
     }, options);
   } catch {
     const reason = deadline.aborted ? 'Scene description took too long.' : 'Muse could not describe the scene.';
@@ -100,6 +101,10 @@ export async function drawWorkbookScene(
     return fallback(`The scene description did not pass the checks (${descIssue}). The story was kept without a picture.`);
   }
   const description = StorySceneDescriptionSchema.parse(rawDescription);
+  const listedCounted = description.objects.find((noun) => otherCounted.includes(singularCountedNoun(noun)));
+  if (listedCounted) {
+    return fallback(`The scene lists ${listedCounted}, which the question gives a number for. The story was kept without a picture.`);
+  }
   const prompt = buildStoryImagePrompt(description, counted);
 
   let reason = 'The picture did not pass the scene checks.';
@@ -108,17 +113,21 @@ export async function drawWorkbookScene(
       deadline.throwIfAborted();
       const image = await preparePrintImage(await deps.client.draw(prompt, options));
       deadline.throwIfAborted();
-      const [objectBoxes, people, text, countedBoxes] = await Promise.all([
+      const [objectBoxes, people, text, countedBoxes, otherBoxes] = await Promise.all([
         Promise.all(description.objects.map((noun) => countStoryNoun(deps.client, image, noun, options))),
         deps.client.segment(image, 'person', options),
         deps.client.segment(image, 'text', options),
         counted ? countStoryNoun(deps.client, image, counted.noun, options) : Promise.resolve([]),
+        Promise.all(otherCounted.map((noun) => countStoryNoun(deps.client, image, noun, options))),
       ]);
       deadline.throwIfAborted();
       const allBoxes = [...objectBoxes.flat(), ...people, ...text, ...countedBoxes];
       if (allBoxes.some((box) => box.width !== image.width || box.height !== image.height)) {
         throw new ModelClientError('malformed', 'SAM returned a different coordinate space.');
       }
+      // Any other noun the question counts must not be drawn: its number in the picture could not match.
+      const drawnOther = otherCounted.findIndex((_, index) => (otherBoxes[index] ?? []).length > 0);
+      if (drawnOther >= 0) { reason = `SAM found ${otherCounted[drawnOther]} in the picture, which the question gives a number for.`; continue; }
       reason = storySceneRefusal({
         description,
         objectBoxes,
@@ -127,16 +136,19 @@ export async function drawWorkbookScene(
         countedObject: counted ? { ...counted, boxes: countedBoxes } : null,
       }) ?? '';
       if (!reason) {
+        // Keep only the objects SAM found: the signed description and the alt text describe what is drawn.
         const confidentObjects = objectBoxes.map((boxes) => boxes.filter((box) => box.confidence >= SCENE_MIN_CONFIDENCE));
+        const kept = description.objects.map((_, index) => index).filter((index) => (confidentObjects[index]?.length ?? 0) > 0);
+        const foundDescription = { ...description, objects: kept.map((index) => description.objects[index]!) };
         const confidentPeople = people.filter((box) => box.confidence >= SCENE_MIN_CONFIDENCE);
-        const confidences = [...confidentObjects.flat(), ...confidentPeople, ...countedBoxes.filter((box) => box.confidence >= SCENE_MIN_CONFIDENCE)]
+        const confidences = [...kept.flatMap((index) => confidentObjects[index]!), ...confidentPeople, ...countedBoxes.filter((box) => box.confidence >= SCENE_MIN_CONFIDENCE)]
           .slice(0, 100)
           .map((box) => Math.floor(box.confidence * 1000) / 1000);
         const unsigned = {
           origin: 'muse' as const,
           ...metadata(),
-          description,
-          objectCounts: confidentObjects.map((boxes) => boxes.length),
+          description: foundDescription,
+          objectCounts: kept.map((index) => confidentObjects[index]!.length),
           personCount: confidentPeople.length,
           countedObject: counted ? { noun: counted.noun, allowedCount: counted.allowedCount, samCount: countedBoxes.length } : null,
           confidences,

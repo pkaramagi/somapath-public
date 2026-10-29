@@ -162,8 +162,23 @@ describe('draw and verify Uganda guided-story and speaking-card pictures', () =>
     expect(result.picture.countedObject).toEqual({ noun: 'mango', allowedCount: 3, samCount: 3 });
   });
 
+  it('accepts a picture where only some listed objects are found, and keeps only those in its description', async () => {
+    const workbook = guidedWorkbook('14', '9');
+    const modelClient = modelWithScene({ setting: 'a market stall', place: 'Lira', people: ['a young woman'], objects: ['table', 'basket'] });
+    const client: SceneImageClient = {
+      available: true,
+      draw: vi.fn(async () => ({ bytes: fixtureWebp, mime: 'image/webp' as const })),
+      segment: vi.fn(async (_image, noun) => noun === 'table' || noun === 'person' ? fixtureBoxes(1) : []),
+    };
+    const result = await drawWorkbookScene(workbook, 'guided', { modelClient, client, signingSecret: secret, timeoutMs: 10_000 });
+    expect(result.accepted).toBe(true);
+    if (result.picture.origin !== 'muse') throw new Error('Expected accepted Muse picture');
+    expect(result.picture.description.objects).toEqual(['table']);
+    expect(result.picture.objectCounts).toEqual([1]);
+  });
+
   it.each([
-    ['missing listed object', (noun: string) => noun === 'table' || noun === 'person' ? fixtureBoxes(1) : [], 'SAM could not find basket'],
+    ['no listed object found', (noun: string) => noun === 'person' ? fixtureBoxes(1) : [], 'SAM could not find table, basket'],
     ['wrong person count (extra person)', (noun: string) => noun === 'person' ? fixtureBoxes(2) : noun === 'table' || noun === 'basket' ? fixtureBoxes(1) : [], 'SAM counted 2 people; 1 were listed'],
     ['wrong person count (missing person)', (noun: string) => noun === 'table' || noun === 'basket' ? fixtureBoxes(1) : [], 'SAM counted 0 people; 1 were listed'],
     ['text found in drawing', (noun: string) => noun === 'text' ? fixtureBoxes(1) : noun === 'table' || noun === 'basket' || noun === 'person' ? fixtureBoxes(1) : [], 'SAM found text in the picture'],
@@ -299,5 +314,30 @@ describe('draw and verify Uganda guided-story and speaking-card pictures', () =>
     const image = { bytes: Buffer.alloc(1), mime: 'image/png' as const };
     expect(await countStoryNoun(client, image, 'mangoes', {})).toHaveLength(2);
     expect(asked).toEqual(['mango', 'fruit']);
+  });
+});
+
+describe('every noun the question gives a number for', () => {
+  /** A story that counts two things: 14 (base 5) mangoes and 3 baskets. */
+  function twoCountWorkbook(): Workbook {
+    const workbook = guidedWorkbook('14', '9');
+    const question = workbook.activities[0]!.questions[0]!;
+    return { ...workbook, activities: [{ ...workbook.activities[0]!, questions: [{ ...question, prompt: question.prompt.replace('Convert', 'She has 3 baskets. Convert') }] }] };
+  }
+  const drawing = (segment: (noun: string) => ReturnType<typeof fixtureBoxes>): SceneImageClient => ({
+    available: true, draw: vi.fn(async () => ({ bytes: fixtureWebp, mime: 'image/webp' as const })), segment: vi.fn(async (_image, noun) => segment(noun)),
+  });
+  it('refuses a scene that lists a counted noun', async () => {
+    const modelClient = modelWithScene({ setting: 'a market stall', place: 'Lira', people: ['a young woman'], objects: ['table', 'basket'] });
+    const result = await drawWorkbookScene(twoCountWorkbook(), 'guided', { modelClient, client: drawing(() => []), signingSecret: secret, timeoutMs: 10_000 });
+    expect(result.accepted).toBe(false);
+    expect(result.message).toContain('which the question gives a number for');
+  });
+  it('refuses a drawing where SAM finds a counted noun the scene did not list', async () => {
+    const modelClient = modelWithScene({ setting: 'a market stall', place: 'Lira', people: ['a young woman'], objects: ['table'] });
+    const client = drawing((noun) => noun === 'table' || noun === 'person' || noun === 'basket' ? fixtureBoxes(1) : []);
+    const result = await drawWorkbookScene(twoCountWorkbook(), 'guided', { modelClient, client, signingSecret: secret, timeoutMs: 10_000 });
+    expect(result.accepted).toBe(false);
+    expect(result.message).toContain('SAM found basket');
   });
 });

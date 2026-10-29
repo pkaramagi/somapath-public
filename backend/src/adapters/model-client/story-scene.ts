@@ -19,7 +19,9 @@ export interface StorySceneCheckContext {
   countedObject?: { noun: string; allowedCount: number | null } | null;
 }
 
-const GENERIC_PERSON = /^an?\s+(?:(?:young|older|adult|elderly|local|school|market|village|clinic|health|shop|bus|farm)\s+)*(?:(?:woman|man)\s+(?=[a-z]))?(?:woman|man|person|girl|boy|schoolgirl|schoolboy|child|learner|student|teacher|farmer|vendor|trader|shopkeeper|nurse|worker|driver|passenger|parent|carpenter|tailor|cook|baker|librarian|coach|clerk|builder|customer|visitor|speaker|chairperson|head teacher)$/i;
+// Generic: "a" or "an" and one to four lowercase words ("a head cook", "a woman carpenter"). Names, titles and
+// barred words are refused by the checks below; capitals here would mean a name.
+const GENERIC_PERSON = /^an?\s+[a-z]+(?:[\s-][a-z]+){0,3}$/;
 
 const NUMBER_WORD = /\b(?:zero|one|two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|thirteen|fourteen|fifteen|sixteen|seventeen|eighteen|nineteen|twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety|hundred|hundreds|thousand|thousands|million|millions|dozen|dozens|first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|once|twice|thrice|single|double|triple|pair|pairs|both|couple|half|halves|quarter|quarters)\b/i;
 
@@ -187,6 +189,16 @@ export function extractCountedObject(question: Question): { noun: string; allowe
   const singleCount = !multiOperandKind && matches.length === 1 && distinctCounts.size === 1 ? matches[0]!.count : null;
   const allowedCount = singleCount !== null && singleCount >= 1 && singleCount <= 40 ? singleCount : null;
   return { noun: primaryNoun, allowedCount };
+}
+
+/**
+ * Every countable noun the question gives a number for ("44 pens and 40 pencils": pen, pencil). A picture may
+ * not show any of them in a different number, so none may be listed as a scene object, and SAM checks for them.
+ */
+export function quantifiedNouns(question: Question): string[] {
+  if (question.kind === 'open' || question.kind === 'base-abacus') return [];
+  const nouns = [...question.prompt.matchAll(QUANTIFIED_NOUN)].map((match) => singularCountedNoun(match[3] ?? ''));
+  return [...new Set(nouns.filter((noun) => COUNTABLE_MATH_NOUNS.has(noun)))];
 }
 
 export function answerValuesForQuestion(question: Question | undefined): string[] {

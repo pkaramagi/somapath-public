@@ -103,3 +103,12 @@ describe('people in the scene keep the story gender, never a name', () => {
     expect(checkStorySceneDescription(scene('Lydia'), context)).not.toBeNull();
   });
 });
+
+describe('generic people', () => {
+  it('accepts short lowercase roles such as speaking-card roles, and refuses names', () => {
+    const context = { sourceText: 'You are the head cook in the school kitchen. You lead the team.' };
+    const scene = (person: string) => ({ setting: 'a school kitchen', place: null, people: [person], objects: ['kitchen'] });
+    for (const person of ['a head cook', 'a food store helper', 'an older woman']) expect(checkStorySceneDescription(scene(person), context)).toBeNull();
+    for (const person of ['a Head Cook', 'Okello', 'cook']) expect(checkStorySceneDescription(scene(person), context)).not.toBeNull();
+  });
+});

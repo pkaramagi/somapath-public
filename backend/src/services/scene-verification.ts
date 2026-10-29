@@ -62,10 +62,10 @@ export function storySceneRefusal(check: StorySegmentationCheck): string | null 
     }
   }
 
-  for (const [index, noun] of check.description.objects.entries()) {
-    const confident = (check.objectBoxes[index] ?? []).filter((box) => box.confidence >= SCENE_MIN_CONFIDENCE);
-    if (confident.length < 1) return `SAM could not find ${noun} in the picture.`;
-  }
+  // At least one listed object must be found. Muse sometimes lists a word a drawing cannot show clearly
+  // ("record", "flour"); the picture then keeps only the objects SAM found, so its description stays true.
+  const found = check.description.objects.filter((_, index) => (check.objectBoxes[index] ?? []).some((box) => box.confidence >= SCENE_MIN_CONFIDENCE));
+  if (!found.length) return `SAM could not find ${check.description.objects.join(', ')} in the picture.`;
 
   return null;
 }
