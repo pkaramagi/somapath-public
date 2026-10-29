@@ -95,3 +95,15 @@ it('keeps mixed-host section provenance through replacement and Undo in both dir
     expect(restored.phase === 'reviewing' && restored.workbook).toEqual(start.workbook);
   }
 });
+
+it('removes the Section A story picture when a move changes the first question, and Undo brings it back', () => {
+  const start = ready();
+  const guided = start.workbook.activities[0];
+  if (!guided || guided.section !== 'guided' || guided.questions.length < 2) throw new Error('Expected a guided section with two questions');
+  const picture = { marker: 'checked picture' } as unknown as NonNullable<typeof guided.picture>;
+  start.workbook = { ...start.workbook, activities: start.workbook.activities.map((activity) => activity.id === guided.id ? { ...activity, picture } : activity) };
+  const moved = sessionReducer(start, { type: 'moveQuestion', activityId: guided.id, questionId: guided.questions[1]?.id ?? '', direction: -1 });
+  expect(moved.phase === 'reviewing' && moved.workbook.activities[0]?.picture).toBeUndefined();
+  const undone = sessionReducer(moved, { type: 'undo' });
+  expect(undone.phase === 'reviewing' && undone.workbook.activities[0]?.picture).toBe(picture);
+});

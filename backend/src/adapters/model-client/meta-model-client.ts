@@ -1,4 +1,7 @@
-import { LessonPlanSchema, lessonReferences, TermPlanSchema, ZAMBIA_ECE_PROMPT_VERSION, ZAMBIA_ECE_WORDING_PROMPT_VERSION } from '@somapath/shared';
+import {
+  LessonPlanSchema, lessonReferences, STORY_SCENE_PROMPT_VERSION, StorySceneDescriptionSchema,
+  TermPlanSchema, ZAMBIA_ECE_PROMPT_VERSION, ZAMBIA_ECE_WORDING_PROMPT_VERSION,
+} from '@somapath/shared';
 import { setTimeout as delay } from 'node:timers/promises';
 import { z } from 'zod';
 import { termPlanMessages } from './term-plan-prompt.ts';
@@ -11,6 +14,7 @@ import { acceptEnglishItems, buildEnglishMessages, buildEnglishSchema, isEnglish
 import { acceptAuthoredItems, authoredActivities, buildAuthoringMessages, buildAuthoringSchema, withoutAuthored } from './item-authoring.ts';
 import { acceptPaperItems, acceptReviewIssues, paperMessages, paperSchema, reviewMessages, reviewSchema } from './muse-prompts.ts';
 import { mistakeNoteMessages, MistakeNotesReplySchema } from './mistake-notes.ts';
+import { buildStorySceneMessages } from './story-scene.ts';
 import { buildZambiaEceMuseMessages, buildZambiaEceMuseResponseSchema, buildZambiaEceWordingMessages, buildZambiaEceWordingSchema } from './zambia-ece-authoring.ts';
 
 const MAX_RESPONSE_BYTES = 256 * 1024;
@@ -138,6 +142,11 @@ export function createMetaModelClient(config: Config['model'], overrides: Partia
       const result = await completeJson({ messages: mistakeNoteMessages(patterns), schemaName: 'mistake_notes',
         schema: MistakeNotesReplySchema, maxTokens: 250 + patterns.length * 100, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
       options?.onModel?.(config.modelId);
+      return result.raw;
+    },
+    async describeStoryScene(input, options) {
+      const result = await completeJson({ messages: buildStorySceneMessages(input), schemaName: STORY_SCENE_PROMPT_VERSION,
+        schema: StorySceneDescriptionSchema, maxTokens: 250, reasoning: 'minimal', maxRetries: 0, signal: options?.signal });
       return result.raw;
     },
     async draftLessonPlan(workbook, options) {

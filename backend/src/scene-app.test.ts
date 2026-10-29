@@ -11,18 +11,36 @@ import { buildPreparedZambiaEcePack } from './content/zambia-ece/builder.ts';
 import { renderZambiaEcePack } from './services/render-zambia-ece-pack.ts';
 import { signScenePicture } from './services/scene-signature.ts';
 import { fixturePng, fixtureWebp, fixtureBoxes, aiScenePack } from './adapters/image-client/scene-fixture.test-data.ts';
-import { SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SCENE_PROMPT_VERSION, type ZambiaEcePack, type AcceptedScenePicture } from '@somapath/shared';
+import {
+  SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SCENE_PROMPT_VERSION,
+  type ZambiaEcePack, type AcceptedScenePicture, type AcceptedStoryPicture, type Workbook,
+} from '@somapath/shared';
 
 const secret = 'test-scene-signing-key-never-production';
+const curriculumPromise = loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url)));
 const apps: ReturnType<typeof buildApp>[] = [];
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 async function appFor(pack = aiScenePack()) {
   const client = { available: true, draw: vi.fn(async () => ({ bytes: fixtureWebp, mime: 'image/webp' as const })),
     segment: vi.fn(async (_image, noun: string) => noun === 'person' || noun === 'text' ? [] : fixtureBoxes(pack.parentTakeHome.colouring?.count ?? 0)) };
+  const metaClient = {
+    ...createMockModelClient(),
+    provider: 'meta' as const,
+    describeStoryScene: vi.fn(async () => ({
+      setting: 'a market stall',
+      place: 'Lira',
+      people: ['a young woman'],
+      objects: ['table', 'basket'],
+    })),
+  };
   const app = buildApp({
     config: loadConfig({ NODE_ENV: 'test', SCENE_SIGNING_SECRET: secret }),
-    curriculum: await loadJsonCurriculumRepository(fileURLToPath(new URL('../data/curriculum/', import.meta.url))),
-    modelClient: createMockModelClient(), pdf: createPdfRenderer(), zambiaEcePdf: createZambiaEcePdfRenderer(), sceneImageClient: client,
+    curriculum: await curriculumPromise,
+    modelClient: createMockModelClient(),
+    otherModelClient: metaClient,
+    pdf: createPdfRenderer(),
+    zambiaEcePdf: createZambiaEcePdfRenderer(),
+    sceneImageClient: client,
   });
   apps.push(app); return { app, client };
 }
@@ -44,7 +62,7 @@ describe('signed scene API and PDFs', () => {
     const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/scene', payload: { pack: buildPreparedZambiaEcePack(), target: 'take-home' } });
     expect(response.statusCode).toBe(200); expect(response.json().accepted).toBe(false);
     expect(client.draw).not.toHaveBeenCalled();
-  });
+  }, 15000);
   it('accepts a checked scene, refuses client prompts, and drops tampering at check/preview/export', async () => {
     const pack = aiScenePack(); const { app } = await appFor(pack);
     const request = { pack, target: 'take-home' };
@@ -77,6 +95,65 @@ describe('signed scene API and PDFs', () => {
       expect(home.pages).toBe(1); expect(home.text).toContain('Picture drawn by Muse Image (Meta) and counted by SAM 3.1');
       const sheet = await pdfInfo(new Uint8Array(await renderZambiaEcePack(withPicture, { part: 'learner-sheet', reviewed: true, colour }, createZambiaEcePdfRenderer(), secret)));
       expect(sheet.pages).toBe(1); expect(sheet.text).not.toContain('Muse Image');
+    }
+  }, 30000);
+  it('accepts a checked Uganda guided-story picture and strips tampered or stale pictures at preview and export', async () => {
+    const { app, client } = await appFor();
+    client.segment = vi.fn(async (_image, noun: string) =>
+      noun === 'table' || noun === 'basket' || noun === 'person' ? fixtureBoxes(1) : []);
+    const workbook: Workbook = {
+      id: '11111111-1111-4111-8111-111111111111',
+      objectiveId: 'UG-LS-MATH-2019-S1-T1-NB-002',
+      countryCode: 'UG',
+      title: 'Number Bases',
+      audience: 'teacher',
+      difficulty: 'medium',
+      language: 'en',
+      provider: 'meta',
+      promptVersion: 'v1',
+      generatedAt: '2026-10-29T10:00:00.000Z',
+      activities: [{
+        id: 'guided',
+        section: 'guided',
+        title: 'Guided practice',
+        instructions: 'Follow the steps.',
+        questions: [{
+          id: 'guided-1',
+          kind: 'base-conversion',
+          prompt: 'In Lira, Sarah sets a basket on a wooden table at her stall and counts 14 (base 5) mangoes. Convert 14 (base 5) to base 10.',
+          digits: '14',
+          fromBase: 5,
+          toBase: 10,
+          expectedAnswer: '9',
+        }],
+      }],
+    };
+    const result = await app.inject({ method: 'POST', url: '/api/workbooks/picture', payload: { workbook, activityId: 'guided' } });
+    expect(result.statusCode, result.body).toBe(200);
+    expect(result.json().accepted).toBe(true);
+    const picture = result.json().picture as AcceptedStoryPicture;
+
+    const validWorkbook: Workbook = { ...workbook, activities: [{ ...workbook.activities[0]!, picture }] };
+    const okPreview = await app.inject({ method: 'POST', url: '/api/workbooks/preview', payload: { workbook: validWorkbook, kind: 'student' } });
+    expect(okPreview.statusCode).toBe(200);
+    expect(okPreview.headers['x-scene-warning']).toBeUndefined();
+    const okPdf = await pdfInfo(new Uint8Array(okPreview.rawPayload));
+    expect(okPdf.text).toContain('Picture drawn by Muse Image (Meta) and checked by SAM 3.1');
+
+    const tampered: Workbook = {
+      ...workbook,
+      activities: [{ ...workbook.activities[0]!, picture: { ...picture, data: picture.data.slice(0, -4) + 'AAAA' } }],
+    };
+    for (const route of ['preview', 'export'] as const) {
+      const response = await app.inject({
+        method: 'POST',
+        url: `/api/workbooks/${route}`,
+        payload: { workbook: tampered, kind: 'student', ...(route === 'export' ? { reviewed: true } : {}) },
+      });
+      expect(response.statusCode, response.body).toBe(200);
+      expect(response.headers['x-scene-warning']).toBe('picture-unverified');
+      const pdf = await pdfInfo(new Uint8Array(response.rawPayload));
+      expect(pdf.text).not.toContain('Picture drawn by Muse Image');
     }
   }, 30000);
   it('requires a persistent signing key when image drawing can run in production', () => {

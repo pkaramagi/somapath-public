@@ -37,6 +37,7 @@ export function withBackup(primary: ModelClient, backup: ModelClient, onBackup?:
     generateZambiaEcePack: (input, options) => run((client) => client.generateZambiaEcePack(input, options), options?.signal),
     analysePaper: (input, options) => run((client) => client.analysePaper(input, options), options?.signal),
     explainMistakes: (patterns, options) => run(async (client) => client.explainMistakes ? client.explainMistakes(patterns, options) : undefined, options?.signal),
+    describeStoryScene: (input, options) => run(async (client) => client.describeStoryScene ? client.describeStoryScene(input, options) : undefined, options?.signal),
     reviewWording: (input, options) => run((client) => client.reviewWording(input, options), options?.signal),
   };
   return {
@@ -48,6 +49,7 @@ export function withBackup(primary: ModelClient, backup: ModelClient, onBackup?:
     generateZambiaEcePack: (input, options) => withRequestDeadline(combined).generateZambiaEcePack(input, options),
     analysePaper: (input, options) => withRequestDeadline(combined).analysePaper(input, options),
     reviewWording: (input, options) => withRequestDeadline(combined).reviewWording(input, options),
+    describeStoryScene: (input, options) => withRequestDeadline(combined).describeStoryScene?.(input, options) ?? Promise.resolve(undefined),
     explainMistakes: (input, options) => withRequestDeadline(combined).explainMistakes?.(input, options) ?? Promise.resolve(undefined),
   };
 }

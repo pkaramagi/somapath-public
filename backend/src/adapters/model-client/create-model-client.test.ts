@@ -37,3 +37,13 @@ describe('Muse hosts', () => {
     expect(() => loadConfig({ MODEL_PROVIDER: 'meta' })).toThrow();
   });
 });
+
+describe('the request deadline wrapper', () => {
+  it('keeps every model call a client offers, including the optional story-scene description', async () => {
+    const { withRequestDeadline } = await import('./request-deadline.ts');
+    const describeStoryScene = vi.fn().mockResolvedValue({ setting: 'a market stall' });
+    const wrapped = withRequestDeadline({ ...createMockModelClient(), provider: 'meta', describeStoryScene });
+    await expect(wrapped.describeStoryScene?.({} as never)).resolves.toEqual({ setting: 'a market stall' });
+    expect(withRequestDeadline(createMockModelClient()).describeStoryScene).toBeUndefined();
+  });
+});

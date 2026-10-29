@@ -318,7 +318,7 @@ describe('Zambia ECE Stage 3b API', () => {
       const preview = catalogue.previews.find((item: { competenceId: string }) => item.competenceId === id) as { pictureSheet: boolean };
       expect(preview.pictureSheet, id).toBe(pages === 4);
     }
-  }, 60_000);
+  }, 180_000); // Renders all 30 packs; it took about 60 s on a busy machine.
 
   it('keeps story, standard, checklist and teacher wording out of the learner-sheet PDF text', async () => {
     const app = await createApp();

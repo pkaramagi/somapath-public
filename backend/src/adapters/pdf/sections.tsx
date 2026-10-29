@@ -1,6 +1,6 @@
 import { SpeakingTeacherGuide } from './speaking-cards.tsx';
 import * as React from 'react';
-import { Text, View, StyleSheet } from '@react-pdf/renderer';
+import { Image, Text, View, StyleSheet } from '@react-pdf/renderer';
 import {
   isOpenMuseModel, activityMarks, activityTables, displayQuestionAnswer, questionTable, explainAnswer, questionCriteria, questionLabel, questionMarks, questionMathText, scoreText, scoringNotes, sectionHeading, showsPrintedTask,
   type Activity, type DataTable, type ExportKind, type Question, type Workbook, type ScoringCriterion,
@@ -22,6 +22,9 @@ export const styles = StyleSheet.create({
   answerRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 4 },
   working: { borderLeftWidth: 1.5, borderLeftColor: '#7A8A7A', paddingLeft: 8, marginBottom: 2 },
   note: { fontSize: 9, fontFamily: 'Helvetica-Oblique', marginTop: 4 },
+  pictureBlock: { alignItems: 'center', marginVertical: 6 },
+  picture: { width: 220, height: 146, objectFit: 'contain' },
+  pictureCredit: { fontSize: 8, fontFamily: 'Helvetica-Oblique', marginTop: 2 },
   table: { borderWidth: 0.75, marginTop: 6 },
   tableRow: { flexDirection: 'row', borderTopWidth: 0.75 },
   cellMarks: { width: 52, padding: 4, fontSize: 9, borderRightWidth: 0.75 },
@@ -156,13 +159,20 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
   </View>;
   if (activity.section === 'integration') return <IntegrationContent activity={activity} kind={kind} MathContent={MathContent} head={head} />;
   const keepsFirst = !activity.passage && !activity.script;
+  // A checked story picture prints under the Section A heading in the learners' copy only.
+  const picture = kind === 'student' && activity.section === 'guided' && activity.picture?.origin === 'muse' ? <View style={styles.pictureBlock} wrap={false}>
+    <Image src={`data:image/png;base64,${activity.picture.data}`} style={styles.picture} />
+    <Text style={styles.pictureCredit}>Picture drawn by Muse Image (Meta) and checked by SAM 3.1</Text>
+  </View> : null;
   return <View>
     {keepsFirst ? <View wrap={false}>
       {head}
+      {picture}
       {activity.situation && <View style={styles.situation}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
       {activity.section === 'extended' && <Text style={[styles.label, { marginTop: 4 }]}>Task</Text>}
       {activity.questions[0] && <QuestionBlock question={activity.questions[0]} index={0} activity={activity} kind={kind} MathContent={MathContent} scoring={scoring} />}
     </View> : <View wrap={false} minPresenceAhead={180}>{head}</View>}
+    {!keepsFirst && picture}
     {!keepsFirst && activity.situation && <View style={styles.situation} wrap={false}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}
     {/* A listening script is for the teacher to read aloud: it is printed only in the answer key. */}
     {activity.script && kind === 'answer-key' && <View style={[styles.situation, { borderStyle: 'dashed' }]}>

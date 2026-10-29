@@ -1,8 +1,9 @@
-import { DrawZambiaSceneRequestSchema } from '@somapath/shared';
+import { DrawWorkbookPictureRequestSchema, DrawZambiaSceneRequestSchema } from '@somapath/shared';
 import type { SceneImageClient } from './adapters/image-client/image-client.ts';
 import { createMockSceneImageClient } from './adapters/image-client/mock-image-client.ts';
+import { drawWorkbookScene } from './services/draw-workbook-scene.ts';
 import { drawZambiaEceScene } from './services/draw-zambia-ece-scene.ts';
-import { scenePictureIssue } from './services/scene-signature.ts';
+import { scenePictureIssue, workbookPictureIssue } from './services/scene-signature.ts';
 import { withRequestDeadline } from './adapters/model-client/request-deadline.ts';
 import { LessonRequestSchema, LessonPdfRequestSchema } from '@somapath/shared';
 import { draftLessonPlan, exportLessonPlan } from './services/lesson-plan.ts';
@@ -157,27 +158,39 @@ export function buildApp(deps: Dependencies) {
     routes.post('/api/papers/analyse', { bodyLimit: 9_000_000, config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
       { const body = parseInput(AnalysePaperRequestSchema, request.body);
         return analysePaper(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider), logger: request.log }); });
-    routes.post('/api/workbooks/review', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
+    routes.post('/api/workbooks/review', { bodyLimit: sceneBodyLimit, config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) =>
       { const body = parseInput(ReviewWordingRequestSchema, request.body);
         return reviewWording(body, { curriculum: deps.curriculum, modelClient: clientFor(body.provider), logger: request.log }); });
-    routes.post('/api/lesson-plans', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+    routes.post('/api/lesson-plans', { bodyLimit: sceneBodyLimit, config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
       const { workbook } = parseInput(LessonRequestSchema, request.body);
       return draftLessonPlan(workbook, { curriculum: deps.curriculum, modelClient: clientFor(workbook.provider) });
     });
-    for (const action of ['preview', 'export'] as const) routes.post(`/api/lesson-plans/${action}`, async (request, reply) => {
+    for (const action of ['preview', 'export'] as const) routes.post(`/api/lesson-plans/${action}`, { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { workbook, plan, reviewed } = parseInput(LessonPdfRequestSchema, request.body);
       if (action === 'export' && !reviewed) throw new AppError('INVALID_INPUT', 'Review the lesson plan before downloading.');
       const pdf = await exportLessonPlan(workbook, plan, reviewed, deps.curriculum);
       return reply.type('application/pdf').header('cache-control', 'no-store').header('content-disposition', 'attachment; filename="lesson-plan.pdf"').send(pdf);
     });
-    routes.post('/api/workbooks/preview', async (request, reply) => {
+    routes.post('/api/workbooks/picture', { bodyLimit: sceneBodyLimit,
+      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
+      const { workbook, activityId } = parseInput(DrawWorkbookPictureRequestSchema, request.body);
+      return drawWorkbookScene(workbook, activityId, {
+        modelClient: clientFor(workbook.provider === 'meta' ? 'meta' : undefined),
+        client: sceneClient,
+        signingSecret: deps.config.scene.signingSecret,
+        timeoutMs: deps.config.model.timeoutMs,
+      }, request.signal);
+    });
+    routes.post('/api/workbooks/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
-      const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, deps);
+      if (workbookPictureIssue(workbook, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, { ...deps, signingSecret: deps.config.scene.signingSecret });
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
-    routes.post('/api/workbooks/export', async (request, reply) => {
+    routes.post('/api/workbooks/export', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { workbook, kind } = parseInput(ExportWorkbookRequestSchema, request.body);
-      const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, deps);
+      if (workbookPictureIssue(workbook, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, { ...deps, signingSecret: deps.config.scene.signingSecret });
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
     });

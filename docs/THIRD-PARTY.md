@@ -44,3 +44,8 @@ Bundled in the frontend via `@fontsource/*` (WOFF/WOFF2 files in `frontend/dist/
 
 - **PDF.js** (`pdfjs-dist`, including the bundled worker `pdf.worker.min-*.mjs` in `frontend/dist/assets/`): Copyright Mozilla Foundation and contributors (<https://mozilla.github.io/pdf.js/>). Licensed under the Apache License, Version 2.0 (<https://www.apache.org/licenses/LICENSE-2.0>, `node_modules/pdfjs-dist/LICENSE`).
 - **MathJax** (`@mathjax/src`, used server-side in `backend/src/adapters/pdf/math-svg.tsx` to convert checked LaTeX into SVG vector paths for React PDF): Copyright 2009–2024 The MathJax Consortium (<https://www.mathjax.org/>). Licensed under the Apache License, Version 2.0 (<https://www.apache.org/licenses/LICENSE-2.0>, `node_modules/@mathjax/src/LICENSE`).
+
+
+## Generated Uganda guided-story and speaking-card pictures (Job 23 phase 2)
+
+Guided-story and speaking-card illustrations generated through `POST /api/workbooks/picture` use the same Muse Image (`muse-image-1.0`) and SAM 3.1 (`sam-3.1`) endpoints, local `sharp` greyscale PNG conversion (`<= 1200 px`, `<= 250 KB`), and Meta Model API terms as phase 1, and are credited in the student PDF as `"Picture drawn by Muse Image (Meta) and checked by SAM 3.1"`. Runtime image bytes remain inside the signed workbook draft.

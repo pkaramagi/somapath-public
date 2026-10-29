@@ -3,11 +3,13 @@ import type { CurriculumRepository } from '../adapters/curriculum/curriculum-rep
 import type { PdfRenderer } from '../adapters/pdf/pdf-renderer.ts';
 import { AppError } from '../errors.ts';
 import { curriculumContextFor } from './curriculum-context.ts';
+import { workbookPictureForExport } from './scene-signature.ts';
 
 export async function renderWorkbook(
   workbook: Workbook, options: { kind: ExportKind; reviewed: boolean },
-  deps: { curriculum: CurriculumRepository; pdf: PdfRenderer },
+  deps: { curriculum: CurriculumRepository; pdf: PdfRenderer; signingSecret?: string },
 ): Promise<Buffer> {
+  workbook = workbookPictureForExport(workbook, deps.signingSecret);
   const objective = await deps.curriculum.findObjective(workbook.objectiveId);
   if (!objective || objective.verification.status !== 'verified' || objective.countryCode !== workbook.countryCode) {
     throw new AppError('INVALID_INPUT', 'This draft needs a valid curriculum reference.');

@@ -34,6 +34,8 @@ export function withRequestDeadline(client: ModelClient, budgetMs = MODEL_REQUES
     generateZambiaEcePack: (input, options) => run(options, (scope) => client.generateZambiaEcePack(input, scope)),
     analysePaper: (input, options) => run(options, (scope) => client.analysePaper(input, scope)),
     reviewWording: (input, options) => run(options, (scope) => client.reviewWording(input, scope)),
+    // Optional: only live clients describe story scenes for pictures; a missing method stays missing, never a stub.
+    ...(client.describeStoryScene ? { describeStoryScene: (input: Parameters<NonNullable<ModelClient['describeStoryScene']>>[0], options?: ModelRequestOptions) => run(options, (scope) => client.describeStoryScene!(input, scope)) } : {}),
     explainMistakes: async (input, options) => {
       if (!client.explainMistakes || deadline - Date.now() < OPTIONAL_NOTES_MIN_REMAINING_MS) return undefined;
       const signal = AbortSignal.any([optionsFor(options).signal ?? timeout, AbortSignal.timeout(OPTIONAL_NOTES_BUDGET_MS)]);

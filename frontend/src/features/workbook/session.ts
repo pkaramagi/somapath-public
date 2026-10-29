@@ -116,7 +116,10 @@ export function sessionReducer(state: Session, action: SessionAction): Session {
       const question = questions.splice(from, 1)[0];
       if (!question) return state;
       questions.splice(to, 0, question);
-      return changed(kept, withActivity(kept.workbook, { ...activity, questions }), [...new Set([...kept.editedIds, activity.id])],
+      // The story picture shows the first question's story; a new first question removes it (Undo restores both).
+      const { picture: _picture, ...withoutPicture } = activity;
+      const moved = activity.picture && questions[0]?.id !== activity.questions[0]?.id ? { ...withoutPicture, questions } : { ...activity, questions };
+      return changed(kept, withActivity(kept.workbook, moved), [...new Set([...kept.editedIds, activity.id])],
         { undo: { activity, wasEdited: kept.editedIds.includes(activity.id), workbook: kept.workbook } }, activity.id);
     }
     case 'undo': {

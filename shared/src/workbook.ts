@@ -1,5 +1,6 @@
 import { PreparedReasonSchema } from './check-receipt.ts';
 import { SpeakingItemSchema } from './speaking.ts';
+import { StoryPictureSchema } from './scene-picture.ts';
 import { z } from 'zod';
 import { MistakeSchema } from './common-mistakes.ts';
 import { CONTENT_LIMITS } from './content-limits.ts';
@@ -130,6 +131,7 @@ export const ActivitySchema = z.strictObject({
   wordingChecks: z.int().min(0).max(20).optional(),
   preparedReasons: z.array(PreparedReasonSchema).max(40).optional(),
   speaking: SpeakingItemSchema.optional(),
+  picture: StoryPictureSchema.optional(),
   id: IdSchema,
   section: SectionSchema,
   title: z.string().trim().min(1).max(WORKBOOK_LIMITS.maxTitleLength),
@@ -149,6 +151,13 @@ export const ActivitySchema = z.strictObject({
     .max(WORKBOOK_LIMITS.maxQuestionsPerActivity),
 });
 export type Activity = z.infer<typeof ActivitySchema>;
+
+/** The story or speaking-card text a workbook picture illustrates, or null when the section cannot have a picture. */
+export function storyPictureSourceText(activity: Pick<Activity, 'section' | 'title' | 'questions' | 'speaking'>): string | null {
+  if (activity.section === 'guided') return activity.questions[0]?.prompt.trim() ?? null;
+  if (activity.speaking) return [activity.title, ...activity.speaking.cards.map((card) => `${card.role}: ${card.situation}`)].join(' ').trim();
+  return null;
+}
 
 /** The editable document. Provenance fields are set by the server, never by the model. */
 export const WorkbookSchema = z.strictObject({
@@ -249,3 +258,16 @@ export type ExportKind = z.infer<typeof ExportKindSchema>;
 export const ExportWorkbookRequestSchema = z.strictObject({
   workbook: WorkbookSchema, kind: ExportKindSchema, reviewed: z.literal(true),
 });
+
+export const DrawWorkbookPictureRequestSchema = z.strictObject({
+  workbook: WorkbookSchema,
+  activityId: IdSchema,
+});
+export type DrawWorkbookPictureRequest = z.infer<typeof DrawWorkbookPictureRequestSchema>;
+
+export const DrawWorkbookPictureResponseSchema = z.strictObject({
+  picture: StoryPictureSchema,
+  accepted: z.boolean(),
+  message: z.string().min(1).max(240),
+}).refine((result) => result.accepted === (result.picture.origin === 'muse'));
+export type DrawWorkbookPictureResponse = z.infer<typeof DrawWorkbookPictureResponseSchema>;
