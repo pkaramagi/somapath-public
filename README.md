@@ -36,7 +36,16 @@ npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled. Try Mathematics → Senior 3 → Business mathematics → hire purchase, or English → Senior 2 → "Report what people said", then **Generate draft**, **Show answers and scoring**, and **Export**.
+Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled. A known-good path (checked end to end in a browser on 29 October 2026):
+
+1. Choose **Uganda**. An example outcome is ready; to change it, use the chips: **Senior 1** → **Senior 3**, **Mathematics**, **Term 2**, **Business mathematics**, then **Calculate hire purchase**.
+2. **Generate draft**. On **Check**, turn on **Show answers and scoring** and tick **This part is right** on each part.
+3. **Continue to print**, tick **I have reviewed this workbook**, and download the **Learners' copy** (no answers) and the **Teacher's copy** (full working).
+4. **Switch to Zambia** in the sidebar for an early-childhood activity pack (Nursery or Reception), printed in colour or in black and white.
+
+The sidebar also has **Term plan** and **Term test**.
+
+On Windows, clone with `git clone -c core.longpaths=true …` or into a short folder: some source-document paths under `docs/curriculum/sources/` are longer than Windows allows by default.
 
 To open the app from a phone on the same Wi-Fi, run `npm run dev:lan` instead and use `http://<this computer's IPv4 address>:5173/` (find it with `ipconfig`). Only the Vite server is exposed; the API stays on loopback behind the proxy. Allow Node.js through the Windows firewall for private networks if the phone cannot connect.
 
@@ -57,14 +66,14 @@ Restart the backend. The key stays on the server and is never logged. Live calls
 
 | Part | Built with |
 |---|---|
-| Frontend | React 19, TypeScript, Vite; maths shown with KaTeX |
+| Frontend | React 19, TypeScript, Vite, Tailwind CSS 4; maths shown with KaTeX; pictures from OpenMoji (CC BY-SA 4.0) |
 | Backend | Fastify, TypeScript; PDFs with `@react-pdf/renderer`; maths drawn with MathJax as SVG |
 | Shared | Zod schemas, calculators and deterministic checks used by both |
 | Muse | Chat Completions with `response_format: json_schema` (item schemas), image and PDF parts for past papers |
 
 There is no database: the curriculum is versioned JSON in the repository, drafts are saved in the teacher's browser, and no learner data is collected.
 
-Choose **Zambia** above the studio to use the separate ECE activity-pack flow. The current Nursery starter pack covers `0.1.1.2.1 Recognise numbers.` Teachers may edit its title, story, spoken prompts and parent wording, then preview and download four separate A4 files: teacher card, learner picture sheet, observation checklist and parent take-home page. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
+Choose **Zambia** on the home page (or **Switch to Zambia** in the sidebar) for the early-childhood activity packs: 30 packs, 15 Nursery and 15 Reception, across Pre-Mathematics and Science and English Language. Each pack is a teacher card, a picture sheet for the child (when the activity uses one), an observation checklist and a take-home assignment with pictures; it prints in black and white (for photocopying and colouring in) or in colour. Teachers may edit the title, story, spoken prompts and take-home wording. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
 
 ```powershell
 npm run check     # typecheck, lint, tests and production build

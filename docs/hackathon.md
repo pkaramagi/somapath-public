@@ -83,16 +83,17 @@ The core design choice: **Muse writes, code checks.** Muse writes the assessment
 
 | Part | Built with |
 |---|---|
-| Frontend | React 19 and TypeScript (Vite), maths shown with KaTeX |
+| Frontend | React 19 and TypeScript (Vite), Tailwind CSS 4, maths shown with KaTeX, OpenMoji pictures |
 | Backend | Fastify and TypeScript, PDFs from `@react-pdf/renderer`, maths drawn with MathJax as SVG |
 | Shared | Zod schemas, calculators and checks used by both |
 | Muse | Chat Completions with `response_format: json_schema`, `reasoning_effort` minimal or low, image and PDF content parts |
 
-## Demo script (3 minutes)
+## Demo script (about 3 minutes)
 
-1. Open SomaPath and choose Mathematics, Senior 2.
+1. Open SomaPath, choose **Uganda**, and make sure the sidebar shows **Muse is on** (AI (Muse) mode). On Choose, use the class chip to pick **Senior 2**.
 2. In "Start from a past paper", upload the NCDC sample page. Muse lists the questions and their outcomes. Click "Practise this outcome" on the domain-and-range question.
-3. Type the local context ("near Lake Bunyonyi …") and generate. Show the extended items marked "Written by Muse": a new story, linked parts and an "Advise …" decision, with answers calculated by SomaPath (switch on "Show answers and scoring"). Show the guided stories set by Lake Bunyonyi and the diagrams.
+3. Under "Where your learners live", type the local context ("near Lake Bunyonyi …") and press **Generate draft**. On **Check**, show the extended items marked "Written by Muse": a new story, linked parts and an "Advise …" decision, with answers calculated by SomaPath (switch on "Show answers and scoring"). Show the guided stories set by Lake Bunyonyi and the diagrams.
 4. Click "Check wording with Muse". Apply one suggestion.
-5. Switch to English, Senior 2, "Report what people said". Generate: Muse writes new items; show the accepted answers and the note that SomaPath checked their structure.
-6. Export the student workbook and the answer key, and show the worked solutions, the scoring tables and the writing rubric.
+5. Change the chips to English, Senior 2, "Report what people said". Generate: Muse writes new items; show the accepted answers and the note that SomaPath checked their structure.
+6. **Continue to print**: download the Learners' copy and the Teacher's copy, and show the worked solutions, the scoring tables and the writing rubric.
+7. **Switch to Zambia**: open a Reception English pack (wording written by Muse and reviewed), page through Check one page at a time, and print the picture sheet in colour.
