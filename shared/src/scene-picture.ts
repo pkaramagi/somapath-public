@@ -117,3 +117,23 @@ export function storyTermInText(term: string, text: string): boolean {
   const pattern = prefix ? `\\b${prefix}\\s+(?:${wordForms(last).join('|')})\\b` : `\\b(?:${wordForms(last).join('|')})\\b`;
   return new RegExp(pattern, 'i').test(text);
 }
+
+/**
+ * A counting row on the children's picture sheet drawn by Muse Image and counted by SAM 3.1: exactly the row's
+ * checked number of objects, signed by the server. Rows without one print the reviewed drawings.
+ */
+export const ROW_PICTURE_PROMPT_VERSION = 'zambia_ece_row_picture_v1';
+export const ROW_PICTURE_MAX_BYTES = 120_000;
+export const ZambiaRowPictureSchema = z.strictObject({
+  taskId: z.string().min(1).max(60), groupId: z.string().min(1).max(60),
+  promptVersion: z.literal(ROW_PICTURE_PROMPT_VERSION),
+  imageModel: z.literal(SCENE_IMAGE_MODEL), segmentModel: z.literal(SCENE_SEGMENT_MODEL),
+  requiredCount: z.int().min(1).max(20), samCount: z.int().min(1).max(20),
+  confidences: z.array(z.number().min(0).max(1)).max(20),
+  attempts: z.int().min(1).max(2), durationMs: z.int().min(0).max(300_000),
+  mime: z.literal('image/png'),
+  data: z.string().min(24).max(Math.ceil(ROW_PICTURE_MAX_BYTES / 3) * 4).regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),
+  width: z.int().min(1).max(800), height: z.int().min(1).max(800),
+  signature: z.string().regex(/^[a-f0-9]{64}$/),
+});
+export type ZambiaRowPicture = z.infer<typeof ZambiaRowPictureSchema>;

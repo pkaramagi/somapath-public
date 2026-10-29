@@ -1,4 +1,5 @@
-import { DrawWorkbookPictureRequestSchema, DrawZambiaSceneRequestSchema } from '@somapath/shared';
+import { DrawSheetPicturesRequestSchema, DrawWorkbookPictureRequestSchema, DrawZambiaSceneRequestSchema } from '@somapath/shared';
+import { drawZambiaSheetPictures } from './services/draw-zambia-sheet-pictures.ts';
 import type { SceneImageClient } from './adapters/image-client/image-client.ts';
 import { createMockSceneImageClient } from './adapters/image-client/mock-image-client.ts';
 import { drawWorkbookScene } from './services/draw-workbook-scene.ts';
@@ -119,7 +120,8 @@ export function buildApp(deps: Dependencies) {
     reply.header('content-encoding', 'gzip').header('vary', 'accept-encoding').removeHeader('content-length');
     return gzipSync(payload);
   });
-  const sceneBodyLimit = 768 * 1024;
+  // A pack can carry a take-home picture (up to 250 KB) and drawn counting rows (up to 120 KB each), as base64.
+  const sceneBodyLimit = 2 * 1024 * 1024;
   const sceneClient = deps.sceneImageClient ?? createMockSceneImageClient();
   const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
   /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
@@ -225,6 +227,12 @@ export function buildApp(deps: Dependencies) {
       const { pack } = parseInput(DrawZambiaSceneRequestSchema, request.body);
       return drawZambiaEceScene(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
         timeoutMs: deps.config.model.timeoutMs }, clientGone(reply));
+    });
+    routes.post('/api/zambia-ece/packs/sheet-pictures', { bodyLimit: sceneBodyLimit,
+      config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
+      const { pack } = parseInput(DrawSheetPicturesRequestSchema, request.body);
+      return drawZambiaSheetPictures(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
+        timeoutMs: deps.config.model.timeoutMs, logger: request.log }, clientGone(reply));
     });
     routes.post('/api/zambia-ece/packs/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
       const { pack, part, colour = false } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);

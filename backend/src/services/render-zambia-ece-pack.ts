@@ -3,7 +3,7 @@ import type { ZambiaEcePdfRenderer } from '../adapters/pdf/zambia-ece-document.t
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
 import { checkZambiaEceTeacherText } from '../content/zambia-ece/teacher-text-checks.ts';
 import { AppError } from '../errors.ts';
-import { scenePictureForExport } from './scene-signature.ts';
+import { rowPicturesForExport, scenePictureForExport } from './scene-signature.ts';
 
 export function checkZambiaEcePackForUi(pack: ZambiaEcePack): ZambiaEceCheckIssue[] {
   const record = findZambiaEceRecord(pack.competenceId);
@@ -17,7 +17,7 @@ export async function renderZambiaEcePack(
   pdf: ZambiaEcePdfRenderer,
   signingSecret?: string,
 ): Promise<Buffer> {
-  pack = scenePictureForExport(pack, signingSecret);
+  pack = rowPicturesForExport(scenePictureForExport(pack, signingSecret), signingSecret);
   const issues = checkZambiaEcePackForUi(pack);
   if (issues.length > 0) {
     throw new AppError('INVALID_INPUT', issues[0]?.message ?? 'Fix the activity pack checks before previewing or exporting.', undefined, issues.map((item) => item.code).join(','));

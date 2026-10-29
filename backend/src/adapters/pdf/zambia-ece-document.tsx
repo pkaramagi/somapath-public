@@ -28,6 +28,7 @@ import {
   type ZambiaEceColourShape,
   type ZambiaEceIconShape,
   type ZambiaEcePracticePage,
+  type ZambiaRowPicture,
   type ZambiaEceTask,
   type ZambiaEceObjectIconKey,
   type ZambiaEcePack,
@@ -279,11 +280,21 @@ function PictureGroup({ iconKey, count }: { iconKey: ZambiaEceObjectIconKey; cou
   </View>;
 }
 
-function CountBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }> }) {
+/** A counting row Muse Image drew and SAM 3.1 counted, at the height of the reviewed drawings it replaces. */
+function DrawnRow({ picture }: { picture: ZambiaRowPicture }) {
+  const height = LEARNER_OBJECT_ICON_SIZE;
+  const width = Math.min(380, Math.round(height * picture.width / picture.height));
+  return <Image src={`data:image/png;base64,${picture.data}`} style={{ width, height, objectFit: 'contain' }} />;
+}
+
+function CountBand({ task, rowPictures = [] }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }>; rowPictures?: readonly ZambiaRowPicture[] }) {
   return <View style={styles.band}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
     {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
-      <PictureGroup iconKey={group.iconKey} count={group.shownCount} />
+      {(() => {
+        const drawn = rowPictures.find((row) => row.taskId === task.id && row.groupId === group.sceneGroupId && row.requiredCount === group.shownCount);
+        return drawn ? <DrawnRow picture={drawn} /> : <PictureGroup iconKey={group.iconKey} count={group.shownCount} />;
+      })()}
       <View style={styles.choices}>{group.choices.map((choice) => <View key={choice} style={styles.plainChoice}><Text style={styles.choiceText}>{choice}</Text></View>)}</View>
     </View>)}
   </View>;
@@ -455,7 +466,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
   return <Page size="A4" style={styles.learnerPage}>
     <LearnerFooter pack={pack} />
     {pack.learnerSheet.tasks.map((task) => {
-      if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} />;
+      if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} rowPictures={pack.learnerSheet.rowPictures ?? []} />;
       if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
       if (task.kind === 'picture-operation') return <OperationBand key={task.id} task={task} />;
       if (task.kind === 'match-left-to-right') return <MatchBand key={task.id} task={task} />;
@@ -464,6 +475,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
       if (task.kind === 'circle-pictures') return <CircleBand key={task.id} task={task} />;
       return <SoundBand key={task.id} task={task} />;
     })}
+    {(pack.learnerSheet.rowPictures?.length ?? 0) > 0 && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Counting pictures drawn by Muse Image (Meta) and counted by SAM 3.1.</Text>}
   </Page>;
 }
 

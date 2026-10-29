@@ -1,4 +1,5 @@
 import { ScenePictureControls } from './ScenePictureControls.tsx';
+import { SheetPictureControls } from './SheetPictureControls.tsx';
 import { zambiaCheckReceipt } from '@somapath/shared';
 import { CheckReceipt } from '../../components/CheckReceipt.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
@@ -205,6 +206,10 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
 
       {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
+        <SheetPictureControls pack={pack} onChange={(rows) => {
+          const { rowPictures: _old, ...rest } = pack.learnerSheet;
+          change('row-pictures', { ...pack, learnerSheet: { ...rest, ...(rows.length ? { rowPictures: rows } : {}) } });
+        }} />
         {/* More practice: new pictures and numbers on the same rules, made and checked by the studio (no Muse call). */}
         <div className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3">
           <p className="m-0 font-bold">Need more practice?</p>

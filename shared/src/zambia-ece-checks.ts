@@ -300,6 +300,17 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
   }
   pack.learnerSheet.tasks.forEach((task, index) => issues.push(...checkTask(task, pack.scene, catalogue, `pack.learnerSheet.tasks.${index}`)));
   // Practice pages have no story scene: their counts and pairs are checked against themselves, with every other rule unchanged.
+  const rows = pack.learnerSheet.rowPictures ?? [];
+  rows.forEach((row, index) => {
+    const task = pack.learnerSheet.tasks.find((candidate) => candidate.id === row.taskId);
+    const group = task?.kind === 'count-and-circle' ? task.groups.find((candidate) => candidate.sceneGroupId === row.groupId) : undefined;
+    if (!group || row.requiredCount !== group.shownCount || row.samCount !== row.requiredCount) {
+      issues.push(issue('PROVENANCE_INVALID', `pack.learnerSheet.rowPictures.${index}`, 'A drawn counting row must match its row and its checked number.'));
+    }
+  });
+  if (new Set(rows.map((row) => `${row.taskId}/${row.groupId}`)).size !== rows.length) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.rowPictures', 'Each counting row has at most one drawn picture.'));
+  }
   const pages = pack.learnerSheet.practicePages ?? [];
   if (pages.length > 0 && pack.learnerSheet.tasks.length === 0) issues.push(issue('DELIVERY_MISMATCH', 'pack.learnerSheet.practicePages', 'A pack without a picture sheet has no practice pages.'));
   if (new Set(pages.map((page) => page.id)).size !== pages.length) issues.push(issue('CATALOGUE_MISMATCH', 'pack.learnerSheet.practicePages', 'Each practice page needs its own id.'));

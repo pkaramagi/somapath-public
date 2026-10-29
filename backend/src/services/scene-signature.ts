@@ -1,9 +1,9 @@
 import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import {
-  isEnglishObjective, ScenePictureSchema, SCENE_MIN_CONFIDENCE, SCENE_MAX_BYTES,
+  isEnglishObjective, ScenePictureSchema, SCENE_MIN_CONFIDENCE, SCENE_MAX_BYTES, ZambiaRowPictureSchema, ROW_PICTURE_MAX_BYTES,
   StoryPictureSchema, storyPictureSourceText,
   type AcceptedScenePicture, type AcceptedStoryPicture, type Activity, type Workbook,
-  type ZambiaEcePack, type ZambiaEceCheckIssue,
+  type ZambiaEcePack, type ZambiaEceCheckIssue, type ZambiaRowPicture,
 } from '@somapath/shared';
 import { answerValuesForQuestion, checkStorySceneDescription, extractCountedObject } from '../adapters/model-client/story-scene.ts';
 
@@ -133,4 +133,34 @@ export function workbookPictureForExport(workbook: Workbook, secret?: string): W
     };
   });
   return changed ? { ...workbook, activities } : workbook;
+}
+
+type UnsignedRow = Omit<ZambiaRowPicture, 'signature'>;
+/** Binds the row picture to this pack's competence, the row and its checked object and number. */
+function rowPayload(pack: ZambiaEcePack, row: UnsignedRow): string {
+  const task = pack.learnerSheet.tasks.find((candidate) => candidate.id === row.taskId);
+  const group = task?.kind === 'count-and-circle' ? task.groups.find((candidate) => candidate.sceneGroupId === row.groupId) : undefined;
+  return JSON.stringify([pack.competenceId, row.taskId, row.groupId, group?.iconKey ?? null, group?.shownCount ?? null,
+    createHash('sha256').update(Buffer.from(row.data, 'base64')).digest('hex'), row.mime, row.width, row.height, row.promptVersion,
+    row.imageModel, row.segmentModel, row.requiredCount, row.samCount, row.confidences, row.attempts, row.durationMs]);
+}
+export function signRowPicture(pack: ZambiaEcePack, row: UnsignedRow, secret: string): ZambiaRowPicture {
+  return ZambiaRowPictureSchema.parse({ ...row, signature: createHmac('sha256', secret).update(rowPayload(pack, row)).digest('hex') });
+}
+/** True only for a row picture this server signed for this row, with its exact count and confident matches. */
+export function rowPictureValid(pack: ZambiaEcePack, row: ZambiaRowPicture, secret?: string): boolean {
+  if (!secret || !ZambiaRowPictureSchema.safeParse(row).success || pack.provider !== 'meta') return false;
+  const bytes = Buffer.from(row.data, 'base64');
+  if (bytes.length > ROW_PICTURE_MAX_BYTES || bytes.toString('base64') !== row.data || !bytes.subarray(0, 8).equals(PNG_MAGIC)) return false;
+  if (row.samCount !== row.requiredCount || row.confidences.length !== row.requiredCount || row.confidences.some((value) => value < SCENE_MIN_CONFIDENCE)) return false;
+  const expected = createHmac('sha256', secret).update(rowPayload(pack, row)).digest();
+  const supplied = Buffer.from(row.signature, 'hex');
+  return supplied.length === expected.length && timingSafeEqual(supplied, expected);
+}
+/** Export does not trust browser images: a row that fails its proof prints the reviewed drawings instead. */
+export function rowPicturesForExport(pack: ZambiaEcePack, secret?: string): ZambiaEcePack {
+  const rows = pack.learnerSheet.rowPictures;
+  if (!rows?.length) return pack;
+  const valid = rows.filter((row) => rowPictureValid(pack, row, secret));
+  return valid.length === rows.length ? pack : { ...pack, learnerSheet: { ...pack.learnerSheet, rowPictures: valid } };
 }
