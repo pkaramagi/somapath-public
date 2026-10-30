@@ -25,6 +25,7 @@ export * from './data-tables.ts';
 export * from './english.ts';
 export * from './zambia-ece-icons.ts';
 export * from './zambia-ece.ts';
+export * from './zambia-sheet-pictures.ts';
 export * from './scene-picture.ts';
 export * from './zambia-ece-checks.ts';
 export * from './lesson-plan.ts';

@@ -27,6 +27,8 @@ import {
   ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_OBJECT_ICONS,
   hasPictureSheet,
+  sheetObjectKeys,
+  type ZambiaSheetObjectPicture,
   type ZambiaEceColourShape,
   type ZambiaEceIconShape,
   type ZambiaEcePracticePage,
@@ -60,6 +62,7 @@ export interface ZambiaEcePdfRenderer {
 }
 
 const INK = '#17212B';
+const PAPER = '#ffffff';
 const MUTED = '#52616B';
 const ACCENT = '#1F6B57';
 const PALE = '#EDF5F1';
@@ -136,6 +139,14 @@ function BulletList({ items, numbered = false }: { items: readonly string[]; num
 
 /** Whether pictures print in colour; the colouring-in scene turns it off for its own pictures. */
 const ColourPrint = React.createContext(false);
+const SheetObjectPictures = React.createContext<readonly ZambiaSheetObjectPicture[]>([]);
+function SheetPictures({ pack, children }: { pack: ZambiaEcePack; children: React.ReactNode }) {
+  const colour = React.useContext(ColourPrint);
+  return <SheetObjectPictures.Provider value={(pack.learnerSheet.objectPictures ?? []).filter((picture) => (picture.colour === true) === colour)}>{children}</SheetObjectPictures.Provider>;
+}
+function MuseTag({ small = false }: { small?: boolean }) {
+  return <Text style={{ fontSize: small ? 4.5 : 6, color: INK, borderWidth: 0.5, borderColor: BORDER, backgroundColor: PAPER, borderRadius: 3, paddingHorizontal: 2, paddingVertical: 1, textAlign: 'center' }}>Created by Muse</Text>;
+}
 
 function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEceObjectIconKey; strokeWidth?: number; transform?: string }) {
   const colour = React.useContext(ColourPrint);
@@ -160,6 +171,11 @@ function IconShapes({ iconKey, strokeWidth = 3, transform }: { iconKey: ZambiaEc
 }
 
 export function ObjectIcon({ iconKey, size = LEARNER_OBJECT_ICON_SIZE }: { iconKey: ZambiaEceObjectIconKey; size?: number }) {
+  const picture = React.useContext(SheetObjectPictures).find((picture) => picture.iconKey === iconKey);
+  if (picture) return <View style={{ width: size, height: size, position: 'relative' }}>
+    <Image src={`data:image/png;base64,${picture.data}`} style={{ width: size, height: size - (size < 60 ? 8 : 10), objectFit: 'contain' }} />
+    <View style={{ position: 'absolute', left: 0, right: 0, bottom: 0 }}><MuseTag small={size < 60} /></View>
+  </View>;
   return <Svg width={size} height={size} viewBox="0 0 64 64" aria-label={iconKey}><IconShapes iconKey={iconKey} /></Svg>;
 }
 
@@ -297,7 +313,7 @@ function PictureGroup({ iconKey, count }: { iconKey: ZambiaEceObjectIconKey; cou
 function DrawnRow({ picture }: { picture: ZambiaRowPicture }) {
   const height = LEARNER_OBJECT_ICON_SIZE;
   const width = Math.min(380, Math.round(height * picture.width / picture.height));
-  return <Image src={`data:image/png;base64,${picture.data}`} style={{ width, height, objectFit: 'contain' }} />;
+  return <View style={{ width, height, position: 'relative' }}><Image src={`data:image/png;base64,${picture.data}`} style={{ width, height, objectFit: 'contain' }} /><View style={{ position: 'absolute', left: 0, bottom: -12 }}><MuseTag /></View></View>;
 }
 
 function CountBand({ task, rowPictures = [] }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }>; rowPictures?: readonly ZambiaRowPicture[] }) {
@@ -335,10 +351,9 @@ function Choices({ values }: { values: readonly number[] }) {
 
 /** A pictured object with a cross over it: one that is taken away. */
 function CrossedIcon({ iconKey, size }: { iconKey: ZambiaEceObjectIconKey; size: number }) {
-  return <Svg width={size} height={size} viewBox="0 0 64 64">
-    <IconShapes iconKey={iconKey} />
+  return <View style={{ width: size, height: size, position: 'relative' }}><ObjectIcon iconKey={iconKey} size={size} /><Svg width={size} height={size} viewBox="0 0 64 64" style={{ position: 'absolute', left: 0, top: 0 }}>
     <Path d="M 8 8 L 56 56 M 56 8 L 8 56" fill="none" stroke={INK} strokeWidth={3.5} strokeLinecap="round" />
-  </Svg>;
+  </Svg></View>;
 }
 
 function OperationBand({ task }: { task: Extract<LearnerTask, { kind: 'picture-operation' }> }) {
@@ -470,18 +485,30 @@ function SheetTasks({ tasks }: { tasks: readonly ZambiaEceTask[] }) {
 /** One practice page: the same bands as the picture sheet, and a small line for the adult with the rules and picture names. */
 export function PracticeSheetPage({ pack, page, number }: { pack: ZambiaEcePack; page: ZambiaEcePracticePage; number: number }) {
   const lines = page.tasks.flatMap(practiceNames);
-  return <Page size="A4" style={styles.learnerPage}>
+  return <Page size="A4" style={styles.learnerPage}><SheetPictures pack={pack}>
     <LearnerFooter pack={pack} label={page.use === 'home' ? `Take-home practice ${number}` : `Practice page ${number}`} /><PackSchoolHeading /><PackLearnerDetails />
     <SheetTasks tasks={page.tasks} />
     {lines.length > 0 && <View style={{ marginTop: 6 }} wrap={false}><Text style={{ fontSize: 8.5, color: MUTED }}>For the adult: say the rule and the picture names for each row. {lines.join(' ')}</Text></View>}
-  </Page>;
+    <SheetPictureCredit tasks={page.tasks} />
+  </SheetPictures></Page>;
+}
+
+function SheetPictureCredit({ tasks }: { tasks: readonly ZambiaEceTask[] }) {
+  const pictures = React.useContext(SheetObjectPictures);
+  const keys = sheetObjectKeys(tasks);
+  const used = keys.filter((key) => pictures.some((picture) => picture.iconKey === key));
+  return <>
+    {used.length > 0 && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 8 }}>Picture tags: Created by Muse Image (Meta). SAM 3.1 checks each individual object. The app sets the counts, order and sizes; the teacher checks their appearance.</Text>}
+    {keys.some((key) => !used.includes(key)) && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>App backup pictures: SomaPath / OpenMoji, used where a Muse picture is unavailable for this print version.</Text>}
+  </>;
 }
 
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   const colour = React.useContext(ColourPrint);
   const rowPictures = (pack.learnerSheet.rowPictures ?? []).filter((row) => (row.colour === true) === colour);
-  const countingRows = pack.learnerSheet.tasks.flatMap((task) => task.kind === 'count-and-circle' ? task.groups : []);
-  return <Page size="A4" style={styles.learnerPage}>
+  const individualTasks = pack.learnerSheet.tasks.map((task) => task.kind === 'count-and-circle'
+    ? { ...task, groups: task.groups.filter((group) => !rowPictures.some((picture) => picture.taskId === task.id && picture.groupId === group.sceneGroupId)) } : task);
+  return <Page size="A4" style={styles.learnerPage}><SheetPictures pack={pack}>
     <LearnerFooter pack={pack} /><PackSchoolHeading /><PackLearnerDetails />
     {pack.learnerSheet.tasks.map((task) => {
       if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} rowPictures={rowPictures} />;
@@ -494,8 +521,8 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
       return <SoundBand key={task.id} task={task} />;
     })}
     {rowPictures.length > 0 && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Counting pictures: Created by Muse Image (Meta). Counts checked with SAM 3.1.</Text>}
-    {countingRows.length > rowPictures.length && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Backup counting pictures: SomaPath / OpenMoji. Muse drawings are unavailable for these rows in this print version.</Text>}
-  </Page>;
+    <SheetPictureCredit tasks={individualTasks} />
+  </SheetPictures></Page>;
 }
 
 export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {

@@ -1,6 +1,6 @@
 import { z } from 'zod';
 import { PrintBrandingSchema } from './print-branding.ts';
-import { ScenePictureSchema, ZambiaRowPictureSchema } from './scene-picture.ts';
+import { ScenePictureSchema, ZambiaRowPictureSchema, SCENE_MIN_CONFIDENCE } from './scene-picture.ts';
 import {
   ZAMBIA_ECE_CIRCLE_RULES,
   ZAMBIA_ECE_NUMERAL_TRACES,
@@ -230,6 +230,17 @@ export const ZambiaEceTaskSchema = z.discriminatedUnion('kind', [
 ]);
 export type ZambiaEceTask = z.infer<typeof ZambiaEceTaskSchema>;
 
+export const SHEET_OBJECT_PROMPT_VERSION = 'zambia_sheet_object_v1' as const;
+export const SHEET_OBJECT_MAX_BYTES = 40_000;
+export const ZambiaSheetObjectPictureSchema = ZambiaRowPictureSchema.omit({ taskId: true, groupId: true, promptVersion: true, requiredCount: true, samCount: true, confidences: true }).extend({
+  iconKey: ZambiaEceObjectIconKeySchema,
+  promptVersion: z.literal(SHEET_OBJECT_PROMPT_VERSION),
+  samCount: z.literal(1),
+  confidences: z.tuple([z.number().min(SCENE_MIN_CONFIDENCE).max(1)]),
+  data: z.string().min(24).max(Math.ceil(SHEET_OBJECT_MAX_BYTES / 3) * 4).regex(/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/),
+});
+export type ZambiaSheetObjectPicture = z.infer<typeof ZambiaSheetObjectPictureSchema>;
+
 export const ZAMBIA_ECE_MAX_PRACTICE_PAGES = 3;
 /** A practice page is used in class (printed after the picture sheet) or sent home (printed after the take-home assignment). */
 export const ZambiaEcePracticePageSchema = z.strictObject({
@@ -298,6 +309,8 @@ export const ZambiaEcePackSchema = z.strictObject({
     practicePages: z.array(ZambiaEcePracticePageSchema).max(ZAMBIA_ECE_MAX_PRACTICE_PAGES).optional(),
     /** Counting rows Muse Image drew and SAM 3.1 counted; each is signed and re-checked before printing. */
     rowPictures: z.array(ZambiaRowPictureSchema).max(20).optional(),
+    /** Individual Muse pictures reused in Circle and added practice; the app controls their order, size and count. */
+    objectPictures: z.array(ZambiaSheetObjectPictureSchema).max(64).optional(),
   }),
   observationChecklist: z.strictObject({
     exactExpectedStandard: z.string().min(1).max(500),
@@ -382,10 +395,12 @@ export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEceExport
   return `${pack.competenceId}-${part}.pdf`;
 }
 
-export const DrawSheetPicturesRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, colour: z.boolean().optional() });
+export const DrawSheetPicturesRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, colour: z.boolean().optional(), redraw: z.boolean().optional() });
 export const DrawSheetPicturesResponseSchema = z.strictObject({
   rowPictures: z.array(ZambiaRowPictureSchema).max(10),
   rows: z.array(z.strictObject({ taskId: z.string(), groupId: z.string(), accepted: z.boolean(), message: z.string().min(1).max(240) })).max(10),
+  objectPictures: z.array(ZambiaSheetObjectPictureSchema).max(32).optional(),
+  objects: z.array(z.strictObject({ iconKey: ZambiaEceObjectIconKeySchema, accepted: z.boolean(), message: z.string().min(1).max(240) })).max(32).optional(),
 });
 export type DrawSheetPicturesResponse = z.infer<typeof DrawSheetPicturesResponseSchema>;
 

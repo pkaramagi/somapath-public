@@ -4,6 +4,8 @@ import {
   type ZambiaEceTask,
 } from './zambia-ece.ts';
 import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_OBJECT_ICONS, isZambiaEceObjectIconKey, isZambiaEceTraceNumeral, type ZambiaEceInitialSound, type ZambiaEceObjectIconKey } from './zambia-ece-icons.ts';
+import { SCENE_MIN_CONFIDENCE } from './scene-picture.ts';
+import { neededSheetObjectKeys } from './zambia-sheet-pictures.ts';
 
 export type ZambiaEceCheckCode =
   | 'RANGE_INVALID'
@@ -310,6 +312,14 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
   });
   if (new Set(rows.map((row) => `${row.taskId}/${row.groupId}/${row.colour === true}`)).size !== rows.length) {
     issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.rowPictures', 'Each counting row has at most one drawn picture per print version.'));
+  }
+  const pictures = pack.learnerSheet.objectPictures ?? [];
+  const needed = neededSheetObjectKeys(pack);
+  if (pictures.some((picture) => !needed.includes(picture.iconKey) || picture.samCount !== 1 || picture.confidences.length !== 1 || picture.confidences[0] < SCENE_MIN_CONFIDENCE)) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.objectPictures', 'Each Muse picture must match one required picture and pass its object check.'));
+  }
+  if (new Set(pictures.map((picture) => `${picture.iconKey}/${picture.colour === true}`)).size !== pictures.length) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.objectPictures', 'Each object has at most one Muse picture per print version.'));
   }
   const pages = pack.learnerSheet.practicePages ?? [];
   if (pages.length > 0 && pack.learnerSheet.tasks.length === 0) issues.push(issue('DELIVERY_MISMATCH', 'pack.learnerSheet.practicePages', 'A pack without a picture sheet has no practice pages.'));

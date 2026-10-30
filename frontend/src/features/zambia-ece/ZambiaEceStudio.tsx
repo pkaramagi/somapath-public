@@ -46,6 +46,7 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
     go('review');
   };
   const updateDraft = (pack: ZambiaEcePack, editedKeys: string[]) => setDraft((current) => current ? { ...current, pack, editedKeys, reviewSigned: false } : current);
+  const changeColour = (colour: boolean) => setDraft((current) => current ? { ...current, colour, reviewSigned: current.colour === colour ? current.reviewSigned : false } : current);
   const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : null;
   const available = modelProvider.state.status === 'ready' ? modelProvider.state.available : [];
 
@@ -67,8 +68,8 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>
           : <ZambiaEceChooseStep records={catalogue.records} previews={catalogue.previews} provider={provider} onCreated={setGenerated} {...(draft ? { initialCompetenceId: draft.pack.competenceId } : {})} />)}
-      {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} record={catalogue.status === 'ready' ? catalogue.records.find((item) => item.id === draft.pack.competenceId) : undefined} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onColour={(colour) => setDraft({ ...draft, colour })} onContinue={() => go('export')} onBack={() => go('choose')} />}
-      {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onColour={(colour) => setDraft({ ...draft, colour })} onBackToReview={() => go('review')} />}
+      {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} record={catalogue.status === 'ready' ? catalogue.records.find((item) => item.id === draft.pack.competenceId) : undefined} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onColour={changeColour} onContinue={() => go('export')} onBack={() => go('choose')} />}
+      {step === 'export' && draft && <ZambiaEceExportStep draft={draft} onColour={changeColour} onBackToReview={() => go('review')} />}
       {/* CC BY-SA 4.0 credit for the OpenMoji pictures shown on these screens. */}
       <p className="mt-8 text-sm text-ink-muted">{OPENMOJI_CREDIT}.</p>
     </main>

@@ -50,9 +50,11 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     ...(draft.pack.learnerSheet.practicePages ?? []).map((page, index) => ({ part: ('practice-' + (index + 1)) as ZambiaEceExportPart, name: 'Practice page ' + (index + 1) + ' (' + page.use + ')' })),
   ];
   const rows = (draft.pack.learnerSheet.rowPictures ?? []).filter((row) => (row.colour === true) === draft.colour).length;
+  const objects = (draft.pack.learnerSheet.objectPictures ?? []).filter((picture) => (picture.colour === true) === draft.colour).length;
   const drawn = [
     ...(rows ? [`${rows} counting ${rows === 1 ? 'row' : 'rows'} on the picture sheet`] : []),
-    ...(draft.pack.parentTakeHome.picture ? ['the take-home picture'] : []),
+    ...(objects ? [`${objects} picture types on the sheet and extra practice`] : []),
+    ...(draft.pack.parentTakeHome.picture?.origin === 'muse' ? ['the take-home picture'] : []),
   ];
   return <div>
     <button className="button secondary mb-4" onClick={onBackToReview}>Back to Check</button>

@@ -123,7 +123,8 @@ export function buildApp(deps: Dependencies) {
   });
   // A pack can carry a take-home picture (up to 250 KB) and drawn counting rows (up to 120 KB each), as base64.
   const sceneBodyLimit = 2 * 1024 * 1024;
-  const zambiaPackBodyLimit = 4 * 1024 * 1024;
+  // Both row styles plus at most 64 individual 40 KB PNGs, base64-encoded; schemas bound each asset.
+  const zambiaPackBodyLimit = 8 * 1024 * 1024;
   const sceneClient = deps.sceneImageClient ?? createMockSceneImageClient();
   const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
   /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
@@ -232,9 +233,9 @@ export function buildApp(deps: Dependencies) {
     });
     routes.post('/api/zambia-ece/packs/sheet-pictures', { bodyLimit: zambiaPackBodyLimit,
       config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
-      const { pack, colour = false } = parseInput(DrawSheetPicturesRequestSchema, request.body);
+      const { pack, colour = false, redraw = false } = parseInput(DrawSheetPicturesRequestSchema, request.body);
       return drawZambiaSheetPictures(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
-        timeoutMs: deps.config.model.timeoutMs, logger: request.log, colour }, clientGone(reply));
+        timeoutMs: deps.config.model.timeoutMs, logger: request.log, colour, redraw }, clientGone(reply));
     });
     routes.post('/api/zambia-ece/packs/preview', { bodyLimit: zambiaPackBodyLimit }, async (request, reply) => {
       const { pack, part, colour = false, branding } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);

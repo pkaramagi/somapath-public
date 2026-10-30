@@ -60,7 +60,7 @@ describe('counting rows drawn by Muse Image and counted by SAM 3.1', () => {
     expect(await textFor(both, false)).toContain('Created by Muse Image');
     const onlyMono = { ...pack, learnerSheet: { ...pack.learnerSheet, rowPictures: mono.rowPictures } };
     const backup = await textFor(onlyMono, true);
-    expect(backup).toContain('Backup counting pictures: SomaPath / OpenMoji');
+    expect(backup).toContain('App backup pictures: SomaPath / OpenMoji');
     expect(backup).not.toContain('Created by Muse');
   }, 30_000);
   it('writes the prompt from the checked row only', () => {

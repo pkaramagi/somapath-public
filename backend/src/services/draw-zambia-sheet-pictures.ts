@@ -1,5 +1,6 @@
 import {
   ROW_PICTURE_MAX_BYTES, ROW_PICTURE_PROMPT_VERSION, SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, ZAMBIA_ECE_OBJECT_ICONS,
+  neededSheetObjectKeys, MAX_SHEET_OBJECT_TYPES,
   type DrawSheetPicturesResponse, type ZambiaEceObjectIconKey, type ZambiaEcePack, type ZambiaRowPicture,
 } from '@somapath/shared';
 import type { SceneImageClient } from '../adapters/image-client/image-client.ts';
@@ -8,12 +9,14 @@ import { ModelClientError } from '../adapters/model-client/model-client.ts';
 import { AppError } from '../errors.ts';
 import { countObjects } from './draw-zambia-ece-scene.ts';
 import { checkZambiaEcePackForUi } from './render-zambia-ece-pack.ts';
-import { signRowPicture } from './scene-signature.ts';
+import { signRowPicture, rowPictureValid } from './scene-signature.ts';
+import { drawSheetObjects } from './draw-sheet-objects.ts';
 import { sceneRefusal } from './scene-verification.ts';
 
 interface Dependencies {
   client: SceneImageClient; signingSecret: string; timeoutMs: number;
   colour?: boolean;
+  redraw?: boolean;
   /** Logs only the row, the step and the reason, never an image or a reply. */
   logger?: { warn: (details: object, message: string) => void };
 }
@@ -27,18 +30,21 @@ export function rowPrompt(iconKey: ZambiaEceObjectIconKey, count: number, colour
 }
 
 /**
- * Muse Image draws each counting row of the children's sheet; SAM 3.1 counts it. A row is accepted only on the
- * exact checked number, confident and separate, with no person or text; otherwise it keeps the reviewed drawings.
- * Rows are drawn at the same time, each with up to two attempts, within one deadline.
+ * Draw missing counting rows plus reusable objects for the sheet and added practice. Existing valid pictures
+ * stay in place unless redraw is explicit. Counts, choices, order and size rules remain checked task data.
+ * Each row/object has at most two attempts; all work shares one deadline and object drawing uses two workers.
  */
 export async function drawZambiaSheetPictures(pack: ZambiaEcePack, deps: Dependencies, signal?: AbortSignal): Promise<DrawSheetPicturesResponse> {
   if (checkZambiaEcePackForUi(pack).length) throw new AppError('INVALID_INPUT', 'Fix the pack checks before drawing pictures.');
-  const rows = pack.learnerSheet.tasks.flatMap((task) => task.kind === 'count-and-circle'
+  const groups = pack.learnerSheet.tasks.flatMap((task) => task.kind === 'count-and-circle'
     ? task.groups.map((group) => ({ taskId: task.id, groupId: group.sceneGroupId, iconKey: group.iconKey, count: group.shownCount })) : []);
-  if (!rows.length) throw new AppError('INVALID_INPUT', 'This picture sheet has no counting rows to draw.');
+  const objectKeys = neededSheetObjectKeys(pack);
+  if (!groups.length && !objectKeys.length) throw new AppError('INVALID_INPUT', 'This pack has no supported picture tasks to draw.');
+  if (objectKeys.length > MAX_SHEET_OBJECT_TYPES) throw new AppError('INVALID_INPUT', 'Remove an extra practice page to reduce the number of different pictures.');
+  const rows = groups.filter((group) => deps.redraw || !(pack.learnerSheet.rowPictures ?? []).some((row) => row.taskId === group.taskId && row.groupId === group.groupId && (row.colour === true) === (deps.colour === true) && rowPictureValid(pack, row, deps.signingSecret)));
   if (pack.provider === 'mock' || !deps.client.available) {
     const message = pack.provider === 'mock' ? 'Demo mode makes no image calls; the reviewed drawings are kept.' : 'Muse Image needs the Meta host; the reviewed drawings are kept.';
-    return { rowPictures: [], rows: rows.map((row) => ({ taskId: row.taskId, groupId: row.groupId, accepted: false, message })) };
+    return { rowPictures: [], rows: rows.map((row) => ({ taskId: row.taskId, groupId: row.groupId, accepted: false, message })), objectPictures: [], objects: objectKeys.map((iconKey) => ({ iconKey, accepted: false, message })) };
   }
   const timeout = AbortSignal.timeout(deps.timeoutMs);
   const deadline = signal ? AbortSignal.any([timeout, signal]) : timeout;
@@ -76,9 +82,10 @@ export async function drawZambiaSheetPictures(pack: ZambiaEcePack, deps: Depende
     return { message: `${reason} The reviewed drawings were kept.` };
   };
 
-  const results = await Promise.all(rows.map(drawRow));
+  const [results, objects] = await Promise.all([Promise.all(rows.map(drawRow)), drawSheetObjects(pack, deps, deadline)]);
   return {
     rowPictures: results.flatMap((result) => result.picture ? [result.picture] : []),
     rows: rows.map((row, index) => ({ taskId: row.taskId, groupId: row.groupId, accepted: !!results[index]!.picture, message: results[index]!.message.slice(0, 240) })),
+    ...objects,
   };
 }

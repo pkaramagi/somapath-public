@@ -1,4 +1,9 @@
-import { ROW_PICTURE_PROMPT_VERSION, SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, type ZambiaRowPicture, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
+import { ROW_PICTURE_PROMPT_VERSION, SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SHEET_OBJECT_PROMPT_VERSION, type ZambiaSheetObjectPicture, type ZambiaEceObjectIconKey, type ZambiaRowPicture, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
+
+export function zambiaObjectPictureFixture(iconKey: ZambiaEceObjectIconKey, colour = false): ZambiaSheetObjectPicture {
+  const { taskId: _task, groupId: _group, requiredCount: _count, ...picture } = zambiaRowPictureFixture();
+  return { ...picture, iconKey, colour, promptVersion: SHEET_OBJECT_PROMPT_VERSION, samCount: 1, confidences: [0.9] };
+}
 
 export function zambiaRowPictureFixture(): ZambiaRowPicture {
   return {
