@@ -64,6 +64,11 @@ describe('Website and studio navigation', () => {
     vi.mocked(api.generateDraft).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));
+    const generating = screen.getByRole('button', { name: 'Generating draft…' });
+    expect(generating.getAttribute('aria-busy')).toBe('true');
+    expect(generating.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
+    fireEvent.click(generating);
+    expect(api.generateDraft).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Term plan' }));
     await screen.findByRole('heading', { name: 'Plan a term' });
     await act(async () => finish(generated()));
@@ -78,6 +83,9 @@ describe('Website and studio navigation', () => {
     window.history.replaceState(null, '', '/zambia/choose');
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Create activity pack' }));
+    const creating = screen.getByRole('button', { name: 'Creating activity pack…' });
+    expect(creating.getAttribute('aria-busy')).toBe('true');
+    expect(creating.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Home' }));
     await screen.findByRole('heading', { name: /Find the path/ });
     expect(vi.mocked(api.generateZambiaEcePack).mock.calls[0]?.[1].aborted).toBe(true);
@@ -265,6 +273,25 @@ describe('Term planning', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
     return screen.findByLabelText('Lesson title, week 1, lesson 1');
   }
+  it('shows drafting progress, prevents duplicate requests and clears it on cancellation', async () => {
+    const { response } = preparePlanner();
+    let finish: (value: typeof response) => void = () => { throw new Error('Request not started'); };
+    vi.mocked(api.planTerm).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Plan a whole term' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Draft term plan' }));
+    const drafting = screen.getByRole('button', { name: 'Drafting the term…' });
+    expect(drafting.getAttribute('aria-busy')).toBe('true');
+    expect(drafting.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
+    fireEvent.click(drafting);
+    expect(api.planTerm).toHaveBeenCalledTimes(1);
+    fireEvent.click(screen.getByRole('button', { name: 'Cancel drafting' }));
+    expect(screen.getByRole('button', { name: 'Draft term plan' })).toHaveProperty('disabled', false);
+    expect(vi.mocked(api.planTerm).mock.calls[0]?.[1].aborted).toBe(true);
+    await act(async () => finish(response));
+    expect(screen.getByRole('heading', { name: 'Plan a term' })).toBeTruthy();
+    expect(screen.queryByLabelText('Lesson title, week 1, lesson 1')).toBeNull();
+  });
   function openPlanPrint() {
     fireEvent.click(within(screen.getByRole('navigation', { name: 'Term plan steps' })).getByRole('button', { name: 'Print' }));
   }
@@ -1089,6 +1116,8 @@ describe('Focus and accessible names', () => {
   });
 
   it('focuses the Export heading and keeps focus on Download while announcing its status', async () => {
+    let finish: (value: Blob) => void = () => { throw new Error('Request not started'); };
+    vi.mocked(api.exportPdf).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
     await openDraft();
     fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
     await waitFor(() => expect(document.activeElement).toBe(screen.getByRole('heading', { name: 'Print' })));
@@ -1096,7 +1125,15 @@ describe('Focus and accessible names', () => {
     const download = screen.getByRole('button', { name: 'Download the student workbook' });
     download.focus();
     fireEvent.click(download);
+    expect(download.getAttribute('aria-busy')).toBe('true');
+    expect(download.textContent).toContain('Preparing student workbook…');
+    expect(download.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
+    fireEvent.click(download);
+    expect(api.exportPdf).toHaveBeenCalledTimes(1);
+    expect(document.activeElement).toBe(download);
+    await act(async () => finish(new Blob(['%PDF-FAKE'], { type: 'application/pdf' })));
     expect(await screen.findByText('Student workbook downloaded.')).toBeTruthy();
+    expect(download.getAttribute('aria-busy')).toBe('false');
     expect(document.activeElement).toBe(download);
     expect(download.getAttribute('aria-describedby')).toBe('download-status-student');
   });

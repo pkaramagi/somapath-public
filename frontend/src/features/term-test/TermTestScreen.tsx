@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useRef, useState } from 'react';
@@ -34,7 +35,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
   const [settings, setSettings] = useState<TermTestSettings>(() => draft?.settings ?? { subject: 'Mathematics', gradeOrAgeBand: 'Senior 1', term: 1, itemCount: 3, durationMinutes: 90 });
   const [reviewed, setReviewed] = useState(false);
   const [showAnswers, setShowAnswers] = useState(false);
-  const [download, setDownload] = useState<{ phase: 'idle' | 'working' | 'done' | 'failed'; message: string }>({ phase: 'idle', message: '' });
+  const [download, setDownload] = useState<{ phase: 'idle' | 'working' | 'done' | 'failed'; message: string; kind?: ExportTermTestRequest['kind'] }>({ phase: 'idle', message: '' });
   const exporting = useRef<AbortController | null>(null);
   useEffect(() => () => exporting.current?.abort(), []);
   const selected = termTestCatalogue(catalogue, settings);
@@ -86,7 +87,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
   async function downloadPdf(kind: ExportTermTestRequest['kind']) {
     if (!draft || !ready || !reviewed || locked) return;
     const controller = new AbortController(); exporting.current = controller;
-    setDownload({ phase: 'working', message: 'Preparing the checked PDF…' });
+    setDownload({ phase: 'working', message: 'Preparing the checked PDF…', kind });
     try {
       const blob = await exportTermTest({ settings: draft.settings, blueprint: draft.blueprint, provider: draft.test.provider,
         ...(draft.test.model ? { model: draft.test.model } : {}), planningLabel: draft.test.planningLabel, kind, reviewed: true }, controller.signal);
@@ -135,7 +136,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
       <p>{STYLE_NOTES[settings.gradeOrAgeBand]} These are observed school-paper patterns, not an official format.</p>
       <p>{selected.objectives.length} verified practice outcomes across {selected.topics.length} available topics. This is a sample of available practice, not full syllabus coverage.</p>
       {!settingsValid && <p className="message message-warn">Choose a term with available practice, 2–6 items and a duration of 30–180 whole minutes.</p>}
-      <button className="button primary" disabled={locked || !provider || !settingsValid} onClick={() => void generate()}>Plan term test</button>
+      <button className="button primary" disabled={locked || !provider || !settingsValid} aria-busy={busy} onClick={() => void generate()}><BusyButtonLabel busy={busy} pending="Planning term test…">Plan term test</BusyButtonLabel></button>
     </div>}
 
     {view === 'plan' && draft && <>
@@ -156,7 +157,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
           </div><button className="button quiet mt-3" disabled={locked} onClick={() => remove(index)}>Remove item {index + 1}</button>
         </article>;
       })}</div>
-      <div className="my-5 flex flex-wrap gap-3"><button className="button secondary" disabled={locked} onClick={() => go('choose')}>Back to Choose</button><button className="button primary" disabled={locked || issues.length > 0} onClick={() => void build()}>Build and check test</button></div>
+      <div className="my-5 flex flex-wrap gap-3"><button className="button secondary" disabled={locked} onClick={() => go('choose')}>Back to Choose</button><button className="button primary" disabled={locked || issues.length > 0} aria-busy={busy} onClick={() => void build()}><BusyButtonLabel busy={busy} pending="Building and checking test…">Build and check test</BusyButtonLabel></button></div>
     </>}
 
     {view === 'check' && draft && ready && <>
@@ -171,7 +172,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
       <p>The learners’ copy contains the questions and working space, without answers. The separate teacher’s copy is a scoring guide with full worked solutions and proposed scores.</p>
       <p className="message message-warn">Proposed scores, not an official marking scheme. Check the prepared items against what the class has been taught.</p>
       <label className="my-4 flex min-h-11 items-center gap-3"><input type="checkbox" checked={reviewed} disabled={locked} onChange={(event) => setReviewed(event.target.checked)} />I have reviewed the items, worked solutions, scores and curriculum coverage.</label>
-      <div className="flex flex-wrap gap-3"><button className="button primary" disabled={!reviewed || locked} aria-describedby={!reviewed ? 'test-download-reason' : undefined} onClick={() => void downloadPdf('student')}>Download learners’ copy</button><button className="button secondary" disabled={!reviewed || locked} aria-describedby={!reviewed ? 'test-download-reason' : undefined} onClick={() => void downloadPdf('scoring-guide')}>Download teacher’s copy</button></div>
+      <div className="flex flex-wrap gap-3"><button className="button primary" disabled={!reviewed || locked} aria-busy={download.phase === 'working' && download.kind === 'student'} aria-describedby={!reviewed ? 'test-download-reason' : undefined} onClick={() => void downloadPdf('student')}><BusyButtonLabel busy={download.phase === 'working' && download.kind === 'student'} pending="Preparing learners’ PDF…">Download learners’ copy</BusyButtonLabel></button><button className="button secondary" disabled={!reviewed || locked} aria-busy={download.phase === 'working' && download.kind === 'scoring-guide'} aria-describedby={!reviewed ? 'test-download-reason' : undefined} onClick={() => void downloadPdf('scoring-guide')}><BusyButtonLabel busy={download.phase === 'working' && download.kind === 'scoring-guide'} pending="Preparing teacher’s PDF…">Download teacher’s copy</BusyButtonLabel></button></div>
       {!reviewed && <p id="test-download-reason" className="field-help mt-2">Tick the review box above to download.</p>}
       {download.phase !== 'done' && <p role={download.phase === 'failed' ? 'alert' : 'status'}>{download.message}</p>}
       <button className="button secondary" disabled={locked} onClick={() => go('check')}>Back to Check</button>

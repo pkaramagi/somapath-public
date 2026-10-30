@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ModelProvider, ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
@@ -147,7 +148,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated, in
           </div>
           <div className="flex flex-wrap gap-2 max-xs:w-full">
             {busy && <button className="button secondary" onClick={() => { request.current?.abort(); setBusy(false); }}>Cancel</button>}
-            <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+            <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}><BusyButtonLabel busy={busy} pending="Creating activity pack…">Create activity pack</BusyButtonLabel></button>
           </div>
         </div>
         {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}

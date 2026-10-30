@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useRef, useState } from 'react';
 import { IconCamera } from '@tabler/icons-react';
@@ -47,8 +48,8 @@ export function PaperUpload({ catalogue, onPick, demo }: { catalogue: Curriculum
     <summary className="flex min-h-11 cursor-pointer flex-wrap items-center gap-x-3 gap-y-1"><IconCamera size={20} className="text-muse" aria-hidden="true" /><strong className="font-display text-muse">Start from a past paper</strong> <span className="field-help">{demo ? 'See how Muse matches an exam page to outcomes.' : 'Snap an exam page; Muse finds the outcomes.'}</span></summary>
     {demo ? <p className="field-help mt-2">Demo mode: the file you choose is not sent to Muse and is not read; you see a fixed example. Do not upload learners' work or names.</p>
       : <p className="field-help mt-2">Use pages you may share, such as your school's own test. Do not upload learners' work or names. Muse reads the page and does not store it.</p>}
-    <label className="button secondary relative my-2 inline-flex cursor-pointer">
-      {state.phase === 'working' ? 'Reading the paper…' : 'Choose a photo or PDF'}
+    <label className="button secondary relative my-2 inline-flex cursor-pointer" aria-busy={state.phase === 'working'}>
+      <BusyButtonLabel busy={state.phase === 'working'} pending={demo ? 'Preparing demo example…' : 'Reading the paper…'}>Choose a photo or PDF</BusyButtonLabel>
       <input type="file" accept={PAPER_MEDIA_TYPES.join(',')} className="sr-only" disabled={state.phase === 'working'} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
     </label>
     {state.phase === 'working' && <p className="generating" role="status"><span className="spinner" aria-hidden="true" />{demo ? `Preparing the demo example for ${state.fileName ?? 'the file'}.` : `Muse is reading ${state.fileName ?? 'the file'}. This can take up to a minute.`}</p>}

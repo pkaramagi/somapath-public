@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { ScenePictureControls } from './ScenePictureControls.tsx';
 import { SheetPictureControls } from './SheetPictureControls.tsx';
 import { zambiaCheckReceipt } from '@somapath/shared';
@@ -288,7 +289,7 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
 
     <section className="panel mt-4 flex flex-wrap items-center justify-between gap-3 border-2 border-action max-xs:items-stretch [&_.field-help]:basis-full [&_.message]:basis-full">
       <label className="check-field"><input type="checkbox" checked={draft.reviewSigned} onChange={(event) => onSign(event.target.checked)} /><span><strong>I have read the pack and checked the pictures.</strong><small>If you change the wording, tick this again.</small></span></label>
-      <button className={`button ${next ? 'secondary' : 'primary'} max-xs:w-full`} disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to print'}</button>
+      <button className={`button ${next ? 'secondary' : 'primary'} max-xs:w-full`} disabled={!draft.reviewSigned || checkState.busy} aria-busy={checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}><BusyButtonLabel busy={checkState.busy} pending="Checking…">Continue to print</BusyButtonLabel></button>
       {!draft.reviewSigned && <p id="review-disabled-reason" className="field-help">Tick the box when you have read the pack.</p>}
       {checkState.message && <p className="message message-error" role="alert">{checkState.message} Your changes have been kept.</p>}
     </section>

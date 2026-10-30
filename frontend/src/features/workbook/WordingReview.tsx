@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { useEffect, useRef, useState } from 'react';
 import { classLabel, type Activity, type Workbook, type WordingIssue } from '@somapath/shared';
 import { reviewWording } from '../../lib/api/index.ts';
@@ -60,7 +61,7 @@ export function WordingReview({ workbook, onApply, demo }: { workbook: Workbook;
     <p className="field-help">{demo ? 'Demo mode: only a simple sentence-length check runs here. In AI mode, Muse reads the stories and questions and suggests clearer English. Nothing changes unless you apply it.'
       : 'Muse reads the stories and questions and suggests clearer English for your learners. Nothing changes unless you apply it. Numbers, names and answers are never changed.'}</p>
     <button className="button secondary" onClick={() => void run()} disabled={state.phase === 'working'} aria-busy={state.phase === 'working'}>
-      {state.phase === 'working' ? 'Checking the wording…' : state.phase === 'done' ? 'Check again' : demo ? 'Run the demo wording check' : 'Check wording with Muse'}
+      <BusyButtonLabel busy={state.phase === 'working'} pending="Checking the wording…">{state.phase === 'done' ? 'Check again' : demo ? 'Run the demo wording check' : 'Check wording with Muse'}</BusyButtonLabel>
     </button>
     {state.phase === 'failed' && <p className="message message-error" role="alert">{state.message}</p>}
     {state.phase === 'done' && <div role="status">

@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { useState } from 'react';
 import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart, type ZambiaEcePart } from '@somapath/shared';
 import { Badge } from '../../components/Badge.tsx';
@@ -69,11 +70,11 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
           <span><strong>{choice.label}</strong><small className="block text-ink-muted">{choice.help}</small></span>
         </label>)}
       </fieldset>
-      <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
-        <Icon name="download" />Download the whole pack</button>
+      <button className="button primary min-h-14 px-6 text-md max-xs:w-full" disabled={!ready || busy} aria-busy={busy && status.part === 'whole-pack'} aria-describedby="download-reason" onClick={() => void download('whole-pack')}>
+        <BusyButtonLabel busy={busy && status.part === 'whole-pack'} pending="Preparing whole pack…"><Icon name="download" />Download the whole pack</BusyButtonLabel></button>
       <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
-      <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
-        <Icon name="download" />{pageLabel}</button>)}</div>
+      <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-busy={busy && status.part === part} aria-describedby="download-reason" onClick={() => void download(part)}>
+        <BusyButtonLabel busy={busy && status.part === part} pending={`Preparing ${pageLabel.toLowerCase()}…`}><Icon name="download" />{pageLabel}</BusyButtonLabel></button>)}</div>
       <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status && status.state !== 'done' ? `message message-${status.state === 'failed' ? 'error' : 'info'}` : 'sr-only'}>{blocked ?? (status?.state !== 'done' ? status?.message : '') ?? ''}</p>
     </section>
   </div>;

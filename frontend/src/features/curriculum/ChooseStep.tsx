@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { IconArrowRight, IconSparkles } from '@tabler/icons-react';
 import {
@@ -340,7 +341,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
         </div>
         {generating && <button className="button quiet" onClick={studio.cancel}>Cancel</button>}
         <button className={`button button-lg ${aiMode ? 'muse' : 'primary'} max-xs:w-full`} disabled={blocked !== null || generating} aria-busy={generating} aria-describedby={blocked ? 'generate-blocked' : undefined} onClick={generate}>
-          {aiMode && <IconSparkles size={20} aria-hidden="true" />}{generating ? 'Generating draft…' : 'Generate draft'}
+          <BusyButtonLabel busy={generating} pending="Generating draft…">{aiMode && <IconSparkles size={20} aria-hidden="true" />}Generate draft</BusyButtonLabel>
         </button>
         {(blocked && !generating) || generating || failure || (studio.review && studio.review.workbook.objectiveId !== selected?.id) ? <div className="basis-full">
           {studio.review && studio.review.workbook.objectiveId !== selected?.id && !generating && <p className="field-help m-0">Your current draft stays open until a new one is ready.</p>}

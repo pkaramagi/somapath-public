@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { LessonPlanRow } from './LessonPlanRow.tsx';
 import { useRef, useState } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
@@ -82,9 +83,9 @@ export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: 
             <div className="button-row">
               <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind} aria-controls={`preview-${kind}`}>{preview === kind ? 'Hide preview' : 'Preview'}<span className="sr-only"> {preview === kind ? 'of the' : 'the'} {KIND_LABELS[kind].toLowerCase()}</span></button>
               {/* The button stays enabled while a PDF is prepared, so keyboard focus is not lost; repeat clicks are ignored. */}
-              <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null} aria-disabled={status?.state === 'working' ? true : undefined}
+              <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null} aria-disabled={status?.state === 'working' ? true : undefined} aria-busy={status?.state === 'working' && status.kind === kind}
                 aria-describedby={blocked ? 'download-blocked' : `download-status-${kind}`} onClick={() => { if (status?.state !== 'working') void studio.download(kind); }}>
-                <Icon name="download" />Download the {KIND_LABELS[kind].toLowerCase()}
+                <BusyButtonLabel busy={status?.state === 'working' && status.kind === kind} pending={`Preparing ${KIND_LABELS[kind].toLowerCase()}…`}><Icon name="download" />Download the {KIND_LABELS[kind].toLowerCase()}</BusyButtonLabel>
               </button>
             </div>
           </div>

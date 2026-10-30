@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useEffect, useState } from 'react';
@@ -154,7 +155,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
             {settingsIssues.length > 0 && <div id="term-settings-issues" className="message message-warn"><strong>Adjust the timetable</strong><ul>{settingsIssues.map((issue) => <li key={issue}>{issue}</li>)}</ul></div>}
             {!provider && <p id="term-provider-reason" className="field-help">Wait for the drafting service, or check the connection.</p>}
             <button className={`button button-lg w-full ${provider === 'meta' ? 'muse' : 'primary'}`} disabled={loading || !provider || settingsIssues.length > 0}
-              aria-describedby={settingsIssues.length ? 'term-settings-issues' : !provider ? 'term-provider-reason' : undefined} onClick={() => void generate()}>{loading ? 'Drafting the term…' : 'Draft term plan'}</button>
+              aria-busy={loading} aria-describedby={settingsIssues.length ? 'term-settings-issues' : !provider ? 'term-provider-reason' : undefined} onClick={() => void generate()}><BusyButtonLabel busy={loading} pending="Drafting the term…">Draft term plan</BusyButtonLabel></button>
             {loading && <><p role="status" className="mb-2 mt-3 text-sm">Drafting and checking. Your current plan stays saved until the new one is ready.</p><button className="button secondary w-full" onClick={planner.cancel}>Cancel drafting</button></>}
           </aside>
         </div>

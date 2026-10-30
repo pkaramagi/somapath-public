@@ -1,3 +1,4 @@
+import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
 import { LESSON_STAGES, type LessonResponse, type Workbook } from '@somapath/shared';
@@ -13,16 +14,17 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
   const [reviewed, setReviewed] = useState(false);
   const [edited, setEdited] = useState<string[]>([]);
   const [status, setStatus] = useState('');
-  const [busy, setBusy] = useState(false);
+  const [pending, setPending] = useState<'preview' | 'download' | null>(null);
+  const busy = pending !== null;
   async function load() {
     if (busy) return;
-    setBusy(true); setStatus('Preparing the lesson plan...');
+    setPending('preview'); setStatus('Preparing the lesson plan...');
     try {
       const next = draft ?? await draftLessonPlan(workbook);
       setDraft(next);
       setPreview(await lessonPlanPdf(workbook, next.plan, false)); setStatus(''); notify('Lesson plan preview ready.');
     } catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
-    finally { setBusy(false); }
+    finally { setPending(null); }
   }
   function update(field: string, text: string) {
     if (!draft) return;
@@ -34,15 +36,15 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
   }
   async function download() {
     if (!draft || busy || !reviewed) return;
-    setBusy(true); setStatus('Preparing the lesson plan PDF...');
+    setPending('download'); setStatus('Preparing the lesson plan PDF...');
     try { downloadBlob(await lessonPlanPdf(workbook, draft.plan, true), 'somapath-lesson-plan.pdf'); setStatus(''); notify('Lesson plan downloaded.'); }
     catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
-    finally { setBusy(false); }
+    finally { setPending(null); }
   }
   return <div className="grid min-w-0 gap-3 rounded-card border-[1.5px] border-line-soft bg-surface p-5 shadow-panel">
     <div><strong className="font-display text-md">Lesson plan (40 minutes)</strong><small className="block">Teacher only. Five stages using this workbook. {workbook.provider === 'mock' ? 'Demo - prepared by code.' : 'Drafted by Muse, checked by the studio.'}</small></div>
-    <div className="button-row"><button className="button secondary" disabled={busy} onClick={() => { void load(); }}>Preview lesson plan</button>
-      <button className="button secondary" disabled={!draft || !reviewed || busy} onClick={() => { void download(); }}>Download lesson plan</button></div>
+    <div className="button-row"><button className="button secondary" disabled={busy} aria-busy={pending === 'preview'} onClick={() => { void load(); }}><BusyButtonLabel busy={pending === 'preview'} pending="Preparing lesson preview…">Preview lesson plan</BusyButtonLabel></button>
+      <button className="button secondary" disabled={!draft || !reviewed || busy} aria-busy={pending === 'download'} onClick={() => { void download(); }}><BusyButtonLabel busy={pending === 'download'} pending="Preparing lesson PDF…">Download lesson plan</BusyButtonLabel></button></div>
     {status && <p role="status" className="text-sm">{status}</p>}
     {draft && <div className="grid min-w-0 gap-3">
       <p className="text-sm"><strong>Learning outcome (syllabus):</strong> <SyllabusText text={draft.outcome} /></p>

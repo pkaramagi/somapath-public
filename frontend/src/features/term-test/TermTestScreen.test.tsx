@@ -27,6 +27,31 @@ beforeEach(() => {
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
+it('shows planning and rebuilding progress and restores the edited blueprint after failure', async () => {
+  let finish: (value: TermTest) => void = () => { throw new Error('Request not started'); };
+  vi.mocked(api.buildTermTest).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));
+  render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
+  const planning = screen.getByRole('button', { name: 'Planning term test…' });
+  expect(planning.getAttribute('aria-busy')).toBe('true');
+  expect(planning.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
+  fireEvent.click(planning);
+  expect(api.buildTermTest).toHaveBeenCalledTimes(1);
+  await act(async () => finish(fakeTest()));
+  await screen.findByRole('heading', { name: 'Check the test plan' });
+  fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '27' } });
+  let fail: (error: Error) => void = () => { throw new Error('Request not started'); };
+  vi.mocked(api.buildTermTest).mockImplementationOnce(() => new Promise((_, reject) => { fail = reject; }));
+  fireEvent.click(screen.getByRole('button', { name: 'Build and check test' }));
+  const building = screen.getByRole('button', { name: 'Building and checking test…' });
+  expect(building.getAttribute('aria-busy')).toBe('true');
+  expect(building.querySelector('.spinner[aria-hidden="true"]')).toBeTruthy();
+  await act(async () => fail(new Error('FAKE offline request')));
+  await screen.findByRole('alert');
+  expect(screen.getByRole('button', { name: 'Build and check test' })).toHaveProperty('disabled', false);
+  expect(screen.getByLabelText('Scores for item 1 (5–40)')).toHaveProperty('value', '27');
+});
+
 it('supports browser Back, Forward and reload without bypassing teacher review', async () => {
   const view = render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
   fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
