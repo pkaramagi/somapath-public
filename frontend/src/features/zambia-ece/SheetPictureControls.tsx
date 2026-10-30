@@ -8,7 +8,7 @@ import { MuseWorking } from '../../components/MuseWorking.tsx';
  * Muse Image draws each counting row of the children's sheet and SAM 3.1 counts it. Rows that pass are shown
  * here and printed; rows that do not keep the reviewed drawings. Edits made while drawing are kept.
  */
-export function SheetPictureControls({ pack, onChange }: { pack: ZambiaEcePack; onChange: (rows: ZambiaRowPicture[]) => void }) {
+export function SheetPictureControls({ pack, onChange, notice }: { pack: ZambiaEcePack; onChange: (rows: ZambiaRowPicture[]) => void; notice?: string | undefined }) {
   const notify = useNotify();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
@@ -40,19 +40,22 @@ export function SheetPictureControls({ pack, onChange }: { pack: ZambiaEcePack; 
   const cancel = () => { request.current?.abort(); setBusy(false); setMessage(''); notify('Drawing cancelled. Your sheet and edits have been kept.'); };
 
   return <section className="grid gap-3 rounded-control border border-line-soft bg-surface-subtle p-3" aria-label="Counting pictures drawn by Muse">
+    <h3 className="m-0 text-base">Counting pictures</h3>
+    {pack.provider === 'meta' && <p className="m-0 text-sm">{rows.length ? `${rows.length} of ${groups.length} counting rows use Muse drawings. These are the main pictures on the printed sheet.` : 'Backup counting icons are currently on this sheet. Draw with Muse to replace them.'} {rows.length > 0 && rows.length < groups.length ? 'The remaining rows use backup icons.' : ''} Check each picture before printing.</p>}
     {pack.provider === 'mock'
       ? <p className="m-0 text-sm text-ink-muted">Demo mode uses the reviewed drawings. Switch to AI (Muse) to have Muse Image draw the counting rows.</p>
       : <div className="button-row">
-        <button type="button" className="button secondary" disabled={busy} onClick={() => void draw()}>
+        <button type="button" className="button primary" disabled={busy} aria-busy={busy} onClick={() => void draw()}>
           {busy ? <><span className="spinner" aria-hidden="true" />Drawing…</> : rows.length ? 'Draw the counting pictures again' : 'Draw the counting pictures with Muse'}</button>
-        {rows.length > 0 && !busy && <button type="button" className="button quiet" onClick={() => { onChange([]); setMessage(''); notify('The reviewed drawings are back on the sheet.'); }}>Use the reviewed drawings</button>}
+        {rows.length > 0 && !busy && <details><summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Backup pictures</summary><p className="text-sm">Use the checked icons if these drawings do not suit your class.</p><button type="button" className="button quiet" onClick={() => { onChange([]); setMessage(''); notify('Backup counting icons are now on the sheet.'); }}>Use backup icons</button></details>}
       </div>}
     {busy ? <MuseWorking title="Muse is drawing the counting pictures…" expected="All rows are drawn at the same time; this usually takes 20 to 40 seconds."
       steps={groups.map(({ group }) => `Draw exactly ${group.shownCount} ${ZAMBIA_ECE_OBJECT_ICONS[group.iconKey].plural}, then SAM 3.1 counts them.`)}
       onCancel={cancel} />
-      : message && <p role="status" aria-live="polite" className="m-0 text-sm">{message}</p>}
-    {rows.length > 0 && !busy && <div className="grid gap-2">
-      <p className="m-0 text-sm font-bold text-muse">Drawn by Muse Image · counted by SAM 3.1</p>
+      : (message || notice) && <p role="status" aria-live="polite" className="m-0 text-sm">{message || notice}</p>}
+    {rows.length > 0 && !busy && <details>
+      <summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Inspect Muse drawings and counts</summary>
+      <p className="text-sm text-ink-muted">The accepted drawings appear on the picture sheet preview below.</p>
       <ul className="m-0 grid list-none gap-3 p-0">{rows.map((row) => {
         const group = groups.find((item) => item.taskId === row.taskId && item.group.sceneGroupId === row.groupId)?.group;
         const plural = group ? ZAMBIA_ECE_OBJECT_ICONS[group.iconKey].plural : 'objects';
@@ -61,6 +64,6 @@ export function SheetPictureControls({ pack, onChange }: { pack: ZambiaEcePack; 
           <span className="text-sm text-ink-muted">SAM 3.1 counted {row.samCount} {plural}</span>
         </li>;
       })}</ul>
-    </div>}
+    </details>}
   </section>;
 }

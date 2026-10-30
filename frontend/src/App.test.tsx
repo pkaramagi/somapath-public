@@ -726,11 +726,22 @@ describe('Zambia ECE studio', () => {
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
     fireEvent.click(screen.getByRole('button', { name: 'Add a practice page for class' }));
+    const firstPreview = await screen.findByRole('region', { name: 'Practice page 1 preview' });
+    await within(firstPreview).findByRole('link', { name: /Open full size\s*:\s*practice page 1/ });
+    expect(vi.mocked(api.previewZambiaEcePdf).mock.calls.some((call) => call[1] === 'practice-1')).toBe(true);
     fireEvent.click(screen.getByRole('button', { name: 'Add one to take home' }));
+    const homePreview = await screen.findByRole('region', { name: 'Practice page 2 preview' });
+    await within(homePreview).findByRole('link', { name: /Open full size\s*:\s*practice page 2/ });
+    expect(vi.mocked(api.previewZambiaEcePdf).mock.calls.some((call) => call[1] === 'practice-2')).toBe(true);
     expect(screen.getByText('Practice page 1')).toBeTruthy();
     expect((screen.getAllByRole('combobox') as HTMLSelectElement[]).map((select) => select.value)).toEqual(['class', 'home']);
     expect((screen.getByLabelText(/I have read the pack and checked the pictures/) as HTMLInputElement).checked).toBe(false);
     fireEvent.click(screen.getByRole('button', { name: 'Remove practice page 1' }));
+    const remainingPreview = await screen.findByRole('region', { name: 'Practice page 1 preview' });
+    await within(remainingPreview).findByRole('link', { name: /Open full size\s*:\s*practice page 1/ });
+    expect(vi.mocked(api.previewZambiaEcePdf).mock.calls.findLast((call) => call[1] === 'practice-1')?.[0].learnerSheet.practicePages?.[0]?.use).toBe('home');
+    fireEvent.click(screen.getByRole('button', { name: 'Hide preview practice page 1' }));
+    expect(screen.queryByRole('region', { name: 'Practice page 1 preview' })).toBeNull();
     expect((screen.getAllByRole('combobox') as HTMLSelectElement[]).map((select) => select.value)).toEqual(['home']);
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));
     fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
@@ -738,6 +749,24 @@ describe('Zambia ECE studio', () => {
     for (const label of [/private information/, /practises only part of the competence/]) fireEvent.click(screen.getByLabelText(label));
     fireEvent.click(screen.getByRole('button', { name: /Download the whole pack/ }));
     await waitFor(() => expect(vi.mocked(api.exportZambiaEcePdf).mock.calls[0]?.[0].learnerSheet.practicePages?.map((page) => page.use)).toEqual(['home']));
+  });
+
+  it('retries an extra-practice preview without losing the page and refreshes its colour and school heading', async () => {
+    await openZambiaPack();
+    fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
+    await screen.findByRole('link', { name: /Open full size\s*:\s*picture sheet/ });
+    vi.mocked(api.previewZambiaEcePdf).mockRejectedValueOnce(new api.RequestError('Preview unavailable', 'EXPORT_FAILED'));
+    fireEvent.click(screen.getByRole('button', { name: 'Add one to take home' }));
+    const preview = await screen.findByRole('region', { name: 'Practice page 1 preview' });
+    expect(await within(preview).findByText(/Your edits are still here/)).toBeTruthy();
+    fireEvent.click(within(preview).getByRole('button', { name: 'Try preview again' }));
+    await within(preview).findByRole('link', { name: /Open full size\s*:\s*practice page 1/ });
+    fireEvent.click(within(preview).getByRole('switch', { name: 'Pictures in colour' }));
+    await waitFor(() => expect(vi.mocked(api.previewZambiaEcePdf).mock.calls.some((call) => call[1] === 'practice-1' && call[3] === true)).toBe(true));
+    fireEvent.change(screen.getByLabelText('School name'), { target: { value: 'Practice School' } });
+    await waitFor(() => expect(vi.mocked(api.previewZambiaEcePdf).mock.calls.some((call) => call[1] === 'practice-1' && call[4]?.schoolName === 'Practice School')).toBe(true));
+    expect(screen.getByRole('combobox', { name: 'Use for practice page 1' })).toHaveProperty('value', 'home');
+    expect(api.generateZambiaEcePack).toHaveBeenCalledTimes(1);
   });
 
   it('uses the reviewed icon plural in the learner-sheet summary', async () => {

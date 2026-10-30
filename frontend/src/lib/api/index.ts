@@ -8,7 +8,7 @@ import {
   TermPlanResponseSchema, type PlanTermRequest,
   TermTestResponseSchema, type TermTestRequest, type ExportTermTestRequest,
   type AnalysePaperRequest, type ReviewWordingRequest, type ErrorCode, type GenerateWorkbookRequest, type Workbook, type ExportKind,
-  type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEceExportPart,
+  type GenerateZambiaEcePackRequest, type ZambiaEcePack, type ZambiaEcePreviewPart, type ZambiaEceExportPart,
 } from '@somapath/shared';
 
 export async function buildTermTest(input: TermTestRequest, signal: AbortSignal) {
@@ -135,7 +135,7 @@ export async function checkZambiaEcePack(pack: ZambiaEcePack, signal: AbortSigna
   return parsed.data;
 }
 
-export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal, colour = false, branding?: PrintBranding) {
+export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePreviewPart, signal: AbortSignal, colour = false, branding?: PrintBranding) {
   return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part, colour, ...(branding ? { branding } : {}) }, signal)));
 }
 

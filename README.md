@@ -83,6 +83,8 @@ There is no database: the curriculum is versioned JSON in the repository, drafts
 
 Choose **Zambia** on the home page (or **Switch to Zambia** in the sidebar) for the early-childhood activity packs: 30 packs, 15 Nursery and 15 Reception, across Pre-Mathematics and Science and English Language. Each pack is a teacher card, a picture sheet for the child (when the activity uses one), an observation checklist and a take-home assignment with pictures; it prints in black and white (for photocopying and colouring in) or in colour. Teachers may edit the title, story, spoken prompts and take-home wording. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
 
+New AI counting packs automatically try Muse Image drawings checked by SAM 3.1. Accepted drawings are the main pictures on the sheet; checked icons are the backup for unavailable or refused rows. The drawing stage has a loader and **Continue with backup icons**, and teachers still check every picture. Demo packs make no image calls. On Check, add up to three class/home practice pages and preview each real A4 PDF, with the current colour and school heading. Extra practice uses checked icons and new task data, without another model call. Previewing does not sign off the pack or enable downloads.
+
 ```powershell
 npm run check     # typecheck, lint, tests and production build
 ```

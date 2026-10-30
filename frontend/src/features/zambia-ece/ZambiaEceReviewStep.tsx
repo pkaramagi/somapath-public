@@ -6,7 +6,7 @@ import { CheckReceipt } from '../../components/CheckReceipt.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNotify } from '../../lib/notifications.ts';
-import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
+import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, ZAMBIA_ECE_PRACTICE_PARTS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
@@ -107,10 +107,11 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
   </section>;
 }
 
-export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour, onContinue, onBack }: {
-  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void; onBack: () => void;
+export function ZambiaEceReviewStep({ draft, record, pictureNotice, onUpdate, onSign, onColour, onContinue, onBack }: {
+  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; pictureNotice?: string | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void; onBack: () => void;
 }) {
   const [practiceMessage, setPracticeMessage] = useState<string | null>(null);
+  const [previewPracticeId, setPreviewPracticeId] = useState<string | null>(null);
   const print = { colour: draft.colour, onColour };
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
@@ -148,12 +149,15 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
     }
   };
   const practice = pack.learnerSheet.practicePages ?? [];
+  const previewPracticeIndex = practice.findIndex((page) => page.id === previewPracticeId);
+  const previewPracticePart = ZAMBIA_ECE_PRACTICE_PARTS[previewPracticeIndex];
   const setPractice = (pages: ZambiaEcePracticePage[]) => { setPracticeMessage(null); change('practice', { ...pack, learnerSheet: { ...pack.learnerSheet, practicePages: pages } }); };
   const addPractice = (use: ZambiaEcePracticePage['use']) => {
     if (!record) { setPracticeMessage('The activity list is still loading. Try again in a moment.'); return; }
     const result = addZambiaEcePracticePage(pack, record, use, Math.floor(Math.random() * 2 ** 31));
     if ('error' in result) { setPracticeMessage(result.error); return; }
     setPractice(result.pack.learnerSheet.practicePages ?? []);
+    setPreviewPracticeId(result.pack.learnerSheet.practicePages?.at(-1)?.id ?? null);
   };
   const card = pack.teacherCard;
   const sheet = hasPictureSheet(pack);
@@ -218,28 +222,35 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
 
       {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
-        <SheetPictureControls pack={pack} onChange={(rows) => {
+        <SheetPictureControls pack={pack} notice={pictureNotice} onChange={(rows) => {
           const { rowPictures: _old, ...rest } = pack.learnerSheet;
           change('row-pictures', { ...pack, learnerSheet: { ...rest, ...(rows.length ? { rowPictures: rows } : {}) } });
         }} />
         {/* More practice: new pictures and numbers on the same rules, made and checked by the studio (no Muse call). */}
         <div className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3">
           <p className="m-0 font-bold">Need more practice?</p>
-          <p className="field-help m-0">Add a page with the same kinds of task and new pictures. A class page prints after the picture sheet; a take-home page prints after the take-home assignment.</p>
+          <p className="field-help m-0">Add a page with the same kinds of task and new pictures, then preview it below. A class page prints after the picture sheet; a take-home page prints after the take-home assignment.</p>
           {/* One small card per page, two columns on wider screens; "Use" sits on the same line as its choice. */}
           {practice.length > 0 && <ul className="m-0 grid list-none gap-2 p-0 sm:grid-cols-2">{practice.map((page, index) => <li key={page.id}
             className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 rounded-control border border-line-soft bg-surface px-3 py-2">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
               <span className="font-semibold">Practice page {index + 1}</span>
               <label className="m-0 flex items-center gap-2 text-sm font-normal">
-                <span className="text-ink-muted">Use</span>
+                <span className="text-ink-muted">Use<span className="sr-only"> for practice page {index + 1}</span></span>
                 <select className="min-h-11 rounded-control border border-line bg-surface px-2" value={page.use}
                   onChange={(event) => setPractice(practice.map((item) => item.id === page.id ? { ...item, use: event.target.value as ZambiaEcePracticePage['use'] } : item))}>
                   <option value="class">In class</option><option value="home">Take home</option></select>
               </label>
             </div>
-            <button type="button" className="button quiet ml-auto" onClick={() => setPractice(practice.filter((item) => item.id !== page.id))}>Remove<span className="sr-only"> practice page {index + 1}</span></button>
+            <div className="ml-auto flex flex-wrap gap-2">
+              <button type="button" className="button secondary" aria-expanded={previewPracticeId === page.id} aria-controls="practice-page-preview" onClick={() => setPreviewPracticeId(previewPracticeId === page.id ? null : page.id)}>{previewPracticeId === page.id ? 'Hide preview' : 'Preview'}<span className="sr-only"> practice page {index + 1}</span></button>
+              <button type="button" className="button quiet" onClick={() => { if (previewPracticeId === page.id) setPreviewPracticeId(null); setPractice(practice.filter((item) => item.id !== page.id)); }}>Remove<span className="sr-only"> practice page {index + 1}</span></button>
+            </div>
           </li>)}</ul>}
+          <div id="practice-page-preview">{previewPracticePart && <section aria-labelledby="practice-preview-heading" className="grid min-w-0 gap-2 border-t border-line-soft pt-3">
+            <h3 id="practice-preview-heading" className="m-0 text-base">Practice page {previewPracticeIndex + 1} preview</h3>
+            <ZambiaEcePdfPreview pack={pack} part={previewPracticePart} colour={print.colour} onColour={print.onColour} />
+          </section>}</div>
           {practice.length < ZAMBIA_ECE_MAX_PRACTICE_PAGES ? <div className="button-row">
             <button type="button" className="button secondary" onClick={() => addPractice('class')}><Icon name="plus" />Add a practice page for class</button>
             <button type="button" className="button secondary" onClick={() => addPractice('home')}><Icon name="plus" />Add one to take home</button>

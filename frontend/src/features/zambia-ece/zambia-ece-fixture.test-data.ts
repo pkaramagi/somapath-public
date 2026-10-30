@@ -1,4 +1,13 @@
-import type { ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
+import { ROW_PICTURE_PROMPT_VERSION, SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, type ZambiaRowPicture, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
+
+export function zambiaRowPictureFixture(): ZambiaRowPicture {
+  return {
+    taskId: 'count', groupId: 'two', promptVersion: ROW_PICTURE_PROMPT_VERSION,
+    imageModel: SCENE_IMAGE_MODEL, segmentModel: SCENE_SEGMENT_MODEL,
+    requiredCount: 2, samCount: 2, confidences: [0.9, 0.9], attempts: 1, durationMs: 1000,
+    mime: 'image/png', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAAB', width: 1, height: 1, signature: '0'.repeat(64),
+  };
+}
 
 export function zambiaCatalogueFixture(): ZambiaEceCatalogueRecord {
   return {

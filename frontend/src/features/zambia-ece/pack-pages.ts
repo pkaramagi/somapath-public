@@ -1,4 +1,4 @@
-import type { ZambiaEcePart } from '@somapath/shared';
+import type { ZambiaEcePart, ZambiaEcePreviewPart } from '@somapath/shared';
 
 /** The printed pages in print order, named in the teacher's words. */
 export const PACK_PAGES: ReadonlyArray<{ part: ZambiaEcePart; name: string; help: string }> = [
@@ -13,6 +13,7 @@ export function packPages(pictureSheet: boolean) {
   return PACK_PAGES.filter((page) => pictureSheet || page.part !== 'learner-sheet');
 }
 
-export function pageName(part: ZambiaEcePart): string {
+export function pageName(part: ZambiaEcePreviewPart): string {
+  if (part.startsWith('practice-')) return `Practice page ${part.slice(-1)}`;
   return PACK_PAGES.find((page) => page.part === part)?.name ?? part;
 }

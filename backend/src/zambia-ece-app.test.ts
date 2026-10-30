@@ -3,6 +3,8 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   GenerateZambiaEcePackResponseSchema,
+  addZambiaEcePracticePage,
+  ZAMBIA_ECE_PRACTICE_PARTS,
   ZAMBIA_ECE_STARTER_COMPETENCE_ID,
   type ZambiaEcePack,
   type ZambiaEcePart,
@@ -14,6 +16,7 @@ import { createMockModelClient } from './adapters/model-client/mock-model-client
 import type { ModelClient } from './adapters/model-client/model-client.ts';
 import { createPdfRenderer } from './adapters/pdf/react-pdf-renderer.tsx';
 import { createZambiaEcePdfRenderer, ZAMBIA_ECE_LEARNER_MEASUREMENTS } from './adapters/pdf/zambia-ece-document.tsx';
+import { findZambiaEceRecord } from './content/zambia-ece/bank.ts';
 
 const apps: ReturnType<typeof buildApp>[] = [];
 const parts = ['teacher-card', 'learner-sheet', 'observation-checklist', 'parent-take-home'] as const satisfies readonly ZambiaEcePart[];
@@ -62,6 +65,36 @@ async function pdfText(buffer: Buffer): Promise<{ text: string; pages: number; s
 afterEach(async () => { await Promise.all(apps.splice(0).map((app) => app.close())); });
 
 describe('Zambia ECE Stage 3b API', () => {
+  it('previews every added practice page before sign-off and rejects missing or invalid pages', async () => {
+    const app = await createApp();
+    let pack = await preparedPack(app);
+    const record = findZambiaEceRecord(pack.competenceId);
+    if (!record) throw new Error('Missing fixture record');
+    for (let index = 0; index < ZAMBIA_ECE_PRACTICE_PARTS.length; index++) {
+      const next = addZambiaEcePracticePage(pack, record, index === 1 ? 'home' : 'class', index + 1);
+      if ('error' in next) throw new Error(next.error);
+      pack = next.pack;
+    }
+    for (const part of ZAMBIA_ECE_PRACTICE_PARTS) {
+      const response = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/preview', payload: { pack, part, branding: { schoolName: 'Practice School' } } });
+      expect(response.statusCode, response.body.slice(0, 100)).toBe(200);
+      expect(response.headers['content-type']).toContain('application/pdf');
+      const pdf = await pdfText(response.rawPayload);
+      expect(pdf.pages).toBe(1);
+      expect(pdf.text).toContain('Practice School');
+      expect(pdf.text).toContain(part === 'practice-2' ? 'Take-home practice 1' : part === 'practice-1' ? 'Practice page 1' : 'Practice page 2');
+      expect(pdf.text).toContain('Demo pack: prepared content');
+    }
+    const original = await preparedPack(app);
+    const missing = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/preview', payload: { pack: original, part: 'practice-1' } });
+    expect(missing.statusCode).toBe(400);
+    expect(missing.json().error.message).toContain('not in this pack');
+    for (const part of ['practice-4', 'whole-pack']) {
+      expect((await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/preview', payload: { pack, part } })).statusCode).toBe(400);
+    }
+    const exportBeforeReview = await app.inject({ method: 'POST', url: '/api/zambia-ece/packs/export', payload: { pack, part: 'practice-1', reviewed: false } });
+    expect(exportBeforeReview.statusCode).toBe(400);
+  }, 30_000);
   it('keeps learner objects and trace boxes at the reviewed physical size', () => {
     expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.orangeBodyMm).toBeGreaterThanOrEqual(20);
     expect(ZAMBIA_ECE_LEARNER_MEASUREMENTS.traceBoxWidthMm).toBeGreaterThan(30);
