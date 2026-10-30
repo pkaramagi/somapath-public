@@ -126,6 +126,8 @@ export const ROW_PICTURE_PROMPT_VERSION = 'zambia_ece_row_picture_v1';
 export const ROW_PICTURE_MAX_BYTES = 120_000;
 export const ZambiaRowPictureSchema = z.strictObject({
   taskId: z.string().min(1).max(60), groupId: z.string().min(1).max(60),
+  /** Absent on existing black-and-white drawings. Each print version is checked and signed separately. */
+  colour: z.boolean().optional(),
   promptVersion: z.literal(ROW_PICTURE_PROMPT_VERSION),
   imageModel: z.literal(SCENE_IMAGE_MODEL), segmentModel: z.literal(SCENE_SEGMENT_MODEL),
   requiredCount: z.int().min(1).max(20), samCount: z.int().min(1).max(20),

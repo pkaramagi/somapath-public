@@ -2,8 +2,7 @@ import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { useEffect, useRef, useState } from 'react';
 import type { ModelProvider, ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
-import { drawSheetPictures, generateZambiaEcePack } from '../../lib/api/index.ts';
-import { MuseWorking } from '../../components/MuseWorking.tsx';
+import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import { ObjectPicture } from './ObjectPicture.tsx';
 import { packPages } from './pack-pages.ts';
@@ -22,7 +21,7 @@ function readChoice(value: unknown): Choice | null {
 const PICK_CARD = 'flex min-h-20 w-full cursor-pointer flex-col items-start gap-1 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-panel transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-action aria-pressed:border-action aria-pressed:bg-action-tint max-md:p-4';
 
 export function ZambiaEceChooseStep({ records, previews, provider, onCreated, initialCompetenceId }: {
-  records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack, pictureNotice?: string) => void; initialCompetenceId?: string;
+  records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void; initialCompetenceId?: string;
 }) {
   const initial = records.find((record) => record.id === initialCompetenceId);
   const [level, choice, setLevel] = useChoiceStep(LEVELS, 'pack', {
@@ -30,10 +29,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated, in
     area: initial?.learningArea ?? records.find((record) => record.section === 'A')?.learningArea ?? '',
   }, readChoice);
   const { section, chosenId, area } = choice;
-  const [phase, setPhase] = useState<'idle' | 'wording' | 'drawing'>('idle');
-  const busy = phase !== 'idle';
-  const drawing = phase === 'drawing';
-  const prepared = useRef<ZambiaEcePack | null>(null);
+  const [busy, setBusy] = useState(false);
   const request = useRef<AbortController | null>(null);
   useEffect(() => () => request.current?.abort(), []);
   const [error, setError] = useState<string | null>(null);
@@ -64,39 +60,11 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated, in
     if (!selected || !provider || busy) return;
     const controller = new AbortController();
     request.current = controller;
-    setPhase('wording'); setError(null); prepared.current = null;
-    try {
-      const result = await generateZambiaEcePack({ competenceId: selected.id, provider }, controller.signal);
-      if (controller.signal.aborted) return;
-      let pack = result.pack;
-      let pictureNotice: string | undefined;
-      prepared.current = pack;
-      if (pack.provider === 'meta' && pack.learnerSheet.tasks.some((task) => task.kind === 'count-and-circle')) {
-        setPhase('drawing');
-        try {
-          const pictures = await drawSheetPictures(pack, controller.signal);
-          if (controller.signal.aborted) return;
-          pack = { ...pack, learnerSheet: { ...pack.learnerSheet, rowPictures: pictures.rowPictures } };
-          const refused = pictures.rows.find((row) => !row.accepted);
-          if (refused) pictureNotice = `Some counting rows use backup icons. ${refused.message}`;
-          else if (!pictures.rowPictures.length) pictureNotice = 'No Muse counting pictures were available. Backup icons are in use; you can try drawing again here.';
-        } catch {
-          if (controller.signal.aborted) return;
-          pictureNotice = 'Muse counting pictures could not be drawn and checked. Backup icons are in use. Your pack is ready to review; you can try drawing again here.';
-        }
-      }
-      if (!controller.signal.aborted) onCreated(pack, pictureNotice);
-    }
+    setBusy(true); setError(null);
+    try { const result = await generateZambiaEcePack({ competenceId: selected.id, provider }, controller.signal); if (!controller.signal.aborted) onCreated(result.pack); }
     catch (cause) { if (!controller.signal.aborted) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); } }
-    finally { if (!controller.signal.aborted) { setPhase('idle'); prepared.current = null; } }
+    finally { if (!controller.signal.aborted) setBusy(false); }
   };
-  const useBackup = () => {
-    const pack = prepared.current;
-    if (!pack) return;
-    request.current?.abort(); setPhase('idle'); prepared.current = null;
-    onCreated(pack, 'You continued with backup counting icons. You can draw the pictures with Muse here when ready.');
-  };
-  const cancel = () => { request.current?.abort(); setPhase('idle'); prepared.current = null; };
   const className = (value: 'A' | 'B') => value === 'A' ? 'Nursery' : 'Reception';
   const trail: { level: Level; label: string }[] = [
     { level: 'class', label: className(section) },
@@ -179,16 +147,11 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated, in
             <small>{selected.level} ({selected.ageBand}) · {pages.length} printable A4 pages including a take-home assignment</small>
           </div>
           <div className="flex flex-wrap gap-2 max-xs:w-full">
-            {phase === 'wording' && <button className="button secondary" onClick={cancel}>Cancel</button>}
-            <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}><BusyButtonLabel busy={busy} pending={drawing ? 'Drawing and checking pictures…' : 'Creating activity pack…'}>Create activity pack</BusyButtonLabel></button>
+            {busy && <button className="button secondary" onClick={() => { request.current?.abort(); setBusy(false); }}>Cancel</button>}
+            <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}><BusyButtonLabel busy={busy} pending="Creating activity pack…">Create activity pack</BusyButtonLabel></button>
           </div>
         </div>
         {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}
-        {provider === 'meta' && !busy && <p className="field-help">For counting sheets, Muse Image draws the pictures and SAM 3.1 checks the counts. Backup icons are used for rows that cannot be accepted.</p>}
-        {drawing && <><MuseWorking title="Muse is drawing the counting pictures…" expected="The text is ready. Drawing and checking usually takes 20 to 40 seconds."
-          steps={['Muse Image draws each counting row.', 'SAM 3.1 checks the count, separate objects, people and text.', 'Accepted drawings become the main pictures; other rows use backup icons.']}
-          onCancel={cancel} />
-          <button type="button" className="button secondary mt-3" onClick={useBackup}>Continue with backup icons</button></>}
         {error && <p className="message message-error" role="alert">{error}</p>}
       </section>
     </>)}

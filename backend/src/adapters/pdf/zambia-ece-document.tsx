@@ -478,10 +478,13 @@ export function PracticeSheetPage({ pack, page, number }: { pack: ZambiaEcePack;
 }
 
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
+  const colour = React.useContext(ColourPrint);
+  const rowPictures = (pack.learnerSheet.rowPictures ?? []).filter((row) => (row.colour === true) === colour);
+  const countingRows = pack.learnerSheet.tasks.flatMap((task) => task.kind === 'count-and-circle' ? task.groups : []);
   return <Page size="A4" style={styles.learnerPage}>
     <LearnerFooter pack={pack} /><PackSchoolHeading /><PackLearnerDetails />
     {pack.learnerSheet.tasks.map((task) => {
-      if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} rowPictures={pack.learnerSheet.rowPictures ?? []} />;
+      if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} rowPictures={rowPictures} />;
       if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
       if (task.kind === 'picture-operation') return <OperationBand key={task.id} task={task} />;
       if (task.kind === 'match-left-to-right') return <MatchBand key={task.id} task={task} />;
@@ -490,7 +493,8 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
       if (task.kind === 'circle-pictures') return <CircleBand key={task.id} task={task} />;
       return <SoundBand key={task.id} task={task} />;
     })}
-    {(pack.learnerSheet.rowPictures?.length ?? 0) > 0 && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Counting pictures drawn by Muse Image (Meta) and counted by SAM 3.1.</Text>}
+    {rowPictures.length > 0 && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Counting pictures: Created by Muse Image (Meta). Counts checked with SAM 3.1.</Text>}
+    {countingRows.length > rowPictures.length && <Text style={{ fontSize: 7.5, color: MUTED, marginTop: 4 }}>Backup counting pictures: SomaPath / OpenMoji. Muse drawings are unavailable for these rows in this print version.</Text>}
   </Page>;
 }
 

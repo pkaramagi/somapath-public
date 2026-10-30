@@ -297,7 +297,7 @@ export const ZambiaEcePackSchema = z.strictObject({
     /** Extra pages the teacher asked for: the same task kinds and rules with new pictures, made and checked by the studio. */
     practicePages: z.array(ZambiaEcePracticePageSchema).max(ZAMBIA_ECE_MAX_PRACTICE_PAGES).optional(),
     /** Counting rows Muse Image drew and SAM 3.1 counted; each is signed and re-checked before printing. */
-    rowPictures: z.array(ZambiaRowPictureSchema).max(10).optional(),
+    rowPictures: z.array(ZambiaRowPictureSchema).max(20).optional(),
   }),
   observationChecklist: z.strictObject({
     exactExpectedStandard: z.string().min(1).max(500),
@@ -382,7 +382,7 @@ export function zambiaEcePackFilename(pack: ZambiaEcePack, part: ZambiaEceExport
   return `${pack.competenceId}-${part}.pdf`;
 }
 
-export const DrawSheetPicturesRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema });
+export const DrawSheetPicturesRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, colour: z.boolean().optional() });
 export const DrawSheetPicturesResponseSchema = z.strictObject({
   rowPictures: z.array(ZambiaRowPictureSchema).max(10),
   rows: z.array(z.strictObject({ taskId: z.string(), groupId: z.string(), accepted: z.boolean(), message: z.string().min(1).max(240) })).max(10),

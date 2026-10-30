@@ -49,7 +49,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     ...packPages(hasPictureSheet(draft.pack)),
     ...(draft.pack.learnerSheet.practicePages ?? []).map((page, index) => ({ part: ('practice-' + (index + 1)) as ZambiaEceExportPart, name: 'Practice page ' + (index + 1) + ' (' + page.use + ')' })),
   ];
-  const rows = draft.pack.learnerSheet.rowPictures?.length ?? 0;
+  const rows = (draft.pack.learnerSheet.rowPictures ?? []).filter((row) => (row.colour === true) === draft.colour).length;
   const drawn = [
     ...(rows ? [`${rows} counting ${rows === 1 ? 'row' : 'rows'} on the picture sheet`] : []),
     ...(draft.pack.parentTakeHome.picture ? ['the take-home picture'] : []),
@@ -65,7 +65,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     <SchoolBranding />
     <section className="panel grid justify-items-start gap-3 max-xs:justify-items-stretch" aria-labelledby="ece-download-heading">
       <h2 id="ece-download-heading">Download</h2>
-      {drawn.length > 0 && <p className="m-0 flex flex-wrap items-center gap-2"><Badge kind="muse">Drawn by Muse Image · counted by SAM 3.1</Badge>
+      {drawn.length > 0 && <p className="m-0 flex flex-wrap items-center gap-2"><Badge kind="muse">Created by Muse Image · counted by SAM 3.1</Badge>
         <span className="text-sm">This pack prints {drawn.join(' and ')} drawn by Muse. The credit is printed on the page.</span></p>}
       <fieldset className="m-0 grid w-full gap-2 border-0 p-0 sm:grid-cols-2">
         <legend className="mb-2 font-bold">How will you print the pictures?</legend>

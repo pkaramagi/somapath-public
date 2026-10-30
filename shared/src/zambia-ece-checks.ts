@@ -308,8 +308,8 @@ export function checkZambiaEcePack(pack: ZambiaEcePack, catalogue: ZambiaEceCata
       issues.push(issue('PROVENANCE_INVALID', `pack.learnerSheet.rowPictures.${index}`, 'A drawn counting row must match its row and its checked number.'));
     }
   });
-  if (new Set(rows.map((row) => `${row.taskId}/${row.groupId}`)).size !== rows.length) {
-    issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.rowPictures', 'Each counting row has at most one drawn picture.'));
+  if (new Set(rows.map((row) => `${row.taskId}/${row.groupId}/${row.colour === true}`)).size !== rows.length) {
+    issues.push(issue('PROVENANCE_INVALID', 'pack.learnerSheet.rowPictures', 'Each counting row has at most one drawn picture per print version.'));
   }
   const pages = pack.learnerSheet.practicePages ?? [];
   if (pages.length > 0 && pack.learnerSheet.tasks.length === 0) issues.push(issue('DELIVERY_MISMATCH', 'pack.learnerSheet.practicePages', 'A pack without a picture sheet has no practice pages.'));

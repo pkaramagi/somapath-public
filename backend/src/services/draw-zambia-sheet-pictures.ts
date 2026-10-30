@@ -13,14 +13,15 @@ import { sceneRefusal } from './scene-verification.ts';
 
 interface Dependencies {
   client: SceneImageClient; signingSecret: string; timeoutMs: number;
+  colour?: boolean;
   /** Logs only the row, the step and the reason, never an image or a reply. */
   logger?: { warn: (details: object, message: string) => void };
 }
 
 /** The drawing prompt comes only from the checked row: the object and its exact number. */
-export function rowPrompt(iconKey: ZambiaEceObjectIconKey, count: number): string {
+export function rowPrompt(iconKey: ZambiaEceObjectIconKey, count: number, colour = false): string {
   const icon = ZAMBIA_ECE_OBJECT_ICONS[iconKey];
-  return 'Black and white line art for a children\'s counting worksheet: exactly ' + count + ' ' + (count === 1 ? icon.label : icon.plural)
+  return (colour ? 'Colour illustration with natural flat colours and thick black outlines' : 'Black and white line art') + ' for a children\'s counting worksheet: exactly ' + count + ' ' + (count === 1 ? icon.label : icon.plural)
     + ' in one row, evenly spaced, all the same size, not touching or overlapping. Plain white background, thick clean outlines, no shading,'
     + ' no table, no other objects, no text, no numbers, no people.';
 }
@@ -50,7 +51,7 @@ export async function drawZambiaSheetPictures(pack: ZambiaEcePack, deps: Depende
     for (let attempts = 1; attempts <= 2; attempts++) {
       try {
         deadline.throwIfAborted();
-        const image = await preparePrintImage(await deps.client.draw(rowPrompt(row.iconKey, row.count), options), { maxSide: 640, maxBytes: ROW_PICTURE_MAX_BYTES, colours: 16, trim: true });
+        const image = await preparePrintImage(await deps.client.draw(rowPrompt(row.iconKey, row.count, deps.colour), options), { maxSide: 640, maxBytes: ROW_PICTURE_MAX_BYTES, colours: deps.colour ? 64 : 16, trim: true, colour: deps.colour ?? false });
         const [objects, people, text] = await Promise.all([
           countObjects(deps.client, image, row.iconKey, options), deps.client.segment(image, 'person', options), deps.client.segment(image, 'text', options),
         ]);
@@ -59,6 +60,7 @@ export async function drawZambiaSheetPictures(pack: ZambiaEcePack, deps: Depende
         if (!reason) {
           const picture = signRowPicture(pack, {
             taskId: row.taskId, groupId: row.groupId, promptVersion: ROW_PICTURE_PROMPT_VERSION, imageModel: SCENE_IMAGE_MODEL, segmentModel: SCENE_SEGMENT_MODEL,
+            ...(deps.colour ? { colour: true } : {}),
             requiredCount: row.count, samCount: objects.length, confidences: objects.map((box) => Math.floor(box.confidence * 1000) / 1000),
             attempts, durationMs: Math.min(300_000, Date.now() - started), mime: 'image/png', data: image.bytes.toString('base64'), width: image.width, height: image.height,
           }, deps.signingSecret);

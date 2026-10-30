@@ -123,6 +123,7 @@ export function buildApp(deps: Dependencies) {
   });
   // A pack can carry a take-home picture (up to 250 KB) and drawn counting rows (up to 120 KB each), as base64.
   const sceneBodyLimit = 2 * 1024 * 1024;
+  const zambiaPackBodyLimit = 4 * 1024 * 1024;
   const sceneClient = deps.sceneImageClient ?? createMockSceneImageClient();
   const clients = [deps.modelClient, ...(deps.otherModelClient ? [deps.otherModelClient] : [])];
   /** The client for the mode the teacher chose; the default when none is named. Never a silent substitute. */
@@ -213,7 +214,7 @@ export function buildApp(deps: Dependencies) {
       competences: ZAMBIA_ECE_CATALOGUE.filter((record) => ZAMBIA_ECE_IMPLEMENTED_IDS.includes(record.id)),
       previews: ZAMBIA_ECE_PREVIEWS,
     }));
-    routes.post('/api/zambia-ece/packs/check', { bodyLimit: sceneBodyLimit }, async (request) => {
+    routes.post('/api/zambia-ece/packs/check', { bodyLimit: zambiaPackBodyLimit }, async (request) => {
       const { pack } = parseInput(CheckZambiaEcePackRequestSchema, request.body);
       const pictureIssue = scenePictureIssue(pack, deps.config.scene.signingSecret);
       const issues = [...checkZambiaEcePackForUi(pack), ...(pictureIssue ? [pictureIssue] : [])];
@@ -223,25 +224,25 @@ export function buildApp(deps: Dependencies) {
       const input = parseInput(GenerateZambiaEcePackRequestSchema, request.body);
       return generateZambiaEcePack(input.competenceId, { modelClient: clientFor(input.provider), logger: request.log });
     });
-    routes.post('/api/zambia-ece/packs/scene', { bodyLimit: sceneBodyLimit,
+    routes.post('/api/zambia-ece/packs/scene', { bodyLimit: zambiaPackBodyLimit,
       config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
       const { pack } = parseInput(DrawZambiaSceneRequestSchema, request.body);
       return drawZambiaEceScene(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
         timeoutMs: deps.config.model.timeoutMs }, clientGone(reply));
     });
-    routes.post('/api/zambia-ece/packs/sheet-pictures', { bodyLimit: sceneBodyLimit,
+    routes.post('/api/zambia-ece/packs/sheet-pictures', { bodyLimit: zambiaPackBodyLimit,
       config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request, reply) => {
-      const { pack } = parseInput(DrawSheetPicturesRequestSchema, request.body);
+      const { pack, colour = false } = parseInput(DrawSheetPicturesRequestSchema, request.body);
       return drawZambiaSheetPictures(pack, { client: sceneClient, signingSecret: deps.config.scene.signingSecret,
-        timeoutMs: deps.config.model.timeoutMs, logger: request.log }, clientGone(reply));
+        timeoutMs: deps.config.model.timeoutMs, logger: request.log, colour }, clientGone(reply));
     });
-    routes.post('/api/zambia-ece/packs/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
+    routes.post('/api/zambia-ece/packs/preview', { bodyLimit: zambiaPackBodyLimit }, async (request, reply) => {
       const { pack, part, colour = false, branding } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
       if (scenePictureIssue(pack, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
       const pdf = await renderZambiaEcePack(pack, { part, reviewed: false, colour, ...(branding ? { branding } : {}) }, deps.zambiaEcePdf, deps.config.scene.signingSecret);
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
-    routes.post('/api/zambia-ece/packs/export', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
+    routes.post('/api/zambia-ece/packs/export', { bodyLimit: zambiaPackBodyLimit }, async (request, reply) => {
       const { pack, part, colour = false, branding } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
       if (scenePictureIssue(pack, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
       const pdf = await renderZambiaEcePack(pack, { part, reviewed: true, colour, ...(branding ? { branding } : {}) }, deps.zambiaEcePdf, deps.config.scene.signingSecret);

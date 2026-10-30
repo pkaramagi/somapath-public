@@ -34,6 +34,35 @@ function client(wrongFor?: number): SceneImageClient & { draw: ReturnType<typeof
 const deps = (fake: SceneImageClient) => ({ client: fake, signingSecret: secret, timeoutMs: 10_000 });
 
 describe('counting rows drawn by Muse Image and counted by SAM 3.1', () => {
+  it('checks and signs both print versions and labels only the drawings actually used in the PDF', async () => {
+    const pack = aiScenePack();
+    const mono = await drawZambiaSheetPictures(pack, deps(client()));
+    const fake = client();
+    const colour = await drawZambiaSheetPictures(pack, { ...deps(fake), colour: true });
+    expect(fake.draw.mock.calls[0]?.[0]).toContain('Colour illustration');
+    expect(colour.rowPictures.every((row) => row.colour === true)).toBe(true);
+    const both: ZambiaEcePack = { ...pack, learnerSheet: { ...pack.learnerSheet, rowPictures: [...mono.rowPictures, ...colour.rowPictures] } };
+    expect(checkZambiaEcePack(both, findZambiaEceRecord(pack.competenceId)!)).toEqual([]);
+    expect(colour.rowPictures.every((row) => rowPictureValid(both, row, secret))).toBe(true);
+    const coloured = colour.rowPictures[0]; if (!coloured) throw new Error('Missing colour row');
+    expect(rowPictureValid(both, { ...coloured, colour: false }, secret)).toBe(false);
+    expect(checkZambiaEcePack({ ...both, learnerSheet: { ...both.learnerSheet, rowPictures: [...mono.rowPictures, ...mono.rowPictures] } }, findZambiaEceRecord(pack.competenceId)!).map((issue) => issue.code)).toContain('PROVENANCE_INVALID');
+    const renderer = createZambiaEcePdfRenderer();
+    async function textFor(input: ZambiaEcePack, printColour: boolean) {
+      const pdf = await renderZambiaEcePack(input, { part: 'learner-sheet', reviewed: true, colour: printColour }, renderer, secret);
+      const document = await getDocument({ data: new Uint8Array(pdf) }).promise;
+      expect(document.numPages).toBe(1);
+      const content = await (await document.getPage(1)).getTextContent();
+      await document.destroy();
+      return content.items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ');
+    }
+    expect(await textFor(both, true)).toContain('Created by Muse Image');
+    expect(await textFor(both, false)).toContain('Created by Muse Image');
+    const onlyMono = { ...pack, learnerSheet: { ...pack.learnerSheet, rowPictures: mono.rowPictures } };
+    const backup = await textFor(onlyMono, true);
+    expect(backup).toContain('Backup counting pictures: SomaPath / OpenMoji');
+    expect(backup).not.toContain('Created by Muse');
+  }, 30_000);
   it('writes the prompt from the checked row only', () => {
     expect(rowPrompt('orange-outline', 4)).toMatch(/exactly 4 oranges in one row/);
     expect(rowPrompt('orange-outline', 1)).toMatch(/exactly 1 orange in one row/);
@@ -71,7 +100,7 @@ describe('counting rows drawn by Muse Image and counted by SAM 3.1', () => {
     const document = await getDocument({ data: new Uint8Array(pdf) }).promise;
     expect(document.numPages).toBe(1);
     const text = (await (await document.getPage(1)).getTextContent()).items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ');
-    expect(text).toContain('Counting pictures drawn by Muse Image (Meta) and counted by SAM 3.1');
+    expect(text).toContain('Created by Muse Image (Meta)');
     const tampered: ZambiaEcePack = { ...next, learnerSheet: { ...next.learnerSheet, rowPictures: rowPictures.map((row, index) => index === 0 ? { ...row, samCount: row.samCount } : { ...row, signature: 'a'.repeat(64) }) } };
     expect(rowPicturesForExport(tampered, secret).learnerSheet.rowPictures).toHaveLength(1);
     expect(rowPicturesForExport(next, secret + 'rotated').learnerSheet.rowPictures).toHaveLength(0);

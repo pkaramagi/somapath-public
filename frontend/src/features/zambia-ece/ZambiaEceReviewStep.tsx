@@ -107,8 +107,8 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
   </section>;
 }
 
-export function ZambiaEceReviewStep({ draft, record, pictureNotice, onUpdate, onSign, onColour, onContinue, onBack }: {
-  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; pictureNotice?: string | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void; onBack: () => void;
+export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour, onContinue, onBack }: {
+  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void; onBack: () => void;
 }) {
   const [practiceMessage, setPracticeMessage] = useState<string | null>(null);
   const [previewPracticeId, setPreviewPracticeId] = useState<string | null>(null);
@@ -222,7 +222,7 @@ export function ZambiaEceReviewStep({ draft, record, pictureNotice, onUpdate, on
 
       {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage>
         <p className="field-help">The pictures and counts are checked and cannot be edited.</p>
-        <SheetPictureControls pack={pack} notice={pictureNotice} onChange={(rows) => {
+        <SheetPictureControls pack={pack} colour={draft.colour} onColour={onColour} onChange={(rows) => {
           const { rowPictures: _old, ...rest } = pack.learnerSheet;
           change('row-pictures', { ...pack, learnerSheet: { ...rest, ...(rows.length ? { rowPictures: rows } : {}) } });
         }} />

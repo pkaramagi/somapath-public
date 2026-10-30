@@ -154,8 +154,8 @@ export async function lessonPlanPdf(workbook: Workbook, plan: LessonPlan, review
 }
 
 /** Muse Image draws each counting row of the children's sheet; SAM 3.1 counts each one. */
-export async function drawSheetPictures(pack: ZambiaEcePack, signal: AbortSignal) {
-  const response = await request('/zambia-ece/packs/sheet-pictures', postOptions({ pack }, signal));
+export async function drawSheetPictures(pack: ZambiaEcePack, signal: AbortSignal, colour = false) {
+  const response = await request('/zambia-ece/packs/sheet-pictures', postOptions({ pack, colour }, signal));
   const parsed = DrawSheetPicturesResponseSchema.safeParse(await response.json() as unknown);
   if (!parsed.success) throw new RequestError('The picture checks could not be read. Your sheet is safe.', 'MODEL_OUTPUT_INVALID');
   return parsed.data;

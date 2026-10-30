@@ -140,9 +140,11 @@ type UnsignedRow = Omit<ZambiaRowPicture, 'signature'>;
 function rowPayload(pack: ZambiaEcePack, row: UnsignedRow): string {
   const task = pack.learnerSheet.tasks.find((candidate) => candidate.id === row.taskId);
   const group = task?.kind === 'count-and-circle' ? task.groups.find((candidate) => candidate.sceneGroupId === row.groupId) : undefined;
-  return JSON.stringify([pack.competenceId, row.taskId, row.groupId, group?.iconKey ?? null, group?.shownCount ?? null,
+  const payload = [pack.competenceId, row.taskId, row.groupId, group?.iconKey ?? null, group?.shownCount ?? null,
     createHash('sha256').update(Buffer.from(row.data, 'base64')).digest('hex'), row.mime, row.width, row.height, row.promptVersion,
-    row.imageModel, row.segmentModel, row.requiredCount, row.samCount, row.confidences, row.attempts, row.durationMs]);
+    row.imageModel, row.segmentModel, row.requiredCount, row.samCount, row.confidences, row.attempts, row.durationMs];
+  // Preserve signatures on saved monochrome rows, while binding every colour row to its version.
+  return JSON.stringify(row.colour ? [...payload, 'colour'] : payload);
 }
 export function signRowPicture(pack: ZambiaEcePack, row: UnsignedRow, secret: string): ZambiaRowPicture {
   return ZambiaRowPictureSchema.parse({ ...row, signature: createHmac('sha256', secret).update(rowPayload(pack, row)).digest('hex') });
