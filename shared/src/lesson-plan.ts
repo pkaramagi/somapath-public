@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PrintBrandingSchema } from './print-branding.ts';
 import { WorkbookSchema, type Workbook } from './workbook.ts';
 import { sectionHeading } from './scoring.ts';
 import { numbersInText } from './wording.ts';
@@ -20,7 +21,7 @@ export const LessonPlanSchema = z.strictObject({
 });
 export type LessonPlan = z.infer<typeof LessonPlanSchema>;
 export const LessonRequestSchema = z.strictObject({ workbook: WorkbookSchema });
-export const LessonPdfRequestSchema = z.strictObject({ workbook: WorkbookSchema, plan: LessonPlanSchema, reviewed: z.boolean() });
+export const LessonPdfRequestSchema = z.strictObject({ workbook: WorkbookSchema, plan: LessonPlanSchema, reviewed: z.boolean(), branding: PrintBrandingSchema.optional() });
 export const LessonResponseSchema = z.strictObject({ plan: LessonPlanSchema, demo: z.boolean(), outcome: z.string(),
   kept: z.array(z.strictObject({ field: z.string(), reason: z.string() })) });
 export type LessonResponse = z.infer<typeof LessonResponseSchema>;

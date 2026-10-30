@@ -3,6 +3,7 @@ import { IconUser } from '@tabler/icons-react';
 import { mathsCoverage } from '../lib/coverage.ts';
 import { useCurriculum } from '../features/curriculum/useCurriculum.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
+import { navigate } from '../lib/router.ts';
 
 const PROMISES = [
   { title: 'Start from the curriculum', text: 'The exact outcome and its source stay visible. Available practice is linked to the verified catalogue.' },
@@ -47,6 +48,9 @@ export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
     <p>There are 30 implemented packs: 15 for Nursery and 15 for Reception. The learning areas are Pre-Mathematics and Science, and English Language. Each pack includes a teacher card, an observation checklist and a take-home assignment. Activities that need one also have a picture sheet, with optional extra practice pages.</p>
     <p>Adults guide the activity and observe the learner. These packs have no marks or answer key. Preview and download a whole pack or individual pages, in colour or black and white.</p>
 
+    <h3 className="mt-5 text-md">School-ready print headings</h3>
+    <p>Optional print settings add a school name, logo, document heading, date and instructions. They are saved on the current device and used for document rendering, never sent to Muse. Learner names and admission numbers remain blank for handwriting. The curriculum source, provider labels and review status stay visible.</p>
+
     <h2 className="mt-8 text-lg">How Muse and the checks work together</h2>
     <p>Muse by Meta drafts teaching stories, supported extended maths items and English activities. It can read an uploaded past paper to suggest matching catalogue outcomes, review wording for the teacher to accept, and draft term plans, test plans and lesson plans. Reviewed speaking-card sets are also available from material Muse wrote ahead of time.</p>
     <p>The curriculum catalogue supplies the learning goals and references. The studio calculates maths answers and full working from structured question data, then checks the draft’s structure, quantities, units and other supported rules. English checks cover supported structures and passage evidence; teachers judge the learner’s actual writing and speech. Drawing and construction tasks also need human assessment.</p>
@@ -54,6 +58,9 @@ export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
     <p>When generated content fails a check, the app makes that visible and retains labelled prepared content where supported. Failed requests keep existing edits. Demo mode uses prepared content with no live model call and is always labelled.</p>
 
     <ChecksCaught />
+    <h2 className="mt-8 text-lg">Help improve the classroom workflow</h2>
+    <p>Try preparing one resource and share what helped or needs to change. The teacher feedback form works without an account. You can copy or download your response and share it manually; it is not submitted online. Anonymous quotation is optional.</p>
+    <a href="/feedback" className="button secondary" onClick={(event) => { event.preventDefault(); navigate('/feedback'); window.scrollTo({ top: 0 }); }}>Give teacher feedback</a>
 
     <h2 className="mt-8 text-lg">Current limits and next steps</h2>
     <p>This is a working prototype with partial curriculum coverage. Automated checks cover specific rules; teachers remain responsible for whether a resource suits their class. Scores and rubrics are proposals, not an official assessment scheme. Priorities include broader practice coverage, classroom feedback and further testing on phones and printers.</p>

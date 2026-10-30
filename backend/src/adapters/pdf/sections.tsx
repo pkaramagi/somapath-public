@@ -63,12 +63,12 @@ function WritingLines({ count }: { count: number }) {
 
 function ScoringTable({ question, activity, MathContent, criteria }: { question: Question; activity: Activity; MathContent: MathRenderer; criteria: ScoringCriterion[] }) {
   if (!criteria.length) return null;
-  return <View style={styles.table} wrap={false}>
-    <View style={[styles.row, { backgroundColor: '#EEEEEE' }]}><Text style={styles.cellMarks}>Score</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
-    {criteria.map((criterion, index) => <View key={index} style={styles.tableRow}>
+  return <View style={styles.table}>
+    <View style={[styles.row, { backgroundColor: '#EEEEEE' }]} wrap={false}><Text style={styles.cellMarks}>Score</Text><Text style={styles.cell}>Award for (proposed)</Text></View>
+    {criteria.map((criterion, index) => <View key={index} style={styles.tableRow} wrap={false}>
       <Text style={styles.cellMarks}>{criterion.marks}</Text><View style={styles.cell}><MathContent text={criterion.evidence} size={9} /></View>
     </View>)}
-    {scoringNotes(question, activity.section).map((note) => <View key={note} style={styles.tableRow}><Text style={styles.cellMarks}>Note</Text><View style={styles.cell}><MathContent text={note} size={10} /></View></View>)}
+    {scoringNotes(question, activity.section).map((note) => <View key={note} style={styles.tableRow} wrap={false}><Text style={styles.cellMarks}>Note</Text><View style={styles.cell}><MathContent text={note} size={10} /></View></View>)}
   </View>;
 }
 
@@ -90,7 +90,8 @@ function QuestionBlock({ question, index, activity, kind, MathContent, scoring }
   // A writing task gets about one line per ten words it asks for, up to two pages of lines.
   const words = Number(/Write \d+–(\d+) words/.exec(question.prompt)?.[1] ?? 0);
   const lines = words ? Math.min(45, Math.ceil(words / 10)) : activity.section === 'extended' ? 6 : activity.section === 'short' ? 3 : 2;
-  return <View style={styles.question} wrap={false}>
+  // Long working and writing areas can span pages; keep prompts/diagrams and individual score rows together.
+  return <View style={styles.question} wrap={kind === 'answer-key' || lines > 20}>
     <View wrap={false}>
       <View style={styles.row}>
         <View style={{ flex: 1, flexDirection: 'row' }}>
@@ -147,7 +148,7 @@ export type MathRenderer = (props: { text: string; size?: number }) => React.Rea
 export function ActivitySection({ workbook, activity, kind, MathContent, scoring, heading }: { workbook: Workbook; activity: Activity; kind: ExportKind; MathContent: MathRenderer; scoring?: (question: Question) => ScoringCriterion[]; heading?: string }) {
   if (activity.speaking) return kind === 'answer-key' ? <SpeakingTeacherGuide activity={activity} /> : null;
   const total = scoring ? activity.questions.reduce((sum, question) => sum + scoring(question).reduce((part, criterion) => part + criterion.marks, 0), 0) : activityMarks(activity);
-  const head = <View>
+  const head = <View wrap={false} minPresenceAhead={100}>
     <View style={styles.row}>
       <Text style={styles.section}>{heading ?? sectionHeading(workbook.activities, activity.id)}</Text>
       {total > 0 && activity.section !== 'guided' && <Text style={[styles.marks, { marginTop: 22 }]}>{scoreText(total)}</Text>}
@@ -165,7 +166,7 @@ export function ActivitySection({ workbook, activity, kind, MathContent, scoring
     <Text style={styles.pictureCredit}>Picture drawn by Muse Image (Meta) and checked by SAM 3.1</Text>
   </View> : null;
   return <View>
-    {keepsFirst ? <View wrap={false}>
+    {keepsFirst ? <View wrap={kind === 'answer-key'}>
       {head}
       {picture}
       {activity.situation && <View style={styles.situation}><MathContent text={activity.situation} />{activityTables(activity).map((table, index) => <DataTableBlock key={index} table={table} />)}</View>}

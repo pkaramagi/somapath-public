@@ -6,11 +6,14 @@ import { PAGE } from './components/layout.ts';
 import { ScreenLoading } from './components/ScreenLoading.tsx';
 import { ScreenContent } from './app/ScreenContent.tsx';
 import { navigate, parseRoute, studioPath, usePath } from './lib/router.ts';
+import { SAMPLE_LESSON } from './lib/sample-lesson.ts';
+import { PrintSettingsProvider } from './app/PrintSettingsProvider.tsx';
 
 const UgandaStudio = lazy(() => import('./app/UgandaStudio.tsx').then((module) => ({ default: module.UgandaStudio })));
 const ZambiaEceStudio = lazy(() => import('./features/zambia-ece/ZambiaEceStudio.tsx').then((module) => ({ default: module.ZambiaEceStudio })));
 const AboutPage = lazy(() => import('./components/SitePages.tsx').then((module) => ({ default: module.AboutPage })));
 const TeamPage = lazy(() => import('./components/SitePages.tsx').then((module) => ({ default: module.TeamPage })));
+const FeedbackPage = lazy(() => import('./features/feedback/FeedbackPage.tsx').then((module) => ({ default: module.FeedbackPage })));
 
 const COUNTRY_KEY = 'somapath.country';
 function savedCountry(): Country | null {
@@ -31,6 +34,10 @@ function AppContent() {
     try { localStorage.setItem(COUNTRY_KEY, next); } catch { /* The choice still applies for this visit. */ }
     navigate(studioPath(next)); window.scrollTo({ top: 0 });
   };
+  const sample = () => {
+    try { localStorage.setItem(COUNTRY_KEY, 'UG'); } catch { /* The sample still opens without storage. */ }
+    navigate(SAMPLE_LESSON.path); window.scrollTo({ top: 0 });
+  };
   // There are two studios, so switching goes straight to the other one; each keeps its own saved work.
   const change = () => { if (route?.kind === 'studio') choose(route.country === 'UG' ? 'ZM' : 'UG'); };
   // "Open the studio": the remembered country, or the country choice on Home.
@@ -40,10 +47,10 @@ function AppContent() {
     navigate('/#countries');
     requestAnimationFrame(() => { const target = document.getElementById('countries'); target?.scrollIntoView(); target?.focus(); });
   };
-  if (!route || route.kind === 'welcome') return <PublicLayout current="home" onOpenStudio={openStudio}><Welcome onChoose={choose} /></PublicLayout>;
+  if (!route || route.kind === 'welcome') return <PublicLayout current="home" onOpenStudio={openStudio}><Welcome onChoose={choose} onSample={sample} /></PublicLayout>;
   if (route.kind === 'site') return <PublicLayout current={route.page} onOpenStudio={openStudio}>
-    <Suspense fallback={<ScreenLoading label={route.page === 'about' ? 'Opening About…' : 'Opening Creator…'} />}>
-      <ScreenContent key={route.page} focusHeading>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : <TeamPage />}</ScreenContent>
+    <Suspense fallback={<ScreenLoading label="Opening the page…" />}>
+      <ScreenContent key={route.page} focusHeading>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : route.page === 'feedback' ? <FeedbackPage /> : <TeamPage />}</ScreenContent>
     </Suspense>
   </PublicLayout>;
   return <Suspense fallback={<main id="main" className={PAGE}><ScreenLoading label={`Opening the ${route.country === 'UG' ? 'Uganda' : 'Zambia'} studio…`} /></main>}>
@@ -52,5 +59,5 @@ function AppContent() {
 }
 
 export default function App() {
-  return <NotificationProvider><AppContent /></NotificationProvider>;
+  return <NotificationProvider><PrintSettingsProvider><AppContent /></PrintSettingsProvider></NotificationProvider>;
 }

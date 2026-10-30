@@ -13,6 +13,7 @@ import { checkZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
+import { SchoolBranding } from '../print/index.ts';
 import { PACK_PAGES, packPages } from './pack-pages.ts';
 import { useHashStep } from '../../lib/useHashStep.ts';
 
@@ -102,7 +103,7 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
     {editing && editor ? <div className="grid gap-1">{editor}<p className="field-help">Your changes are kept as you type. Counts, pictures and syllabus wording cannot be edited.</p></div> : children}
     {!showPage && <button className="button quiet justify-self-start" aria-expanded={pageShown} onClick={() => setPageShown(!pageShown)}>
       <Icon name="printer" />{pageShown ? 'Hide the printed page' : 'See the printed page'}<span className="sr-only">: {page.name.toLowerCase()}</span></button>}
-    {pageShown && <ZambiaEcePdfPreview pack={pack} part={part} colour={print.colour} onColour={print.onColour} />}
+    {pageShown && <><SchoolBranding /><ZambiaEcePdfPreview pack={pack} part={part} colour={print.colour} onColour={print.onColour} /></>}
   </section>;
 }
 

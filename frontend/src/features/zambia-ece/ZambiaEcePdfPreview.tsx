@@ -5,21 +5,24 @@ import { describeError } from '../../lib/errors.ts';
 import { PdfPages } from '../../components/PdfPages.tsx';
 import { PREVIEW_TOOLBAR } from '../export/PrintPreview.tsx';
 import { pageName } from './pack-pages.ts';
+import { usePrintSettings } from '../../lib/print-settings.ts';
 
 /** The printed page as pictures, with a link to open the PDF full size and the colour choice, shared with Print. */
 export function ZambiaEcePdfPreview({ pack, part, colour, onColour }: { pack: ZambiaEcePack; part: ZambiaEcePart; colour: boolean; onColour: (colour: boolean) => void }) {
+  const { branding } = usePrintSettings();
   const [state, setState] = useState<{ status: 'loading' } | { status: 'ready'; blob: Blob; url: string } | { status: 'error'; message: string }>({ status: 'loading' });
   useEffect(() => {
     const controller = new AbortController();
     let url: string | undefined;
     queueMicrotask(() => setState({ status: 'loading' }));
-    void previewZambiaEcePdf(pack, part, controller.signal, colour).then((blob) => {
+    void previewZambiaEcePdf(pack, part, controller.signal, colour, branding).then((blob) => {
+      if (controller.signal.aborted) return;
       url = URL.createObjectURL(blob); setState({ status: 'ready', blob, url });
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) { const friendly = describeError(error); setState({ status: 'error', message: `${friendly.title}. ${friendly.detail}` }); }
     });
     return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [pack, part, colour]);
+  }, [pack, part, colour, branding]);
   if (state.status === 'loading') return <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing the page…</p>;
   if (state.status === 'error') return <p className="message message-error" role="alert">{state.message} Your edits are still here.</p>;
   return <div className="grid gap-2">

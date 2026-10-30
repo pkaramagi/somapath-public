@@ -1,16 +1,18 @@
 import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { useState } from 'react';
-import { LESSON_STAGES, type LessonResponse, type Workbook } from '@somapath/shared';
+import { LESSON_STAGES, type LessonResponse, type Workbook, type PrintBranding } from '@somapath/shared';
 import { PdfPages } from '../../components/PdfPages.tsx';
 import { draftLessonPlan, lessonPlanPdf, downloadBlob } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import { useNotify } from '../../lib/notifications.ts';
+import { usePrintSettings } from '../../lib/print-settings.ts';
 
 export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
   const notify = useNotify();
+  const { branding } = usePrintSettings();
   const [draft, setDraft] = useState<LessonResponse | null>(null);
-  const [preview, setPreview] = useState<Blob | null>(null);
+  const [preview, setPreview] = useState<{ blob: Blob; branding: PrintBranding | undefined } | null>(null);
   const [reviewed, setReviewed] = useState(false);
   const [edited, setEdited] = useState<string[]>([]);
   const [status, setStatus] = useState('');
@@ -22,7 +24,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
     try {
       const next = draft ?? await draftLessonPlan(workbook);
       setDraft(next);
-      setPreview(await lessonPlanPdf(workbook, next.plan, false)); setStatus(''); notify('Lesson plan preview ready.');
+      setPreview({ blob: await lessonPlanPdf(workbook, next.plan, false, branding), branding }); setStatus(''); notify('Lesson plan preview ready.');
     } catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
     finally { setPending(null); }
   }
@@ -37,7 +39,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
   async function download() {
     if (!draft || busy || !reviewed) return;
     setPending('download'); setStatus('Preparing the lesson plan PDF...');
-    try { downloadBlob(await lessonPlanPdf(workbook, draft.plan, true), 'somapath-lesson-plan.pdf'); setStatus(''); notify('Lesson plan downloaded.'); }
+    try { downloadBlob(await lessonPlanPdf(workbook, draft.plan, true, branding), 'somapath-lesson-plan.pdf'); setStatus(''); notify('Lesson plan downloaded.'); }
     catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
     finally { setPending(null); }
   }
@@ -61,6 +63,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
       {draft.kept.filter((issue) => !issue.field.startsWith('stages.') && issue.field !== 'all').map((issue, i) => <p key={i} className="text-sm">Prepared text kept ({issue.field}): {issue.reason}</p>)}
       <label className="check-field"><input type="checkbox" checked={reviewed} onChange={(event) => setReviewed(event.target.checked)} /><span>I have reviewed this lesson plan.</span></label>
     </div>}
-    {preview && <section aria-label="Lesson plan PDF preview"><PdfPages blob={preview} label="Lesson plan PDF preview" maxPages={1} /></section>}
+    {preview && preview.branding !== branding && <p className="message message-info">The school details changed. Preview the lesson plan again to see the updated heading.</p>}
+    {preview && preview.branding === branding && <section aria-label="Lesson plan PDF preview"><PdfPages blob={preview.blob} label="Lesson plan PDF preview" maxPages={2} /></section>}
   </div>;
 }

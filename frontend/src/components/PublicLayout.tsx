@@ -3,11 +3,12 @@ import { IconArrowRight, IconMenu2, IconX } from '@tabler/icons-react';
 import { navigate } from '../lib/router.ts';
 import { Logo } from './Logo.tsx';
 
-type Page = 'home' | 'about' | 'team';
+type Page = 'home' | 'about' | 'team' | 'feedback';
 const LINKS: { page: Page; label: string; path: string }[] = [
   { page: 'home', label: 'How it works', path: '/#how-it-works' },
   { page: 'about', label: 'About', path: '/about' },
   { page: 'team', label: 'Creator', path: '/team' },
+  { page: 'feedback', label: 'Teacher feedback', path: '/feedback' },
 ];
 export const SITE_SECTION = 'mx-auto max-w-[1040px] px-8 max-md:px-4';
 

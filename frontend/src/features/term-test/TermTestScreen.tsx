@@ -11,6 +11,8 @@ import { useTermTest } from './useTermTest.ts';
 import { TermTestReview } from './TermTestReview.tsx';
 import { useHashStep } from '../../lib/useHashStep.ts';
 import { useNotify } from '../../lib/notifications.ts';
+import { SchoolBranding } from '../print/index.ts';
+import { usePrintSettings } from '../../lib/print-settings.ts';
 
 const VIEWS = ['choose', 'plan', 'check', 'print'] as const;
 type View = typeof VIEWS[number];
@@ -31,6 +33,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
   const studio = useTermTest();
   const { draft, busy } = studio;
   const notify = useNotify();
+  const { branding } = usePrintSettings();
   const [requestedView, setView] = useHashStep(VIEWS, 'choose');
   const [settings, setSettings] = useState<TermTestSettings>(() => draft?.settings ?? { subject: 'Mathematics', gradeOrAgeBand: 'Senior 1', term: 1, itemCount: 3, durationMinutes: 90 });
   const [reviewed, setReviewed] = useState(false);
@@ -90,7 +93,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
     setDownload({ phase: 'working', message: 'Preparing the checked PDF…', kind });
     try {
       const blob = await exportTermTest({ settings: draft.settings, blueprint: draft.blueprint, provider: draft.test.provider,
-        ...(draft.test.model ? { model: draft.test.model } : {}), planningLabel: draft.test.planningLabel, kind, reviewed: true }, controller.signal);
+        ...(draft.test.model ? { model: draft.test.model } : {}), ...(branding ? { branding } : {}), planningLabel: draft.test.planningLabel, kind, reviewed: true }, controller.signal);
       if (controller.signal.aborted) return;
       downloadBlob(blob, `term-test-${draft.settings.gradeOrAgeBand.toLowerCase().replaceAll(' ', '-')}-term-${draft.settings.term}-${kind}.pdf`);
       setDownload({ phase: 'done', message: kind === 'student' ? 'Learners’ copy downloaded.' : 'Teacher’s copy downloaded.' });
@@ -168,6 +171,7 @@ export function TermTestScreen({ catalogue, provider, onBack, confirm }: {
       <div className="my-5 flex flex-wrap gap-3"><button className="button secondary" onClick={() => go('plan')}>Back to Plan</button><button className="button primary" onClick={() => go('print')}>Continue to print</button></div>
     </>}
     {view === 'print' && draft && ready && <div className="panel">
+      <SchoolBranding />
       <h2>Two separate PDFs</h2><p>{draft.settings.itemCount} compulsory items · {draft.settings.durationMinutes} minutes · {scoreText(draft.blueprint.total)} (proposed)</p>
       <p>The learners’ copy contains the questions and working space, without answers. The separate teacher’s copy is a scoring guide with full worked solutions and proposed scores.</p>
       <p className="message message-warn">Proposed scores, not an official marking scheme. Check the prepared items against what the class has been taught.</p>

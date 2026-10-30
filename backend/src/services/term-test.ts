@@ -1,3 +1,4 @@
+import { preparePrintBranding } from './print-branding.ts';
 import { randomUUID } from 'node:crypto';
 import { checkBlueprint, checkWorkbook, preparedBlueprint, termTestCatalogue, TermTestBlueprintSchema, WorkbookSchema,
   type TermCatalogue, type TermTest, type TermTestBlueprint, type TermTestRequest, type TermTestSettings } from '@somapath/shared';
@@ -70,5 +71,6 @@ export async function buildTermTest(request: TermTestRequest, deps: Dependencies
 export async function exportTermTest(request: ExportTermTestRequest, curriculum: CurriculumRepository): Promise<Buffer> {
   const catalogue = await loadTermTestCatalogue(curriculum, request.settings);
   const items = buildTermTestItems(request.blueprint, catalogue, request.settings);
-  return renderTermTestDocument({ ...request, items, reasons: [] }, request.kind, catalogue);
+  const branding = await preparePrintBranding(request.branding);
+  return renderTermTestDocument({ ...request, items, reasons: [] }, request.kind, catalogue, branding);
 }

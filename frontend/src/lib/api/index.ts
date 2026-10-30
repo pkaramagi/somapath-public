@@ -1,5 +1,6 @@
 import { DrawSheetPicturesResponseSchema, DrawWorkbookPictureResponseSchema, DrawZambiaSceneResponseSchema } from '@somapath/shared';
 import { LessonResponseSchema, type LessonPlan } from '@somapath/shared';
+import type { PrintBranding } from '@somapath/shared';
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
@@ -84,12 +85,12 @@ async function pdf(response: Response): Promise<Blob> {
   return response.blob();
 }
 
-export async function previewPdf(workbook: Workbook, kind: ExportKind, signal: AbortSignal): Promise<Blob> {
-  return pdf(await request('/workbooks/preview', postOptions({ workbook, kind }, signal)));
+export async function previewPdf(workbook: Workbook, kind: ExportKind, signal: AbortSignal, branding?: PrintBranding): Promise<Blob> {
+  return pdf(await request('/workbooks/preview', postOptions({ workbook, kind, ...(branding ? { branding } : {}) }, signal)));
 }
 
-export async function exportPdf(workbook: Workbook, kind: ExportKind, signal: AbortSignal): Promise<Blob> {
-  return pdf(await request('/workbooks/export', postOptions({ workbook, kind, reviewed: true }, signal)));
+export async function exportPdf(workbook: Workbook, kind: ExportKind, signal: AbortSignal, branding?: PrintBranding): Promise<Blob> {
+  return pdf(await request('/workbooks/export', postOptions({ workbook, kind, reviewed: true, ...(branding ? { branding } : {}) }, signal)));
 }
 
 export function downloadBlob(blob: Blob, filename: string) {
@@ -134,12 +135,12 @@ export async function checkZambiaEcePack(pack: ZambiaEcePack, signal: AbortSigna
   return parsed.data;
 }
 
-export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal, colour = false) {
-  return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part, colour }, signal)));
+export async function previewZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEcePart, signal: AbortSignal, colour = false, branding?: PrintBranding) {
+  return pdf(await request('/zambia-ece/packs/preview', postOptions({ pack, part, colour, ...(branding ? { branding } : {}) }, signal)));
 }
 
-export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal, colour = false) {
-  return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true, colour }, signal)));
+export async function exportZambiaEcePdf(pack: ZambiaEcePack, part: ZambiaEceExportPart, signal: AbortSignal, colour = false, branding?: PrintBranding) {
+  return pdf(await request('/zambia-ece/packs/export', postOptions({ pack, part, reviewed: true, colour, ...(branding ? { branding } : {}) }, signal)));
 }
 
 export async function draftLessonPlan(workbook: Workbook) {
@@ -148,8 +149,8 @@ export async function draftLessonPlan(workbook: Workbook) {
   if (!parsed.success) throw new RequestError('The lesson plan could not be read.', 'MODEL_OUTPUT_INVALID');
   return parsed.data;
 }
-export async function lessonPlanPdf(workbook: Workbook, plan: LessonPlan, reviewed: boolean) {
-  return pdf(await request(`/lesson-plans/${reviewed ? 'export' : 'preview'}`, postOptions({ workbook, plan, reviewed })));
+export async function lessonPlanPdf(workbook: Workbook, plan: LessonPlan, reviewed: boolean, branding?: PrintBranding) {
+  return pdf(await request(`/lesson-plans/${reviewed ? 'export' : 'preview'}`, postOptions({ workbook, plan, reviewed, ...(branding ? { branding } : {}) })));
 }
 
 /** Muse Image draws each counting row of the children's sheet; SAM 3.1 counts each one. */

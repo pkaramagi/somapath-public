@@ -1,8 +1,8 @@
 # SomaPath — AI Workbook Studio
 
-SomaPath helps Ugandan lower-secondary teachers turn a verified NCDC syllabus outcome into a printable, editable workbook in the style of real Ugandan papers, with a separate answer key. It covers **Mathematics (Senior 1–4)** and a first slice of **English (Senior 1–4)**.
+SomaPath helps teachers turn verified curriculum outcomes into editable, printable classroom material. Uganda lower-secondary workbooks support selected **Mathematics (Senior 1–4)** and **English (Senior 1–4)** outcomes, with a separate answer key. Zambia Nursery and Reception activity packs support adult-guided early learning.
 
-**Muse writes, code checks.** Meta's Muse model writes the assessment items, reads past papers and reviews wording. SomaPath's code calculates every maths answer, checks every item before a teacher sees it, and refuses anything it cannot verify. A teacher reviews everything before printing.
+**Muse writes, code checks.** Meta's Muse model writes supported assessment items, reads past papers and reviews wording. SomaPath calculates maths answers from structured task data and checks supported content rules. Checks cannot prove every story, English answer or teaching decision correct; a teacher reviews the draft before printing. Refused generated material keeps a labelled prepared version.
 
 Built for Meta's Global AI Developer Hackathon 2026 (Indie track). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
 
@@ -16,6 +16,10 @@ A teacher picks a subject, class, topic and outcome (or uploads a past-paper pag
 - **a Situation of Integration** (maths) in the NCDC shape.
 
 The teacher edits and reviews the draft, then downloads two A4 PDFs: the **student workbook** (no answers) and the **answer key** (full worked solutions, proposed scores, rubrics).
+
+Home's **Try a sample lesson** selects a verified Senior 1 profit/loss outcome and standard settings; the teacher explicitly generates the draft. Optional **School details and print heading** settings add a school name, PNG/JPEG logo, heading, date and instructions to print output. The settings stay on this device and are sent only for PDF rendering, not generation. Learner identity fields remain blank for handwriting. Uganda workbooks, lesson plans, term tests, browser-printed term plans and Zambia packs share the print settings.
+
+At `/feedback`, teachers can describe one resource-preparation task, optionally report time estimates, and copy/download a response to share manually with Phillip. The form does not submit online or save responses. Anonymous quotation requires an explicit opt-in. Accounts and cloud history remain deferred; no teacher feedback or classroom impact is claimed before collection.
 
 | Subject and class | Outcomes with practice |
 |---|---|

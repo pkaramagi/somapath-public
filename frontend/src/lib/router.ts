@@ -13,7 +13,7 @@ import { useEffect, useState } from 'react';
  */
 export type CountryCode = 'UG' | 'ZM';
 export type Screen = 'choose' | 'review' | 'export' | 'term-plan' | 'term-test';
-export type SitePage = 'about' | 'team';
+export type SitePage = 'about' | 'team' | 'feedback';
 export type Route = { kind: 'welcome' } | { kind: 'site'; page: SitePage } | { kind: 'studio'; country: CountryCode; screen: Screen | null };
 
 const SLUG: Record<CountryCode, string> = { UG: 'uganda', ZM: 'zambia' };
@@ -23,7 +23,7 @@ const SCREENS: Record<CountryCode, readonly Screen[]> = { UG: ['choose', 'review
 export function parseRoute(path: string): Route | null {
   const parts = path.split('/').filter(Boolean);
   if (parts.length === 0) return { kind: 'welcome' };
-  if (parts.length === 1 && (parts[0] === 'about' || parts[0] === 'team')) return { kind: 'site', page: parts[0] };
+  if (parts.length === 1 && (parts[0] === 'about' || parts[0] === 'team' || parts[0] === 'feedback')) return { kind: 'site', page: parts[0] };
   const country = (Object.keys(SLUG) as CountryCode[]).find((code) => SLUG[code] === parts[0]);
   if (!country || parts.length > 2) return null;
   const screen = parts[1];

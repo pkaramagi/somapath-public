@@ -12,6 +12,7 @@ import { useHashStep } from '../../lib/useHashStep.ts';
 import { TermPlanSetup } from './TermPlanSetup.tsx';
 import { TermPlanWeekEditor } from './TermPlanWeekEditor.tsx';
 import { useNotify } from '../../lib/notifications.ts';
+import { SchoolBranding, SchoolPrintHeading } from '../print/index.ts';
 
 const STEPS = ['choose', 'check', 'print'] as const;
 
@@ -192,6 +193,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
         </div>
       </>}
 
+      {draft && step === 'print' && <SchoolBranding />}
       {draft && step === 'print' && <div className="grid items-start gap-5 lg:grid-cols-2">
         <section className="panel m-0" aria-labelledby="term-review-heading"><h2 id="term-review-heading" className="text-lg">Before you print</h2>
           <p>Check the wording, lesson order and syllabus coverage. The plan is an independent draft, not an official curriculum resource.</p>
@@ -212,6 +214,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
 
     {draft && <>
       <header className="term-sheet-heading hidden print:block">
+        <SchoolPrintHeading teacher />
         <p className="mb-1 font-display text-lg font-bold">Uganda · {draft.settings.subject} · {draft.settings.gradeOrAgeBand} · Term {draft.settings.term}</p>
         <p className="mb-1">{draft.label}{isOpenMuseModel(draft.model) ? ' (open Muse model on Baseten)' : ''}{draft.provider === 'mock' ? ' · Demo content' : ''}{state.edited ? ' · Edited by you' : ' · Draft for review'}</p>
         <p className="mb-1 text-sm">{draft.settings.weeks} teaching weeks · up to {draft.settings.lessonsPerWeek} lessons per week · {lessonCount} periods of 40 minutes</p>

@@ -5,6 +5,7 @@ import { IconArrowRight } from '@tabler/icons-react';
 import type { ExportKind } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { PrintPreview } from './PrintPreview.tsx';
+import { SchoolBranding } from '../print/index.ts';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
 const KIND_LABELS: Record<ExportKind, string> = { student: 'Student workbook', 'answer-key': 'Answer key' };
@@ -62,6 +63,7 @@ export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: 
       </ol>
     </section>
 
+    <SchoolBranding />
     <section aria-labelledby="download-heading" className="mb-4">
       <h2 id="download-heading" className="mb-3 text-lg">Your files</h2>
       {blocked && <div className="message message-info mb-3 flex flex-wrap items-center justify-between gap-3">

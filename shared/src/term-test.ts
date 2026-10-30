@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PrintBrandingSchema } from './print-branding.ts';
 import { termCatalogue, type TermCatalogue } from './term-plan.ts';
 import { isPracticeObjective } from './english.ts';
 import { WorkbookSchema, type Activity, type Question } from './workbook.ts';
@@ -37,6 +38,7 @@ export const ExportTermTestRequestSchema = z.strictObject({
   settings: TermTestSettingsSchema, blueprint: TermTestBlueprintSchema,
   provider: z.enum(['mock', 'meta']), planningLabel: TermTestPlanningLabelSchema,
   kind: z.enum(['student', 'scoring-guide']), reviewed: z.literal(true),
+  branding: PrintBrandingSchema.optional(),
 });
 export type ExportTermTestRequest = z.infer<typeof ExportTermTestRequestSchema>;
 

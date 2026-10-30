@@ -8,6 +8,8 @@ import { describeError } from '../../lib/errors.ts';
 import { currentReview, loadSavedSession, saveSession, sessionReducer, type Session } from './session.ts';
 import { useModelProvider } from './useModelProvider.ts';
 import { useNotify } from '../../lib/notifications.ts';
+import { isSampleLesson, SAMPLE_LESSON } from '../../lib/sample-lesson.ts';
+import { usePrintSettings } from '../../lib/print-settings.ts';
 
 const DEFAULT_OBJECTIVE = 'UG-LS-MATH-2019-S1-T1-NB-002';
 type Confirm = (options: { title: string; body: string; confirmLabel: string }) => Promise<boolean>;
@@ -26,13 +28,15 @@ function planOf(workbook: Workbook): SectionPlan {
 
 export function useWorkbookStudio(confirm: Confirm) {
   const notify = useNotify();
+  const { branding } = usePrintSettings();
   const modelProvider = useModelProvider();
   const [session, dispatch] = useReducer(sessionReducer, undefined, (): Session => loadSavedSession() ?? { phase: 'choosing' });
   const review = currentReview(session);
   const savedWorkbookId = useRef(review?.workbook.id);
-  const [objectiveId, setObjectiveId] = useState(() => review?.workbook.objectiveId ?? DEFAULT_OBJECTIVE);
-  const [sections, setSections] = useState<SectionPlan>(() => review ? planOf(review.workbook) : DEFAULT_SECTION_PLAN);
-  const [difficulty, setDifficulty] = useState<Difficulty>(review?.workbook.difficulty ?? 'medium');
+  const [sample] = useState(() => isSampleLesson(window.location.search));
+  const [objectiveId, setObjectiveId] = useState(() => sample ? SAMPLE_LESSON.objectiveId : review?.workbook.objectiveId ?? DEFAULT_OBJECTIVE);
+  const [sections, setSections] = useState<SectionPlan>(() => !sample && review ? planOf(review.workbook) : DEFAULT_SECTION_PLAN);
+  const [difficulty, setDifficulty] = useState<Difficulty>(() => !sample && review ? review.workbook.difficulty : 'medium');
   const [localContext, setLocalContext] = useState('');
   const [regenerating, setRegenerating] = useState<{ id: string; error: string | null } | null>(null);
   const [exportStatus, setExportStatus] = useState<ExportStatus | null>(null);
@@ -155,7 +159,7 @@ export function useWorkbookStudio(confirm: Confirm) {
     const controller = new AbortController(); exporting.current = controller;
     setExportStatus({ kind, state: 'working', message: kind === 'student' ? 'Preparing the student workbook…' : 'Preparing the answer key…' });
     try {
-      const blob = await exportPdf(review.workbook, kind, controller.signal);
+      const blob = await exportPdf(review.workbook, kind, controller.signal, branding);
       downloadBlob(blob, workbookFilename(review.workbook.title, kind, review.workbook.objectiveId));
       setExportStatus({ kind, state: 'done', message: kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.' });
       notify(kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.');

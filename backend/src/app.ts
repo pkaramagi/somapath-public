@@ -1,3 +1,4 @@
+import { PrintBrandingSchema } from '@somapath/shared';
 import { DrawSheetPicturesRequestSchema, DrawWorkbookPictureRequestSchema, DrawZambiaSceneRequestSchema } from '@somapath/shared';
 import { drawZambiaSheetPictures } from './services/draw-zambia-sheet-pictures.ts';
 import type { SceneImageClient } from './adapters/image-client/image-client.ts';
@@ -179,9 +180,9 @@ export function buildApp(deps: Dependencies) {
       return draftLessonPlan(workbook, { curriculum: deps.curriculum, modelClient: clientFor(workbook.provider) });
     });
     for (const action of ['preview', 'export'] as const) routes.post(`/api/lesson-plans/${action}`, { bodyLimit: sceneBodyLimit }, async (request, reply) => {
-      const { workbook, plan, reviewed } = parseInput(LessonPdfRequestSchema, request.body);
+      const { workbook, plan, reviewed, branding } = parseInput(LessonPdfRequestSchema, request.body);
       if (action === 'export' && !reviewed) throw new AppError('INVALID_INPUT', 'Review the lesson plan before downloading.');
-      const pdf = await exportLessonPlan(workbook, plan, reviewed, deps.curriculum);
+      const pdf = await exportLessonPlan(workbook, plan, reviewed, deps.curriculum, branding);
       return reply.type('application/pdf').header('cache-control', 'no-store').header('content-disposition', 'attachment; filename="lesson-plan.pdf"').send(pdf);
     });
     routes.post('/api/workbooks/picture', { bodyLimit: sceneBodyLimit,
@@ -196,15 +197,15 @@ export function buildApp(deps: Dependencies) {
       }, clientGone(reply));
     });
     routes.post('/api/workbooks/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
-      const { workbook, kind } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student') }), request.body);
+      const { workbook, kind, branding } = parseInput(z.strictObject({ workbook: WorkbookSchema, kind: ExportKindSchema.default('student'), branding: PrintBrandingSchema.optional() }), request.body);
       if (workbookPictureIssue(workbook, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
-      const pdf = await renderWorkbook(workbook, { kind, reviewed: false }, { ...deps, signingSecret: deps.config.scene.signingSecret });
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: false, ...(branding ? { branding } : {}) }, { ...deps, signingSecret: deps.config.scene.signingSecret });
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
     routes.post('/api/workbooks/export', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
-      const { workbook, kind } = parseInput(ExportWorkbookRequestSchema, request.body);
+      const { workbook, kind, branding } = parseInput(ExportWorkbookRequestSchema, request.body);
       if (workbookPictureIssue(workbook, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
-      const pdf = await renderWorkbook(workbook, { kind, reviewed: true }, { ...deps, signingSecret: deps.config.scene.signingSecret });
+      const pdf = await renderWorkbook(workbook, { kind, reviewed: true, ...(branding ? { branding } : {}) }, { ...deps, signingSecret: deps.config.scene.signingSecret });
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${workbookFilename(workbook.title, kind, workbook.objectiveId)}"`).send(pdf);
     });
@@ -235,15 +236,15 @@ export function buildApp(deps: Dependencies) {
         timeoutMs: deps.config.model.timeoutMs, logger: request.log }, clientGone(reply));
     });
     routes.post('/api/zambia-ece/packs/preview', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
-      const { pack, part, colour = false } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
+      const { pack, part, colour = false, branding } = parseInput(PreviewZambiaEcePackRequestSchema, request.body);
       if (scenePictureIssue(pack, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
-      const pdf = await renderZambiaEcePack(pack, { part, reviewed: false, colour }, deps.zambiaEcePdf, deps.config.scene.signingSecret);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: false, colour, ...(branding ? { branding } : {}) }, deps.zambiaEcePdf, deps.config.scene.signingSecret);
       return reply.type('application/pdf').header('cache-control', 'no-store').send(pdf);
     });
     routes.post('/api/zambia-ece/packs/export', { bodyLimit: sceneBodyLimit }, async (request, reply) => {
-      const { pack, part, colour = false } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
+      const { pack, part, colour = false, branding } = parseInput(ExportZambiaEcePackRequestSchema, request.body);
       if (scenePictureIssue(pack, deps.config.scene.signingSecret)) reply.header('x-scene-warning', 'picture-unverified');
-      const pdf = await renderZambiaEcePack(pack, { part, reviewed: true, colour }, deps.zambiaEcePdf, deps.config.scene.signingSecret);
+      const pdf = await renderZambiaEcePack(pack, { part, reviewed: true, colour, ...(branding ? { branding } : {}) }, deps.zambiaEcePdf, deps.config.scene.signingSecret);
       return reply.type('application/pdf').header('cache-control', 'no-store')
         .header('content-disposition', `attachment; filename="${zambiaEcePackFilename(pack, part)}"`).send(pdf);
     });

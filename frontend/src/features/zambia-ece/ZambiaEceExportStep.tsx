@@ -8,6 +8,8 @@ import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { packPages, pageName } from './pack-pages.ts';
+import { SchoolBranding } from '../print/index.ts';
+import { usePrintSettings } from '../../lib/print-settings.ts';
 
 const CHECKS = [
   'I have not written any child’s name or private information in the pack.',
@@ -22,6 +24,7 @@ const PRINT_CHOICES = [
 
 export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft: ZambiaEceDraft; onColour: (colour: boolean) => void; onBackToReview: () => void }) {
   const notify = useNotify();
+  const { branding } = usePrintSettings();
   const [checks, setChecks] = useState(CHECKS.map(() => false));
   const [status, setStatus] = useState<{ part: ZambiaEceExportPart; state: 'working' | 'done' | 'failed'; message: string } | null>(null);
   const ready = checks.every(Boolean) && draft.reviewSigned;
@@ -32,7 +35,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     const controller = new AbortController(); setStatus({ part, state: 'working', message: `Preparing the ${name(part).toLowerCase()}…` });
     try {
       const pack = { ...draft.pack, reviewed: true };
-      const blob = await exportZambiaEcePdf(pack, part, controller.signal, draft.colour);
+      const blob = await exportZambiaEcePdf(pack, part, controller.signal, draft.colour, branding);
       downloadBlob(blob, zambiaEcePackFilename(pack, part));
       setStatus({ part, state: 'done', message: `${name(part)} downloaded.` });
       notify(`${name(part)} downloaded.`);
@@ -59,6 +62,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
       <h2 id="ece-export-checklist" className="mb-2">Before you print</h2>
       <div className="grid gap-1">{CHECKS.map((label, index) => <label key={label} className="check-field"><input type="checkbox" checked={checks[index]} onChange={(event) => setChecks(checks.map((value, itemIndex) => itemIndex === index ? event.target.checked : value))} /><span>{label}</span></label>)}</div>
     </section>
+    <SchoolBranding />
     <section className="panel grid justify-items-start gap-3 max-xs:justify-items-stretch" aria-labelledby="ece-download-heading">
       <h2 id="ece-download-heading">Download</h2>
       {drawn.length > 0 && <p className="m-0 flex flex-wrap items-center gap-2"><Badge kind="muse">Drawn by Muse Image · counted by SAM 3.1</Badge>

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { PrintBrandingSchema } from './print-branding.ts';
 import { ScenePictureSchema, ZambiaRowPictureSchema } from './scene-picture.ts';
 import {
   ZAMBIA_ECE_CIRCLE_RULES,
@@ -363,11 +364,11 @@ export const CheckZambiaEcePackResponseSchema = z.strictObject({
   issues: z.array(ZambiaEceUiCheckIssueSchema),
 });
 /** `colour` prints the OpenMoji pictures in colour; without it the pack is black outlines, for photocopying and colouring in. */
-export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, colour: z.boolean().optional() });
+export const PreviewZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEcePartSchema, colour: z.boolean().optional(), branding: PrintBrandingSchema.optional() });
 /** A single part, or the whole pack as one PDF in print order. */
 export const ZambiaEceExportPartSchema = z.enum([...ZambiaEcePartSchema.options, 'practice-1', 'practice-2', 'practice-3', 'whole-pack']);
 export type ZambiaEceExportPart = z.infer<typeof ZambiaEceExportPartSchema>;
-export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEceExportPartSchema, reviewed: z.literal(true), colour: z.boolean().optional() });
+export const ExportZambiaEcePackRequestSchema = z.strictObject({ pack: ZambiaEcePackSchema, part: ZambiaEceExportPartSchema, reviewed: z.literal(true), colour: z.boolean().optional(), branding: PrintBrandingSchema.optional() });
 
 /** Speaking-and-doing packs have no picture sheet and print three pages. */
 export function hasPictureSheet(pack: ZambiaEcePack): boolean {

@@ -3,7 +3,7 @@ import { expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SPEAKING_PRINT, STORY_SCENE_PROMPT_VERSION,
-  checkWorkbook, type AcceptedStoryPicture, type Workbook,
+  checkWorkbook, PrintBrandingSchema, type PrintBranding, type AcceptedStoryPicture, type Workbook,
 } from '@somapath/shared';
 import { fixturePng } from '../image-client/scene-fixture.test-data.ts';
 import { speakingWorkbookFixture } from '../../content/english/speaking-fixture.test-data.ts';
@@ -39,11 +39,11 @@ async function sampleStoryPicture(): Promise<AcceptedStoryPicture> {
 
 const repositoryPromise = loadJsonCurriculumRepository(fileURLToPath(new URL('../../../data/curriculum/', import.meta.url)));
 
-async function documentFor(kind: 'student' | 'answer-key', workbook = speakingWorkbookFixture()) {
+async function documentFor(kind: 'student' | 'answer-key', workbook = speakingWorkbookFixture(), branding?: PrintBranding) {
   const repository = await repositoryPromise;
   const objective = await repository.findObjective(workbook.objectiveId);
   if (!objective) throw new Error('Missing verified test objective.');
-  const bytes = await createPdfRenderer().render({ workbook, objective, kind, reviewed: true });
+  const bytes = await createPdfRenderer().render({ workbook, objective, kind, reviewed: true, ...(branding ? { branding } : {}) });
   return getDocument({ data: new Uint8Array(bytes), useSystemFonts: true }).promise;
 }
 
@@ -68,6 +68,25 @@ it('prints six cut-out cards in two columns and three rows on one A4 page at the
   for (const secret of ['Test listening criterion', 'Test rubric evidence', 'Proposed rubric', 'Fluency', 'Language accuracy', 'Interaction']) expect(text).not.toContain(secret);
   expect(text).toContain('Useful phrases'); await doc.destroy();
 }, 15000);
+
+it('keeps all six branded cards readable across two sheets without adding teacher criteria', async () => {
+  const doc = await documentFor('student', speakingWorkbookFixture(), PrintBrandingSchema.parse({ schoolName: 'Example school', documentTitle: 'Speaking practice', instructions: 'Work in pairs and take turns.' }));
+  try {
+    expect(doc.numPages).toBe(2);
+    const roles: string[] = [];
+    for (let number = 1; number <= doc.numPages; number++) {
+      const page = await doc.getPage(number);
+      const items = (await page.getTextContent()).items.filter((item) => 'str' in item);
+      const text = items.map((item) => item.str).join(' ').replace(/\s+/g, ' ');
+      expect(text).toContain('Example school');
+      expect(text).not.toContain('Test rubric evidence');
+      roles.push(...text.match(/Test role [A-F]/g) ?? []);
+      const roleParts = items.filter((item) => item.str.includes('Test role'));
+      expect(roleParts.every((item) => item.height >= SPEAKING_PRINT.fontSize)).toBe(true);
+    }
+    expect(roles).toEqual(['Test role A', 'Test role B', 'Test role C', 'Test role D', 'Test role E', 'Test role F']);
+  } finally { await doc.destroy(); }
+});
 
 it('prints a speaking-card picture at the top of the learners page while keeping all six cards on one A4 page', async () => {
   const picture = await sampleStoryPicture();

@@ -1,108 +1,65 @@
-# SomaPath for the Meta Global AI Developer Hackathon 2026
+# SomaPath - Meta Global AI Developer Hackathon 2026
 
 Track: Indie Developer. Theme: Build for Your World.
+Builder: Phillip Karamagi, independent creator and developer. No school partnership, teacher endorsement or classroom impact is claimed without evidence.
 
-## The problem
+## Submission pitch
 
-Ugandan lower-secondary teachers follow a new competency-based curriculum from the National Curriculum Development Centre (NCDC). Classes are large, printed practice is scarce, and most textbooks and question banks still follow the old syllabus. Teachers need practice that:
+SomaPath helps a teacher turn a verified curriculum outcome into classroom practice they can edit, check and print. It combines exact syllabus references, locally relevant AI drafting, explicit content checks and teacher review. The final outputs are real A4 documents: a learner workbook and a separate teacher key, or a Zambia early-childhood activity pack.
 
-- matches each exact syllabus outcome;
-- is set in places and work their learners recognise;
-- is written in simple English for learners who are still learning the language;
-- prints as a student workbook and a separate answer key, with full working.
+The problem is concrete: preparing one lesson involves choosing the outcome, explaining an idea, writing useful questions, working through the answers and laying out printable pages. SomaPath connects those tasks. Preparation-time savings and classroom learning improvements remain hypotheses to test, not measured project results.
 
-## What SomaPath does
+## A focused first experience
 
-A teacher chooses a subject (Mathematics or English), a class (Senior 1 to Senior 4), a topic and an outcome, or starts from a past paper. SomaPath prepares a workbook with:
+Home's **Try a sample lesson** opens a supported Senior 1 Mathematics outcome about expressing profit or loss as a percentage (`UG-LS-MATH-2019-S1-T3-BUS-B`). The exact source and the lesson settings remain visible. The visitor explicitly chooses **Generate draft**; opening the sample never spends model credit or substitutes a canned AI result.
 
-- guided practice;
-- short-response items;
-- extended items with linked parts;
-- a Situation of Integration, in the shape of the NCDC sample papers.
+The sample preserves any existing saved workbook until a new draft succeeds. Existing edited work keeps its replacement confirmation. The chosen provider stays labelled: Demo uses prepared material; AI mode requests Muse content.
 
-The teacher reviews and edits it, then prints two A4 PDFs: the student workbook and the answer key with worked solutions and proposed scores.
+## What is implemented
 
-Coverage:
+- Uganda lower-secondary Mathematics and English practice for selected source-checked outcomes. Scope is partial. Exact source wording, catalogue availability and the coverage records remain authoritative: [S1](curriculum/S1-COVERAGE.md), [S2](curriculum/S2-COVERAGE.md), [S3/S4](curriculum/S3-S4-COVERAGE.md), [English](curriculum/ENGLISH-COVERAGE.md) and [speaking cards](curriculum/ENGLISH-SPEAKING-CARDS.md).
+- Uganda workbooks support guided practice, short-response items and extended items. Supported mathematics plans can include a Situation of Integration. English does not use the mathematics integration rubric.
+- Zambia Nursery and Reception packs include a teacher card, observation checklist, take-home assignment and a picture sheet where appropriate. Practice pages and whole-pack or individual-page printing are available. No marks or answer key are assigned to these packs.
+- Term planning, mathematics term tests, 40-minute lesson plans, wording review and past-paper-to-outcome matching support the preparation workflow.
+- Optional school branding adds a school name, raster logo, document heading, date and instructions to print output. Learner identity fields are blank for handwriting. Branding is kept on the device and sent only for PDF rendering, not to the model.
+- No accounts or cloud generation history. Saved drafts and print settings remain on the current device; the term tools use session storage.
 
-| Subject and class | Outcomes with practice | Topics covered |
-|---|---|---|
-| Mathematics Senior 1 | 31 of 69 | 14 of 14 |
-| Mathematics Senior 2 | all 57 | 13 of 13 |
-| Mathematics Senior 3 | 19 of 71 | 8 of 13 |
-| Mathematics Senior 4 | 5 of 16 | 3 of 5 |
-| English Senior 1–4 | 32 of 354 (first slice) | punctuation, sentence transformation, letters, composition, comprehension, summary |
+## Where Meta's models contribute
 
-Every outcome is copied word for word from the NCDC syllabus and checked against the PDF.
+**Muse Spark writes supported mathematics extended items.** It proposes a situation, structured numbers and linked parts using the selected outcome's skill schema. SomaPath calculates answers and working from that data, checks facts against the story and refuses unsupported or inconsistent items. Other passages can be reworded while fixed short-response wording and calculations remain under studio control. Some outcome families use prepared items with Muse rewording rather than model-authored calculations; show the actual provenance badges.
 
-**Learning from real Ugandan papers.** The owner supplied about 150 Ugandan mathematics papers and scoring guides and 25 English papers and notes, including the real UNEB 2024 and 2025 Uganda Certificate of Education papers. We studied them for style only (`docs/curriculum/UGANDA-PAPER-STYLE.md`, `ENGLISH-PAPER-STYLE.md`) and changed SomaPath to match: assessed units are "Item n" with a "Task" line; every extended maths item ends with an "Advise …" decision based on calculation; "scores", not "marks"; money as "Shs 12,000"; tax bands and frequency data as tables; the English writing rubric uses the UNEB 2024 sample's categories. No item from any paper is copied.
+**Muse Spark also writes supported English items.** Checks can verify punctuation-only changes, required structures, quoted passage evidence and length constraints. These checks cannot prove language quality, inference correctness or educational suitability. Proposed English keys and rubrics require teacher judgment.
 
-## How SomaPath uses Muse (the Meta Model API)
+**Muse vision maps a permitted exam page to the catalogue.** It proposes outcome matches for a teacher to inspect. It cannot create catalogue outcomes. Use the app's supplied demonstration page or material the presenter may share; leave out learner names and work.
 
-The core design choice: **Muse writes, code checks.** Muse writes the assessment items, reads past papers and reviews wording; code calculates every answer and checks every item, so a model mistake can never put a wrong answer in front of a class.
+**Muse reviews wording.** Suggestions must quote existing text and preserve checked numbers. Nothing changes until the teacher applies it.
 
-0. **Muse writes the extended items (Muse Spark, structured output).**
-   - For each extended item, Muse invents a new Ugandan situation in UNEB style: named people, realistic numbers, one to three linked calculation parts and a closing "Advise …" decision.
-   - Each calculation part must be data in the outcome's own skill schema (for example hire purchase: cash price, deposit %, instalments), sent as the JSON schema of the response. Muse never writes an answer.
-   - SomaPath calculates every answer and worked solution, checks that every number the answer uses is in the story, works out the right decision from the threshold Muse chose (refusing anything within 10% of it), and writes the assessment guide. It refuses method hints, gendered job titles and directions between real towns.
-   - A refused item keeps the prepared, checked item and is labelled; accepted items carry a "Written by Muse" badge.
-   - Live tests: a solar-fridge hire-purchase item in Kitgum (8.6 s), and two grouped-data items (maize harvests in Mubende, journey times in Arua; 12 s). All answers recalculated by hand were correct.
+**Muse Image draws selected illustrations; SAM 3.1 checks them.** A drawing that fails the configured count/content checks is refused, leaving the current picture in place. Mathematical graphs and diagrams are drawn by code from checked task data. SAM checks and human inspection have limitations; a successful check is not proof that a picture is educationally correct.
 
-0b. **Muse writes English items too.** For English, Muse writes punctuation and sentence-transformation items, reading passages with questions, UNEB-style situational summaries and writing tasks. English answers cannot be calculated, so code checks what can be checked: a punctuation answer must keep every word in order and change only punctuation; a rewrite must use the required structure and keep the ideas; every reading answer and every summary point must be supported by words quoted exactly from its passage; passages and word targets must suit the class. Keys are labelled proposals for the teacher, and writing is marked with a fixed rubric, never a model-written one. Live test: four reported-speech items and a writing task in 7.4 s, all accepted.
+## A real checking example
 
-1. **Start from a past paper (Muse Spark, vision and structured output).**
-   - The teacher photographs or uploads an exam page they are allowed to use.
-   - Muse reads it and lists each question with a short summary.
-   - It maps each question to a syllabus outcome. The schema makes the outcome ID an enum of the verified catalogue, so Muse cannot invent an outcome.
-   - The teacher picks a match, and SomaPath builds fresh, checked practice for that outcome.
-   - The page is not stored, and Muse is told not to transcribe names.
-   - Live test: the NCDC S1/S2 sample page was mapped correctly (abacus → S1 number bases; arrow diagram and domain/range → S2 mappings) in about 8 seconds.
-2. **Stories set where the learners live (Muse Spark, rewording).**
-   - The teacher can add one line such as "near Lake Bunyonyi; most families grow Irish potatoes and catch crayfish".
-   - Muse rewrites the teaching stories and situations in that world, in simple English.
-   - Code then checks every passage. Numbers, units and names must be unchanged. No method hints may be added in assessment items. The question must be kept. Profit or loss must not be given away. Two stories must not be flattened into one template.
-   - A passage that fails keeps its prepared wording and is labelled. Answers are never touched.
-3. **Check the wording (Muse Spark as a reviewer).**
-   - Muse reviews the draft for unclear sentences, hard words, ambiguous questions and unrealistic or culturally unsuitable settings.
-   - The server keeps a suggestion only if its quote really appears in the passage and the suggestion keeps the quote's numbers.
-   - The teacher applies or dismisses each suggestion; applied edits are rechecked.
-   - In a live test, Muse caught a real bug in our own content: a male character described as "the matron". We then made all job titles gender-neutral and added a test.
+A recorded development test on 29 October requested seven tomatoes and produced a drawing with eight. The drawing was refused. This case appears on Home and About as a historical example, not a new live test. The app's picture checks preserve the current image when a new one is refused. See [the live-test record](meta-api.md) for sample sizes, failures, fixes and limited observations. Do not present small development batches as a general accuracy benchmark.
 
-**Why not Muse Image for diagrams?** Maths diagrams must match the numbers exactly: graphs, number lines, Venn diagrams, grids and triangles. Muse Image has no fixed seed and no guarantee that it renders the right labels, so diagrams are drawn by code from the checked data, on screen and in the PDF.
+## Teacher feedback
 
-## Safety and privacy
+`/feedback` provides a no-login form for one resource-preparation task. It asks what was tried, what helped, what needs to change, optional self-reported times and willingness to use the app again. Teachers can opt in to an anonymous quote. They copy or download a text response and share it manually with the person who invited them. Responses are not submitted online, persisted by the app or automatically published. No child names or contact details are requested.
 
-- **Teacher-only:** the Meta API terms require users aged 18 or over, and no learner ever talks to the model.
-- **Human review:** a person reviews every workbook before export.
-- **API keys:** they stay on the server and are never logged.
-- **Logging:** only counts and durations, never prompts, uploads or model text.
-- **Demo mode:** works with no key and is always labelled.
-- **Standard mode only:** contributor (training) model variants are blocked by default.
-- **Untrusted model output:** it is parsed with Zod and checked deterministically. A reply that breaks its contract is rejected, never repaired.
+Phillip will seek teachers independently. Until actual responses are collected, do not show testimonials, user counts, school affiliations or time-saving percentages. Small trials should state their sample size and method; self-reported times are not a controlled evaluation.
 
-## Architecture
+## Engineering evidence and limits
 
-| Part | Built with |
-|---|---|
-| Frontend | React 19 and TypeScript (Vite), Tailwind CSS 4, maths shown with KaTeX, OpenMoji pictures |
-| Backend | Fastify and TypeScript, PDFs from `@react-pdf/renderer`, maths drawn with MathJax as SVG |
-| Shared | Zod schemas, calculators and checks used by both |
-| Muse | Chat Completions with `response_format: json_schema`, `reasoning_effort` minimal or low, image and PDF content parts |
+- Shared Zod contracts and deterministic checks parse and constrain model output. Calculation checks do not prove every story, diagram or teaching decision correct.
+- The checked prepared draft appears first while Muse writes; labelled refusals retain prepared material and failed requests preserve edits.
+- Teacher review gates downloads. Learner PDFs exclude answer keys; teacher working and proposed scores are separate.
+- Server-side keys, bounded inputs, generation rate limits and metadata-only logs protect the public service. No child personal data is collected.
+- Offline tests cover source scope, calculations, rejected output, retained edits, browser history and separate PDF exports. Tests are engineering evidence, not proof of classroom impact.
+- Screens load on demand. The measured initial Home JavaScript size fell by about 24% in the 30 October build. That is a bundle-size result, not a live generation-speed claim.
+- Modal is configured for one warm container after redeployment during judging, with idle compute cost. The latest public deployment still needs a release check; configuration is not evidence that a live deployment has been updated.
 
-## Demo script (about 3 minutes)
+## Demonstration and release
 
-1. Open SomaPath, choose **Uganda**, and make sure the sidebar shows **Muse is on** (AI (Muse) mode). On Choose, use the class chip to pick **Senior 2**.
-2. In "Start from a past paper", upload the NCDC sample page. Muse lists the questions and their outcomes. Click "Practise this outcome" on the domain-and-range question.
-3. Under "Where your learners live", type the local context ("near Lake Bunyonyi …") and press **Generate draft**. On **Check**, show the extended items marked "Written by Muse": a new story, linked parts and an "Advise …" decision, with answers calculated by SomaPath (switch on "Show answers and scoring"). Show the guided stories set by Lake Bunyonyi and the diagrams.
-4. Click "Check wording with Muse". Apply one suggestion.
-5. Change the chips to English, Senior 2, "Report what people said". Generate: Muse writes new items; show the accepted answers and the note that SomaPath checked their structure.
-6. **Continue to print**: download the Learners' copy and the Teacher's copy, and show the worked solutions, the scoring tables and the writing rubric.
-7. **Switch to Zambia**: open a Reception English pack (wording written by Muse and reviewed), page through Check one page at a time, and print the picture sheet in colour.
+Use [the updated video script](demo/VIDEO-SCRIPT.md) for one source-to-print journey. The presenter is Phillip. Any imagined classroom scenario must be described as an example, not a teacher testimonial. Record actual application output; identify edited waiting time and any historical clips. Keep other features as short supporting examples.
 
-## Phase-1 picture-loop demo (Job 23, pending live review)
+Before submission, redeploy, inspect mobile and desktop navigation, generate a live draft within the agreed call budget, and open both downloaded PDFs. Inspect every page of the sample learner workbook and key, including long questions and page breaks. A paid live run or fresh browser inspection is not implied by an offline test pass.
 
-In an AI-mode Zambia counting pack, open Check > Take-home assignment and choose **Draw a picture with Muse**. Show the result's required/SAM counts and confidence/attempt details, then the preview and take-home PDF credit. Show a failed/refused attempt keeping the current picture, and **Use the drawn scene** as the reversible alternative. In demo mode explain that the studio scene is retained with no image call. Do not claim a measured live pass rate yet: this implementation used fake transports and the supplied lead fixture. Guided-story and speaking-card picture demos belong to phase 2 and have not been implemented.
-
-
-## Phase-2 picture-loop demo (Job 23 phase 2, pending live measurement)
-
-In an AI-mode Uganda mathematics or English workbook on **Check**, open **Section A: Guided practice** (or a speaking-card set) and click **Draw picture with Muse**. Muse Spark extracts a number-free, name-free scene description from the first guided story (or shared speaking situation), Muse Image draws black-and-white line art, and SAM 3.1 verifies that every listed object is present, the person count matches, no text appears, and any counted maths object appears either 0 times or in the exact quantity from the question. Show the `"Drawn by Muse Image · checked by SAM 3.1"` badge, then open **Print** to show the illustration and credit line in the learners' PDF (and omitted from the answer key). Editing the first guided story or speaking cards clears the picture automatically.
+Official event information: https://events.cerebralvalley.ai/e/meta-ai-developer-hackathon . Check the accepted participant's submission portal for the final rules, required assets and deadline. Do not confuse application selection criteria with project judging criteria.

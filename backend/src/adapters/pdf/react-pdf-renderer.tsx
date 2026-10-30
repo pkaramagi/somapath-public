@@ -7,6 +7,7 @@ import type { PdfInput, PdfRenderer } from './pdf-renderer.ts';
 import { PdfMathText, preparePdfMath, type PdfMath } from './math-svg.tsx';
 import { ExampleDiagram, printable } from './diagrams.tsx';
 import { ActivitySection, activityMathTexts, type MathRenderer } from './sections.tsx';
+import { SchoolHeading } from './school-heading.tsx';
 
 const MathContext = React.createContext<PdfMath>(new Map());
 const MathContent: MathRenderer = ({ text, size = 11 }) => <PdfMathText text={text} size={size} math={React.useContext(MathContext)} />;
@@ -35,8 +36,9 @@ function Footer({ objective, reviewed, workbook, kind }: PdfInput) {
   </View></>;
 }
 
-function Header({ workbook, objective, kind, curriculumContext }: PdfInput) {
+function Header({ workbook, objective, kind, curriculumContext, branding }: PdfInput) {
   return <View>
+    <SchoolHeading branding={branding} teacher={kind === 'answer-key'} />
     <Text style={styles.context}>{COUNTRY_NAMES[objective.countryCode]} / {objective.gradeOrAgeBand} / {objective.subject} / {curriculumContext?.topic.title ?? objective.topic}</Text>
     <Text style={styles.title}>{printable(workbook.title)}{kind === 'answer-key' ? ': answer key' : ''}</Text>
     <View style={styles.source}>
@@ -45,6 +47,7 @@ function Header({ workbook, objective, kind, curriculumContext }: PdfInput) {
       {kind === 'answer-key' && curriculumContext?.topic.competency && <Text>Topic competency (syllabus): {curriculumContext.topic.competency.text}</Text>}
     </View>
     {kind === 'student' && <View style={styles.learner}><Text>Name</Text><View style={styles.blank} /><Text>Class</Text><View style={[styles.blank, { flex: 0.4 }]} /><Text>Date</Text><View style={[styles.blank, { flex: 0.5 }]} /></View>}
+    {kind === 'student' && branding && <Text style={{ fontSize: 10, marginBottom: 10 }}>Admission number: __________________________  Stream: __________________</Text>}
   </View>;
 }
 

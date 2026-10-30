@@ -1,3 +1,5 @@
+import { preparePrintBranding } from './print-branding.ts';
+import type { PrintBranding } from '@somapath/shared';
 import { checkZambiaEcePack, hasPictureSheet, type ZambiaEceCheckIssue, type ZambiaEceExportPart, type ZambiaEcePack } from '@somapath/shared';
 import type { ZambiaEcePdfRenderer } from '../adapters/pdf/zambia-ece-document.tsx';
 import { findZambiaEceRecord } from '../content/zambia-ece/bank.ts';
@@ -13,7 +15,7 @@ export function checkZambiaEcePackForUi(pack: ZambiaEcePack): ZambiaEceCheckIssu
 
 export async function renderZambiaEcePack(
   pack: ZambiaEcePack,
-  options: { part: ZambiaEceExportPart; reviewed: boolean; colour?: boolean },
+  options: { part: ZambiaEceExportPart; reviewed: boolean; colour?: boolean; branding?: PrintBranding | undefined },
   pdf: ZambiaEcePdfRenderer,
   signingSecret?: string,
 ): Promise<Buffer> {
@@ -28,8 +30,10 @@ export async function renderZambiaEcePack(
   if (options.part.startsWith('practice-') && !(pack.learnerSheet.practicePages ?? [])[Number(options.part.slice(-1)) - 1]) {
     throw new AppError('INVALID_INPUT', 'That practice page is not in this pack.');
   }
+  const { branding: providedBranding, ...printOptions } = options;
+  const branding = await preparePrintBranding(providedBranding);
   try {
-    return await pdf.render({ pack, ...options });
+    return await pdf.render({ pack, ...printOptions, ...(branding ? { branding } : {}) });
   } catch {
     throw new AppError('EXPORT_FAILED', 'The activity-pack PDF could not be prepared. Try again.', undefined, 'ZAMBIA_ECE_PDF_RENDER_FAILED');
   }

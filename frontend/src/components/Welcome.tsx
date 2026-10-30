@@ -3,6 +3,7 @@ import { IconCamera, IconCheck, IconPhoto, IconChevronLeft, IconChevronRight, Ic
 import museCountingRow from '../assets/muse-counting-row-4-oranges.png';
 import { useModelProvider } from '../features/workbook/useModelProvider.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
+import { ChecksCaught } from './ChecksCaught.tsx';
 
 export type Country = 'UG' | 'ZM';
 
@@ -97,7 +98,7 @@ function HeroSlider() {
 /**
  * Home explains both outputs. The studio button uses the teacher's remembered country.
  */
-export function Welcome({ onChoose }: { onChoose: (country: Country) => void }) {
+export function Welcome({ onChoose, onSample }: { onChoose: (country: Country) => void; onSample: () => void }) {
   const { state } = useModelProvider();
   const aiReady = state.status === 'ready' && state.available.includes('meta');
   const availability = state.status === 'ready'
@@ -111,6 +112,8 @@ export function Welcome({ onChoose }: { onChoose: (country: Country) => void }) 
           <span className="badge badge-muse mb-4"><IconSparkles size={14} />Built with Muse by Meta</span>
           <h1 id="step-title" tabIndex={-1} className="mb-4 text-3xl max-md:text-2xl">Find the path.<br /><span className="text-brand-logo">Unlock the learning.</span></h1>
           <p className="max-w-[46ch] text-md text-ink-muted">Turn a verified curriculum outcome into practice you can edit, check and print. For lower-secondary teachers in Uganda and early-childhood educators and caregivers in Zambia.</p>
+          <button type="button" className="button primary button-lg mt-2" onClick={onSample}>Try a sample lesson<IconChevronRight size={20} aria-hidden="true" /></button>
+          <p className="mt-2 text-sm text-ink-muted">Start with Senior 1 Mathematics: profit and loss. Check the source and settings, then generate your own draft.</p>
           <h2 id="countries" className="mb-2 mt-6 text-base" tabIndex={-1}>Where do you teach?</h2>
           <div className="grid gap-3 sm:grid-cols-2">
             <button type="button" aria-label="Uganda" aria-describedby="welcome-ug-desc" onClick={() => onChoose('UG')}
@@ -134,6 +137,7 @@ export function Welcome({ onChoose }: { onChoose: (country: Country) => void }) 
     <section className={`${SITE_SECTION} py-10 max-md:py-8`} aria-labelledby="purpose-heading">
       <h2 id="purpose-heading" className="mb-3 text-xl">Built for the printed classroom</h2>
       <p className="mb-0 max-w-[75ch] text-md text-ink-muted">A syllabus sets the learning goal. Preparing a lesson also means finding a useful context, writing clear questions, working through the answers and leaving room for learners to respond. SomaPath brings that preparation into one workflow, with familiar settings, visible checks and a teacher’s final review.</p>
+      <ChecksCaught />
     </section>
 
     <section id="how-it-works" tabIndex={-1} className={`${SITE_SECTION} scroll-mt-24 py-12 max-md:py-8`} aria-labelledby="how-heading">

@@ -2,6 +2,7 @@ import { PreparedReasonSchema } from './check-receipt.ts';
 import { SpeakingItemSchema } from './speaking.ts';
 import { StoryPictureSchema } from './scene-picture.ts';
 import { z } from 'zod';
+import { PrintBrandingSchema } from './print-branding.ts';
 import { MistakeSchema } from './common-mistakes.ts';
 import { CONTENT_LIMITS } from './content-limits.ts';
 import { CountryCodeSchema } from './curriculum.ts';
@@ -257,6 +258,7 @@ export const ExportKindSchema = z.enum(['student', 'answer-key']);
 export type ExportKind = z.infer<typeof ExportKindSchema>;
 export const ExportWorkbookRequestSchema = z.strictObject({
   workbook: WorkbookSchema, kind: ExportKindSchema, reviewed: z.literal(true),
+  branding: PrintBrandingSchema.optional(),
 });
 
 export const DrawWorkbookPictureRequestSchema = z.strictObject({

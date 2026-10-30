@@ -4,6 +4,7 @@ import { Image, Page, Text, View, StyleSheet } from '@react-pdf/renderer';
 import { SPEAKING_PRINT, type Activity } from '@somapath/shared';
 import type { PdfInput } from './pdf-renderer.ts';
 import { printable } from './diagrams.tsx';
+import { SchoolHeading } from './school-heading.tsx';
 
 const styles = StyleSheet.create({
   page: { padding: 30, fontSize: SPEAKING_PRINT.fontSize, fontFamily: 'Courier', lineHeight: SPEAKING_PRINT.lineHeight },
@@ -27,11 +28,14 @@ const styles = StyleSheet.create({
   footer: { position: 'absolute', bottom: 12, left: 30, right: 30, fontFamily: 'Helvetica', fontSize: 8 },
 });
 
-/** A dedicated A4 page: two columns, three rows. Teacher fields are never read here. */
+/** Branded sheets use two rows to leave room for the school heading without shrinking card text. */
 export function SpeakingCardsPage({ input, activity }: { input: PdfInput; activity: Activity }) {
   const { objective, workbook, reviewed } = input;
   const picture = activity.picture?.origin === 'muse' ? activity.picture : null;
-  return <React.Fragment><Page size="A4" style={picture ? styles.pageWithPicture : styles.page}>
+  const cards = activity.speaking?.cards ?? [];
+  const pages = input.branding ? Array.from({ length: Math.ceil(cards.length / 4) }, (_, index) => cards.slice(index * 4, index * 4 + 4)) : [cards];
+  return <React.Fragment>{pages.map((page, index) => <Page key={index} size="A4" style={picture ? styles.pageWithPicture : styles.page}>
+    <SchoolHeading branding={input.branding} />
     <View style={picture ? styles.headerCompact : styles.header}>
       <Text style={picture ? styles.titleCompact : styles.title}>Speaking cards</Text>
       <Text>Uganda | {objective.gradeOrAgeBand} | English | {workbook.provider === 'mock' ? 'Demo' : 'AI draft'}</Text>
@@ -42,13 +46,13 @@ export function SpeakingCardsPage({ input, activity }: { input: PdfInput; activi
       <Image src={`data:image/png;base64,${picture.data}`} style={styles.picture} />
       <Text style={styles.pictureCredit}>Picture drawn by Muse Image (Meta) and checked by SAM 3.1</Text>
     </View>}
-    <View style={styles.grid}>{activity.speaking?.cards.map((card, index) => <View key={index} style={picture ? styles.cardCompact : styles.card} wrap={false}>
+    <View style={styles.grid}>{page.map((card, index) => <View key={index} style={picture ? styles.cardCompact : styles.card} wrap={false}>
       <Text style={picture ? styles.roleCompact : styles.role}>{printable(card.role)}</Text><Text style={picture ? styles.situationCompact : styles.situation}>{printable(card.situation)}</Text>
       {card.prompts.map((prompt, i) => <Text key={i}>{i + 1}. {printable(prompt)}</Text>)}
       <Text style={picture ? styles.phrasesCompact : styles.phrases}>Useful phrases: {printable(card.phrases.join(' / '))}</Text>
     </View>)}</View>
     <PageNumber /><View fixed style={styles.footer}><Text>{objective.id} | {workbook.provider === 'mock' ? 'Demo | ' : ''}{reviewed ? 'Reviewed by the teacher' : 'Draft - not yet reviewed'}. Not an official curriculum resource.</Text></View>
-  </Page></React.Fragment>;
+  </Page>)}</React.Fragment>;
 }
 
 export function SpeakingTeacherGuide({ activity }: { activity: Activity }) {

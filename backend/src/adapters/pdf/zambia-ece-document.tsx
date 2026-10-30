@@ -1,3 +1,5 @@
+import { SchoolHeading, LearnerDetails } from './school-heading.tsx';
+import type { PrintBranding } from '@somapath/shared';
 import { isOpenMuseModel } from '@somapath/shared';
 import { PageNumber } from './page-number.tsx';
 import {
@@ -36,12 +38,21 @@ import {
   type ZambiaEceTraceNumeral,
 } from '@somapath/shared';
 
+const PrintBrandingContext = React.createContext<PrintBranding | undefined>(undefined);
+function PackSchoolHeading({ teacher = false }: { teacher?: boolean }) {
+  return <SchoolHeading branding={React.useContext(PrintBrandingContext)} teacher={teacher} />;
+}
+function PackLearnerDetails() {
+  return React.useContext(PrintBrandingContext) ? <LearnerDetails compact /> : null;
+}
+
 export interface ZambiaEcePdfInput {
   pack: ZambiaEcePack;
   part: ZambiaEceExportPart;
   reviewed: boolean;
   /** OpenMoji pictures in colour. Off by default: black outlines photocopy well and can be coloured in. */
   colour?: boolean;
+  branding?: PrintBranding | undefined;
 }
 
 export interface ZambiaEcePdfRenderer {
@@ -229,7 +240,7 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
     numbers: pack.teacherCard.spokenPrompts.flatMap((prompt, index) => prompt.statusLabel === label ? [index + 1] : []),
   }));
   return <Page size="A4" style={styles.page}>
-    <TeacherFooter pack={pack} reviewed={reviewed} />
+    <TeacherFooter pack={pack} reviewed={reviewed} /><PackSchoolHeading teacher />
     <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={styles.title}>{printable(pack.teacherCard.title)}</Text>
     <Text style={styles.subtitle}>{pack.context.learningArea} | {pack.context.topicCode} {pack.context.topicName} | {pack.context.subTopicCode} {pack.context.subTopicName}</Text>
@@ -290,7 +301,7 @@ function DrawnRow({ picture }: { picture: ZambiaRowPicture }) {
 }
 
 function CountBand({ task, rowPictures = [] }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'count-and-circle' }>; rowPictures?: readonly ZambiaRowPicture[] }) {
-  return <View style={styles.band}>
+  return <View style={styles.band} wrap={false}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
     {task.groups.map((group) => <View key={group.sceneGroupId} style={styles.countRow} wrap={false}>
       {(() => {
@@ -304,9 +315,10 @@ function CountBand({ task, rowPictures = [] }: { task: Extract<ZambiaEcePack['le
 }
 
 function TraceBand({ task }: { task: Extract<ZambiaEcePack['learnerSheet']['tasks'][number], { kind: 'trace-number' }> }) {
-  return <View style={styles.band}>
+  const branded = Boolean(React.useContext(PrintBrandingContext));
+  return <View style={styles.band} wrap={false}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
-    <View style={styles.traceRow} wrap={false}>
+    <View style={[styles.traceRow, ...(branded ? [{ minHeight: 120, paddingVertical: 4 }] : [])]} wrap={false}>
       {task.numerals.map((numeral) => <View key={numeral} style={{ flexDirection: 'row', alignItems: 'center' }}>
         <Text style={styles.numeralModel}>{numeral}</Text><TraceGlyph numeral={numeral} />
       </View>)}
@@ -459,7 +471,7 @@ function SheetTasks({ tasks }: { tasks: readonly ZambiaEceTask[] }) {
 export function PracticeSheetPage({ pack, page, number }: { pack: ZambiaEcePack; page: ZambiaEcePracticePage; number: number }) {
   const lines = page.tasks.flatMap(practiceNames);
   return <Page size="A4" style={styles.learnerPage}>
-    <LearnerFooter pack={pack} label={page.use === 'home' ? `Take-home practice ${number}` : `Practice page ${number}`} />
+    <LearnerFooter pack={pack} label={page.use === 'home' ? `Take-home practice ${number}` : `Practice page ${number}`} /><PackSchoolHeading /><PackLearnerDetails />
     <SheetTasks tasks={page.tasks} />
     {lines.length > 0 && <View style={{ marginTop: 6 }} wrap={false}><Text style={{ fontSize: 8.5, color: MUTED }}>For the adult: say the rule and the picture names for each row. {lines.join(' ')}</Text></View>}
   </Page>;
@@ -467,7 +479,7 @@ export function PracticeSheetPage({ pack, page, number }: { pack: ZambiaEcePack;
 
 export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" style={styles.learnerPage}>
-    <LearnerFooter pack={pack} />
+    <LearnerFooter pack={pack} /><PackSchoolHeading /><PackLearnerDetails />
     {pack.learnerSheet.tasks.map((task) => {
       if (task.kind === 'count-and-circle') return <CountBand key={task.id} task={task} rowPictures={pack.learnerSheet.rowPictures ?? []} />;
       if (task.kind === 'trace-number') return <TraceBand key={task.id} task={task} />;
@@ -484,7 +496,7 @@ export function ZambiaEceLearnerSheetPage({ pack }: Pick<ZambiaEcePdfInput, 'pac
 
 export function ZambiaEceObservationChecklistPage({ pack }: Pick<ZambiaEcePdfInput, 'pack'>) {
   return <Page size="A4" orientation="landscape" style={styles.pageLandscape}>
-    <QuietFooter pack={pack} label="Observation checklist" landscape />
+    <QuietFooter pack={pack} label="Observation checklist" landscape /><PackSchoolHeading teacher />
     <Text style={styles.eyebrow}>Zambia ECE | Section {pack.context.section} | {pack.context.level}, {printable(pack.context.ageBand)}</Text>
     <Text style={[styles.title, { fontSize: 17 }]}>Observation checklist: {pack.context.exactCompetence}</Text>
     <Text><Text style={{ fontFamily: 'Helvetica-Bold' }}>Syllabus expected standard: </Text>{pack.observationChecklist.exactExpectedStandard}</Text>
@@ -538,6 +550,7 @@ export function ZambiaEceParentTakeHomePage({ pack }: Pick<ZambiaEcePdfInput, 'p
     <QuietFooter pack={pack} label="Take-home assignment" notice={parent.picture?.origin === 'muse'
       ? 'Picture drawn by Muse Image (Meta) and counted by SAM 3.1'
       : parent.picture?.origin === 'prepared' ? parent.picture.reason : undefined} />
+    <PackSchoolHeading /><PackLearnerDetails />
     <Text style={styles.eyebrow}>Take-home assignment · do it together with an adult</Text>
     <Text style={styles.title}>{printable(parent.title)}</Text>
     <Text style={[styles.subtitle, { fontSize: 11 }]}>{printable(parent.purpose)}</Text>
@@ -573,7 +586,7 @@ function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.C
   const shows = (part: ZambiaEceExportPart) => input.part === part || input.part === 'whole-pack';
   // Class practice pages print after the picture sheet; take-home ones after the take-home assignment. Each use is numbered from 1.
   const practice = (use: ZambiaEcePracticePage['use']) => (input.pack.learnerSheet.practicePages ?? []).filter((page) => page.use === use).map((page, index) => ({ page, number: index + 1 }));
-  return <Document title={title} author="SomaPath"><ColourPrint.Provider value={input.colour ?? false}>
+  return <Document title={title} author="SomaPath"><ColourPrint.Provider value={input.colour ?? false}><PrintBrandingContext.Provider value={input.branding}>
     {shows('teacher-card') && <ZambiaEceTeacherCardPage pack={input.pack} reviewed={input.reviewed} />}
     {shows('learner-sheet') && hasPictureSheet(input.pack) && <ZambiaEceLearnerSheetPage pack={input.pack} />}
     {input.part === 'whole-pack' && practice('class').map(({ page, number }) => <PracticeSheetPage key={page.id} pack={input.pack} page={page} number={number} />)}
@@ -582,7 +595,7 @@ function ZambiaEceDocument(input: ZambiaEcePdfInput): React.ReactElement<React.C
     {input.part === 'whole-pack' && practice('home').map(({ page, number }) => <PracticeSheetPage key={page.id} pack={input.pack} page={page} number={number} />)}
     {input.part.startsWith('practice-') && (input.pack.learnerSheet.practicePages ?? []).map((page, index) =>
       input.part === 'practice-' + (index + 1) ? <PracticeSheetPage key={page.id} pack={input.pack} page={page} number={(input.pack.learnerSheet.practicePages ?? []).slice(0, index + 1).filter((entry) => entry.use === page.use).length} /> : null)}
-  </ColourPrint.Provider></Document>;
+  </PrintBrandingContext.Provider></ColourPrint.Provider></Document>;
 }
 
 export function createZambiaEcePdfRenderer(): ZambiaEcePdfRenderer {

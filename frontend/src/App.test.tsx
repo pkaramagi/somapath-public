@@ -59,6 +59,42 @@ beforeEach(() => {
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
 
 describe('Website and studio navigation', () => {
+  it('uses saved school details for both previews and downloads without sending them to generation', async () => {
+    const view = render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));
+    await screen.findByRole('heading', { name: 'Check and edit' });
+    fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+    await screen.findByRole('heading', { name: 'Print' });
+    fireEvent.click(screen.getByText('School details and print heading'));
+    fireEvent.change(screen.getByLabelText('School name'), { target: { value: 'Example community school' } });
+    fireEvent.change(screen.getByLabelText('Document title'), { target: { value: 'Revision worksheet' } });
+    const branding = expect.objectContaining({ schoolName: 'Example community school', documentTitle: 'Revision worksheet' });
+    fireEvent.click(screen.getByRole('button', { name: 'Preview the student workbook' }));
+    await waitFor(() => expect(api.previewPdf).toHaveBeenLastCalledWith(expect.any(Object), 'student', expect.any(AbortSignal), branding));
+    fireEvent.click(screen.getByLabelText(/I have reviewed this workbook/));
+    fireEvent.click(screen.getByRole('button', { name: 'Download the student workbook' }));
+    await screen.findByText('Student workbook downloaded.');
+    expect(api.exportPdf).toHaveBeenLastCalledWith(expect.any(Object), 'student', expect.any(AbortSignal), branding);
+    expect(vi.mocked(api.generateDraft).mock.calls[0]?.[0]).not.toHaveProperty('branding');
+    view.unmount(); render(<App />);
+    await screen.findByRole('heading', { name: 'Print' });
+    fireEvent.click(screen.getByText('School details and print heading'));
+    expect(screen.getByLabelText('School name')).toHaveProperty('value', 'Example community school');
+    fireEvent.click(screen.getByRole('button', { name: 'Clear school details' }));
+    expect(screen.getByLabelText('School name')).toHaveProperty('value', '');
+  });
+
+  it('opens the sample on a verified profit-and-loss outcome without generating automatically', async () => {
+    window.history.replaceState(null, '', '/');
+    render(<App />);
+    fireEvent.click(await screen.findByRole('button', { name: 'Try a sample lesson' }));
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    expect(api.generateDraft).not.toHaveBeenCalled();
+    expect(window.location.search).toBe('?example=profit-loss');
+    fireEvent.click(screen.getByRole('button', { name: 'Generate draft' }));
+    await waitFor(() => expect(api.generateDraft).toHaveBeenCalledWith(expect.objectContaining({ objectiveId: 'UG-LS-MATH-2019-S1-T3-BUS-B', difficulty: 'medium', sections: { guided: 2, short: 4, extended: 1, integration: false } }), expect.any(AbortSignal)));
+  });
+
   it('does not leave the term planner when an earlier workbook request finishes', async () => {
     let finish: (value: ReturnType<typeof generated>) => void = () => { throw new Error('Request not started'); };
     vi.mocked(api.generateDraft).mockImplementationOnce(() => new Promise((resolve) => { finish = resolve; }));

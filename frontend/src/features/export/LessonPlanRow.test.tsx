@@ -28,7 +28,7 @@ it('loads the preview and sends the edited stage on reviewed export', async () =
   fireEvent.change(screen.getByRole('textbox', { name: /Starter/ }), { target: { value: text } });
   fireEvent.click(screen.getByRole('checkbox', { name: 'I have reviewed this lesson plan.' }));
   fireEvent.click(screen.getByRole('button', { name: 'Download lesson plan' }));
-  await waitFor(() => expect(api.lessonPlanPdf).toHaveBeenLastCalledWith(workbook, expect.objectContaining({ stages: expect.arrayContaining([expect.objectContaining({ stage: 'Starter', text })]) }), true));
+  await waitFor(() => expect(api.lessonPlanPdf).toHaveBeenLastCalledWith(workbook, expect.objectContaining({ stages: expect.arrayContaining([expect.objectContaining({ stage: 'Starter', text })]) }), true, undefined));
 });
 it('preserves edits after a failed export', async () => {
   const workbook = makeWorkbook();

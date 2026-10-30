@@ -1,4 +1,4 @@
-import { IconHome, IconInfoCircle, IconUser } from '@tabler/icons-react';
+import { IconHome, IconInfoCircle, IconUser, IconMessage } from '@tabler/icons-react';
 import { navigate } from '../lib/router.ts';
 import type { ShellGroup } from './StudioShell.tsx';
 
@@ -9,5 +9,6 @@ export function supportGroup(): ShellGroup {
     { id: 'website', label: 'Home', icon: <IconHome size={20} aria-hidden="true" />, current: false, onSelect: () => open('/') },
     { id: 'about', label: 'About SomaPath', icon: <IconInfoCircle size={20} aria-hidden="true" />, current: false, onSelect: () => open('/about') },
     { id: 'creator', label: 'Creator', icon: <IconUser size={20} aria-hidden="true" />, current: false, onSelect: () => open('/team') },
+    { id: 'feedback', label: 'Teacher feedback', icon: <IconMessage size={20} aria-hidden="true" />, current: false, onSelect: () => open('/feedback') },
   ] };
 }

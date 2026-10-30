@@ -4,6 +4,8 @@ import { isOpenMuseModel, termTestQuestionCriteria, type ExportTermTestRequest, 
 import { ActivitySection, activityMathTexts, type MathRenderer } from './sections.tsx';
 import { PdfMathText, preparePdfMath } from './math-svg.tsx';
 import { printable } from './diagrams.tsx';
+import { SchoolHeading, LearnerDetails } from './school-heading.tsx';
+import type { PrintBranding } from '@somapath/shared';
 
 const styles = StyleSheet.create({
   page: { padding: 42, paddingBottom: 84, fontFamily: 'Helvetica', fontSize: 11, lineHeight: 1.5, color: '#14213d' },
@@ -22,16 +24,17 @@ function TermTestFooter({ test, item }: { test: TermTest; item?: number }) {
   </View></>;
 }
 
-export async function renderTermTestDocument(test: TermTest, kind: ExportTermTestRequest['kind'], catalogue: TermCatalogue): Promise<Buffer> {
+export async function renderTermTestDocument(test: TermTest, kind: ExportTermTestRequest['kind'], catalogue: TermCatalogue, branding?: PrintBranding): Promise<Buffer> {
   const exportKind = kind === 'student' ? 'student' : 'answer-key';
   const math = await preparePdfMath(test.items.flatMap((item, index) => item.workbook.activities.flatMap((activity) =>
     activityMathTexts(activity, exportKind, (question) => termTestQuestionCriteria(activity, test.blueprint.items[index]?.scores ?? 0, question)))));
   const MathContent: MathRenderer = ({ text, size = 11 }) => <PdfMathText text={text} size={size} math={math} />;
   return renderToBuffer(<Document title={`End-of-term mathematics test - ${kind}`} author="SomaPath">
     <Page size="A4" style={styles.page}>
-      <TermTestFooter test={test} /><Text style={styles.title}>{kind === 'student' ? 'End-of-term mathematics test' : 'Mathematics scoring guide'}</Text>
+      <TermTestFooter test={test} /><SchoolHeading branding={branding} teacher={kind === 'scoring-guide'} /><Text style={styles.title}>{kind === 'student' ? 'End-of-term mathematics test' : 'Mathematics scoring guide'}</Text>
       <Text>Uganda / {test.settings.gradeOrAgeBand} / Term {test.settings.term}</Text>
-      <Text>School: __________________________________________________</Text>
+      {!branding?.schoolName && <Text>School: __________________________________________________</Text>}
+      {kind === 'student' && <LearnerDetails />}
       <View style={styles.box}><Text>{test.settings.itemCount} compulsory items</Text><Text>Duration: {test.settings.durationMinutes} minutes</Text>
         <Text>Total: {test.blueprint.total} scores (proposed)</Text><Text style={styles.heading}>Answer all items</Text><Text>Show all necessary working.</Text></View>
       <Text>{test.planningLabel}. All item stories, tasks and answers are prepared and checked by the studio.</Text>
