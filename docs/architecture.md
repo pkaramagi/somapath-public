@@ -83,6 +83,14 @@ PDF formulas are printable vectors, not selectable semantic maths. Use the app's
 - `backend/src/server.ts` loads validated configuration, wires dependencies and starts listening. Dev/start commands use Node's system certificate store and tsx import; Node 22.15+ is required. TLS verification stays enabled.
 - `frontend/src/lib/api` is the only frontend fetch boundary and parses API responses. Features contain curriculum selection, the workbook reducer/editor and lazy PDF preview. Fonts remain self-hosted. KaTeX is the frontend maths dependency; MathJax stays on the backend for PDF vectors.
 
+### Screen loading
+
+`App.tsx` keeps Home and navigation in the entry bundle and loads About/Creator and each country studio through module-level `React.lazy` imports. `app/UgandaStudio.tsx` owns the workbook session and curriculum hook throughout the Uganda journey; its editor, Print, term planner and term test load separately when opened. Navigation between these screens does not remount the session hook. Existing PDF.js and KaTeX loading remains deferred. No router, state or loading dependency was added.
+
+Suspense shows a labelled status while downloading screen code. Inside the Uganda studio, the sidebar and step navigation stay available. `app/ScreenContent.tsx` moves focus only after a requested workbook/public screen has mounted, so a first visit to a deferred screen can still focus its heading. The existing top-level error boundary offers reload if a screen download fails, retaining browser-saved work.
+
+The 30 October 2026 production build reduced initial Home JavaScript from 962,634 bytes to about 730 KB across the entry script and its statically preloaded API/shared chunk (roughly 24%). This measures code size, not a live network or generation latency benchmark. Feature chunks are fetched later; the API/shared chunk remains the largest initial dependency. Modal's demo configuration now keeps one warm container; see [hosting](hosting.md) for idle cost and how to return to scale-to-zero after judging.
+
 ## Question families and assessment
 
 The math-task union covers S1–S4 skills including large-number reading/writing, number properties, prime factors, common factors/multiples, divisibility, rational/decimal calculations, percentage conversions, percentages of amounts, coordinate work/reflection, sequences, bearings, triangle angles, line equations, elementary algebra, business calculations, journey time, sets, mappings, indices/logarithms, quadratic expressions/equations, inequalities, similarity, Pythagoras/trigonometry, matrices, vectors, linear programming, grouped statistics, probability and circle/mensuration tasks. Each available outcome is checked against its permitted task subtype.

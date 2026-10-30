@@ -59,7 +59,7 @@ Useful commands:
 | `modal app logs somapath` | Server logs (never contain prompts or generated text) |
 | `modal app stop somapath` | Take the deployment down |
 
-Before a demo or judging, set `min_containers=1` in `modal_app.py` so the first visitor never waits for a cold start, and deploy again. Costs are per container-second; at `min_containers=0` an idle deployment costs nothing.
+`modal_app.py` is currently set to `min_containers=1` for the submission/demo period. After the next deployment, Modal maintains one warm container to reduce cold-start waits; additional containers can scale down after 600 idle seconds. Warm containers incur idle compute charges. After judging, change `min_containers` back to `0` and redeploy to allow all containers to scale down. This setting reduces startup delay, not the time Muse takes to generate content. See [Modal's cold-start guidance](https://modal.com/docs/guide/cold-start).
 
 Rate limit: `GENERATE_RATE_LIMIT_PER_MINUTE` (default 5 per visitor IP per minute) applies in Modal as everywhere else. Each Muse call costs money, so keep it low on a public address.
 

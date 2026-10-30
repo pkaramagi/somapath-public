@@ -508,3 +508,9 @@ The owner also requested a stronger workflow. Keep the three main screens and ma
 ## 2026-10-30: Visible progress on long actions
 
 The owner requested loaders or skeletons on drafting and generation buttons. Use a shared decorative spinner with explicit pending text and `aria-busy` on the active action, including workbook/pack generation, term planning/test building, wording review, paper reading and PDF preparation. Preserve the existing disabled/repeat-click guards, cancellation controls and saved drafts. Existing Muse section skeletons and picture progress panels remain; no fake progress percentage or claim that demo mode calls Muse. Reduced motion stops animation while the pending text remains visible. Routine completion still uses pop-up confirmations, while failures and required review stay on the page.
+
+## 2026-10-30: Screen loading and a warm demo container
+
+The owner accepted screen loading and one warm Modal container as the first performance changes for the submission period. Load country studios and the Uganda editor, Print and term tools on demand; keep the Uganda session hook mounted between screens so edits, review status and in-flight generation remain intact. Show a status while screen code downloads, preserve navigation, and focus headings after the screen mounts. Keep the existing reload recovery for failed code downloads. Do not change model behaviour or weaken validation for speed.
+
+Set `min_containers=1` in `modal_app.py` for the next deployment, with the existing 600-second scale-down window for extra containers. This incurs idle compute cost. Return it to `0` and redeploy after judging. Deployment remains the owner's step; no live deployment or paid model benchmark is part of this change.

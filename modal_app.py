@@ -49,8 +49,8 @@ app = modal.App("somapath", image=image)
     cpu=1.0,
     memory=1024,  # A4 PDF rendering with embedded fonts and MathJax
     timeout=300,
-    scaledown_window=600,  # keep a container 10 minutes after the last request; set min_containers=1 on demo day
-    min_containers=0,
+    scaledown_window=600,  # extra containers can stay idle for up to 10 minutes
+    min_containers=1,  # demo/judging: keep one warm; idle compute is billed (return to 0 afterwards)
 )
 @modal.concurrent(max_inputs=20)
 @modal.web_server(PORT, startup_timeout=60)
