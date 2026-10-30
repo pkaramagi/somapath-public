@@ -42,6 +42,7 @@ export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
     {coverage.length > 0 ? <ul className="about-coverage mb-3 pl-6">{coverage.map((row) => <li key={row.grade}><strong>{row.grade}:</strong> practice for {row.outcomes === row.total ? `all ${row.total}` : `${row.outcomes} of ${row.total}`} learning outcomes, in {row.covered} of {row.topics} topics{row.outcomes === row.total ? '' : ' (partial)'}.</li>)}</ul>
       : <p>The studio lists the available outcomes for each class. Overall curriculum coverage is still partial.</p>}
     <p>English has workbooks for 32 outcomes, including punctuation, grammar rewriting, letters, composition, comprehension, summary and listening, plus reviewed speaking cards for 16 outcomes. Teachers assess writing, speaking and other open responses using proposed guidance and rubrics.</p>
+    <p>For English speaking cards and listening scripts, teachers can play useful phrases or passages with Listen, Slow and Stop controls on Check. Audio uses an available browser/device English voice, identified separately from Muse. Teachers check the voice and guide listen-and-repeat practice; speaking is assessed by listening, with no recording or automated pronunciation score.</p>
     <p>The learners’ copy and teacher’s copy are separate PDFs. Maths keys show the full working. You can also prepare a term plan, build a mathematics term test and draft a separate 40-minute lesson plan from a workbook.</p>
 
     <h3 className="mt-5 text-md">Zambia: early-childhood activity packs</h3>

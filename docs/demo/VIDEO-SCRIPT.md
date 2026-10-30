@@ -53,6 +53,8 @@ Show Home/About's recorded seven-tomato/eight-tomato example. Label it a develop
 
 Briefly show a real Zambia pack and the term tools as supporting features. Keep the focus on the completed source-to-print journey.
 
+Optional English clip: on Check, show speaking cards or a listening script, choose an available English voice, then use **Listen**, **Slow** and **Stop**. Identify it as browser/device playback of the teaching text, not a Muse-generated voice. Listen to the selected voice before recording. If the device has no working English voice, use the written teacher-led activity instead. There is no speech recording or automatic pronunciation score; do not imply either. Keep this clip short or use it instead of another breadth example.
+
 Open **Teacher feedback**. Explain that teachers can try one task and copy/download an anonymous response for Phillip to collect; the form does not submit online. Show actual trial observations only if they have been collected, with the sample size and quote permission. Otherwise say teacher evaluation is the next step.
 
 Suggested close: "SomaPath connects curriculum sources, AI drafting, checks and teacher judgment to something a class can use on paper."

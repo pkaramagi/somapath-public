@@ -1,10 +1,12 @@
 import type { SpeakingItem, SpeakingCard } from '@somapath/shared';
+import { EnglishAudioControls } from '../english-audio/index.ts';
 export function SpeakingCards({ item, showAnswers }: { item: SpeakingItem; showAnswers: boolean }) {
   return <section aria-label="Speaking cards">
     <p className="message message-info">The teacher assesses speaking by listening. The rubric is a proposal.</p>
     <div className="grid gap-3 md:grid-cols-2">{item.cards.map((card, i) => <article key={i} className="min-w-0 border border-dashed border-ink bg-paper p-4" aria-label={card.role}>
       <h3 className="text-base">{card.role}</h3><p>{card.situation}</p><ol className="pl-5">{card.prompts.map((prompt, j) => <li key={j}>{prompt}</li>)}</ol>
       <p className="mb-0"><strong>Useful phrases:</strong> {card.phrases.join(' / ')}</p>
+      <EnglishAudioControls texts={card.phrases} label={`useful phrase, card ${i + 1}: ${card.role}`} />
     </article>)}</div>
     {showAnswers && <section className="mt-4" aria-label="Teacher speaking guidance"><h3>Listen for</h3><ul>{item.listenFor.map((line, i) => <li key={i}>{line}</li>)}</ul>
       <table className="scoring"><caption>Proposed rubric (10 scores), not an official marking scheme</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Score</th><th scope="col">Listen for</th></tr></thead>

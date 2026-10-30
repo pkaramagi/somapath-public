@@ -21,6 +21,8 @@ Home's **Try a sample lesson** selects a verified Senior 1 profit/loss outcome a
 
 At `/feedback`, teachers can describe one resource-preparation task, optionally report time estimates, and copy/download a response to share manually with Phillip. The form does not submit online or save responses. Anonymous quotation requires an explicit opt-in. Accounts and cloud history remain deferred; no teacher feedback or classroom impact is claimed before collection.
 
+English speaking cards and teacher listening scripts offer **Listen**, **Slow** and **Stop** on Check. Choose an available English browser/device voice; installed voices are preferred, while online voices require an explicit selection and use the browser's speech service. This plays the existing teaching text for listen-and-repeat practice, not Muse-generated audio or automated pronunciation scoring. Nothing is recorded. Voice availability and pronunciation vary by device, so the teacher listens first. Playback stops when text changes or the teacher leaves Check; PDFs retain their existing teacher/learner boundaries.
+
 | Subject and class | Outcomes with practice |
 |---|---|
 | Mathematics Senior 1 | 31 of 69, all 14 topics |

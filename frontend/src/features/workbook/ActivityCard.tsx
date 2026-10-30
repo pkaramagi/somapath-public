@@ -16,6 +16,7 @@ import { QuestionView } from './QuestionView.tsx';
 import { QuestionCopy } from './QuestionCopy.tsx';
 import { ANSWER_BLOCK, ANSWER_LINE, READ_ALOUD, WORKING } from './styles.ts';
 import { copySelectedMath } from '../../lib/copy-maths.ts';
+import { EnglishAudioControls } from '../english-audio/index.ts';
 
 interface Props {
   workbook: Workbook; activity: Activity; original: Activity | undefined; provider: ModelProvider; edited: boolean;
@@ -122,7 +123,7 @@ function QuestionDisplay({ activity, question, index, showAnswers, issues, prepa
     <div className="pl-11 max-xs:mt-2 max-xs:pl-0">
       {editingQuestion ? <InlineQuestionEditor question={question} section={activity.section} label={label} sectionName={sectionName}
         onSave={(next) => { onSaveQuestion(next); closeInline(); }} onCancel={closeInline} /> : <>
-        {question.kind === 'open' && question.script && <div className={READ_ALOUD}><p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p></div>}
+        {question.kind === 'open' && question.script && <div className={READ_ALOUD}><p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p><p>{question.script}</p>{english && <EnglishAudioControls texts={[question.script]} label={`${sectionName}, listening script ${cleanLabel}`} />}</div>}
         <QuestionView question={question} printed={showsPrintedTask(activity.section) && activity.section === 'guided'} showAnswer={showAnswers} />
         {showAnswers ? <Answer question={question} activity={activity} /> : question.kind !== 'open' && <div className="my-2 h-14 bg-[repeating-linear-gradient(to_bottom,transparent_0_27px,var(--color-line-soft)_27px_28px)]" aria-hidden="true" />}
         <Issues issues={issues.filter((issue) => issue.questionId === question.id)} />
@@ -269,6 +270,7 @@ export function ActivityCard({ workbook, activity, original, provider, edited, s
           {activity.script && <section className={READ_ALOUD} aria-label={`Read aloud: ${activity.script.title}`}>
             <p className="flex flex-wrap items-baseline gap-x-2 gap-y-1"><strong>Read aloud twice: {activity.script.title}</strong> <span className="text-sm text-ink-muted">For the teacher. Not printed in the student workbook.</span></p>
             {activity.script.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}
+            {english && <EnglishAudioControls texts={[activity.script.text]} label={`listening passage: ${activity.script.title}`} />}
           </section>}
           {activity.passage && <section className="my-3 rounded-control border border-line-soft bg-surface-subtle px-3 py-2 leading-[1.6] [&_p]:mb-2 [&_p:last-child]:mb-0" aria-label={`Passage: ${activity.passage.title}`}><h3 className="mb-2 text-center text-base">{activity.passage.title}</h3>{activity.passage.text.split(/\n+/).map((paragraph, index) => <p key={index}>{paragraph}</p>)}</section>}
           {activity.situation && prepared.has(activity.id) && <PreparedLabel />}

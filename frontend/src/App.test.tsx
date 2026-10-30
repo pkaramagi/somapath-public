@@ -10,6 +10,8 @@ import { zambiaCatalogueFixture, zambiaPackFixture, zambiaPreviewFixture } from 
 import { CurriculumTopicSchema, ObjectiveSchema, defaultTermLessons, isPracticeObjective, preparedTermPlan } from '@somapath/shared';
 import englishOutcomes from '../../backend/data/curriculum/objectives-uganda-lower-secondary-english.json';
 import englishTopics from '../../backend/data/curriculum/topics-uganda-lower-secondary-english.json';
+import { speakingWorkbookFixture } from '../../backend/src/content/english/speaking-fixture.test-data.ts';
+import { FakeSpeech, FakeUtterance } from './features/english-audio/speech-fixture.test-data.ts';
 
 vi.mock('./lib/api/index.ts', async (importOriginal) => ({
   ...await importOriginal<typeof import('./lib/api/index.ts')>(),
@@ -56,9 +58,24 @@ beforeEach(() => {
   Object.defineProperty(URL, 'createObjectURL', { configurable: true, value: vi.fn(() => 'blob:test') });
   Object.defineProperty(URL, 'revokeObjectURL', { configurable: true, value: vi.fn() });
 });
-afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+afterEach(() => { cleanup(); vi.restoreAllMocks(); vi.unstubAllGlobals(); });
 
 describe('Website and studio navigation', () => {
+  it('offers device playback for English speaking drafts and stops it when leaving Check', async () => {
+    const engine = new FakeSpeech();
+    vi.stubGlobal('speechSynthesis', engine); vi.stubGlobal('SpeechSynthesisUtterance', FakeUtterance);
+    vi.mocked(api.generateDraft).mockResolvedValueOnce(generated(speakingWorkbookFixture()));
+    await openDraft();
+    expect(screen.getByRole('region', { name: 'English classroom audio' })).toBeTruthy();
+    const card = screen.getByRole('article', { name: 'Test role A' });
+    fireEvent.click(within(card).getByRole('button', { name: /^Listen to/ }));
+    expect(engine.spoken.at(-1)?.text).toBe('Test phrase one');
+    fireEvent.click(screen.getByRole('button', { name: 'Back to Choose' }));
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    expect(engine.cancel).toHaveBeenCalledTimes(1);
+    expect(api.generateDraft).toHaveBeenCalledTimes(1);
+  });
+
   it('uses saved school details for both previews and downloads without sending them to generation', async () => {
     const view = render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Generate draft' }));

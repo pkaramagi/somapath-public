@@ -9,6 +9,7 @@ import { ActivityCard } from './ActivityCard.tsx';
 import { TeachingNotes } from './TeachingNotes.tsx';
 import { WordingReview } from './WordingReview.tsx';
 import type { Studio } from './useWorkbookStudio.ts';
+import { EnglishAudioProvider, EnglishAudioSettings } from '../english-audio/index.ts';
 
 export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void; onBack: () => void }) {
   const [showAnswers, setShowAnswers] = useState(false);
@@ -43,7 +44,8 @@ export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: 
   const outcomeTitle = practiceLabel(workbook.objectiveId) ?? objective?.topic ?? 'Practice workbook';
   const checkedCount = workbook.activities.filter((activity) => review.checkedIds.includes(activity.id)).length;
   
-  return <div>
+  const hasEnglishAudio = workbook.objectiveId.startsWith('UG-LS-ENG-') && workbook.activities.some((activity) => activity.speaking || activity.script || activity.questions.some((question) => question.kind === 'open' && question.script));
+  return <EnglishAudioProvider key={workbook.id} enabled={hasEnglishAudio}><div>
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Check and edit</h1>
       <p>{workbook.activities.some((activity) => activity.speaking) ? 'Read each card and the teacher guidance. The app checks structure; you assess speaking by listening.' : workbook.objectiveId.includes('-MATH-') ? 'Read the questions, turn on answers and scoring, and check the full working. Edit the draft and resolve any blocking issues before Print.' : 'Read the tasks, turn on the proposed answers and scoring, and check that the English suits your class. Edit the wording and read the notes before Print.'}</p>
@@ -99,6 +101,7 @@ export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: 
         {muse?.status === 'failed' && <p className="message message-warn" role="status"><strong>Muse could not reword this draft.</strong> {muse.message} The checked prepared wording is kept below.</p>}
         {review.reviewCleared && <p className="message message-info">You changed the draft after marking it as reviewed. Review it again before exporting.</p>}
 
+        <EnglishAudioSettings />
         {/* The answers switch sits on the draft itself, where the teacher is reading, at every screen width. */}
         <label className="switch mb-4 rounded-control border-[1.5px] border-action-border bg-action-tint px-3 py-2 text-ink print:hidden">
           <input type="checkbox" role="switch" checked={showAnswers} onChange={(event) => setShowAnswers(event.target.checked)} />
@@ -144,5 +147,5 @@ export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: 
         <button className="button primary" disabled={studio.printBlocked !== null} aria-describedby={studio.printBlocked !== null ? 'review-next-status' : undefined} onClick={onContinue}>Continue to print</button>
       </div>
     </div>
-  </div>;
+  </div></EnglishAudioProvider>;
 }
