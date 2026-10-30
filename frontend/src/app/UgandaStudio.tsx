@@ -78,4 +78,3 @@ export function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | nul
     {confirmDialog}
   </StudioShell>;
 }
-
