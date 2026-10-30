@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
+import { useNotify } from '../../lib/notifications.ts';
 import {
   storyPictureAlt, storyPictureSourceText,
   type Activity, type StoryPicture, type Workbook,
@@ -15,6 +16,7 @@ interface Props {
 }
 
 export function WorkbookPictureControls({ workbook, activity, disabled = false, onChange }: Props) {
+  const notify = useNotify();
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState('');
   const request = useRef<AbortController | null>(null);
@@ -41,7 +43,8 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
       }
       if (result.accepted || latest.current.activity.picture?.origin !== 'muse') {
         latest.current.onChange(result.picture);
-        setMessage(result.message);
+        setMessage(result.accepted ? '' : result.message);
+        if (result.accepted) notify('Picture ready.');
       } else {
         const reason = result.picture.origin === 'prepared' ? result.picture.reason.replace(' The story was kept without a picture.', '') : result.message;
         setMessage(`${reason} Your current picture and edits have been kept.`);
@@ -58,14 +61,16 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
   const cancel = () => {
     request.current?.abort();
     setBusy(false);
-    setMessage('Drawing cancelled. Your current picture and edits have been kept.');
+    setMessage('');
+    notify('Drawing cancelled. Your current picture and edits have been kept.');
   };
 
   const remove = () => {
     request.current?.abort();
     setBusy(false);
     onChange(undefined);
-    setMessage('Picture removed.');
+    setMessage('');
+    notify('Picture removed.');
   };
 
   return (
@@ -112,7 +117,7 @@ export function WorkbookPictureControls({ workbook, activity, disabled = false, 
             <Badge kind="muse">Drawn by Muse Image · checked by SAM 3.1</Badge>
           </div>
           <img
-            className="h-auto max-h-56 w-auto max-w-full rounded border border-line-soft bg-surface"
+            className="block h-auto w-full max-w-[760px] rounded border border-line-soft bg-surface"
             src={`data:image/png;base64,${picture.data}`}
             alt={storyPictureAlt(picture.description)}
             width={picture.width}

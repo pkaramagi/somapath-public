@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderWithNotifications as render } from '../../test/render.tsx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { QuestionCopy } from './QuestionCopy.tsx';
 import type { Question } from '@somapath/shared';
 
@@ -14,7 +15,7 @@ describe('copy controls', () => {
     fireEvent.click(screen.getByText('Copy'));
     expect(screen.queryByText('With full working, as text')).toBeNull();
     fireEvent.click(screen.getByText('Question as text'));
-    await waitFor(() => expect(screen.getByRole('status').textContent).toContain('plain text'));
+    await waitFor(() => expect(screen.getByRole('region', { name: 'Notifications' }).textContent).toContain('plain text'));
     expect(writeText.mock.calls[0]?.[0]).toContain('23 (base 5)');
     expect(writeText.mock.calls[0]?.[0]).not.toContain('Answer:');
     fireEvent.click(screen.getByText('Question as LaTeX'));

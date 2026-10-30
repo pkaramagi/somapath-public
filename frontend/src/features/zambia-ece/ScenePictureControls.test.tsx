@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderWithNotifications as render } from '../../test/render.tsx';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { useState } from 'react';
 import { SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, SCENE_PROMPT_VERSION, type ScenePicture } from '@somapath/shared';
 import { ScenePictureControls } from './ScenePictureControls.tsx';
@@ -46,8 +47,10 @@ describe('take-home picture controls', () => {
     expect(screen.getByText(/SAM 3.1 counts/)).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Cancel' })).toBeTruthy();
     fireEvent.change(screen.getByLabelText('Teacher title'), { target: { value: 'Edited while drawing' } });
-    finish({ accepted: true, picture, message: 'Picture checked.' });
+    finish({ accepted: true, picture, message: 'Drawn by Muse Image - SAM 3.1 counted 3 oranges.' });
     expect(await screen.findByRole('img', { name: /Market stall in Chipata with 3 oranges/ })).toBeTruthy();
+    expect(screen.getAllByText(/Drawn by Muse Image/)).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Notifications' }).textContent).toBe('Picture ready.');
     expect((screen.getByLabelText('Teacher title') as HTMLInputElement).value).toBe('Edited while drawing');
     expect(screen.getByText('Review again')).toBeTruthy();
     fireEvent.click(screen.getByRole('button', { name: 'Use the drawn scene' }));
@@ -58,7 +61,7 @@ describe('take-home picture controls', () => {
     render(<Harness />);
     fireEvent.click(screen.getByRole('button', { name: 'Draw a picture with Muse' }));
     fireEvent.click(screen.getByRole('button', { name: 'Cancel' }));
-    expect(screen.getByRole('status').textContent).toContain('Drawing cancelled');
+    expect(screen.getByRole('region', { name: 'Notifications' }).textContent).toContain('Drawing cancelled');
     expect((screen.getByRole('button', { name: 'Draw a picture with Muse' }) as HTMLButtonElement).disabled).toBe(false);
   });
 

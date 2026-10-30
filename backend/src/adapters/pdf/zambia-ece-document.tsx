@@ -275,7 +275,9 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
 function PictureGroup({ iconKey, count }: { iconKey: ZambiaEceObjectIconKey; count: number }) {
   const rows = Array.from({ length: Math.ceil(count / 5) }, (_, row) => Math.min(5, count - row * 5));
   const size = rows.length > 1 ? 58 : LEARNER_OBJECT_ICON_SIZE;
-  return <View style={[styles.pictureGroup, { height: rows.length * size + 4, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }]}>
+  // This sits inside a column wrapper. The horizontal groups' flex: 1 would collapse its height
+  // there, leaving the SVGs to overflow below the counting row instead of centring within it.
+  return <View style={{ height: rows.length * size + 4, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }}>
     {rows.map((length, row) => <View key={row} style={{ flexDirection: 'row' }}>{Array.from({ length }, (_, index) => <ObjectIcon key={index} iconKey={iconKey} size={size} />)}</View>)}
   </View>;
 }

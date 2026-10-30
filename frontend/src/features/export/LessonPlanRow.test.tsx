@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderWithNotifications as render } from '../../test/render.tsx';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { preparedLessonPlan } from '@somapath/shared';
 import { makeWorkbook } from '../workbook/workbook-fixture.test-data.ts';
 import * as api from '../../lib/api/index.ts';

@@ -51,8 +51,12 @@ export function useTermPlan() {
     controller.current?.abort();
     const current = new AbortController(); controller.current = current;
     dispatch({ type: 'loading' });
-    try { const draft = await planTerm(settings, current.signal); if (!current.signal.aborted) dispatch({ type: 'received', draft }); }
+    try {
+      const draft = await planTerm(settings, current.signal);
+      if (!current.signal.aborted) { dispatch({ type: 'received', draft }); return draft.label !== 'Prepared plan'; }
+    }
     catch (error) { if (!current.signal.aborted) { const friendly = describeError(error); dispatch({ type: 'failed', error: `${friendly.title}. ${friendly.detail}` }); } }
+    return false;
   }
   return { state, storageAvailable, generate, edit: (plan: TermPlan) => dispatch({ type: 'edit', plan }), accept: () => dispatch({ type: 'accept' }),
     cancel: () => { controller.current?.abort(); dispatch({ type: 'cancel' }); } };

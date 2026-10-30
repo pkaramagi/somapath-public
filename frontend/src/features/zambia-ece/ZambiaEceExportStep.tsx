@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { hasPictureSheet, zambiaEcePackFilename, type ZambiaEceExportPart, type ZambiaEcePart } from '@somapath/shared';
 import { Badge } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
+import { useNotify } from '../../lib/notifications.ts';
 import { downloadBlob, exportZambiaEcePdf } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
@@ -19,6 +20,7 @@ const PRINT_CHOICES = [
 ] as const;
 
 export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft: ZambiaEceDraft; onColour: (colour: boolean) => void; onBackToReview: () => void }) {
+  const notify = useNotify();
   const [checks, setChecks] = useState(CHECKS.map(() => false));
   const [status, setStatus] = useState<{ part: ZambiaEceExportPart; state: 'working' | 'done' | 'failed'; message: string } | null>(null);
   const ready = checks.every(Boolean) && draft.reviewSigned;
@@ -32,6 +34,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
       const blob = await exportZambiaEcePdf(pack, part, controller.signal, draft.colour);
       downloadBlob(blob, zambiaEcePackFilename(pack, part));
       setStatus({ part, state: 'done', message: `${name(part)} downloaded.` });
+      notify(`${name(part)} downloaded.`);
     } catch (error) {
       const friendly = describeError(error);
       setStatus({ part, state: 'failed', message: `${friendly.title}. ${friendly.detail} Your changes are still here.` });
@@ -48,7 +51,8 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
     ...(draft.pack.parentTakeHome.picture ? ['the take-home picture'] : []),
   ];
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Print</h1><p>Download the pack and print it on A4 paper. There are no answers or marks for this age.</p></div>
+    <button className="button secondary mb-4" onClick={onBackToReview}>Back to Check</button>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Print</h1><p>Choose colour or black and white, complete the checks below, then download the whole A4 pack or individual pages. Use Back to Check to preview or edit a page.</p></div>
     {!draft.reviewSigned && <p className="message message-warn">The pack has changed since you signed it off. <button className="button quiet" onClick={onBackToReview}>Go back to Check</button></p>}
     <section className="panel" aria-labelledby="ece-export-checklist">
       <h2 id="ece-export-checklist" className="mb-2">Before you print</h2>
@@ -70,7 +74,7 @@ export function ZambiaEceExportStep({ draft, onColour, onBackToReview }: { draft
       <p className="field-help m-0">All {pages.length} pages in one PDF, in print order. Or download one page at a time:</p>
       <div className="flex flex-wrap gap-2 max-xs:grid">{pages.map(({ part, name: pageLabel }) => <button key={part} className="button secondary" disabled={!ready || busy} aria-describedby="download-reason" onClick={() => void download(part)}>
         <Icon name="download" />{pageLabel}</button>)}</div>
-      <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'}` : 'sr-only'}>{blocked ?? status?.message ?? ''}</p>
+      <p id="download-reason" role="status" className={blocked ? 'field-help m-0' : status && status.state !== 'done' ? `message message-${status.state === 'failed' ? 'error' : 'info'}` : 'sr-only'}>{blocked ?? (status?.state !== 'done' ? status?.message : '') ?? ''}</p>
     </section>
   </div>;
 }

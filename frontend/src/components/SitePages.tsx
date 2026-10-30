@@ -1,71 +1,97 @@
 import { ChecksCaught } from './ChecksCaught.tsx';
-import { IconSparkles } from '@tabler/icons-react';
+import { IconUser } from '@tabler/icons-react';
 import { mathsCoverage } from '../lib/coverage.ts';
 import { useCurriculum } from '../features/curriculum/useCurriculum.ts';
 import { SITE_SECTION } from './PublicLayout.tsx';
 
 const PROMISES = [
-  { title: 'Grounded in the syllabus', text: 'Every outcome is shown in its exact words, with the page it comes from. Muse never invents one.' },
-  { title: 'Checked, not guessed', text: 'The studio works out every maths answer. If Muse changes a number, its story is not used.' },
-  { title: 'The teacher decides', text: 'Nothing prints until a teacher has reviewed it. Marks and rubrics are proposals, not an official scheme.' },
-  { title: 'No learner data', text: "SomaPath never asks for learners' names or details. Drafts stay in your browser." },
+  { title: 'Start from the curriculum', text: 'The exact outcome and its source stay visible. Available practice is linked to the verified catalogue.' },
+  { title: 'Make the checks visible', text: 'Maths answers come from checked question data. Generated content that fails a check is refused or keeps a labelled prepared version.' },
+  { title: 'Keep the teacher in charge', text: 'Read, edit and review the draft before export. Proposed scores and rubrics support your assessment.' },
+  { title: 'Prepare a printable resource', text: 'Preview the real A4 PDFs and download the learner and teacher materials your lesson needs.' },
 ];
 
 export function AboutPage({ onOpenStudio }: { onOpenStudio: () => void }) {
   const { catalogue } = useCurriculum();
   const coverage = catalogue.status === 'ready' ? mathsCoverage(catalogue) : [];
-  return <div className={`${SITE_SECTION} max-w-[880px] py-12 max-md:py-6`}>
-    <p className="mb-1 text-sm font-bold uppercase tracking-wide text-action">About SomaPath</p>
-    <h1 id="step-title" tabIndex={-1} className="text-2xl max-md:text-xl">Good practice should not take a whole evening to write.</h1>
-    <p className="text-md text-ink-muted">Teachers in Uganda and Zambia often have large classes, few textbooks and little time. SomaPath turns a few choices into printed practice that follows the syllabus, uses places learners know, and has answers you can trust.</p>
+  return <div className={`${SITE_SECTION} max-w-[880px] py-12 max-md:py-6 [&>p]:max-w-[75ch]`}>
+    <p className="mb-1 text-sm font-bold text-action">About SomaPath</p>
+    <h1 id="step-title" tabIndex={-1} className="text-2xl max-md:text-xl">From a curriculum outcome to practice your class can use.</h1>
+    <p className="text-md text-ink-muted">SomaPath is a teaching preparation app for Uganda and Zambia. It brings curriculum references, AI-assisted drafting, content checks and printable resources into a workflow where the teacher makes the final decision.</p>
+
+    <h2 className="mt-8 text-lg">Why this project exists</h2>
+    <p>Turning a syllabus outcome into a lesson takes several kinds of work: choosing a meaningful situation, explaining a new idea, setting questions, checking the working and preparing pages learners can use. That preparation also needs language and examples that make sense in the classroom.</p>
+    <p>SomaPath starts with a source-checked learning goal and helps build the material around it. A teacher can follow the same draft from its curriculum reference through editing and review to the printed page. Fictional stories use familiar places and practical tasks, with simple English and explicit numbers and units.</p>
+
     <div className="mt-6 grid gap-4 md:grid-cols-2">{PROMISES.map((item) => <div key={item.title} className="rounded-card border border-line-soft bg-surface p-5 shadow-panel">
       <h2 className="mb-1 text-md">{item.title}</h2><p className="m-0 text-sm text-ink-muted">{item.text}</p></div>)}</div>
+
+    <h2 className="mt-8 text-lg">One draft, from source to print</h2>
+    <ol className="space-y-3 pl-6">
+      <li><strong>Choose the learning goal.</strong> Select a country, class and supported outcome or competence. Read its exact wording and source, then choose the size and settings for your resource.</li>
+      <li><strong>Generate a labelled draft.</strong> Use prepared demo content or choose AI mode. Generated and prepared material are identified, and the studio runs its supported checks.</li>
+      <li><strong>Check and edit.</strong> Read the learner tasks and teacher guidance, inspect the answers and pictures, and make changes. Fix blocking issues and read the notes. Failed requests keep existing edits.</li>
+      <li><strong>Preview, review and download.</strong> Open the real A4 PDFs and confirm your review before export. Uganda workbooks have separate learner and teacher files; Zambia packs can be downloaded together or page by page.</li>
+    </ol>
     <button type="button" className="button primary mt-6" onClick={onOpenStudio}>Open the studio</button>
 
-    <h2 className="mt-10 text-lg">What is ready</h2>
-    <p>SomaPath prepares Uganda lower-secondary mathematics workbooks, Senior 1 to Senior 4, from the NCDC syllabus (copyright 2019; we have not confirmed it is the latest edition). SomaPath is independent: NCDC has not reviewed or approved it.</p>
+    <h2 className="mt-10 text-lg">What you can make today</h2>
+    <h3 className="mt-5 text-md">Uganda: lower-secondary practice</h3>
+    <p>Mathematics covers selected learning outcomes from Senior 1 to Senior 4. Workbooks combine a learning guide, guided practice, short-response questions and extended items with linked parts. Mathematics can also include a Situation of Integration. Some broad outcomes are only partly exercised, even where every outcome in a class has practice.</p>
     {coverage.length > 0 ? <ul className="about-coverage mb-3 pl-6">{coverage.map((row) => <li key={row.grade}><strong>{row.grade}:</strong> practice for {row.outcomes === row.total ? `all ${row.total}` : `${row.outcomes} of ${row.total}`} learning outcomes, in {row.covered} of {row.topics} topics{row.outcomes === row.total ? '' : ' (partial)'}.</li>)}</ul>
-      : <p>Practice is ready for some learning outcomes in each class. Other outcomes are not available yet.</p>}
-    <p>English has workbooks for 32 outcomes (punctuation, grammar rewriting, letters, composition, comprehension, summary and listening) and speaking cards for 16 more. English answer keys are proposals; writing is marked by the teacher with a rubric. In Zambia, 30 early-childhood activity packs cover Nursery and Reception (15 Nursery, 15 Reception).</p>
-    <p>Each Uganda workbook follows the NCDC sample papers and teacher guide: guided practice, short-response items, extended items with linked parts, and an optional Situation of Integration.</p>
+      : <p>The studio lists the available outcomes for each class. Overall curriculum coverage is still partial.</p>}
+    <p>English has workbooks for 32 outcomes, including punctuation, grammar rewriting, letters, composition, comprehension, summary and listening, plus reviewed speaking cards for 16 outcomes. Teachers assess writing, speaking and other open responses using proposed guidance and rubrics.</p>
+    <p>The learners’ copy and teacher’s copy are separate PDFs. Maths keys show the full working. You can also prepare a term plan, build a mathematics term test and draft a separate 40-minute lesson plan from a workbook.</p>
 
-    <h2 className="mt-8 text-lg">What Muse does</h2>
-    <p>In AI mode, Muse (a Meta AI model) rewords the stories, writes extended items, English items and speaking cards, reads past papers and suggests clearer wording. Muse never writes a mathematics answer: the studio calculates and checks every one. In demo mode, every story is prepared in advance. All people in the stories are fictional.</p>
+    <h3 className="mt-5 text-md">Zambia: early-childhood activity packs</h3>
+    <p>There are 30 implemented packs: 15 for Nursery and 15 for Reception. The learning areas are Pre-Mathematics and Science, and English Language. Each pack includes a teacher card, an observation checklist and a take-home assignment. Activities that need one also have a picture sheet, with optional extra practice pages.</p>
+    <p>Adults guide the activity and observe the learner. These packs have no marks or answer key. Preview and download a whole pack or individual pages, in colour or black and white.</p>
+
+    <h2 className="mt-8 text-lg">How Muse and the checks work together</h2>
+    <p>Muse by Meta drafts teaching stories, supported extended maths items and English activities. It can read an uploaded past paper to suggest matching catalogue outcomes, review wording for the teacher to accept, and draft term plans, test plans and lesson plans. Reviewed speaking-card sets are also available from material Muse wrote ahead of time.</p>
+    <p>The curriculum catalogue supplies the learning goals and references. The studio calculates maths answers and full working from structured question data, then checks the draft’s structure, quantities, units and other supported rules. English checks cover supported structures and passage evidence; teachers judge the learner’s actual writing and speech. Drawing and construction tasks also need human assessment.</p>
+    <p>Muse Image can draw selected Uganda story illustrations and Zambia counting pictures. SAM 3.1 checks specified objects, counts, people and text before acceptance. Teachers still review the picture. Mathematical diagrams are drawn by code from checked data; other sheets use reviewed OpenMoji and studio drawings.</p>
+    <p>When generated content fails a check, the app makes that visible and retains labelled prepared content where supported. Failed requests keep existing edits. Demo mode uses prepared content with no live model call and is always labelled.</p>
 
     <ChecksCaught />
+
+    <h2 className="mt-8 text-lg">Current limits and next steps</h2>
+    <p>This is a working prototype with partial curriculum coverage. Automated checks cover specific rules; teachers remain responsible for whether a resource suits their class. Scores and rubrics are proposals, not an official assessment scheme. Priorities include broader practice coverage, classroom feedback and further testing on phones and printers.</p>
+    <p>Uganda source documents carry copyright 2019; we have not confirmed that they are the latest editions. SomaPath is independent: NCDC has not reviewed or approved it. It is not approved by Zambia’s Ministry of Education.</p>
+
+    <h2 className="mt-8 text-lg">Your drafts and privacy</h2>
+    <p>Teachers and caregivers use the app; learners use the printed resources. There are no learner accounts or class lists, and the app does not ask for learner names or personal details. Keep that information out of optional context and uploaded papers.</p>
+    <p>No sign-in is needed for the current version. Current workbook drafts and activity packs are saved in this browser when storage is available; term tools use browser-session storage. In AI mode, requests are processed by the server and the configured model provider. Download PDFs to keep your own copies.</p>
+
     <h2 className="mt-8 text-lg">Sources and credits</h2>
     <ul className="text-sm">
       <li>Uganda: NCDC lower-secondary Mathematics and English syllabuses (copyright 2019).</li>
       <li>Zambia: Early Childhood Education syllabi (2024).</li>
-      <li>Writing: Muse by Meta, through the Meta API.</li>
-      <li>Pictures: all emojis designed by OpenMoji, the open-source emoji and icon project. License: CC BY-SA 4.0. Fonts, icons and maths/PDF libraries: see <a href="/THIRD-PARTY-NOTICES.txt">third-party licence notices</a>.</li>
+      <li>Writing: Muse by Meta, hosted by Meta or the backup host, Baseten.</li>
+      <li>Generated pictures: Muse Image by Meta, checked with SAM 3.1. Accepted drawings carry a credit on the printed page.</li>
+      <li>Emoji pictures: OpenMoji, the open-source emoji and icon project, CC BY-SA 4.0. Other drawings are made by the studio. Fonts, icons and maths/PDF libraries: see <a href="/THIRD-PARTY-NOTICES.txt">third-party licence notices</a>.</li>
     </ul>
   </div>;
 }
 
 export function TeamPage() {
   return <div className={`${SITE_SECTION} max-w-[920px] py-12 max-md:py-6`}>
-    <p className="mb-1 text-sm font-bold uppercase tracking-wide text-action">Team</p>
-    <h1 id="step-title" tabIndex={-1} className="text-2xl max-md:text-xl">Built for the classrooms we know.</h1>
-    <div className="mt-6 grid gap-4 md:grid-cols-[1.3fr_1fr]">
-      {/* Placeholders in square brackets: the owner fills these in. Nothing about real people is invented. */}
-      <div className="flex gap-4 rounded-card border border-line-soft bg-surface p-5 shadow-panel max-md:flex-col">
-        <div className="grid h-24 w-24 flex-none place-items-center rounded-card border-2 border-dashed border-line text-center text-sm text-ink-muted">Photo<br />(to add)</div>
-        <div><h2 className="mb-0 text-lg">[Your name]</h2><p className="mb-2 font-bold text-action">Founder and developer</p>
-          <p className="mb-2 text-sm text-ink-muted">[Two or three sentences in your own words: where you are from, why you built SomaPath, and your link to teaching in Uganda and Zambia.]</p>
-          <p className="m-0 text-sm font-bold">[Contact or profile link]</p></div>
-      </div>
-      <div className="rounded-card bg-ink p-5 text-on-action shadow-panel">
-        <p className="mb-1 inline-flex items-center gap-2 font-bold text-muse-border"><IconSparkles size={18} aria-hidden="true" />AI partner</p>
-        <h2 className="mb-1 text-lg">Muse by Meta</h2>
-        <p className="m-0 text-sm opacity-90">Writes stories, questions, speaking cards and plans. The studio checks every answer; a teacher checks every page.</p>
+    <p className="mb-1 text-sm font-bold text-action">Creator</p>
+    <h1 id="step-title" tabIndex={-1} className="text-2xl max-md:text-xl">Making curriculum goals usable in the classroom.</h1>
+    <div className="mt-6 flex items-start gap-6 rounded-card border border-line-soft bg-surface p-6 shadow-panel max-md:flex-col">
+      {/* Replace this neutral portrait with Phillip's photo when he supplies it. */}
+      <div className="grid h-28 w-28 flex-none place-items-center rounded-full bg-action-tint text-action" role="img" aria-label="Portrait placeholder for Phillip Karamagi"><IconUser size={56} stroke={1.5} aria-hidden="true" /></div>
+      <div className="min-w-0 max-w-[60ch]"><h2 className="mb-1 text-xl">Phillip Karamagi</h2><p className="mb-3 font-bold text-action">Creator and developer</p>
+        <p>I am building SomaPath as an independent project to help teachers prepare learning materials for Uganda and Zambia. My focus is practical: a clear learning goal, a useful explanation, well-checked questions and a page that works in print.</p>
+        <p className="mb-0">I design and develop the app. The work brings together curriculum source review, question design, software development and print layout. Muse by Meta helps draft the material, the studio runs its checks, and the teacher reviews the result.</p>
       </div>
     </div>
-    <h2 className="mt-8 text-lg">With thanks</h2>
-    <div className="grid gap-3 md:grid-cols-3">
-      <div className="rounded-card border-2 border-dashed border-line-soft p-4 text-sm text-ink-muted"><strong className="block text-ink">[Teacher reviewers]</strong>Add the teachers who tried SomaPath, with their permission.</div>
-      <div className="rounded-card border-2 border-dashed border-line-soft p-4 text-sm text-ink-muted"><strong className="block text-ink">[Schools]</strong>Only with their permission.</div>
-      <div className="rounded-card border border-line-soft bg-surface p-4 text-sm"><strong className="block">Open source</strong>OpenMoji, Tailwind CSS, React, Fastify and the open-source community.</div>
-    </div>
+    <h2 className="mt-8 text-lg">The idea behind the work</h2>
+    <p className="max-w-[65ch]">A classroom resource needs clear language, consistent numbers, space to work and guidance for the adult using it. I want teachers to be able to trace a draft back to its learning goal, see what was checked, change what needs changing and print it with confidence in their own review.</p>
+    <h2 className="mt-8 text-lg">What comes next</h2>
+    <p className="max-w-[65ch]">My priorities are classroom feedback, broader coverage of the verified curriculum and a reliable experience on phones and everyday printers. Each addition should keep the teacher’s review central to the workflow.</p>
+    <h2 className="mt-8 text-lg">Built with open-source tools</h2>
+    <p className="max-w-[65ch]">SomaPath uses React, TypeScript, Fastify, Tailwind CSS, OpenMoji and other open-source libraries. It is created and maintained by Phillip Karamagi. The software, picture and font credits are listed below.</p>
+    <a href="/THIRD-PARTY-NOTICES.txt" className="inline-flex min-h-11 items-center font-bold">Read the software and picture credits</a>
   </div>;
 }

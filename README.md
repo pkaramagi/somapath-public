@@ -45,6 +45,8 @@ Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: pr
 
 The sidebar also has **Term plan** and **Term test**.
 
+Home stays accessible on every visit; **Open the studio** uses your remembered country. **Explore** in either studio links to Home, About SomaPath and Creator. Workbooks and packs use **Choose → Check → Print**; term tests add a **Plan** step before Check. Choice screens, Zambia pack pages and term-tool steps support browser Back and Forward. Phillip Karamagi is SomaPath's sole creator; the Creator page keeps a neutral portrait until his photo is added.
+
 On Windows, clone with `git clone -c core.longpaths=true …` or into a short folder: some source-document paths under `docs/curriculum/sources/` are longer than Windows allows by default.
 
 To open the app from a phone on the same Wi-Fi, run `npm run dev:lan` instead and use `http://<this computer's IPv4 address>:5173/` (find it with `ipconfig`). Only the Vite server is exposed; the API stays on loopback behind the proxy. Allow Node.js through the Windows firewall for private networks if the phone cannot connect.

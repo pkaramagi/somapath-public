@@ -7,6 +7,7 @@ import { downloadBlob, exportPdf, generateDraft, RequestError } from '../../lib/
 import { describeError } from '../../lib/errors.ts';
 import { currentReview, loadSavedSession, saveSession, sessionReducer, type Session } from './session.ts';
 import { useModelProvider } from './useModelProvider.ts';
+import { useNotify } from '../../lib/notifications.ts';
 
 const DEFAULT_OBJECTIVE = 'UG-LS-MATH-2019-S1-T1-NB-002';
 type Confirm = (options: { title: string; body: string; confirmLabel: string }) => Promise<boolean>;
@@ -24,9 +25,11 @@ function planOf(workbook: Workbook): SectionPlan {
 }
 
 export function useWorkbookStudio(confirm: Confirm) {
+  const notify = useNotify();
   const modelProvider = useModelProvider();
   const [session, dispatch] = useReducer(sessionReducer, undefined, (): Session => loadSavedSession() ?? { phase: 'choosing' });
   const review = currentReview(session);
+  const savedWorkbookId = useRef(review?.workbook.id);
   const [objectiveId, setObjectiveId] = useState(() => review?.workbook.objectiveId ?? DEFAULT_OBJECTIVE);
   const [sections, setSections] = useState<SectionPlan>(() => review ? planOf(review.workbook) : DEFAULT_SECTION_PLAN);
   const [difficulty, setDifficulty] = useState<Difficulty>(review?.workbook.difficulty ?? 'medium');
@@ -43,12 +46,19 @@ export function useWorkbookStudio(confirm: Confirm) {
   const issues = review ? checkWorkbook(review.workbook, review.workbook.objectiveId) : [];
   const errors = issues.filter((issue) => issue.severity === 'error');
   const warnings = issues.filter((issue) => issue.severity === 'warning');
+  const printBlocked = !review ? 'Generate a draft first.'
+    : errors.length > 0 ? `Fix ${errors.length} ${errors.length === 1 ? 'item' : 'items'} in Check first.`
+      : review.muse?.status === 'writing' ? 'Wait for Muse to finish, or choose Keep prepared wording in Check.' : null;
   const retryInSeconds = Math.max(0, Math.ceil((retryAt - clock) / 1000));
 
   useEffect(() => {
     const saved = saveSession(review);
     if (!saved) queueMicrotask(() => setStorageAvailable(false));
-  }, [review]);
+    if (saved && review && review.muse?.status !== 'writing' && savedWorkbookId.current !== review.workbook.id) {
+      savedWorkbookId.current = review.workbook.id;
+      notify('Draft saved on this device.');
+    }
+  }, [review, notify]);
   useEffect(() => {
     if (retryAt === 0) return;
     const timer = window.setInterval(() => setClock(Date.now()), 1000);
@@ -70,14 +80,14 @@ export function useWorkbookStudio(confirm: Confirm) {
   }
 
   /** Returns true when a new draft arrived. */
-  async function generate(): Promise<boolean> {
+  async function generate(chosenObjectiveId = objectiveId): Promise<boolean> {
     if (retryInSeconds > 0) return false;
     if (review?.dirty && !await confirm({ title: 'Replace your edited draft?', body: 'The new draft replaces your current one, including your edits. Download the PDFs first if you want to keep it.', confirmLabel: 'Generate new draft' })) return false;
     generation.current?.abort();
     const controller = new AbortController(); generation.current = controller;
     dispatch({ type: 'generate' }); setExportStatus(null);
     const provider = modelProvider.state.status === 'ready' ? modelProvider.state.provider : undefined;
-    const body: GenerateWorkbookRequest = { objectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(),
+    const body: GenerateWorkbookRequest = { objectiveId: chosenObjectiveId, sections, difficulty, audience: 'teacher', language: 'en', variation: nextVariation(),
       ...(provider ? { provider } : {}), ...(localContext.trim().length >= 3 ? { localContext: localContext.trim().slice(0, 160) } : {}) };
     try {
       if (provider === 'meta') {
@@ -140,7 +150,7 @@ export function useWorkbookStudio(confirm: Confirm) {
   }
 
   async function download(kind: ExportKind) {
-    if (!review?.reviewed || errors.length > 0) return;
+    if (!review?.reviewed || printBlocked !== null) return;
     exporting.current?.abort();
     const controller = new AbortController(); exporting.current = controller;
     setExportStatus({ kind, state: 'working', message: kind === 'student' ? 'Preparing the student workbook…' : 'Preparing the answer key…' });
@@ -148,13 +158,14 @@ export function useWorkbookStudio(confirm: Confirm) {
       const blob = await exportPdf(review.workbook, kind, controller.signal);
       downloadBlob(blob, workbookFilename(review.workbook.title, kind, review.workbook.objectiveId));
       setExportStatus({ kind, state: 'done', message: kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.' });
+      notify(kind === 'student' ? 'Student workbook downloaded.' : 'Answer key downloaded.');
     } catch (error) {
       if (!controller.signal.aborted) { const friendly = describeError(error); setExportStatus({ kind, state: 'failed', message: `${friendly.title}. ${friendly.detail}` }); }
     }
   }
 
   return {
-    modelProvider, session, review, objectiveId, sections, difficulty, issues, errors, warnings, retryInSeconds,
+    modelProvider, session, review, objectiveId, sections, difficulty, issues, errors, warnings, printBlocked, retryInSeconds,
     storageAvailable, regenerating, exportStatus, dispatch,
     localContext, setLocalContext,
     chooseObjective: setObjectiveId, setSections, setDifficulty, generate, regenerate, download,

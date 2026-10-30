@@ -12,13 +12,14 @@ const STEPS: { id: Step; label: string; more?: string }[] = [
  * filled. A step is reachable once its inputs exist. An unavailable step stays focusable
  * (aria-disabled) and its reason is shown below the steps and linked with aria-describedby.
  */
-export function StepNav({ current, available, onSelect }: {
+export function StepNav({ current, available, onSelect, label = 'Workbook steps' }: {
   current: Step; available: Readonly<Record<Step, string | null>>; onSelect: (step: Step) => void;
+  label?: string;
 }) {
   const blocked = STEPS.filter((step) => available[step.id] !== null);
   const reasons = [...new Set(blocked.map((step) => available[step.id]))];
   const currentIndex = STEPS.findIndex((step) => step.id === current);
-  return <nav className="mx-auto max-w-content px-4 pt-5 xl:px-6 print:hidden" aria-label="Workbook steps">
+  return <nav className="mx-auto max-w-content px-4 pt-5 xl:px-6 print:hidden" aria-label={label}>
     <ol className="m-0 flex list-none items-center gap-2 p-0">
       {STEPS.map((step, index) => {
         const reason = available[step.id];
@@ -30,12 +31,12 @@ export function StepNav({ current, available, onSelect }: {
             aria-disabled={reason !== null ? true : undefined} aria-describedby={reason !== null ? 'step-nav-reason' : undefined}
             onClick={() => { if (reason === null) onSelect(step.id); }}>
             <span className={`inline-grid h-7 w-7 place-items-center rounded-full text-sm ${isCurrent ? 'bg-sun text-ink' : done ? 'bg-action text-on-action' : 'border-[1.5px] border-line'}`} aria-hidden="true">{done ? <IconCheck size={16} stroke={3} /> : index + 1}</span>
-            <span className={isCurrent ? '' : 'max-md:sr-only'}>{step.label}</span>{step.more && <span className="hidden md:inline">{step.more}</span>}
+            <span>{step.label}</span>{step.more && <span className="hidden md:inline">{step.more}</span>}
           </button>
           {index < STEPS.length - 1 && <span className={`h-0.5 flex-1 rounded-full ${done ? 'bg-action' : 'bg-line-soft'}`} aria-hidden="true" />}
         </li>;
       })}
     </ol>
-    {blocked.length > 0 && <p id="step-nav-reason" className="sr-only">{blocked.map((step) => step.label).join(' and ')} {blocked.length === 1 ? 'is' : 'are'} not available yet. {reasons.join(' ')}</p>}
+    {blocked.length > 0 && <p id="step-nav-reason" className="mb-0 mt-2 text-sm text-ink-muted">{blocked.map((step) => step.label).join(' and ')} {blocked.length === 1 ? 'is' : 'are'} not available yet. {reasons.join(' ')}</p>}
   </nav>;
 }

@@ -10,7 +10,7 @@ import { TeachingNotes } from './TeachingNotes.tsx';
 import { WordingReview } from './WordingReview.tsx';
 import type { Studio } from './useWorkbookStudio.ts';
 
-export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void }) {
+export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void; onBack: () => void }) {
   const [showAnswers, setShowAnswers] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
   const hasReview = studio.review !== null;
@@ -46,7 +46,7 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
   return <div>
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Check and edit</h1>
-      <p>{workbook.activities.some((activity) => activity.speaking) ? 'The studio checked the card structure. You assess speaking by listening and check the wording suits your class.' : 'The studio checked every answer. You check the wording suits your class.'}</p>
+      <p>{workbook.activities.some((activity) => activity.speaking) ? 'Read each card and the teacher guidance. The app checks structure; you assess speaking by listening.' : workbook.objectiveId.includes('-MATH-') ? 'Read the questions, turn on answers and scoring, and check the full working. Edit the draft and resolve any blocking issues before Print.' : 'Read the tasks, turn on the proposed answers and scoring, and check that the English suits your class. Edit the wording and read the notes before Print.'}</p>
     </div>
 
     <CheckReceipt lines={workbookCheckReceipt(workbook, review.editedIds.length > 0)} />
@@ -132,15 +132,16 @@ export function ReviewStep({ studio, catalogue, onContinue }: { studio: Studio; 
 
     {/* A compact bar covers less of a phone screen; scroll padding (set from its height) keeps focus above it. */}
     <div className="fixed inset-x-0 bottom-0 z-5 flex flex-wrap items-center justify-between gap-x-4 gap-y-2 border-t-2 border-action bg-surface px-4 py-3 shadow-bar max-md:gap-x-3 max-md:gap-y-1 max-md:px-3 max-md:py-2 max-md:text-sm xl:left-[248px] xl:px-6 print:hidden" ref={bar}>
-      <p className="m-0" role="status">{errorCount > 0
+      <p id="review-next-status" className="m-0" role="status">{errorCount > 0
         ? <><strong>{errorCount} {errorCount === 1 ? 'item needs' : 'items need'} fixing</strong> before export. {firstError && <a href={`#${firstError.questionId ?? firstError.activityId ?? ''}`}>Go to the first one</a>}</>
         : museWriting
           ? <>Muse is writing the stories; export is ready when it finishes or when you keep the prepared wording.</>
-          : <>All checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}.</>}</p>
-      <div className="ml-auto flex items-center gap-3">
+          : <>Automatic checks passed{studio.warnings.length > 0 ? `, with ${studio.warnings.length} ${studio.warnings.length === 1 ? 'note' : 'notes'} to read` : ''}. Continue to preview and sign off.</>}</p>
+      <div className="ml-auto flex flex-wrap items-center gap-3">
+        <button className="button secondary" onClick={onBack}>Back to Choose</button>
         {/* On narrow screens the section list is far above; this link returns to it. */}
         <a className="inline-flex min-h-11 items-center xl:hidden" href="#section-links">Sections</a>
-        <button className="button primary" disabled={museWriting} onClick={onContinue}>Continue to print</button>
+        <button className="button primary" disabled={studio.printBlocked !== null} aria-describedby={studio.printBlocked !== null ? 'review-next-status' : undefined} onClick={onContinue}>Continue to print</button>
       </div>
     </div>
   </div>;

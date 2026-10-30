@@ -12,20 +12,25 @@ export const PREVIEW_GRAYSCALE = '[&_.pdf-page]:[filter:grayscale(1)_contrast(1.
 export function PrintPreview({ workbook, kind }: { workbook: Workbook; kind: ExportKind }) {
   const [preview, setPreview] = useState<{ status: 'loading' } | { status: 'ready'; blob: Blob; url: string } | { status: 'error'; message: string }>({ status: 'loading' });
   const [grayscale, setGrayscale] = useState(false);
+  const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
     let url: string | undefined;
-    queueMicrotask(() => setPreview({ status: 'loading' }));
+    queueMicrotask(() => { if (!controller.signal.aborted) setPreview({ status: 'loading' }); });
     void previewPdf(workbook, kind, controller.signal).then((blob) => {
+      if (controller.signal.aborted) return;
       url = URL.createObjectURL(blob);
       setPreview({ status: 'ready', blob, url });
     }).catch((error: unknown) => {
       if (!controller.signal.aborted) { const friendly = describeError(error); setPreview({ status: 'error', message: `${friendly.title}. ${friendly.detail}` }); }
     });
     return () => { controller.abort(); if (url) URL.revokeObjectURL(url); };
-  }, [workbook, kind]);
+  }, [workbook, kind, attempt]);
   if (preview.status === 'loading') return <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Preparing the A4 preview…</p>;
-  if (preview.status === 'error') return <p className="message message-error" role="alert">{preview.message}</p>;
+  if (preview.status === 'error') return <div className="message message-error" role="alert">
+    <p>{preview.message}</p>
+    <button className="button secondary" onClick={() => setAttempt((value) => value + 1)}>Try preview again</button>
+  </div>;
   const name = kind === 'student' ? 'student workbook' : 'answer key';
   return <div className={`grid gap-3 ${grayscale ? PREVIEW_GRAYSCALE : ''}`}>
     <div className={PREVIEW_TOOLBAR}>

@@ -1,5 +1,6 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { renderWithNotifications as render } from '../../test/render.tsx';
+import { cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   SCENE_IMAGE_MODEL, SCENE_SEGMENT_MODEL, STORY_SCENE_PROMPT_VERSION,
@@ -127,6 +128,8 @@ describe('WorkbookPictureControls and story-edit picture clearing', () => {
     const picturedActivity: Activity = { ...workbook.activities[0]!, picture: acceptedPicture };
     rerender(<WorkbookPictureControls workbook={workbook} activity={picturedActivity} onChange={onChange} />);
     expect(screen.getByText('Drawn by Muse Image · checked by SAM 3.1')).toBeTruthy();
+    expect(screen.getAllByText(/Drawn by Muse Image/)).toHaveLength(1);
+    expect(screen.getByRole('region', { name: 'Notifications' }).textContent).toBe('Picture ready.');
     expect(screen.getByRole('img', { name: /Line drawing of a market stall in Lira/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: 'Draw another' })).toBeTruthy();
 

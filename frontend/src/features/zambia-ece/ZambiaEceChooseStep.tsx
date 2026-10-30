@@ -1,50 +1,68 @@
-import { useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import type { ModelProvider, ZambiaEceActivityPreview, ZambiaEceCatalogueRecord, ZambiaEcePack } from '@somapath/shared';
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { generateZambiaEcePack } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
-import { focusSoon } from '../../lib/focus.ts';
 import { ObjectPicture } from './ObjectPicture.tsx';
 import { packPages } from './pack-pages.ts';
+import { useChoiceStep } from '../../lib/useHashStep.ts';
 
 type Level = 'class' | 'area' | 'activity' | 'pack';
+const LEVELS: readonly Level[] = ['class', 'area', 'activity', 'pack'];
 const QUESTIONS: Record<Exclude<Level, 'pack'>, string> = { class: 'Which class?', area: 'Which learning area?', activity: 'Which activity?' };
+type Choice = { section: 'A' | 'B'; area: string; chosenId: string | null };
+function readChoice(value: unknown): Choice | null {
+  if (typeof value !== 'object' || value === null || !('section' in value) || (value.section !== 'A' && value.section !== 'B')
+    || !('area' in value) || typeof value.area !== 'string' || !('chosenId' in value) || !(value.chosenId === null || typeof value.chosenId === 'string')) return null;
+  return { section: value.section, area: value.area, chosenId: value.chosenId };
+}
 /** A big tappable card for one answer to a question, as in the Uganda studio. */
 const PICK_CARD = 'flex min-h-20 w-full cursor-pointer flex-col items-start gap-1 rounded-card border-[1.5px] border-line-soft bg-surface p-5 text-left shadow-panel transition-[transform,border-color] duration-150 hover:-translate-y-0.5 hover:border-action aria-pressed:border-action aria-pressed:bg-action-tint max-md:p-4';
 
-export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: {
-  records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void;
+export function ZambiaEceChooseStep({ records, previews, provider, onCreated, initialCompetenceId }: {
+  records: ZambiaEceCatalogueRecord[]; previews: ZambiaEceActivityPreview[]; provider: ModelProvider | null; onCreated: (pack: ZambiaEcePack) => void; initialCompetenceId?: string;
 }) {
-  const [section, setSection] = useState<'A' | 'B'>('A');
+  const initial = records.find((record) => record.id === initialCompetenceId);
+  const [level, choice, setLevel] = useChoiceStep(LEVELS, 'pack', {
+    section: initial?.section ?? 'A', chosenId: initial?.id ?? null,
+    area: initial?.learningArea ?? records.find((record) => record.section === 'A')?.learningArea ?? '',
+  }, readChoice);
+  const { section, chosenId, area } = choice;
   const [busy, setBusy] = useState(false);
+  const request = useRef<AbortController | null>(null);
+  useEffect(() => () => request.current?.abort(), []);
   const [error, setError] = useState<string | null>(null);
-  const [chosenId, setChosenId] = useState<string | null>(null);
   // One question per screen: class, learning area, activity, then the pack. An example pack is ready first.
-  const [level, setLevel] = useState<Level>('pack');
   const available = records.filter((record) => record.section === section);
-  const [area, setArea] = useState(available[0]?.learningArea ?? '');
   const areas = [...new Set(available.map((record) => record.learningArea))];
   const areaRecords = available.filter((record) => record.learningArea === area);
   const selected = available.find((record) => record.id === chosenId) ?? areaRecords[0] ?? available[0];
-  const ask = (next: Level) => { setLevel(next); focusSoon(() => document.getElementById('question-heading')); };
+  const ask = (next: Level) => setLevel(next);
+  const previousLevel = useRef(level);
+  useEffect(() => {
+    if (previousLevel.current === level) return;
+    previousLevel.current = level;
+    const frame = requestAnimationFrame(() => { const heading = document.getElementById(level === 'pack' ? 'pack-title' : 'question-heading'); heading?.scrollIntoView?.({ block: 'start' }); heading?.focus({ preventScroll: true }); });
+    return () => cancelAnimationFrame(frame);
+  }, [level]);
   const chooseClass = (next: 'A' | 'B') => {
-    setSection(next); setChosenId(null);
     const options = [...new Set(records.filter((record) => record.section === next).map((record) => record.learningArea))];
     // A class with one learning area skips that question.
-    if (options.length === 1 && options[0]) { setArea(options[0]); ask('activity'); } else { setArea(''); ask('area'); }
+    setLevel(options.length === 1 ? 'activity' : 'area', { section: next, chosenId: null, area: options.length === 1 ? options[0] ?? '' : '' });
   };
-  const chooseArea = (next: string) => { setArea(next); setChosenId(null); ask('activity'); };
-  const chooseActivity = (id: string) => { setChosenId(id); ask('pack'); };
+  const chooseArea = (next: string) => setLevel('activity', { ...choice, area: next, chosenId: null });
+  const chooseActivity = (id: string) => setLevel('pack', { ...choice, chosenId: id });
   const previewFor = (id: string) => previews.find((item) => item.competenceId === id);
   const chosen = selected ? previewFor(selected.id) : undefined;
   const pages = packPages(chosen?.pictureSheet ?? true);
   const create = async () => {
     if (!selected || !provider || busy) return;
     const controller = new AbortController();
+    request.current = controller;
     setBusy(true); setError(null);
-    try { onCreated((await generateZambiaEcePack({ competenceId: selected.id, provider }, controller.signal)).pack); }
-    catch (cause) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); }
-    finally { setBusy(false); }
+    try { const result = await generateZambiaEcePack({ competenceId: selected.id, provider }, controller.signal); if (!controller.signal.aborted) onCreated(result.pack); }
+    catch (cause) { if (!controller.signal.aborted) { const friendly = describeError(cause); setError(`${friendly.title}. ${friendly.detail}`); } }
+    finally { if (!controller.signal.aborted) setBusy(false); }
   };
   const className = (value: 'A' | 'B') => value === 'A' ? 'Nursery' : 'Reception';
   const trail: { level: Level; label: string }[] = [
@@ -52,13 +70,16 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
     ...(level !== 'class' && level !== 'area' && area ? [{ level: areas.length > 1 ? 'area' as const : 'class' as const, label: area }] : []),
     ...(level === 'pack' && selected ? [{ level: 'activity' as const, label: previewFor(selected.id)?.title ?? selected.exactCompetence }] : []),
   ];
+  const previous: Level | null = level === 'pack' ? 'activity' : level === 'activity' ? areas.length > 1 ? 'area' : 'class' : level === 'area' ? 'class' : null;
   return <div>
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>{level === 'pack' ? 'An example is ready. Press Create activity pack, or change any choice above.' : 'One question at a time: class, learning area and activity.'} You get pages to print for the lesson, the checklist and home.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Choose an activity pack</h1><p>{level === 'pack' ? 'An activity is selected. Read its curriculum source and page list, then press Create activity pack.' : 'Choose the class, learning area and activity, one step at a time.'} Next, check and edit the pages before signing off and downloading.</p></div>
+    {previous && <button className="button secondary mb-4" disabled={busy} onClick={() => ask(previous)}>Back to {previous === 'class' ? 'Class' : previous === 'area' ? 'Learning areas' : 'Activities'}</button>}
+    {level !== 'pack' && <p className="text-sm text-ink-muted">Select an option to continue. Your current pack is kept.</p>}
     <nav aria-label="Your choices" className="mb-5">
       <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
         {trail.map((step, index) => <li key={`${step.level}-${index}`} className="flex items-center gap-2">
           {index > 0 && <span className="text-line" aria-hidden="true">›</span>}
-          <button type="button" className="min-h-10 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
+          <button type="button" className="min-h-11 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
             aria-label={`Change ${step.level}: ${step.label}`} onClick={() => ask(step.level)}>{step.label}</button>
         </li>)}
       </ol>
@@ -97,7 +118,7 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
       <section className="panel" aria-labelledby="pack-title">
         <div className="flex flex-wrap items-center gap-4">
           <span className="flex shrink-0 gap-1 rounded-control bg-official-bg p-2 text-official empty:hidden">{(chosen?.iconKeys ?? []).map((key) => <ObjectPicture key={key} iconKey={key} size={48} />)}</span>
-          <div className="min-w-0 flex-1"><h2 id="pack-title" className="mb-1 text-lg">{chosen?.title ?? selected.exactCompetence}</h2><p className="m-0 text-ink-muted">{chosen?.purpose ?? selected.learningArea}</p></div>
+          <div className="min-w-0 flex-1"><h2 id="pack-title" tabIndex={-1} className="mb-1 scroll-mt-24 text-lg">{chosen?.title ?? selected.exactCompetence}</h2><p className="m-0 text-ink-muted">{chosen?.purpose ?? selected.learningArea}</p></div>
           <button type="button" className="button quiet" onClick={() => ask('activity')}>Choose another activity</button>
         </div>
       </section>
@@ -124,7 +145,10 @@ export function ZambiaEceChooseStep({ records, previews, provider, onCreated }: 
             <strong>Ready to build: {chosen?.title ?? selected.exactCompetence}</strong>
             <small>{selected.level} ({selected.ageBand}) · {pages.length} printable A4 pages including a take-home assignment</small>
           </div>
-          <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+          <div className="flex flex-wrap gap-2 max-xs:w-full">
+            {busy && <button className="button secondary" onClick={() => { request.current?.abort(); setBusy(false); }}>Cancel</button>}
+            <button className="button primary button-lg max-xs:w-full" disabled={busy || !provider} aria-busy={busy} onClick={() => void create()}>{busy ? 'Creating activity pack…' : 'Create activity pack'}</button>
+          </div>
         </div>
         {!provider && <p className="field-help">Choose a drafting mode when the service is available.</p>}
         {error && <p className="message message-error" role="alert">{error}</p>}

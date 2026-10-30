@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { useNotify } from '../../lib/notifications.ts';
 import { copyQuestionContent, type Question, type Section } from '@somapath/shared';
 
 type CopyOptions = { format: 'plain' | 'latex'; includeWorking: boolean };
@@ -12,6 +13,7 @@ export function QuestionCopy({ question, showWorking, section, label, context, n
   /** Which question this menu copies, for screen readers, e.g. "Section B: Short-response items, question 2". */
   name?: string;
 }) {
+  const notify = useNotify();
   const [feedback, setFeedback] = useState<{ question: Question; includeWorking: boolean; notice: string; manual: string } | null>(null);
   const visible = feedback?.question === question && (!feedback.includeWorking || showWorking) ? feedback : null;
   const copy = async ({ format, includeWorking }: CopyOptions) => {
@@ -19,7 +21,8 @@ export function QuestionCopy({ question, showWorking, section, label, context, n
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable.');
       await navigator.clipboard.writeText(content);
-      setFeedback({ question, includeWorking, manual: '', notice: `${includeWorking ? 'Question and full working' : 'Question'} copied as ${format === 'plain' ? 'plain text' : 'LaTeX'}.` });
+      setFeedback(null);
+      notify(`${includeWorking ? 'Question and full working' : 'Question'} copied as ${format === 'plain' ? 'plain text' : 'LaTeX'}.`);
     } catch { setFeedback({ question, includeWorking, manual: content, notice: 'Copying is blocked here. Select the text below and copy it.' }); }
   };
   return <div className="mt-2 flex flex-wrap items-center gap-2 print:hidden">
@@ -33,7 +36,7 @@ export function QuestionCopy({ question, showWorking, section, label, context, n
         {!textOnly && <p className="field-help mb-0 px-2 pt-1">Diagrams are not copied. Use the PDF for diagrams.</p>}
       </div>
     </details>
-    <span role="status" className="text-sm font-semibold text-success">{visible?.notice ?? ''}</span>
+    <span role="status" className="text-sm font-semibold text-error">{visible?.notice ?? ''}</span>
     {visible?.manual && <label className="field-label w-full">Text to copy<textarea readOnly value={visible.manual} onFocus={(event) => event.currentTarget.select()} /></label>}
   </div>;
 }

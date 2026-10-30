@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderWithNotifications as render } from '../../test/render.tsx';
 import { afterEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react';
+import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { speakingWorkbookFixture } from '../../../../backend/src/content/english/speaking-fixture.test-data.ts';
 import { ActivityCard } from './ActivityCard.tsx';
 afterEach(cleanup);

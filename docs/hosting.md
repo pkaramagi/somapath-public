@@ -10,6 +10,10 @@ What makes that work (all in `backend/`):
 
 The API keys stay in the server environment. They are never in the frontend bundle, in git or in logs.
 
+Both container entry points start Node from `/app` and explicitly set `TSX_TSCONFIG_PATH=/app/backend/tsconfig.json`. This selects the backend's automatic JSX transform. Without it, `tsx` looks for configuration from the working directory and diagram/lesson-plan/test components can fail with `React is not defined`, even though the normal Vitest tests pass. See the [tsx Node CLI configuration](https://tsx.hirok.io/dev-api/node-cli). `backend/src/pdf-runtime.test.ts` exercises both workbook previews and both downloads in a separate Node/tsx process from the repository root, using the container's JSX configuration and prepared demo content only.
+
+The first deployment at `https://pkaramagi1--somapath-web.us-east.modal.run` returned HTTP 200 for Home and health with Meta configured. A later demo smoke check reproduced learner-preview HTTP 500 while the answer key succeeded. The same failure reproduced locally without the backend tsconfig and both files rendered with it. Redeploy the updated container configuration to apply this fix; the public URL still serves the earlier deployment until then.
+
 ## Option A: Modal (serverless container)
 
 `modal_app.py` at the repository root builds a Node 22 image, runs the frontend build during the image build and starts the server as a web endpoint. Containers scale to zero when idle and start in a few seconds.
@@ -110,7 +114,15 @@ All other variables keep the defaults in `backend/.env.example`.
 
 Image/SAM calls use only MODEL_API_KEY on Meta's host; BASETEN_API_KEY cannot draw/check pictures. Add a separate, high-entropy **SCENE_SIGNING_SECRET** (at least 32 characters) to the same Modal secret/runtime environment before enabling Meta in production. Keep it identical across containers and preserve it when editing other secret fields. Startup refuses production Meta image access without it. Never put it in a VITE variable or the image. Development generates an ephemeral process key if absent; saved pictures then safely revert to the labelled studio scene after a restart.
 
-sharp is a backend runtime dependency. Do not omit optional native dependencies during npm ci/prune. The lockfile contains Linux glibc (Modal's Debian image) and Linux musl (Docker's Alpine image) packages. Test both clean image paths before deployment; the local Docker daemon was unavailable during Job 23. No Modal build or deployment was attempted.
+sharp is a backend runtime dependency. Do not omit optional native dependencies during npm ci/prune. The lockfile contains Linux glibc (Modal's Debian image) and Linux musl (Docker's Alpine image) packages.
+
+## Native dependency build failures
+
+A Modal build failed with `Cannot find native binding` because the lockfile lacked `@rolldown/binding-linux-x64-gnu`, although it listed the Windows binding. The missing Rolldown platform records have been restored at the existing version, without upgrading dependencies. Both container builders explicitly install development and optional dependencies before building, then prune development dependencies.
+
+`npm run check:lock` checks the Linux x64 bindings for Rolldown, Tailwind Oxide, Lightning CSS and sharp, including nested dependency versions. It runs before container installs and as part of `npm run check`. If it fails after a dependency update, repair the affected lockfile metadata in a clean directory with no `node_modules`, preserving pinned versions; do not delete the project's lockfile or omit optional dependencies to bypass the failure.
+
+Verification: the original lockfile fails the guard and the repaired lockfile passes. An isolated npm install dry run includes the missing Linux binding. Local `npm run check` passes typechecks, lint, all 1,055 tests and the frontend production build. These checks do not execute Linux binaries. A remote Modal rebuild remains required; the local Docker daemon and this session's Modal API connection were unavailable.
 
 ## Shared request deadline (Job 24)
 

@@ -1,15 +1,13 @@
 import { LessonPlanRow } from './LessonPlanRow.tsx';
-import { useEffect, useState } from 'react';
+import { useRef, useState } from 'react';
 import { IconArrowRight } from '@tabler/icons-react';
 import type { ExportKind } from '@somapath/shared';
 import { Icon } from '../../components/Icon.tsx';
 import { PrintPreview } from './PrintPreview.tsx';
-import { PdfThumbnail } from '../../components/PdfPages.tsx';
-import { previewPdf } from '../../lib/api/index.ts';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
 
 const KIND_LABELS: Record<ExportKind, string> = { student: 'Student workbook', 'answer-key': 'Answer key' };
-/** Plain names on the cards; the file names and accessible names keep the formal ones. */
+/** Plain file names; download labels also identify the formal PDF kind. */
 const COPY_NAMES: Record<ExportKind, string> = { student: "Learners' copy", 'answer-key': "Teacher's copy" };
 
 /** One item of the before-you-print list: done is green, still-to-do is amber, in colour and in the icon. */
@@ -17,42 +15,24 @@ function CheckItem({ done, children }: { done: boolean; children: React.ReactNod
   return <li className={`grid grid-cols-[24px_minmax(0,1fr)] items-start gap-3 rounded-control border p-3 ${done ? 'border-success-border bg-success-bg [&>svg]:text-success' : 'border-line-soft bg-surface-subtle [&>svg]:text-warn'}`}>{children}</li>;
 }
 
-/** A small picture of the printed page: ruled lines for learners, tinted answer lines for the teacher. */
-function PageThumb({ kind }: { kind: ExportKind }) {
-  return <span aria-hidden="true" className={`block h-20 w-14 flex-none rounded-sm border border-line shadow-sheet ${kind === 'student'
-    ? 'bg-[repeating-linear-gradient(to_bottom,#fff_0_9px,var(--color-line-soft)_9px_10px)]'
-    : 'bg-[repeating-linear-gradient(to_bottom,var(--color-action-tint)_0_9px,var(--color-line-soft)_9px_10px)]'}`} />;
-}
-
 export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: Studio; onBackToReview: () => void; onNewWorkbook?: () => void }) {
   const [preview, setPreview] = useState<ExportKind | null>(null);
-  const [thumbnails, setThumbnails] = useState<Record<ExportKind, Blob | null>>({ student: null, 'answer-key': null });
+  const reviewCheckbox = useRef<HTMLInputElement>(null);
   const review = studio.review;
-  const workbook = review?.workbook;
-  const printable = !!workbook && studio.errors.length === 0;
-  // A small picture of each file's first page, from the same preview the teacher can open. Failures keep the drawn icon.
-  useEffect(() => {
-    if (!workbook || !printable) return;
-    const controller = new AbortController();
-    for (const kind of ['student', 'answer-key'] as const) {
-      void previewPdf(workbook, kind, controller.signal).then((blob) => setThumbnails((current) => ({ ...current, [kind]: blob }))).catch(() => undefined);
-    }
-    return () => controller.abort();
-  }, [workbook, printable]);
   if (!review) return null;
   const errorCount = studio.errors.length;
   const total = review.workbook.activities.length;
   const partsChecked = review.workbook.activities.filter((activity) => review.checkedIds.includes(activity.id)).length;
   const notes = [...new Map(studio.warnings.map((issue) => [issue.message, issue])).values()];
-  const blocked = errorCount > 0 ? `Fix ${errorCount} ${errorCount === 1 ? 'item' : 'items'} in Check first.`
-    : !review.reviewed ? 'Tick “I have reviewed this workbook” to download.' : null;
+  const blocked = studio.printBlocked ?? (!review.reviewed ? 'Tick “I have reviewed this workbook” to download.' : null);
   const status = studio.exportStatus;
   const hasIntegration = review.workbook.activities.some((activity) => activity.section === 'integration');
 
   return <div>
+    <button className="button secondary mb-4" onClick={onBackToReview}>Back to Check</button>
     <div className="step-heading">
       <h1 id="step-title" tabIndex={-1}>Print</h1>
-      <p>{blocked === null ? 'Your workbook is ready. ' : ''}Two separate A4 files: the learners' copy never contains answers.</p>
+      <p>{blocked === null ? 'Your workbook is ready. ' : ''}Preview the learner workbook and teacher key, then confirm your review to download. Practice answers and scoring stay in the teacher’s copy.</p>
     </div>
 
     <section className="panel" aria-labelledby="checklist-heading">
@@ -74,7 +54,7 @@ export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: 
           <div>
             {notes.length > 0 && <><strong>Notes for you</strong>
               <ul className="mb-2 pl-4 text-sm text-ink-muted">{notes.map((note) => <li key={note.message}>{note.message}</li>)}</ul></>}
-            <label className="check-field py-0"><input type="checkbox" checked={review.reviewed} disabled={errorCount > 0} onChange={(event) => studio.dispatch({ type: 'review', reviewed: event.target.checked })} />
+            <label className="check-field py-0"><input ref={reviewCheckbox} type="checkbox" checked={review.reviewed} disabled={errorCount > 0} onChange={(event) => studio.dispatch({ type: 'review', reviewed: event.target.checked })} />
               <span><strong>I have reviewed this workbook{notes.length > 0 ? ' and read the notes' : ''}.</strong><small>The wording, numbers and answers suit my class. This is printed in the footer.</small></span></label>
           </div>
         </CheckItem>
@@ -83,31 +63,39 @@ export function ExportStep({ studio, onBackToReview, onNewWorkbook }: { studio: 
 
     <section aria-labelledby="download-heading" className="mb-4">
       <h2 id="download-heading" className="mb-3 text-lg">Your files</h2>
-      <div className="grid gap-4 md:grid-cols-2">
-        {(['student', 'answer-key'] as const).map((kind) => <div key={kind} className={`grid gap-3 rounded-card border-[1.5px] bg-surface p-5 shadow-panel ${kind === 'student' ? 'border-action' : 'border-line-soft'}`}>
-          <div className="flex items-start gap-4">
-            <PdfThumbnail blob={thumbnails[kind]} width={84} fallback={<PageThumb kind={kind} />} />
+      {blocked && <div className="message message-info mb-3 flex flex-wrap items-center justify-between gap-3">
+        <p id="download-blocked" className="m-0"><span>{blocked}</span>{errorCount === 0 && ' You can preview either PDF before signing off.'}</p>
+        <button className="button secondary" onClick={() => {
+          if (errorCount > 0) { onBackToReview(); return; }
+          reviewCheckbox.current?.focus();
+          reviewCheckbox.current?.scrollIntoView?.({ block: 'center' });
+        }}>{errorCount > 0 ? 'Fix items in Check' : 'Review workbook'}</button>
+      </div>}
+      <div className="divide-y divide-line-soft border-y border-line-soft">
+        {(['student', 'answer-key'] as const).map((kind) => <section key={kind} aria-labelledby={`file-${kind}`} className="grid min-w-0 gap-3 py-5">
+          <div className="grid items-center gap-4 lg:grid-cols-[minmax(0,1fr)_auto]">
             <div className="min-w-0">
-              <strong className="block font-display text-lg">{COPY_NAMES[kind]}</strong>
+              <h3 id={`file-${kind}`} className="m-0 font-display text-lg">{COPY_NAMES[kind]}</h3>
               <span className="text-sm font-bold text-ink-muted">{KIND_LABELS[kind]}</span>
-              <small>{kind === 'student' ? 'Learning guide, questions and writing space. No answers.' : hasIntegration ? 'Full working, proposed scores and the integration rubric.' : 'Full working and proposed scores.'}</small>
+              <small>{kind === 'student' ? 'Learning guide, questions and writing space. Practice answers are in the teacher’s copy.' : hasIntegration ? 'Full working, proposed scores and the integration rubric.' : 'Full working and proposed scores.'}</small>
+            </div>
+            <div className="button-row">
+              <button className="button secondary" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind} aria-controls={`preview-${kind}`}>{preview === kind ? 'Hide preview' : 'Preview'}<span className="sr-only"> {preview === kind ? 'of the' : 'the'} {KIND_LABELS[kind].toLowerCase()}</span></button>
+              {/* The button stays enabled while a PDF is prepared, so keyboard focus is not lost; repeat clicks are ignored. */}
+              <button className={`button ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null} aria-disabled={status?.state === 'working' ? true : undefined}
+                aria-describedby={blocked ? 'download-blocked' : `download-status-${kind}`} onClick={() => { if (status?.state !== 'working') void studio.download(kind); }}>
+                <Icon name="download" />Download the {KIND_LABELS[kind].toLowerCase()}
+              </button>
             </div>
           </div>
-          <div className="button-row">
-            <button className="button secondary flex-1" disabled={errorCount > 0} onClick={() => setPreview(preview === kind ? null : kind)} aria-expanded={preview === kind}>{preview === kind ? 'Hide preview' : 'Preview'}<span className="sr-only"> {preview === kind ? 'of the' : 'the'} {KIND_LABELS[kind].toLowerCase()}</span></button>
-            {/* The button stays enabled while a PDF is prepared, so keyboard focus is not lost; repeat clicks are ignored. */}
-            <button className={`button flex-1 ${kind === 'student' ? 'primary' : 'secondary'}`} disabled={blocked !== null} aria-disabled={status?.state === 'working' ? true : undefined}
-              aria-describedby={blocked ? 'download-blocked' : `download-status-${kind}`} onClick={() => { if (status?.state !== 'working') void studio.download(kind); }}>
-              <Icon name="download" />Download<span className="sr-only"> the {KIND_LABELS[kind].toLowerCase()}</span>
-            </button>
-          </div>
           {/* Always present, so screen readers announce each change in the download status. */}
-          <p id={`download-status-${kind}`} role="status" className={status?.kind === kind ? `message message-${status.state === 'failed' ? 'error' : status.state === 'done' ? 'success' : 'info'} m-0` : 'sr-only'}>{status?.kind === kind ? status.message : ''}</p>
-        </div>)}
+          <p id={`download-status-${kind}`} role="status" className={status?.kind === kind && status.state !== 'done' ? `message message-${status.state === 'failed' ? 'error' : 'info'} m-0` : 'sr-only'}>{status?.kind === kind && status.state !== 'done' ? status.message : ''}</p>
+          <div id={`preview-${kind}`}>
+            {preview === kind && <PrintPreview workbook={review.workbook} kind={kind} />}
+          </div>
+        </section>)}
       </div>
-      {blocked && <p id="download-blocked" className="field-help mt-2">{blocked}</p>}
     </section>
-    {preview && <section className="panel" aria-label={`${KIND_LABELS[preview]} preview`}><PrintPreview workbook={review.workbook} kind={preview} /></section>}
 
     <section aria-labelledby="also-heading">
       <h2 id="also-heading" className="mb-3 text-lg">Also useful</h2>

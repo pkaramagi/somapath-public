@@ -3,7 +3,8 @@ import { SheetPictureControls } from './SheetPictureControls.tsx';
 import { zambiaCheckReceipt } from '@somapath/shared';
 import { CheckReceipt } from '../../components/CheckReceipt.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
-import { useState, type ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
+import { useNotify } from '../../lib/notifications.ts';
 import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
@@ -12,6 +13,7 @@ import { describeError } from '../../lib/errors.ts';
 import type { ZambiaEceDraft } from './zambia-ece-session.ts';
 import { ZambiaEcePdfPreview } from './ZambiaEcePdfPreview.tsx';
 import { PACK_PAGES, packPages } from './pack-pages.ts';
+import { useHashStep } from '../../lib/useHashStep.ts';
 
 type AuthoredText = ZambiaEcePack['teacherCard']['readAloud'];
 type Status = { kind: BadgeKind; label: string };
@@ -103,17 +105,22 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
   </section>;
 }
 
-export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour, onContinue }: {
-  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void;
+export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour, onContinue, onBack }: {
+  draft: ZambiaEceDraft; record: ZambiaEceCatalogueRecord | undefined; onUpdate: (pack: ZambiaEcePack, editedKeys: string[]) => void; onSign: (signed: boolean) => void; onColour: (colour: boolean) => void; onContinue: () => void; onBack: () => void;
 }) {
   const [practiceMessage, setPracticeMessage] = useState<string | null>(null);
   const print = { colour: draft.colour, onColour };
   const [checkState, setCheckState] = useState<{ busy: boolean; message: string | null }>({ busy: false, message: null });
   const [editing, setEditing] = useState<ZambiaEcePart | null>(null);
-  const [active, setActive] = useState<ZambiaEcePart>('teacher-card');
-  const [seen, setSeen] = useState<ZambiaEcePart[]>(['teacher-card']);
-  const show = (part: ZambiaEcePart) => { setEditing(null); setActive(part); setSeen((parts) => parts.includes(part) ? parts : [...parts, part]); document.getElementById('step-title')?.scrollIntoView?.({ block: 'start' }); };
-  const [copyStatus, setCopyStatus] = useState<{ ok: boolean; text: string } | null>(null);
+  const [active, setActive] = useHashStep(packPages(hasPictureSheet(draft.pack)).map((page) => page.part), 'teacher-card');
+  const [seen, setSeen] = useState<ZambiaEcePart[]>(['teacher-card', active]);
+  const show = (part: ZambiaEcePart) => { setEditing(null); setActive(part); setSeen((parts) => parts.includes(part) ? parts : [...parts, part]); };
+  useEffect(() => {
+    const frame = requestAnimationFrame(() => { const title = document.getElementById('step-title'); title?.scrollIntoView?.({ block: 'start' }); title?.focus(); });
+    return () => cancelAnimationFrame(frame);
+  }, [active]);
+  const notify = useNotify();
+  const [copyError, setCopyError] = useState<string | null>(null);
   const { pack, original, editedKeys } = draft;
   const teacherKeys = editedKeys.filter((key) => key === 'title' || key === 'story' || key.startsWith('prompt-'));
   const parentKeys = editedKeys.filter((key) => key.startsWith('parent-'));
@@ -132,9 +139,10 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
     try {
       if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
       await navigator.clipboard.writeText(formatParentTakeHomeText(pack.parentTakeHome));
-      setCopyStatus({ ok: true, text: 'Copied the take-home assignment for WhatsApp or SMS.' });
+      setCopyError(null);
+      notify('Copied the take-home assignment for WhatsApp or SMS.');
     } catch {
-      setCopyStatus({ ok: false, text: 'Could not copy to the clipboard. Select the text below and copy it manually.' });
+      setCopyError('Could not copy to the clipboard. Select the text below and copy it manually.');
     }
   };
   const practice = pack.learnerSheet.practicePages ?? [];
@@ -156,8 +164,9 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
+    <button className="button secondary mb-4" onClick={onBack}>Back to Choose</button>
     {isOpenMuseModel(pack.model) && <p className="text-sm text-ink-muted">Wording: open Muse model on Baseten</p>}
-    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read the pages in the order they print. Use Edit to change the wording on a page.</p></div>
+    <div className="step-heading"><h1 id="step-title" tabIndex={-1}>Check and edit</h1><p>Read each page in print order, check the pictures and use Edit to adjust the wording. Preview pages here, then tick the review sign-off and continue to Print.</p></div>
     <CheckReceipt lines={zambiaCheckReceipt(pack, editedKeys.length > 0)} />
     {editedKeys.length > 0 && !draft.reviewSigned && <p className="message message-info">You changed the pack, so please read it again and tick the sign-off at the bottom.</p>}
 
@@ -176,6 +185,7 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
         </li>)}
       </ol>
     </nav>
+    <p className="mb-3 text-sm font-bold text-ink-muted">Page {position + 1} of {pages.length} · {pages[position]?.name}</p>
 
     <div className="grid gap-4">
       {active === 'teacher-card' && <PackCard pack={pack} print={print} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
@@ -257,7 +267,7 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
           <TextField id="ece-parent-safety" label="Safety note" value={parent.safetyNote} onChange={(safetyNote) => change('parent-safety', { ...pack, parentTakeHome: { ...parent, safetyNote } })} />
         </>}>
         <div className={PACK_READ}>
-          {copyStatus && <p role="status" className={`message ${copyStatus.ok ? 'message-success' : 'message-error'}`}>{copyStatus.text}</p>}
+          {copyError && <p role="alert" className="message message-error">{copyError}</p>}
           {parent.colouring && <ScenePictureControls pack={pack} onChange={(picture) => {
             const { picture: _old, ...rest } = parent;
             change('picture', { ...pack, parentTakeHome: { ...rest, ...(picture ? { picture } : {}) } });
@@ -278,7 +288,7 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
 
     <section className="panel mt-4 flex flex-wrap items-center justify-between gap-3 border-2 border-action max-xs:items-stretch [&_.field-help]:basis-full [&_.message]:basis-full">
       <label className="check-field"><input type="checkbox" checked={draft.reviewSigned} onChange={(event) => onSign(event.target.checked)} /><span><strong>I have read the pack and checked the pictures.</strong><small>If you change the wording, tick this again.</small></span></label>
-      <button className="button primary max-xs:w-full" disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to print'}</button>
+      <button className={`button ${next ? 'secondary' : 'primary'} max-xs:w-full`} disabled={!draft.reviewSigned || checkState.busy} aria-describedby={!draft.reviewSigned ? 'review-disabled-reason' : undefined} onClick={() => void continueToExport()}>{checkState.busy ? 'Checking…' : 'Continue to print'}</button>
       {!draft.reviewSigned && <p id="review-disabled-reason" className="field-help">Tick the box when you have read the pack.</p>}
       {checkState.message && <p className="message message-error" role="alert">{checkState.message} Your changes have been kept.</p>}
     </section>

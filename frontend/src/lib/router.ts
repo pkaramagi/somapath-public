@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
  * A small History API router: each screen has its own address, so Back, Forward, bookmarks and refresh
  * work. Only these paths exist; anything else goes to the welcome page.
  *
- *   /                      welcome (a returning teacher goes straight to their country)
+ *   /                      website Home (the studio button resumes the remembered country)
  *   /about, /team          the website's About and Team pages
- *   /uganda                the Uganda studio: the saved draft if there is one, otherwise Choose
+ *   /uganda                the Uganda studio, starting at Choose
  *   /uganda/choose | /review | /export | /term-plan | /term-test
- *   /zambia                the Zambia studio, likewise
+ *   /zambia                the Zambia studio, starting at Choose
  *   /zambia/choose | /review | /export
  */
 export type CountryCode = 'UG' | 'ZM';
@@ -36,9 +36,9 @@ export function studioPath(country: CountryCode, screen?: Screen): string {
 }
 
 /** Changes the address and tells every `usePath` listener; `replace` keeps Back from returning to a redirect. */
-export function navigate(path: string, { replace = false }: { replace?: boolean } = {}): void {
-  if (window.location.pathname === path) return;
-  window.history[replace ? 'replaceState' : 'pushState'](null, '', path);
+export function navigate(path: string, { replace = false, state = null }: { replace?: boolean; state?: unknown } = {}): void {
+  if (`${window.location.pathname}${window.location.search}${window.location.hash}` === path && state === null) return;
+  window.history[replace ? 'replaceState' : 'pushState'](state, '', path);
   window.dispatchEvent(new PopStateEvent('popstate'));
 }
 

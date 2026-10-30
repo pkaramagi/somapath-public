@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
+import { renderWithNotifications as render } from '../../test/render.tsx';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
-import { cleanup, fireEvent, render, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import { preparedBlueprint, type TermTest, type TermTestRequest, type TermTestSettings } from '@somapath/shared';
 import * as api from '../../lib/api/index.ts';
 import { fixtureCatalogue, makeWorkbook } from '../workbook/workbook-fixture.test-data.ts';
@@ -20,10 +21,42 @@ function fakeTest(input?: TermTestRequest): TermTest {
 }
 beforeEach(() => {
   sessionStorage.clear(); vi.resetAllMocks(); window.scrollTo = vi.fn();
+  window.history.replaceState(null, '', '/uganda/term-test');
   vi.mocked(api.buildTermTest).mockImplementation(async (input) => fakeTest(input));
   vi.mocked(api.exportTermTest).mockResolvedValue(new Blob(['%PDF-FAKE'], { type: 'application/pdf' }));
 });
 afterEach(() => { cleanup(); vi.restoreAllMocks(); });
+
+it('supports browser Back, Forward and reload without bypassing teacher review', async () => {
+  const view = render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
+  fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
+  await screen.findByRole('heading', { name: 'Check the test plan' });
+  expect(window.location.hash).toBe('#plan');
+  fireEvent.click(screen.getByRole('button', { name: 'Build and check test' }));
+  await screen.findByRole('heading', { name: 'Check the test' });
+  fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
+  expect(window.location.hash).toBe('#print');
+  act(() => window.history.back());
+  await screen.findByRole('heading', { name: 'Check the test' });
+  act(() => window.history.forward());
+  await screen.findByRole('heading', { name: 'Print the test' });
+  fireEvent.click(screen.getByRole('checkbox'));
+  expect(screen.getByRole('button', { name: 'Download learners’ copy' })).toHaveProperty('disabled', false);
+  view.unmount();
+  render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
+  await screen.findByRole('heading', { name: 'Print the test' });
+  expect(screen.getByRole('button', { name: 'Download learners’ copy' })).toHaveProperty('disabled', true);
+  expect(api.exportTermTest).not.toHaveBeenCalled();
+});
+
+it('explains unavailable stages and safely opens Choose for a Print link without a draft', async () => {
+  window.history.replaceState(null, '', '/uganda/term-test#print');
+  render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
+  expect(screen.getByRole('heading', { name: 'Build a term test' })).toBeTruthy();
+  expect(screen.getByText('Choose the settings and plan the test to continue.')).toBeTruthy();
+  expect(screen.getByRole('button', { name: 'Print' })).toHaveProperty('disabled', true);
+  await waitFor(() => expect(window.location.hash).toBe('#choose'));
+});
 
 it('checks score, swap and remove edits, retains them after a failed request and an additional edit, then gates separate downloads', async () => {
   render(<TermTestScreen catalogue={catalogue} provider="mock" onBack={vi.fn()} confirm={vi.fn().mockResolvedValue(true)} />);
@@ -39,31 +72,31 @@ it('checks score, swap and remove edits, retains them after a failed request and
   expect(screen.getByText('Blueprint checks passed.')).toBeTruthy();
   fireEvent.click(screen.getByRole('button', { name: 'Remove item 3' }));
   expect(screen.queryByLabelText('Scores for item 3 (5–40)')).toBeNull(); expect(screen.getByText('Blueprint checks passed.')).toBeTruthy();
-  fireEvent.click(screen.getByRole('button', { name: '1. Settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
   vi.mocked(api.buildTermTest).mockRejectedValueOnce(new Error('FAKE failed request'));
   fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
   await screen.findByRole('alert');
-  fireEvent.click(screen.getByRole('button', { name: '2. Blueprint' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Plan' }));
   expect((screen.getByLabelText('Scores for item 1 (5–40)') as HTMLInputElement).value).toBe('25');
   fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '30' } });
   expect((screen.getByLabelText('Scores for item 1 (5–40)') as HTMLInputElement).value).toBe('30');
-  fireEvent.click(screen.getByRole('button', { name: 'Build and review test' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Build and check test' }));
   await screen.findByRole('heading', { name: 'Check the test' });
   expect(api.buildTermTest).toHaveBeenLastCalledWith(expect.objectContaining({ itemCount: 2, blueprint: expect.objectContaining({ total: 50 }) }), expect.any(AbortSignal));
   expect(screen.queryByText('Answer:', { exact: true })).toBeNull();
   fireEvent.click(screen.getByLabelText('Show answers and worked solutions'));
   expect(screen.getAllByText('Answer:', { exact: true }).length).toBeGreaterThan(0);
   fireEvent.click(screen.getByRole('button', { name: 'Continue to print' }));
-  const student = screen.getByRole('button', { name: 'Download student paper' });
+  const student = screen.getByRole('button', { name: 'Download learners’ copy' });
   expect(student.hasAttribute('disabled')).toBe(true);
   fireEvent.click(screen.getByLabelText('I have reviewed the items, worked solutions, scores and curriculum coverage.'));
-  fireEvent.click(student); await screen.findByText('Student paper downloaded.');
+  fireEvent.click(student); await screen.findByText('Learners’ copy downloaded.');
   expect(api.exportTermTest).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'student', reviewed: true }), expect.any(AbortSignal));
-  fireEvent.click(screen.getByRole('button', { name: 'Download scoring guide' })); await screen.findByText('Scoring guide downloaded.');
+  fireEvent.click(screen.getByRole('button', { name: 'Download teacher’s copy' })); await screen.findByText('Teacher’s copy downloaded.');
   expect(api.exportTermTest).toHaveBeenLastCalledWith(expect.objectContaining({ kind: 'scoring-guide', reviewed: true }), expect.any(AbortSignal));
-  fireEvent.click(screen.getByRole('button', { name: '2. Blueprint' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Plan' }));
   fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '31' } });
-  expect(screen.getByRole('button', { name: '4. Print' }).hasAttribute('disabled')).toBe(true);
+  expect(screen.getByRole('button', { name: 'Print' }).hasAttribute('disabled')).toBe(true);
 }, 15_000);
 
 it('offers a rejected-output fallback without replacing earlier edits until acceptance', async () => {
@@ -71,11 +104,11 @@ it('offers a rejected-output fallback without replacing earlier edits until acce
   fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
   await screen.findByText('Blueprint checks passed.');
   fireEvent.change(screen.getByLabelText('Scores for item 1 (5–40)'), { target: { value: '27' } });
-  fireEvent.click(screen.getByRole('button', { name: '1. Settings' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Choose' }));
   vi.mocked(api.buildTermTest).mockResolvedValueOnce({ ...fakeTest(), planningLabel: 'Prepared blueprint', reasons: ['FAKE rejection reason.'] });
   fireEvent.click(screen.getByRole('button', { name: 'Plan term test' }));
   const accept = await screen.findByRole('button', { name: 'Use prepared blueprint' });
-  fireEvent.click(screen.getByRole('button', { name: '2. Blueprint' }));
+  fireEvent.click(screen.getByRole('button', { name: 'Plan' }));
   expect((screen.getByLabelText('Scores for item 1 (5–40)') as HTMLInputElement).value).toBe('27');
   fireEvent.click(accept);
   expect((screen.getByLabelText('Scores for item 1 (5–40)') as HTMLInputElement).value).toBe('20');

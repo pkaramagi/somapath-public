@@ -22,14 +22,20 @@ import modal
 
 PORT = 3001
 
-# Node 22 on Debian; Modal adds its own Python to run the function wrapper. Everything git ignores or
-# .dockerignore excludes (node_modules, docs, tmp, .env) stays out of the image. The repository is copied
+# Node 22 on Debian; Modal adds its own Python to run the function wrapper. Paths that
+# .dockerignore excludes (node_modules, docs, tmp, .env) stay out of the image. The repository is copied
 # into the image so npm can build the frontend during the image build, not on every container start.
 image = (
     modal.Image.from_registry("node:22-bookworm-slim", add_python="3.12")
     .workdir("/app")
+    .env({"TSX_TSCONFIG_PATH": "/app/backend/tsconfig.json"})
     .add_local_dir(".", "/app", copy=True, ignore=modal.FilePatternMatcher.from_file(".dockerignore"))
-    .run_commands("npm ci", "npm run build -w frontend", "npm prune --omit=dev")
+    .run_commands(
+        "npm run check:lock",
+        "npm ci --include=dev --include=optional",
+        "npm run build -w frontend",
+        "npm prune --omit=dev",
+    )
 )
 
 app = modal.App("somapath", image=image)

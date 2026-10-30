@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react';
+import { NotificationProvider } from './components/Notifications.tsx';
 import { IconBook, IconCalendar, IconClipboardList, IconFolder } from '@tabler/icons-react';
 import { StepNav, type Step } from './components/StepNav.tsx';
 import { Welcome, type Country } from './components/Welcome.tsx';
@@ -23,9 +24,11 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
   const studio = useWorkbookStudio(confirm);
   const { catalogue, retry } = useCurriculum();
   // The address is the source of truth. /uganda starts at Choose; the saved draft is under Your work and at
-  // /uganda/review. Review and Export need a draft, so without one they show Choose and the address is corrected.
+  // /uganda/review. Missing drafts return to Choose; a Print link with blocking issues or ongoing Muse writing
+  // returns to Check, where the teacher can resolve it. The address follows the usable screen.
   const wanted: Screen = screen ?? 'choose';
-  const resolved: Screen = (wanted === 'review' || wanted === 'export') && !studio.review ? 'choose' : wanted;
+  const resolved: Screen = (wanted === 'review' || wanted === 'export') && !studio.review ? 'choose'
+    : wanted === 'export' && studio.printBlocked !== null ? 'review' : wanted;
   useEffect(() => { if (resolved !== screen) navigate(studioPath('UG', resolved), { replace: true }); }, [resolved, screen]);
   const planning = resolved === 'term-plan';
   const termTesting = resolved === 'term-test';
@@ -56,18 +59,21 @@ function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | null; onCh
     {workbookPage && <StepNav current={step} onSelect={go} available={{
       choose: null,
       review: studio.review ? null : 'Generate a draft first.',
-      export: studio.review ? null : 'Generate a draft first.',
+      export: studio.printBlocked,
     }} />}
     <main id="main" className={PAGE}>
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
+
+      {(planning || termTesting) && catalogue.status === 'loading' && <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>}
+      {(planning || termTesting) && catalogue.status === 'error' && <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button><button className="button quiet" onClick={() => go('choose')}>Back to workbooks</button></div>}
 
       {planning && ready && <TermPlanScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} onWorkbook={(id) => { studio.chooseObjective(id); go('choose'); }} />}
       {termTesting && ready && <TermTestScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} />}
       {workbookPage && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
           : <ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} />)}
-      {workbookPage && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} />}
+      {workbookPage && step === 'review' && <ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} onBack={() => go('choose')} />}
       {workbookPage && step === 'export' && <ExportStep studio={studio} onBackToReview={() => go('review')} onNewWorkbook={() => go('choose')} />}
     </main>
     {confirmDialog}
@@ -79,16 +85,13 @@ function savedCountry(): Country | null {
   try { const value = localStorage.getItem(COUNTRY_KEY); return value === 'UG' || value === 'ZM' ? value : null; } catch { return null; }
 }
 
-/** The first address: a returning teacher skips the welcome page, and unknown addresses go to it. */
+/** Home remains Home on every visit; the studio button resumes the remembered country. */
 function startPath(path: string): string {
-  const route = parseRoute(path);
-  if (!route) return '/';
-  const saved = savedCountry();
-  return route.kind === 'welcome' && saved ? studioPath(saved) : path;
+  return parseRoute(path) ? path : '/';
 }
 
 /** The website (Home, About, Team) has a top header; the studios have the sidebar. */
-export default function App() {
+function AppContent() {
   const path = usePath(startPath);
   const route = parseRoute(path);
   useEffect(() => { if (!route) navigate('/', { replace: true }); }, [route]);
@@ -102,10 +105,14 @@ export default function App() {
   const openStudio = () => {
     const saved = savedCountry();
     if (saved) { navigate(studioPath(saved)); window.scrollTo({ top: 0 }); return; }
-    navigate('/');
-    requestAnimationFrame(() => { const target = document.getElementById('countries'); target?.scrollIntoView({ behavior: 'smooth' }); target?.focus(); });
+    navigate('/#countries');
+    requestAnimationFrame(() => { const target = document.getElementById('countries'); target?.scrollIntoView(); target?.focus(); });
   };
   if (!route || route.kind === 'welcome') return <PublicLayout current="home" onOpenStudio={openStudio}><Welcome onChoose={choose} /></PublicLayout>;
   if (route.kind === 'site') return <PublicLayout current={route.page} onOpenStudio={openStudio}>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : <TeamPage />}</PublicLayout>;
   return route.country === 'UG' ? <UgandaStudio key="UG" screen={route.screen} onChangeCountry={change} /> : <ZambiaEceStudio key="ZM" screen={route.screen} onChangeCountry={change} />;
+}
+
+export default function App() {
+  return <NotificationProvider><AppContent /></NotificationProvider>;
 }

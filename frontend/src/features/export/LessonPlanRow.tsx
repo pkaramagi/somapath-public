@@ -4,8 +4,10 @@ import { LESSON_STAGES, type LessonResponse, type Workbook } from '@somapath/sha
 import { PdfPages } from '../../components/PdfPages.tsx';
 import { draftLessonPlan, lessonPlanPdf, downloadBlob } from '../../lib/api/index.ts';
 import { describeError } from '../../lib/errors.ts';
+import { useNotify } from '../../lib/notifications.ts';
 
 export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
+  const notify = useNotify();
   const [draft, setDraft] = useState<LessonResponse | null>(null);
   const [preview, setPreview] = useState<Blob | null>(null);
   const [reviewed, setReviewed] = useState(false);
@@ -18,7 +20,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
     try {
       const next = draft ?? await draftLessonPlan(workbook);
       setDraft(next);
-      setPreview(await lessonPlanPdf(workbook, next.plan, false)); setStatus('Lesson plan preview ready.');
+      setPreview(await lessonPlanPdf(workbook, next.plan, false)); setStatus(''); notify('Lesson plan preview ready.');
     } catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   }
@@ -33,7 +35,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
   async function download() {
     if (!draft || busy || !reviewed) return;
     setBusy(true); setStatus('Preparing the lesson plan PDF...');
-    try { downloadBlob(await lessonPlanPdf(workbook, draft.plan, true), 'somapath-lesson-plan.pdf'); setStatus('Lesson plan downloaded.'); }
+    try { downloadBlob(await lessonPlanPdf(workbook, draft.plan, true), 'somapath-lesson-plan.pdf'); setStatus(''); notify('Lesson plan downloaded.'); }
     catch (error) { const friendly = describeError(error); setStatus(`${friendly.title}. ${friendly.detail}`); }
     finally { setBusy(false); }
   }
@@ -41,7 +43,7 @@ export function LessonPlanRow({ workbook }: { workbook: Workbook }) {
     <div><strong className="font-display text-md">Lesson plan (40 minutes)</strong><small className="block">Teacher only. Five stages using this workbook. {workbook.provider === 'mock' ? 'Demo - prepared by code.' : 'Drafted by Muse, checked by the studio.'}</small></div>
     <div className="button-row"><button className="button secondary" disabled={busy} onClick={() => { void load(); }}>Preview lesson plan</button>
       <button className="button secondary" disabled={!draft || !reviewed || busy} onClick={() => { void download(); }}>Download lesson plan</button></div>
-    <p role="status" className="text-sm">{status}</p>
+    {status && <p role="status" className="text-sm">{status}</p>}
     {draft && <div className="grid min-w-0 gap-3">
       <p className="text-sm"><strong>Learning outcome (syllabus):</strong> <SyllabusText text={draft.outcome} /></p>
       {draft.plan.stages.map((stage, i) => {

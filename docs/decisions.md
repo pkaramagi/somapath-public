@@ -450,3 +450,57 @@ The four-step pipeline (`POST /api/workbooks/picture`, prompt version `uganda_st
 4. **SAM 3.1 verification (`storySceneRefusal` and `countStoryNoun`):** accepts an image only when `text` has 0 boxes, `person` boxes at confidence >= 0.5 equal `description.people.length` (and 0 boxes at any confidence when `people` is empty), every listed `object` has at least 1 box at confidence >= 0.5, and—for a maths guided story with a countable noun—the counted object is either not drawn at all (0 boxes) or drawn in the exact quantity stated in the question (`allowedCount` in 1..12, confidence >= 0.5, overlap <= 20%). `countStoryNoun` tries the noun first, then its group (`fruit` or `animal`).
 
 Accepted pictures are HMAC-signed (`signStoryPicture`) over the PNG SHA-256 digest, dimensions, activity ID, section, source text, description and SAM counts. Editing the first guided story or speaking cards clears the picture in the UI, `checkWorkbook` flags stale descriptions (`ITEM_TEXT_CHANGED`), and preview/export strip any tampered or stale picture with `X-Scene-Warning: picture-unverified`. Offline tests cover all refusal and acceptance paths; live pass-rate measurement is left for the lead's key.
+
+## 2026-10-30: Creator page, current product copy and clearer navigation
+
+The owner confirmed that SomaPath is his independent project: Phillip Karamagi is the sole creator. The Creator page replaces the unfinished Team presentation, with a neutral portrait until Phillip adds his photo. There are no school, reviewer, contact or team placeholders, and no invented biography. The existing /team address remains valid.
+
+Home always displays the website, including for returning teachers and on reload. Open the studio uses the remembered country. How it works opens its own section. Both studio sidebars use Explore for Home, About SomaPath and Creator; these links are website information, not support services.
+
+Home and About distinguish Uganda workbooks and speaking cards from Zambia early-childhood activity packs. Copy explains separate Uganda learner/teacher files, Zambia observation rather than marks, the term and lesson tools, prepared content, Muse Image, SAM 3.1 and OpenMoji. Automated checks do not replace teacher assessment.
+
+Keep the existing visual system. Printed-page examples remain available on phones, all three main step names stay visible, and public navigation collapses before it becomes cramped. The studio drawer contains keyboard focus and returns it on Escape.
+
+Workbooks and packs retain Choose, Check and Print. Term tests use Choose, Plan, Check and Print, with Plan for reviewing the blueprint. Term plans use Choose, Check and Print links to the corresponding sections of the same page. Add explicit Back and Continue controls and explain unavailable stages. Choice screens, Zambia pack-page tabs and term-tool stages record their location in the URL fragment so browser Back and Forward follow those stages. Saved drafts and teacher review requirements remain in force; reloading a term test requires fresh sign-off before downloading.
+
+The inner-choice history also retains the selected class, subject/area, term, topic and outcome, rather than only the stage. A late drafting response must not move a teacher away from another page. Zambia creation can be cancelled and is aborted on leaving. Term-tool catalogue loading and failures have explicit recovery controls.
+
+The owner asked to remove the focus boxes around titles. Headings and non-interactive section/navigation reading targets still receive focus after navigation, without an outline. Buttons, links and form controls keep their visible keyboard-focus indicators.
+
+The owner asked for larger images and a single Muse Image credit in the UI. The Home counting example puts the picture across the sample page with the answer choices below, and keeps one attribution badge. Studio picture previews use the available width, capped at 760px, with their original proportions; counting rows stack instead of shrinking into two columns. Successful drawing notices say Picture ready (or give an updated-row count), leaving the persistent attribution as the single credit. Refusal and failure messages remain visible. This changes the UI only, not printed picture sizes or PDF credits.
+
+## 2026-10-30: Term-plan layout and ease of use
+
+The owner asked for a clearer term-plan layout. Choose, Check and Print now show separate screens instead of scrolling to parts of one long page. Choose groups class/subject/term and timetable settings, with a summary of coverage and timetable capacity, a way to restore the suggested timetable, and a shortcut to the saved plan. Replacement still asks before overwriting a draft.
+
+Check shows one week at a time. Desktop has a week navigator; smaller screens use a labelled week selector. Previous week and Next week keep edits. Lesson title and Activity labels are visible, activity fields have more writing space, syllabus details stay read-only, and Earlier/Later and Make a workbook remain available. Blank activity lines and prepared wording are explained without being silently filled.
+
+Print has one review sign-off and a single whole-term/week selector. It explains A4 landscape printing and saving as PDF; Copy term plan always copies the whole term. Editing or moving a lesson clears sign-off. Existing shared checks, source wording, lesson allocation and the printed table remain in use. Stage changes still use browser history. A late response does not change the stage after the teacher has navigated elsewhere.
+
+## 2026-10-30: Clear workbook file controls and container PDF fix
+
+The owner reported that Print controls were not working and questioned the empty page boxes. Remove decorative file thumbnails and their silent background PDF requests. Learner and teacher files use plain rows; each Preview opens the actual PDF immediately below its file, with loading, visible errors and an explicit retry. Keep downloads separate and require human sign-off. Put the blocked reason beside the files with a Review workbook action that focuses the checkbox.
+
+The public demo smoke check reproduced learner PDF HTTP 500 while the teacher key succeeded. Node/tsx launched at the repository root missed the backend JSX configuration, so the learner diagram component threw `React is not defined`; Vitest's JSX transform hid the runtime issue. Modal and Docker now explicitly select the backend tsconfig. A separate Node process regression covers real demo generation, both previews and both reviewed exports without credentials or model calls. The fix requires redeployment.
+
+## 2026-10-30: Centre counting pictures within their printed rows
+
+The owner reported that coins on the Zambia picture sheet looked misplaced. A counting picture group inherited `flex: 1` from horizontal groups while nested in a column, collapsing its allocated height and letting icons cross the row divider. Give the counting group its measured height without flex growth, preserving the existing icon sizes, counts, choices and two-row arrangement for larger groups. Nursery money, Reception money and count-and-trace sheets are rendered for visual verification; coin-label positions are checked against the middle choice in both money sheets, including a seven-coin group.
+
+## 2026-10-30: Pop-up confirmations
+
+The owner confirmed temporary pop-up notifications for routine confirmations. Use a shared in-app stack for completed downloads, clipboard copies, accepted/removed/restored pictures, cancelled drawing and newly saved workbook drafts/activity packs. Keep model refusals, partial picture failures, clipboard fallbacks, generation progress, validation and required review steps on the page. Origin badges and saved-draft navigation remain persistent product information.
+
+Show up to three confirmations, deduplicate identical messages, and dismiss after 6.5 seconds. Pause while hovered or keyboard-focused, provide a close button, announce politely without moving focus, and return focus after keyboard dismissal when the previous control still exists. The mobile stack sits above bottom controls and does not print. No notification bell, history, browser permission, external service or new package. Save notifications follow a confirmed successful write for a new draft, without repeating on every edit or on restoration.
+
+## 2026-10-30: Generation history — storage choice pending
+
+The owner asked whether users can access their generation history. Current persistence keeps the latest Uganda workbook and Zambia pack in local storage, plus current term tools in session storage; it does not keep a generation library. A history view would retain past drafts with dates and source-backed class/topic labels, allowing reopening, editing and the existing reviewed export flow. The choice between browser/device-only history without login and account-based history across devices is pending; no history implementation or storage migration has been made yet.
+
+## 2026-10-30: Submission-facing project write-up; login deferred
+
+With four days remaining before the owner's submission, improve the public project write-up around the implemented product. Home explains the classroom preparation problem, the printed outputs and the Choose/Check/Print journey. About explains the project purpose, source-backed coverage, distinct roles of Muse/code/teacher, examples from recorded review, current limits and the actual draft/provider data flow. Creator remains Phillip Karamagi's independent project, with his photo still to be added and no invented biography, institutions, adoption figures or impact claims. The page description covers both Uganda and Zambia.
+
+The owner explicitly deferred login. No accounts, cloud-synced history or unimplemented features are presented as available. Retain the existing app journeys and visual system; focus this round on accurate, clearer writing.
+
+The owner also requested a stronger workflow. Keep the three main screens and make the source → draft → checks/editing → human review → preview/download sequence explicit on Home and About. Choose screens distinguish a selected outcome/activity from a generated draft, and Check/Print explain the next action. One workbook readiness reason now controls Print navigation, Continue and download eligibility: blocking draft errors must be resolved, and ongoing Muse writing must finish or be explicitly stopped before Print. A direct Print link in either state returns to Check. Human sign-off still gates downloads while valid drafts can be previewed before sign-off; no additional review requirement is introduced. Existing edits and the separate learner/teacher files remain protected.

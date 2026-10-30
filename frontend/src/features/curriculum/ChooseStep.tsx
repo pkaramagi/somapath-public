@@ -1,4 +1,4 @@
-import { useEffect, useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import { IconArrowRight, IconSparkles } from '@tabler/icons-react';
 import {
   englishPractice, isPracticeObjective, periodsPerOutcome, periodTimeText, practiceLabel, PERIOD_MINUTES, SECTION_PLAN_LIMITS, suggestedSectionPlan,
@@ -7,6 +7,7 @@ import {
 import { ProvenanceBlock } from '../../components/ProvenanceBlock.tsx';
 import { describeError } from '../../lib/errors.ts';
 import { focusSoon } from '../../lib/focus.ts';
+import { useChoiceStep } from '../../lib/useHashStep.ts';
 import { SyllabusText } from '../../components/SyllabusText.tsx';
 import { PaperUpload } from './PaperUpload.tsx';
 import type { Studio } from '../workbook/useWorkbookStudio.ts';
@@ -32,7 +33,16 @@ const LOCAL_CONTEXT_IDEAS = [
 
 /** The questions, one per screen. The last screen holds the outcome and the workbook settings together. */
 type Level = 'class' | 'subject' | 'term' | 'topic' | 'outcome';
+const LEVELS: readonly Level[] = ['class', 'subject', 'term', 'topic', 'outcome'];
 const QUESTIONS: Record<Level, string> = { class: 'Which class?', subject: 'Which subject?', term: 'Which term?', topic: 'Which topic?', outcome: 'Learning outcome' };
+type Choice = { grade: string; subject: string; term: number | null | undefined; topicId: string; objectiveId: string };
+function readChoice(value: unknown): Choice | null {
+  if (typeof value !== 'object' || value === null || !('grade' in value) || typeof value.grade !== 'string'
+    || !('subject' in value) || typeof value.subject !== 'string' || !('topicId' in value) || typeof value.topicId !== 'string'
+    || !('objectiveId' in value) || typeof value.objectiveId !== 'string'
+    || !('term' in value) || !(value.term === null || value.term === undefined || typeof value.term === 'number' && Number.isInteger(value.term))) return null;
+  return { grade: value.grade, subject: value.subject, topicId: value.topicId, term: value.term, objectiveId: value.objectiveId };
+}
 
 /** A card that holds a radio: the border and tint follow the control's state. */
 const CHOICE_CARD = 'flex cursor-pointer items-start gap-3 rounded-control border-[1.5px] border-line-soft bg-surface px-4 py-3 transition-[border-color,background-color,box-shadow] duration-150 hover:border-action has-checked:border-action has-checked:bg-action-tint has-checked:shadow-selected [&>span]:flex [&>span]:flex-col [&>span]:gap-0.5';
@@ -64,19 +74,22 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
 export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest }: {
   catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void; onTermTest?: () => void;
 }) {
+  const mounted = useRef(true);
+  useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
   const available = useMemo(() => catalogue.objectives.filter((objective) => objective.verification.status === 'verified'
     && (isPracticeObjective(objective.id) || objective.id === studio.objectiveId)), [catalogue.objectives, studio.objectiveId]);
   const practiceTopics = useMemo(() => catalogue.topics.filter((topic) => available.some((objective) => objective.topicId === topic.id))
     .sort((a, b) => (a.term ?? 9) - (b.term ?? 9) || a.order - b.order), [catalogue.topics, available]);
-  const selected = available.find((objective) => objective.id === studio.objectiveId);
-  const selectedTopic = practiceTopics.find((topic) => topic.id === selected?.topicId);
+  const initialSelected = available.find((objective) => objective.id === studio.objectiveId);
+  const selectedTopic = practiceTopics.find((topic) => topic.id === initialSelected?.topicId);
   // Where the teacher is in the questions. An example outcome is already chosen, so a first visit opens on it.
-  const [level, setLevel] = useState<Level>(selectedTopic ? 'outcome' : 'class');
-  const [grade, setGrade] = useState(selectedTopic?.gradeOrAgeBand ?? '');
-  const [subject, setSubject] = useState(selectedTopic?.subject ?? '');
-  // undefined: no term chosen yet; null: the topic's term is not recorded in the catalogue.
-  const [term, setTerm] = useState<number | null | undefined>(selectedTopic ? selectedTopic.term ?? null : undefined);
-  const [topicId, setTopicId] = useState(selectedTopic?.id ?? '');
+  const [level, choice, setLevel] = useChoiceStep(LEVELS, selectedTopic ? 'outcome' : 'class', {
+    grade: selectedTopic?.gradeOrAgeBand ?? '', subject: selectedTopic?.subject ?? '',
+    // undefined: no term chosen; null: the catalogue has not recorded it.
+    term: selectedTopic ? selectedTopic.term ?? null : undefined, topicId: selectedTopic?.id ?? '', objectiveId: studio.objectiveId,
+  }, readChoice);
+  const { grade, subject, term, topicId } = choice;
+  const selected = available.find((objective) => objective.id === choice.objectiveId);
   const [search, setSearch] = useState('');
   const [picked, setPicked] = useState('');
 
@@ -108,32 +121,42 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
     if (speaking && (guided || short || integration || !extended || extended > 3)) setSections({ guided: 0, short: 0, extended: Math.min(Math.max(extended, 1), 3), integration: false });
   }, [speaking, guided, short, extended, integration, setSections]);
 
-  const ask = (next: Level) => { setLevel(next); focusSoon(() => document.getElementById('question-heading')); };
+  const ask = (next: Level) => setLevel(next);
+  const previousLevel = useRef(level);
+  useEffect(() => {
+    if (previousLevel.current === level) return;
+    previousLevel.current = level;
+    const frame = requestAnimationFrame(() => {
+      const target = level === 'outcome' ? document.querySelector<HTMLInputElement>('input[name="outcome"]:checked') ?? document.getElementById('question-heading') : document.getElementById('question-heading');
+      target?.scrollIntoView?.({ block: 'start' }); target?.focus({ preventScroll: true });
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [level]);
   const chooseTopic = (next: CurriculumTopic) => {
-    setTopicId(next.id); setTerm(next.term ?? null); setSearch('');
+    setSearch('');
     const plan = suggestedSectionPlan(periodsPerOutcome(next));
     // English has no Situation of Integration yet: its C1–C4 rubric is not an English writing rubric.
     studio.setSections(next.subject === 'English' ? { ...plan, integration: false } : plan);
     const first = available.find((objective) => objective.topicId === next.id);
     if (first) studio.chooseObjective(first.id);
-    ask('outcome');
+    setLevel('outcome', { ...choice, topicId: next.id, term: next.term ?? null, objectiveId: first?.id ?? choice.objectiveId });
   };
   const chooseClass = (next: string) => {
-    setGrade(next); setSearch(''); setTerm(undefined);
+    setSearch('');
     const options = [...new Set(practiceTopics.filter((topic) => topic.gradeOrAgeBand === next).map((topic) => topic.subject))];
     // A class with one subject skips the subject question.
-    if (options.length === 1 && options[0]) { setSubject(options[0]); ask('term'); } else { setSubject(''); ask('subject'); }
+    setLevel(options.length === 1 ? 'term' : 'subject', { ...choice, grade: next, subject: options.length === 1 ? options[0] ?? '' : '', term: undefined });
   };
-  const chooseSubject = (next: string) => { setSubject(next); setSearch(''); setTerm(undefined); ask('term'); };
-  const chooseTerm = (next: number | null) => { setTerm(next); setSearch(''); ask('topic'); };
+  const chooseSubject = (next: string) => { setSearch(''); setLevel('term', { ...choice, subject: next, term: undefined }); };
+  const chooseTerm = (next: number | null) => { setSearch(''); setLevel('topic', { ...choice, term: next }); };
 
   /** From the past-paper panel: jump to the outcome's class and topic, keeping the teacher's sections. */
   const pickOutcome = (objectiveId: string) => {
     const objective = available.find((candidate) => candidate.id === objectiveId);
     const at = practiceTopics.find((candidate) => candidate.id === objective?.topicId);
     if (!objective || !at) return;
-    setGrade(at.gradeOrAgeBand); setSubject(at.subject); setTerm(at.term ?? null); setTopicId(at.id); setSearch('');
-    studio.chooseObjective(objective.id); setLevel('outcome');
+    setSearch('');
+    studio.chooseObjective(objective.id); setLevel('outcome', { grade: at.gradeOrAgeBand, subject: at.subject, term: at.term ?? null, topicId: at.id, objectiveId: objective.id });
     // Focus follows the choice, so the keyboard, screen reader and screen all agree on where the teacher is.
     setPicked(`Chosen: ${objective.gradeOrAgeBand}, ${practiceLabel(objective.id) ?? objective.topic}.`);
     focusSoon(() => document.querySelector<HTMLInputElement>('input[name="outcome"]:checked') ?? document.getElementById('question-heading'));
@@ -141,20 +164,21 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
 
   const aiMode = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'meta';
   const demo = studio.modelProvider.state.status === 'ready' && studio.modelProvider.state.provider === 'mock';
-  const generate = () => void studio.generate().then((ok) => { if (ok) onGenerated(); });
+  const generate = () => { studio.chooseObjective(choice.objectiveId); void studio.generate(choice.objectiveId).then((ok) => { if (ok && mounted.current) onGenerated(); }); };
   const trail: { level: Level; label: string }[] = [
     ...(grade ? [{ level: 'class' as const, label: grade }] : []),
     ...(subject && subjects.length > 1 ? [{ level: 'subject' as const, label: subject }] : subject ? [{ level: 'class' as const, label: subject }] : []),
     ...(level === 'topic' || level === 'outcome' ? [{ level: 'term' as const, label: term === null ? 'Term not recorded' : `Term ${term}` }] : []),
     ...(level === 'outcome' && topic ? [{ level: 'topic' as const, label: topic.title }] : []),
   ];
+  const previous: Level | null = level === 'outcome' ? 'topic' : level === 'topic' ? 'term' : level === 'term' ? subjects.length > 1 ? 'subject' : 'class' : level === 'subject' ? 'class' : null;
 
   return <div>
     <div className="step-heading flex flex-wrap items-end justify-between gap-x-6 gap-y-2">
       <div>
         <h1 id="step-title" tabIndex={-1}>Choose what to practise</h1>
         {/* A first-time teacher can simply press Generate: an example outcome is already chosen. */}
-        <p>{level === 'outcome' && selected ? 'An example is ready. Press Generate draft, or change any choice above the outcome.' : 'One question at a time: class, subject, term, topic and outcome.'} Then {aiMode ? 'Muse writes' : 'the studio prepares'} your workbook.</p>
+        <p>{level === 'outcome' && selected ? 'A learning outcome is selected. Check its source and your settings, then press Generate draft.' : 'Choose your class, subject, term, topic and outcome, one step at a time.'} You will check and edit the {aiMode ? 'AI-assisted' : 'prepared demo'} draft before Print.</p>
       </div>
       {/* Whole-term tools, kept quiet so a first-time teacher starts with one workbook. */}
       {(onPlanTerm || onTermTest) && <div className="flex flex-wrap gap-1">
@@ -162,13 +186,15 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
         {onTermTest && <button type="button" className="button quiet" onClick={onTermTest}>Make an end-of-term test</button>}
       </div>}
     </div>
+    {previous && <button type="button" className="button secondary mb-4" disabled={generating} onClick={() => ask(previous)}>Back to {previous === 'class' ? 'Class' : previous === 'subject' ? 'Subject' : previous === 'term' ? 'Term' : 'Topics'}</button>}
+    {level !== 'outcome' && <p className="text-sm text-ink-muted">Select an option to continue. Your current workbook is kept.</p>}
 
     {/* Your choices so far: each one goes straight back to its question. */}
     {trail.length > 0 && <nav aria-label="Your choices" className="mb-5">
       <ol className="m-0 flex list-none flex-wrap items-center gap-2 p-0 text-sm">
         {trail.map((step, index) => <li key={`${step.level}-${index}`} className="flex items-center gap-2">
           {index > 0 && <span className="text-line" aria-hidden="true">›</span>}
-          <button type="button" className="min-h-10 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
+          <button type="button" className="min-h-11 cursor-pointer rounded-pill border-[1.5px] border-action bg-action-tint px-3 font-display font-bold text-action hover:bg-surface"
             aria-label={`Change ${step.level}: ${step.label}`} onClick={() => ask(step.level)}>{step.label}</button>
         </li>)}
         {level !== 'outcome' && <li className="flex items-center gap-2"><span className="text-line" aria-hidden="true">›</span><span className="rounded-pill border-[1.5px] border-dashed border-line px-3 py-1.5 text-ink-muted">{QUESTIONS[level].replace('Which ', '').replace('?', '')}</span></li>}
@@ -233,7 +259,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
           <p className="mb-3 text-sm text-ink-muted">The coloured tags show the kind of learning the syllabus marks: knowledge (k), understanding (u), skills (s), generic skills (gs), or values and attitudes (v/a).</p>
           <fieldset className="m-0 mb-2 grid gap-2 border-0 p-0">
             <legend className="sr-only">Learning outcome</legend>
-            {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => studio.chooseObjective(objective.id)} />)}
+            {outcomes.map((objective) => <OutcomeOption key={objective.id} objective={objective} checked={objective.id === selected?.id} onChange={() => { studio.chooseObjective(objective.id); setLevel('outcome', { ...choice, objectiveId: objective.id }); }} />)}
           </fieldset>
           {topic && outcomes.length < topic.totalOutcomes && <p className="field-help m-0">{outcomes.length} of {topic.totalOutcomes} outcomes in this topic are ready.</p>}
           {selected && topic && <details className="rounded-control border border-line-soft bg-surface-subtle px-4 open:pb-4 [&_.provenance]:mb-3">
