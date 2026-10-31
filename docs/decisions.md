@@ -647,3 +647,7 @@ Live check (see `docs/meta-api.md`): 7 of 8 pictures accepted first time on Nurs
 The owner also said the **Created by Muse** tag is not needed on every picture. This supersedes the per-picture tag in "Visible tags" above. Each PDF page that uses Muse pictures now carries one credit line ("Pictures on this page: Created by Muse Image (Meta) and checked with SAM 3.1…"). Backup icons keep their separate credit line. The inspection list has one Muse line instead of a tag on each image.
 
 Offline tests only; no paid call was made.
+
+## 2026-10-31: Spacing on counting and Circle rows
+
+The owner asked for enough space between pictures on counting and Circle rows. The PDF now keeps at least 16 pt between neighbouring pictures. Counting groups shrink only as much as the gaps need (five pictures print at 72 pt beside the numbers; larger groups stay in rows of five). Circle rows keep the gap between and around their pictures, scaling a row's pictures alike so big still looks bigger than small. This applies to Muse pictures and backup icons on the main sheet and extra practice. A Muse counting row is one image, so spacing inside it depends on the drawing; the prompt already asks for objects that do not touch. A stricter SAM spacing check would need live testing and is not part of this change.

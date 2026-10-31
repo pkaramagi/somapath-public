@@ -68,6 +68,11 @@ const PALE = '#EDF5F1';
 const BORDER = '#87949B';
 const POINTS_PER_MM = 72 / 25.4;
 const LEARNER_OBJECT_ICON_SIZE = 84;
+/** Clear space between neighbouring pictures, so a child can point to and count each one. */
+const PICTURE_GAP = 16;
+/** Width a counting group may use beside the numbers to circle, and a Circle row beside its row number. */
+const COUNT_GROUP_WIDTH = 420;
+const CIRCLE_ROW_WIDTH = 430;
 const TRACE_GLYPH_WIDTH = 92;
 const TRACE_GLYPH_HEIGHT = 112;
 
@@ -299,11 +304,13 @@ export function ZambiaEceTeacherCardPage({ pack, reviewed }: Pick<ZambiaEcePdfIn
 /** Up to five pictures in one row; larger groups in rows of five, like a ten-frame, so each stays countable. */
 function PictureGroup({ iconKey, count }: { iconKey: ZambiaEceObjectIconKey; count: number }) {
   const rows = Array.from({ length: Math.ceil(count / 5) }, (_, row) => Math.min(5, count - row * 5));
-  const size = rows.length > 1 ? 58 : LEARNER_OBJECT_ICON_SIZE;
+  const perRow = Math.min(5, count);
+  // Shrink only as much as the gaps need: five pictures and four gaps must fit beside the numbers.
+  const size = Math.min(rows.length > 1 ? 58 : LEARNER_OBJECT_ICON_SIZE, Math.floor((COUNT_GROUP_WIDTH - (perRow - 1) * PICTURE_GAP) / perRow));
   // This sits inside a column wrapper. The horizontal groups' flex: 1 would collapse its height
   // there, leaving the SVGs to overflow below the counting row instead of centring within it.
-  return <View style={{ height: rows.length * size + 4, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }}>
-    {rows.map((length, row) => <View key={row} style={{ flexDirection: 'row' }}>{Array.from({ length }, (_, index) => <ObjectIcon key={index} iconKey={iconKey} size={size} />)}</View>)}
+  return <View style={{ height: rows.length * size + (rows.length - 1) * 6 + 4, gap: 6, flexShrink: 0, flexDirection: 'column', alignItems: 'flex-start', justifyContent: 'center' }}>
+    {rows.map((length, row) => <View key={row} style={{ flexDirection: 'row', gap: PICTURE_GAP }}>{Array.from({ length }, (_, index) => <ObjectIcon key={index} iconKey={iconKey} size={size} />)}</View>)}
   </View>;
 }
 
@@ -429,12 +436,18 @@ function TracePatternBand({ task }: { task: Extract<LearnerTask, { kind: 'trace-
 function CircleBand({ task }: { task: Extract<LearnerTask, { kind: 'circle-pictures' }> }) {
   return <View style={styles.band}>
     <Text style={styles.bandTitle}>{task.actionWords.join('  •  ')}</Text>
-    {task.rows.map((row, index) => <View key={row.id} style={styles.countRow} wrap={false}>
-      <View style={{ width: 56, alignItems: 'center' }}><Text style={styles.choiceText}>{index + 1}</Text></View>
-      <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-around', alignItems: 'center', borderLeftWidth: 1, borderLeftColor: BORDER }}>
-        {row.pictures.map((picture, pictureIndex) => <ObjectIcon key={pictureIndex} iconKey={picture.iconKey} size={picture.size === 'small' ? 44 : picture.size === 'big' ? 104 : 80} />)}
-      </View>
-    </View>)}
+    {task.rows.map((row, index) => {
+      const sizes = row.pictures.map((picture) => picture.size === 'small' ? 44 : picture.size === 'big' ? 104 : 80);
+      // Keep a clear gap between and around the pictures; scale them all alike so big still looks bigger than small.
+      const needed = sizes.reduce((sum, size) => sum + size, 0) + (sizes.length + 1) * PICTURE_GAP;
+      const scale = Math.min(1, CIRCLE_ROW_WIDTH / needed);
+      return <View key={row.id} style={styles.countRow} wrap={false}>
+        <View style={{ width: 56, alignItems: 'center' }}><Text style={styles.choiceText}>{index + 1}</Text></View>
+        <View style={{ flex: 1, flexDirection: 'row', justifyContent: 'space-evenly', alignItems: 'center', columnGap: PICTURE_GAP, paddingHorizontal: PICTURE_GAP / 2, borderLeftWidth: 1, borderLeftColor: BORDER }}>
+          {row.pictures.map((picture, pictureIndex) => <ObjectIcon key={pictureIndex} iconKey={picture.iconKey} size={Math.floor((sizes[pictureIndex] ?? 80) * scale)} />)}
+        </View>
+      </View>;
+    })}
   </View>;
 }
 
