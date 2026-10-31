@@ -1,5 +1,9 @@
 # SomaPath project decisions
 
+Last updated: 2026-10-31 (Africa/Johannesburg).
+
+This is the central record of decisions from the project guide and our conversation. It separates user requests, implementation choices and unfinished work. Read [Scope](#scope) and the [30–31 October consolidation](#2026-10-31-session-consolidation-and-current-state) for the current position. Dated entries retain the history; later scope decisions supersede the earlier behaviour they identify. Older blueprints in `docs/planning/` do not override the current scope or `AGENTS.md`.
+
 ## 2026-10-28: Job 20 end-of-term mathematics test builder
 
 Muse chooses a proposed paper blueprint only: eligible outcome IDs, item order/type/difficulty, proposed item scores and brief reasons. Code checks membership, verification/practice availability, topic spread, necessary-only repeats, a gentler first item, whole scores/ranges, totals and bounded wording. Rejected, malformed, refused or truncated replies use a clearly labelled prepared blueprint with reasons; timeouts and service failures retain the teacher's work and offer retry. No item wording, answer, worked solution, citation or score-step scheme is written by Muse in this feature.
@@ -14,18 +18,14 @@ Implementation choices for lead review: weekly lessons default to the topic peri
 
 Lead review on merge: a lesson line that breaks a wording rule now keeps the prepared wording for that lesson only, and the response lists it under `kept`; structural problems (outcomes, order, period totals) still replace the whole plan. Lesson titles may use title case: only a capitalised pair after a lowercase word counts as a name there, and the official topic title is exempt. Screen and print styles moved from a separate CSS file into `index.css`.
 
-Last updated: 2026-10-28 (Africa/Johannesburg).
-
-This is the central record of decisions from the project guide and our conversation. It separates user requests, implementation choices and unfinished work. Older blueprints in `docs/planning/` are background material; they do not override the current scope below.
-
 ## Scope
 
 | Decision | Source and status |
 |---|---|
 | Start Uganda with lower secondary. Defer primary. | User decision. The user is still checking primary materials; this is not a verified statement about national curriculum policy. |
-| Start with Mathematics, Senior 1. | User decision; in progress. |
+| Start with Mathematics, Senior 1, then expand through verified source material. | The initial S1 slice is implemented. The app now also has S2 mathematics, selected S3/S4 mathematics and English practice; use `AGENTS.md` and the subject coverage records for exact availability and limitations. |
 | Expand S1 topic coverage before further paid testing. | User decision. Representative practice now spans all 14 topics and 31 selected outcomes; 38 other source outcomes remain pending. |
-| Keep Uganda and Zambia curricula separate. | Project rule. Zambia references are preserved, but they are not part of the current working Uganda demo. |
+| Keep Uganda and Zambia curricula separate. | Project rule. Uganda lower-secondary workbooks and Zambia Nursery/Reception activity packs have separate catalogues, contracts and studio journeys. Zambia ECE packs are implemented; supplied Zambia O-level references do not imply implemented O-level practice. |
 | Keep mainstream lower secondary separate from AEP. | Curriculum-grounding rule. AEP levels must not be treated as mainstream S1-S4 classes. |
 
 ## Curriculum files and verification
@@ -37,9 +37,9 @@ This is the central record of decisions from the project guide and our conversat
 | Group Uganda references by subject. | Maths belongs in `docs/curriculum/sources/uganda/lower-secondary/math/`; English belongs in `english/`. The shared textbook specification stays at the lower-secondary level. This folder choice was explicitly requested by the user. |
 | Use structured JSON for the application catalogue. | Keep reference documents under `docs/curriculum/sources/` and runtime records under `backend/data/curriculum/`. No database for the MVP. |
 | Preserve official wording. | Do not simplify or rewrite quoted syllabus outcomes. Record source title, page references, country, class, stable application ID and verification status. Teaching explanations are separate generated content. |
-| Keep coverage auditable. | The runtime catalogue has 31 source-checked outcomes across 14 S1 topics. The source has 69 bullets. Availability is representative practice, not complete teaching or assessment of every skill within a broad outcome. |
+| Keep coverage auditable. | The original S1 practice slice has 31 source-checked outcomes across 14 topics against 69 source bullets. This is not the size of the whole current catalogue. Track each class/subject in [S1 coverage](curriculum/S1-COVERAGE.md), [S2 coverage](curriculum/S2-COVERAGE.md), [S3/S4 coverage](curriculum/S3-S4-COVERAGE.md) and [English coverage](curriculum/ENGLISH-COVERAGE.md). Availability is representative practice, not complete teaching or assessment of every skill within a broad outcome. |
 | Keep verification claims narrow. | Here, verified means the selected wording and source placement were checked against the supplied PDF. It does not establish current implementation status, educational quality of generated work, or official approval. |
-| Preserve the syllabus hierarchy explicitly. | Implemented: four source-backed themes and 14 topic records link all 31 outcomes through `topicId`. Topics hold class, subject, term, exact competency, source pages and discrepancies. The UI follows Term → Theme → Topic → Learning outcome; competencies remain separate from the specific outcomes. |
+| Preserve the syllabus hierarchy explicitly. | The initial S1 implementation has four source-backed themes and 14 topic records linking its 31 practice outcomes through `topicId`. Expanded catalogues retain explicit source-backed relationships. Topics hold class, subject, term, exact competency, source pages and discrepancies. The UI follows Term → Theme → Topic → Learning outcome; competencies remain separate from the specific outcomes. |
 | Keep both source claims where labels differ. | Navigation uses the programme planner. Detailed claims remain alongside it for Algebra 1's theme, reflection periods and the differing coordinates, construction and line-equation titles. These are source differences, not silently corrected errors. |
 
 ### What 2019 means
@@ -535,6 +535,8 @@ Allow one example at a time, normal or 0.75 speed, with explicit replay and Stop
 
 ## 2026-10-31: Practice previews and Muse-first counting pictures
 
+This entry records the first implementation. The later Muse-across-practice and review-layout decision replaces Preview/Hide controls with tabs and extends Muse pictures to extra practice; the saved-image and print-version decisions below remain in force.
+
 The owner requested previews for added practice pages. Open a real A4 PDF preview when adding one, allow Preview/Hide for each existing page, and retain class/home selection and removal. Track the chosen page by stable ID so deleting an earlier page does not preview the wrong content. Use the same colour, school heading, deterministic checks and renderer as downloads. Preview failures allow retry and preserve the pack. Downloads still require review; previewing alone never signs off a pack.
 
 The owner clarified that existing Muse drawings should be reused, with both colour and black-and-white versions, rather than automatically drawing again when a pack is created. Store independently checked/signed versions and preserve existing monochrome rows and their signatures. Selecting a print style reuses the corresponding saved pictures without a model call; Draw can create or replace that version explicitly. An accepted version is primary on the picture sheet. Missing, refused or unavailable rows use the app's checked SomaPath/OpenMoji pictures. Keep backup selection secondary and put the duplicate standalone drawing gallery behind inspection details. The actual printed-sheet preview is the main view. Extra practice still uses its own checked icons and task data; main-sheet drawings are not reused for different quantities. No paid live call or deployment is part of implementation verification.
@@ -550,3 +552,60 @@ The owner also requested tabbed previews and a review-page reorganisation. Use o
 Changing colour/monochrome can select different Muse artwork, so it clears picture-review sign-off. Applying new drawings or changing practice pages also requires review again. School print settings retain their existing separate behaviour.
 
 SAM's exact-name/object-count check is a filter, not proof of recognisability or educational correctness. Teachers review every generated picture, especially classification, sound and size tasks. Keep tests offline; no paid generation or deployment is included in this change.
+
+## 2026-10-31: Session consolidation and current state
+
+This closes the work discussed on 30–31 October, through implementation commit `5b2e624`. The final choices below take precedence over intermediate proposals in this session. This is a record of implemented behaviour and remaining work, not a new curriculum-coverage or live-service approval claim.
+
+### Public pages and the teacher journey
+
+- **Creator and project identity:** Phillip Karamagi is the sole creator. Replace Team wording and unfinished placeholders with an accurate independent-project description; keep `/team` working. Phillip will add his portrait later. No school/team affiliation, endorsement, invented biography or contact is added.
+- **Public write-up:** improve Home, About and Creator around the classroom preparation problem, actual Uganda/Zambia outputs, partial source-backed coverage and the distinct roles of Muse, code and teacher. Put About SomaPath and the other public pages under Explore, rather than presenting them as support services. Keep a real, dated seven-requested/eight-drawn tomato refusal example separate from live demonstrations and accuracy claims.
+- **Navigation and readiness:** retain Choose → Check → Print for workbooks and packs. Keep clear Back/Continue controls, browser-history-aware choices and saved edits. Late responses must not move the teacher away from another screen. Draft errors and pending writing block Print appropriately; valid drafts may be previewed before sign-off, while downloads require review. Term tests retain their additional blueprint Plan stage.
+- **Term plans:** separate Choose, Check and Print screens; review one week at a time with a desktop navigator or mobile selector. Keep lesson edits and movement, curriculum wording, timetable capacity checks and landscape A4 printing. Editing/moving lessons clears review.
+- **Visual and action feedback:** remove focus outlines from reading targets/titles while preserving visible focus on controls. Remove decorative file thumbnails and silent PDF requests. Use real PDF previews with loading, errors and retry. Routine copy/download/save/picture confirmations use accessible temporary pop-ups; failures, refusals, progress and required review stay on the page. Long actions have honest pending labels/loaders, repeat-click guards and cancellation where supported.
+
+### Submission, storage and school documents
+
+- **Sample lesson:** Home selects the existing verified S1 profit/loss outcome and ordinary defaults without calling Muse automatically or replacing current work. Normal confirmation and successful-replacement rules protect edited drafts.
+- **Teacher feedback:** provide the no-login feedback page for copy/download and manual sharing with Phillip. Responses are not submitted online or persisted. Anonymous quotation needs opt-in. Phillip will seek teacher feedback; do not claim teacher trials or impact before evidence is collected.
+- **School print settings:** optional school name/logo, heading, term/occasion, date and instructions are saved per device and sent only to print rendering, never Muse. Normalize bounded PNG/JPEG logos. Apply the heading to the supported workbook, teacher key, lesson/test, Zambia pack and term-plan print paths. Learner identity fields remain blank lines on paper, not collected inputs. Keep learner answers and teacher working/scoring in separate files.
+- **Deferred:** login, accounts, cross-device storage and a generation-history library remain unimplemented. Current-draft storage is not a history feature. Phillip's portrait, teacher outreach and the planned Sunday recording remain owner tasks unless separately completed. No fabricated testimonials, submission video or deployment completion is recorded here.
+
+### Hosting, PDF reliability and performance
+
+- **Modal setup:** the owner reported authenticating Modal and deploying the app. The repository hosts Fastify and the built frontend together. Keep API keys and signing material server-side, with configuration guidance and placeholders only in committed documentation. Never record real credentials or generated secret values here. Native Linux optional-dependency lockfile checks address the Rolldown/container build failure; the React/tsx PDF runtime regression uses the actual backend tsconfig rather than relying only on Vitest's transform.
+- **PDF and picture layout:** use the same renderer for preview and export. Preserve learner/teacher separation and review gates, keep page numbering clear and fix the counting-group flex sizing that let coin pictures cross row dividers. Preserve checked counts, choices, physical drawing sizes and larger-group layouts.
+- **Screen loading and demo warmth:** load studios/editor/print/term screens on demand while preserving the session hook and drafts. Show loading and recovery states. Keep one warm Modal demo container (`min_containers=1`), with extra containers eligible to scale down after 600 idle seconds. Idle compute is billed; return the minimum to zero after judging if scale-to-zero is wanted. These changes do not claim faster model generation. The recorded initial-JavaScript reduction is a build-size comparison, not a paid latency benchmark.
+- **Release boundary:** changes were committed and pushed on `s2-mathematics`. The owner handles redeployment using `python -m modal deploy modal_app.py`; a push is not evidence that the live site has the latest version. New live image-quality/latency benchmarks were not run as part of these changes.
+
+### English classroom playback
+
+- Add phrase selection and Listen, Slow (0.75) and Stop to English speaking cards and teacher listening scripts. Play only the supplied phrase/script, without answers or rubric guidance. This is teacher-led listen-and-repeat support using a browser/device voice, clearly distinguished from Muse; it does not synthesize audio through Muse.
+- Prefer an installed English voice; require explicit selection of an online voice and explain its speech-service processing. Handle delayed/missing voices and playback failures. No automatic speech, microphone, learner recording, transcription, audio storage or pronunciation score is added.
+- Keep one active example and stop it on relevant edits, selection/voice changes, print, page exit and leaving Check, including a lazy navigation destination. Unsupported audio must leave editing, reading and PDFs usable. Device voice quality still needs a listening check before class.
+
+### Final Zambia pictures and preview organisation
+
+- **Muse first, app backup:** reuse existing accepted Muse counting rows and separately checked object drawings for Circle and pictured extra-practice tasks. Preserve exact choices and task data; code controls repetitions, order, sizes, tracing, letters and answers. App drawings/OpenMoji remain the labelled backup when the corresponding Muse picture is absent, refused, unavailable or fails its proof. SAM checks are not educational approval.
+- **Colour and black and white:** keep independently checked/signed versions and preserve existing monochrome signatures. Changing style, opening a pack or adding practice makes no image call. Draw missing pictures fills only missing/invalid assets; explicit redraw can replace the selected version. Keep successful earlier pictures, edits and the other style after a failed attempt. The earlier automatic-drawing-on-creation proposal was not retained.
+- **Reuse and validation:** one individual drawing can serve the same required object across Circle and extra practice; do not reuse a whole counting-row image for a different quantity. Bind proofs to competence, object identity or checked row, print style, final pixels and check metadata. Exact-name checks are required for individual choices; do not substitute a broad animal/fruit match. Bound images, stored variants, request size, attempts and deadline; draw individual objects with two workers. Prune unused practice assets and strip stale/tampered proofs before rendering.
+- **Visible tags:** show **Created by Muse** on each Muse picture in UI inspection and PDF output. Credit only the actual selected-page/style artwork; app backups receive no Muse tag. Keep tags inside individual-picture bounds so dense counting rows do not overlap. The standalone inspection gallery is secondary to the real PDF preview.
+- **Extra practice and tabs:** keep up to three optional class/home pages, with the normal checked task-generation rules. Use one preview pane with Picture sheet, Practice 1, Practice 2 and Practice 3 tabs as applicable. Adding a page selects it; stable IDs keep the correct page selected after another page is removed. Arrow keys, Home and End move focus/selection. Unmount inactive previews and clean up requests/object URLs. Retry failures without losing edits.
+- **Page order and layout:** put optional pages first, then one print-version selector, optional school heading and Muse controls. On desktop, keep the tabbed preview beside settings; on phones, put it after them. Align practice Use/Remove controls, put backup options below the draw button in their own disclosure, collapse source/check details and keep the changed-draft notice beside final review. Changing artwork, practice or colour/monochrome clears picture sign-off; preview navigation alone does not.
+
+### Implementation and verification references
+
+| Commit | Work recorded |
+|---|---|
+| `6094fff` | Public/creator copy, navigation/workflow, term-plan polish, notifications, file controls, deployment PDF runtime and counting-layout fixes. |
+| `48709aa` | Visible progress on drafting and file preparation. |
+| `2b2234a` | Deferred screen loading and warm Modal demo container; `fb3f6f4` is its whitespace cleanup. |
+| `85669e6` | Sample lesson, teacher feedback, school-branded printing and submission notes. |
+| `ab419a2` | English device-voice listen-and-repeat controls and lifecycle/error handling. |
+| `eaa617c`, `c708fc6` | Practice PDF previews, saved colour/monochrome versions and picture attribution; automatic drawing from the intermediate implementation was removed. |
+| `5b2e624` | Circle/extra-practice Muse objects, visible picture tags, tabbed preview, reorganized Check and print-version review reset. |
+
+Verification through `5b2e624` includes typechecking, lint, the production build, 273 shared + 697 backend + 145 frontend tests covered across full and targeted runs, and built-app checks for 12 page routes and 21 JavaScript assets. App tests now wait for enabled Generate/Listen controls and allow a bounded five-second asynchronous screen wait. PDF render inspection covered the main Circle/counting sheet, extra practice and a dense ten-object practice layout, using explicitly simulated image/check fixtures rather than a live model claim. A further 312 pack variations with three extra pages stayed within the 32-object limit (maximum observed: 29).
+
+Browser access was unavailable for the final reorganized-screen visual pass. Offline interactions and PDF renders do not establish live Muse output quality, native speech quality or latest live-deployment status. Leave those as explicit follow-up checks, along with the deferred owner tasks above; do not describe them as completed.
