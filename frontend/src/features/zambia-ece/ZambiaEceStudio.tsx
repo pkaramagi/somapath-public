@@ -63,7 +63,7 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
     }} />
     <main id="main" className={PAGE}>
       {/* A pack keeps the label of the mode it was made in, even after the mode for new packs changes. */}
-      {step !== 'choose' && draft?.pack.provider === 'mock' && <p className="badge badge-demo mb-4" role="status">Demo pack: prepared content, checked by the studio.</p>}
+      {step !== 'choose' && draft?.pack.provider === 'mock' && <p className="badge badge-demo mb-4 whitespace-normal" role="status">Demo pack: prepared content, checked by the studio.</p>}
       {modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved pack. <button className="button quiet" onClick={modelProvider.retry}>Check again</button></p>}
       {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>

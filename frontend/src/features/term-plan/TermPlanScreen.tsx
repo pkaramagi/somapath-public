@@ -123,7 +123,7 @@ export function TermPlanScreen({ catalogue, provider, onWorkbook, onBack, confir
   return <section className="term-planner min-w-0">
     <div className="term-controls">
       <button className="button quiet" disabled={loading} onClick={() => void leave(onBack)}>Back to workbooks</button>
-      <div className="mb-6"><StepNav label="Term plan steps" current={step === 'check' ? 'review' : step === 'print' ? 'export' : 'choose'}
+      <div className="mb-6 [&>nav]:px-0"><StepNav label="Term plan steps" current={step === 'check' ? 'review' : step === 'print' ? 'export' : 'choose'}
         available={{ choose: loading ? 'Finish or cancel drafting first.' : null, review: loading ? 'Finish or cancel drafting first.' : draft ? null : 'Draft a term plan first.', export: loading ? 'Finish or cancel drafting first.' : draft ? null : 'Draft a term plan first.' }}
         onSelect={(next) => setStep(next === 'review' ? 'check' : next === 'export' ? 'print' : 'choose')} /></div>
       <div className="step-heading"><h1 id="term-plan-title" tabIndex={-1}>{titles[step]}</h1><p>{hints[step]}</p></div>

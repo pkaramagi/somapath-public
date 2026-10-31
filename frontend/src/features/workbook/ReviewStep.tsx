@@ -14,6 +14,7 @@ import { EnglishAudioProvider, EnglishAudioSettings } from '../english-audio/ind
 export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: Studio; catalogue: CurriculumCatalogue | null; onContinue: () => void; onBack: () => void }) {
   const [showAnswers, setShowAnswers] = useState(false);
   const bar = useRef<HTMLDivElement>(null);
+  const side = useRef<HTMLElement>(null);
   const hasReview = studio.review !== null;
   // The action bar is fixed to the bottom of the screen. Its measured height sets the scroll padding, the
   // page's bottom padding and the sticky side column's height, so nothing sits hidden behind the bar.
@@ -30,6 +31,28 @@ export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: 
     const observer = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(update);
     observer?.observe(element);
     return () => { observer?.disconnect(); root.style.scrollPaddingBottom = ''; root.style.removeProperty('--sticky-bar-height'); };
+  }, [hasReview]);
+  // On wide screens the side column scrolls on its own. Before it sticks it starts lower down the page, so size it from
+  // where its top is now: its end then always stays 16 px above the action bar instead of hiding behind it.
+  useEffect(() => {
+    const element = side.current;
+    if (!element || typeof window.matchMedia !== 'function') return;
+    const wide = window.matchMedia('(min-width: 900px)');
+    let frame = 0;
+    const fit = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        if (!wide.matches) { element.style.maxHeight = ''; return; }
+        const top = Math.max(element.getBoundingClientRect().top, 16);
+        const barHeight = bar.current?.getBoundingClientRect().height ?? 72;
+        element.style.maxHeight = `${Math.max(120, window.innerHeight - top - barHeight - 16)}px`;
+      });
+    };
+    fit();
+    window.addEventListener('scroll', fit, { passive: true });
+    window.addEventListener('resize', fit);
+    wide.addEventListener('change', fit);
+    return () => { cancelAnimationFrame(frame); window.removeEventListener('scroll', fit); window.removeEventListener('resize', fit); wide.removeEventListener('change', fit); element.style.maxHeight = ''; };
   }, [hasReview]);
   const review = studio.review;
   if (!review) return null;
@@ -54,7 +77,7 @@ export function ReviewStep({ studio, catalogue, onContinue, onBack }: { studio: 
     <CheckReceipt lines={workbookCheckReceipt(workbook, review.editedIds.length > 0)} />
     <div className="grid gap-4 xl:grid-cols-[300px_minmax(0,1fr)] xl:items-start">
       {/* Below the wide layout the draft comes first: a first-time teacher sees the work, not the side notes. */}
-      <aside className="order-2 flex flex-col gap-3 rounded-card xl:order-1 border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
+      <aside ref={side} className="order-2 flex flex-col gap-3 rounded-card xl:order-1 border border-line-soft bg-surface p-4 shadow-panel xl:sticky xl:top-4 xl:max-h-[calc(100vh-var(--sticky-bar-height,72px)-32px)] xl:overflow-y-auto print:hidden" aria-label="About this draft">
         {objective && <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<span>{objective.source.pageOrSection}</span>}>
           <p><SyllabusText text={objective.objectiveText} /></p>
         </ProvenanceBlock>}

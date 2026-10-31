@@ -54,15 +54,15 @@ export function SchoolBranding() {
     catch (cause) { if (current === version.current) setError(cause instanceof Error ? cause.message : 'The logo could not be read. Choose a PNG or JPEG image.'); }
     finally { if (current === version.current) setBusy(false); }
   }
-  return <details className="mb-5 rounded-control border border-line-soft bg-surface px-4 open:pb-4">
-    <summary className="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-2 font-bold">School details and print heading<span className="text-sm font-normal text-ink-muted">Optional · saved on this device</span></summary>
+  return <details className="@container mb-5 rounded-control border border-line-soft bg-surface px-4 open:pb-4">
+    <summary className="flex min-h-14 cursor-pointer flex-wrap items-center justify-between gap-x-2 gap-y-1 py-2 font-bold">School details and print heading<span className="text-sm font-normal text-ink-muted">Optional · saved on this device</span></summary>
     <p className="text-sm text-ink-muted">Use your school name and logo on previews and printed documents. These details go to the PDF renderer, never to Muse. Learner names and admission numbers stay as blank lines for handwriting. The selected curriculum and review labels stay visible.</p>
     {!storageAvailable && <p role="status" className="message message-warn">These settings could not be saved on this device. They still apply for this visit.</p>}
-    <div className="grid gap-4 sm:grid-cols-2">
+    <div className="grid gap-4 @md:grid-cols-2">
       <label className="grid gap-1 font-bold">School name<input type="text" maxLength={90} value={profile.schoolName} onChange={(event) => update({ schoolName: event.target.value })} /></label>
       <label className="grid gap-1 font-bold">Document title<input type="text" maxLength={90} placeholder="For example: Revision worksheet" value={profile.documentTitle} onChange={(event) => update({ documentTitle: event.target.value })} /></label>
       <label className="grid gap-1 font-bold">Term or occasion<input type="text" maxLength={32} value={profile.term} onChange={(event) => update({ term: event.target.value })} /></label>
-      <label className="grid gap-1 font-bold">Document date<input className="min-h-11 w-full rounded-control border-[1.5px] border-line bg-surface px-3 py-2" type="date" value={profile.date} onChange={(event) => update({ date: event.target.value })} /></label>
+      <label className="grid gap-1 font-bold">Document date<input className="min-h-11 w-full min-w-0 rounded-control border-[1.5px] border-line bg-surface px-3 py-2" type="date" value={profile.date} onChange={(event) => update({ date: event.target.value })} /></label>
       <label className="grid gap-1 font-bold sm:col-span-2">Instructions for the printed document<span className="text-sm font-normal text-ink-muted">Up to 240 characters, printed as a short paragraph.</span><textarea maxLength={240} rows={2} value={profile.instructions} onChange={(event) => update({ instructions: event.target.value })} /></label>
       <div className="sm:col-span-2"><label htmlFor={`${id}-logo`} className="block font-bold">School logo (PNG or JPEG, up to 2 MB)</label>
         <input id={`${id}-logo`} className="block min-h-11 w-full py-2" type="file" accept="image/png,image/jpeg" disabled={busy} onChange={(event) => { void upload(event.target.files?.[0]); event.target.value = ''; }} />
