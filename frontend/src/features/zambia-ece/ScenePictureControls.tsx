@@ -34,13 +34,13 @@ export function ScenePictureControls({ pack, onChange }: { pack: ZambiaEcePack; 
       if (!controller.signal.aborted) setMessage('The picture could not be drawn and checked. Your current picture and edits have been kept.');
     } finally { if (!controller.signal.aborted) setBusy(false); }
   };
-  const remove = () => { request.current?.abort(); setBusy(false); onChange(undefined); setMessage(''); notify('The studio-drawn scene is selected.'); };
+  const remove = () => { request.current?.abort(); setBusy(false); onChange(undefined); setMessage(''); notify('The studio backup scene is selected.'); };
   return <section className="mt-3 grid gap-3 rounded-control border border-line-soft p-3" aria-label="Take-home picture">
     {pack.provider === 'mock'
       ? <p>Demo mode uses the studio-drawn scene. Muse Image is not called.</p>
       : <div className="button-row"><button type="button" className="button secondary" disabled={busy} onClick={() => void draw()}>
         {busy ? <><span className="spinner" aria-hidden="true" />Drawing…</> : picture?.origin === 'muse' ? 'Draw another' : 'Draw a picture with Muse'}</button>
-        {picture && <button type="button" className="button quiet" onClick={remove}>Use the drawn scene</button>}</div>}
+        {picture && <button type="button" className="button quiet" onClick={remove}>Use the studio backup scene</button>}</div>}
     {busy ? <MuseWorking title="Muse is drawing the take-home picture…" expected="This usually takes 20 to 40 seconds."
       steps={['Muse Image draws a market stall with ' + scene.count + ' ' + plural + '.', 'SAM 3.1 counts the ' + plural + ' and checks for people and text.', 'If the count is wrong, Muse draws once more.']}
       onCancel={() => { request.current?.abort(); setBusy(false); setMessage(''); notify('Drawing cancelled. Your current picture and edits have been kept.'); }} />

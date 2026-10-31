@@ -53,7 +53,7 @@ describe('take-home picture controls', () => {
     expect(screen.getByRole('region', { name: 'Notifications' }).textContent).toBe('Picture ready.');
     expect((screen.getByLabelText('Teacher title') as HTMLInputElement).value).toBe('Edited while drawing');
     expect(screen.getByText('Review again')).toBeTruthy();
-    fireEvent.click(screen.getByRole('button', { name: 'Use the drawn scene' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Use the studio backup scene' }));
     expect(screen.queryByRole('img')).toBeNull();
   });
   it('lets the teacher cancel a slow drawing and keeps everything as it was', () => {

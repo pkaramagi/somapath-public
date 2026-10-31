@@ -609,3 +609,41 @@ This closes the work discussed on 30–31 October, through implementation commit
 Verification through `5b2e624` includes typechecking, lint, the production build, 273 shared + 697 backend + 145 frontend tests covered across full and targeted runs, and built-app checks for 12 page routes and 21 JavaScript assets. App tests now wait for enabled Generate/Listen controls and allow a bounded five-second asynchronous screen wait. PDF render inspection covered the main Circle/counting sheet, extra practice and a dense ten-object practice layout, using explicitly simulated image/check fixtures rather than a live model claim. A further 312 pack variations with three extra pages stayed within the 32-object limit (maximum observed: 29).
 
 Browser access was unavailable for the final reorganized-screen visual pass. Offline interactions and PDF renders do not establish live Muse output quality, native speech quality or latest live-deployment status. Leave those as explicit follow-up checks, along with the deferred owner tasks above; do not describe them as completed.
+
+## 2026-10-31: Zambia picture review fixes (Muse first, icons as backup)
+
+The owner asked for the Check screen to present Muse pictures first and app icons as the backup, within the decision above that no image call starts automatically. Implemented:
+
+- A Muse drawing now belongs to the whole Check screen (`useSheetPictureDrawing`), so it continues while the teacher reads another page. It is cancelled only by Cancel or by leaving Check, and the result still merges into the latest edits.
+- Wording treats icons as the stand-in: "Backup icons are standing in for N pictures. Draw them with Muse." Demo packs say demo pictures instead. Once every picture is drawn, Redraw becomes a secondary button.
+- The Picture sheet header badge shows whose pictures are printed: **Muse is drawing the pictures**, **Backup icons in use (N)** or **Created by Muse; pictures and counts checked**.
+- On the other pages of a Muse pack, a short notice says when the sheet is being drawn or still has backup icons, with a link to the picture sheet. It never starts a drawing.
+- The take-home control "Use the drawn scene" is now "Use the studio backup scene".
+
+Follow-up from the owner's screenshot (1920 px, drawing in progress):
+
+- The Muse progress panel stacks when its own box is narrow (a container query), instead of squeezing its text into a 10 px column. This applies everywhere the panel is used.
+- The picture-sheet settings column is wider (320–380 px), so its buttons no longer wrap.
+- The Muse panel shows one count ("0 of 8 black-and-white pictures drawn by Muse", split into counting rows and single pictures when both exist) and one status line. The duplicate "Selected version" line is removed, and the Draw button is hidden while the progress panel (with Cancel) is showing.
+- The print preview says when it is showing backup icons, or that Muse is still drawing.
+- Preview tabs appear only when practice pages give a choice; a lone "Picture sheet" tab is no longer shown.
+
+Offline tests only; no paid call was made. The reorganized screen still needs a browser check.
+
+## 2026-10-31: Muse draws first; icons only as backup; one credit per page
+
+The owner decided that Muse should draw the picture-sheet pictures first and save them, with app icons only as the backup, including when Muse cannot be reached. **This supersedes "Changing style, opening a pack or adding practice makes no image call" in the consolidation entry above.**
+
+- For a Muse (`meta`) pack with a picture sheet, Check starts drawing the missing pictures for the selected print version as soon as they are needed: opening the pack, switching colour/black and white, or adding a practice page. It runs in the background while the teacher reads other pages.
+- Each missing set is tried automatically once per browser tab. A refusal, Cancel or unreachable Muse never triggers repeated paid calls; the teacher can still press Draw. Saved, valid drawings are never redrawn automatically. Demo packs make no call.
+- Accepted pictures are saved in the pack (on this device) and reused. If Muse is unreachable or a picture fails its checks, the checked app icons stay in place, with "Muse could not be reached… backup icons are in use". Edits are kept.
+- New pictures change the pack, so the review sign-off must be ticked again, as before.
+- Cost: each newly opened Muse pack, version switch or new practice page with missing pictures makes one paid image request.
+
+While Muse draws, the print preview shows a page-shaped skeleton (two bands of picture blocks and a status line) instead of a page of icons that is about to change; the real preview returns when the drawing finishes. When no picture is accepted, the message no longer begins "Other pictures". The PDF footer now says "Prepared scene; Muse Image drew pictures" when Muse pictures are printed for that version.
+
+Live check (see `docs/meta-api.md`): 7 of 8 pictures accepted first time on Nursery 0.1.1.1.1; the refused stone kept its icon; an invalid-key run kept every icon.
+
+The owner also said the **Created by Muse** tag is not needed on every picture. This supersedes the per-picture tag in "Visible tags" above. Each PDF page that uses Muse pictures now carries one credit line ("Pictures on this page: Created by Muse Image (Meta) and checked with SAM 3.1…"). Backup icons keep their separate credit line. The inspection list has one Muse line instead of a tag on each image.
+
+Offline tests only; no paid call was made.

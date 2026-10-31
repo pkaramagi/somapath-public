@@ -217,3 +217,17 @@ Phase 2 live use: 24 Muse Spark, 21 Muse Image and 90 SAM 3.1 calls (about US$0.
 | 2 | 3 | 12 | After trimming the white border: **3 of 3 accepted**; the sheet printed on one A4 page with large pictures. |
 
 Live use: 6 Muse Image and 24 SAM 3.1 calls (about US$0.12).
+
+## Muse-first Zambia pictures - live check (31 October 2026)
+
+Owner asked for live runs of the automatic Muse-first drawing. Same requests the Check screen makes (`/api/zambia-ece/packs/generate`, then `/api/zambia-ece/packs/sheet-pictures`, then the learner-sheet preview), on Nursery `0.1.1.1.1` (living things: 2 chicken counting rows and 6 Circle pictures), black and white.
+
+| Run | Spark | Image | SAM | Result |
+|---|---:|---:|---:|---|
+| 1 | 1 | about 9 | about 30 (estimated) | Wording: HTTP 200 in 5.8 s, written by Muse. Pictures: HTTP 200 in 51 s; **7 of 8 accepted first time**: chicken rows (SAM counted exactly 3 and 5), bird, cup, ball, goat, tree. Stone refused twice ("SAM counted 0 objects") and kept the app icon. The PDF printed the Muse pictures with one page credit line plus the backup credit line; counts and choices unchanged. A script mistake read the first reply in the wrong shape; the saved pack was reused instead of a second text call. |
+| Fallback | 0 | 0 (rejected key) | 0 | A second local server with a deliberately invalid key: HTTP 200 in 3 s, all 8 pictures refused ("could not complete a reliable check"), no pictures saved, icons kept. Rejected-key requests are not billed. |
+
+Running total for the 28 October batch: about 48 Muse Spark calls of the approved 50, plus these image/SAM calls. The SAM count is estimated; the server log was not inspected.
+
+Note: local development without `SCENE_SIGNING_SECRET` signs pictures with a per-process key, so saved Muse pictures revert to icons after a dev-server restart (documented in `docs/hosting.md`). Production requires the fixed secret.
+

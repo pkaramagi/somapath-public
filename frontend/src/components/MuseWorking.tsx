@@ -13,8 +13,9 @@ export function MuseWorking({ title, steps, expected, onCancel }: {
     const timer = window.setInterval(() => setSeconds((value) => value + 1), 1000);
     return () => window.clearInterval(timer);
   }, []);
-  return <div className="grid gap-3 rounded-control border border-muse-border bg-muse-tint p-3 sm:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
-    <div className="grid aspect-[3/2] place-items-center rounded-control border-2 border-dashed border-muse-border bg-surface animate-pulse motion-reduce:animate-none" aria-hidden="true">
+  // Side by side only when the panel itself is wide enough; in a narrow settings column it stacks.
+  return <div className="@container"><div className="grid gap-3 rounded-control border border-muse-border bg-muse-tint p-3 @md:grid-cols-[minmax(0,220px)_minmax(0,1fr)]">
+    <div className="grid aspect-[3/2] max-h-28 w-full place-items-center @md:max-h-none rounded-control border-2 border-dashed border-muse-border bg-surface animate-pulse motion-reduce:animate-none" aria-hidden="true">
       <span className="spinner" />
     </div>
     <div className="grid content-start gap-2">
@@ -23,5 +24,5 @@ export function MuseWorking({ title, steps, expected, onCancel }: {
       <p className="m-0 text-sm text-ink-muted"><span aria-hidden="true">{seconds} s · </span>{expected}</p>
       {onCancel && <button type="button" className="button quiet justify-self-start" onClick={onCancel}>Cancel</button>}
     </div>
-  </div>;
+  </div></div>;
 }

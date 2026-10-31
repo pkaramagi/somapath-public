@@ -786,7 +786,9 @@ describe('Zambia ECE studio', () => {
   it('has one picture-version control and requires another picture review when that version changes', async () => {
     await openZambiaPack();
     fireEvent.click(screen.getByRole('button', { name: 'Picture sheet' }));
-    await screen.findByRole('tabpanel', { name: 'Picture sheet' });
+    await screen.findByRole('region', { name: 'Print previews' });
+    // With no practice pages there is nothing to choose between, so no preview tabs are shown.
+    expect(screen.queryByRole('tab')).toBeNull();
     expect(screen.getAllByRole('combobox', { name: 'Picture version' })).toHaveLength(1);
     expect(screen.queryByRole('switch', { name: 'Pictures in colour' })).toBeNull();
     fireEvent.click(screen.getByLabelText(/I have read the pack and checked the pictures/));

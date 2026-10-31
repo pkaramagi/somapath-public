@@ -156,7 +156,7 @@ Draw on Check sends `colour` and optional `redraw` to the existing image endpoin
 
 `ZambiaSheetObjectPictureSchema` bounds one PNG to 400 pixels in generation and 40 KB, at most 32 distinct object types and 64 stored style variants. `sheet-object-signature.ts` binds each accepted picture to its competence, exact object identity, print style, image hash and check metadata. Render strips bad or stale proofs. Deterministic checks reject duplicate style/object pairs and pictures no longer required by the pack. Removing practice pages prunes unused assets. The PDF's scoped `SheetPictures` context reuses accepted object pictures in Circle, counting practice, matching, initial sounds, picture operations and pattern endpoints. Existing Muse counting-row images still take precedence. Counts and big/small layout never come from image generation.
 
-UI inspection images and rendered Muse pictures have visible `Created by Muse` tags. App backups have separate attribution. Credit is derived from pictures actually used on the selected page/style, including practice pages. Backup choices and standalone inspection stay collapsed by default; the real PDF preview is the main view.
+Muse draws missing picture-sheet pictures automatically for Muse packs (once per missing set; backup icons when Muse is unreachable or refuses). Each page that uses Muse pictures has one `Created by Muse Image` credit line rather than a tag on every picture. App backups have separate attribution. Credit is derived from pictures actually used on the selected page/style, including practice pages. Backup choices and standalone inspection stay collapsed by default; the real PDF preview is the main view.
 
 ## Container dependency checks
 

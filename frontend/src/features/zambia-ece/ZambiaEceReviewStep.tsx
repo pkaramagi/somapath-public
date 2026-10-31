@@ -1,12 +1,13 @@
 import { BusyButtonLabel } from '../../components/BusyButtonLabel.tsx';
 import { ScenePictureControls } from './ScenePictureControls.tsx';
 import { SheetPictureControls } from './SheetPictureControls.tsx';
+import { useSheetPictureDrawing } from './useSheetPictureDrawing.ts';
 import { zambiaCheckReceipt } from '@somapath/shared';
 import { CheckReceipt } from '../../components/CheckReceipt.tsx';
 import { isOpenMuseModel } from '@somapath/shared';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useNotify } from '../../lib/notifications.ts';
-import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, neededSheetObjectKeys, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
+import { ZAMBIA_ECE_CIRCLE_RULES, ZAMBIA_ECE_MAX_PRACTICE_PAGES, ZAMBIA_ECE_OBJECT_ICONS, neededSheetObjectKeys, sheetPictureCoverage, type ZambiaRowPicture, type ZambiaSheetObjectPicture, addZambiaEcePracticePage, hasPictureSheet, type ZambiaEceCatalogueRecord, type ZambiaEcePack, type ZambiaEcePart, type ZambiaEcePracticePage } from '@somapath/shared';
 import { Badge, type BadgeKind } from '../../components/Badge.tsx';
 import { Icon } from '../../components/Icon.tsx';
 import { checkZambiaEcePack } from '../../lib/api/index.ts';
@@ -101,7 +102,7 @@ function PackCard({ pack, print, part, number, status, editing, canEdit, canUndo
         {canUndo && <button className="button quiet" onClick={onUndo}><Icon name="undo" />Undo my changes<span className="sr-only"> to the {page.name.toLowerCase()}</span></button>}
       </div>
     </header>
-    {preview ? <div className="grid min-w-0 items-start gap-5 2xl:grid-cols-[minmax(240px,300px)_minmax(0,1fr)]"><div className="grid min-w-0 gap-4">{children}</div><div className="min-w-0">{preview}</div></div> : <>
+    {preview ? <div className="grid min-w-0 items-start gap-5 2xl:grid-cols-[minmax(320px,380px)_minmax(0,1fr)]"><div className="grid min-w-0 gap-4">{children}</div><div className="min-w-0">{preview}</div></div> : <>
     {editing && editor ? <div className="grid gap-1">{editor}<p className="field-help">Your changes are kept as you type. Counts, pictures and syllabus wording cannot be edited.</p></div> : children}
     {!showPage && <button className="button quiet justify-self-start" aria-expanded={pageShown} onClick={() => setPageShown(!pageShown)}>
       <Icon name="printer" />{pageShown ? 'Hide the printed page' : 'See the printed page'}<span className="sr-only">: {page.name.toLowerCase()}</span></button>}
@@ -159,6 +160,12 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
     if (next.learnerSheet.objectPictures) next.learnerSheet.objectPictures = next.learnerSheet.objectPictures.filter((picture) => needed.includes(picture.iconKey));
     change('practice', next);
   };
+  const changePictures = (rows: ZambiaRowPicture[], objects?: ZambiaSheetObjectPicture[]) => {
+    const { rowPictures: _old, ...rest } = pack.learnerSheet;
+    change('row-pictures', { ...pack, learnerSheet: { ...rest, ...(rows.length ? { rowPictures: rows } : {}), ...(objects ? { objectPictures: objects } : {}) } });
+  };
+  // Muse draws first for Muse packs; backup icons stand in until its pictures are checked and saved.
+  const drawing = useSheetPictureDrawing(pack, draft.colour, changePictures, pack.provider === 'meta' && hasPictureSheet(pack));
   const addPractice = (use: ZambiaEcePracticePage['use']) => {
     if (!record) { setPracticeMessage('The activity list is still loading. Try again in a moment.'); return; }
     const result = addZambiaEcePracticePage(pack, record, use, Math.floor(Math.random() * 2 ** 31));
@@ -173,7 +180,15 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
   const position = Math.max(0, pages.findIndex((page) => page.part === active));
   const previous = pages[position - 1];
   const next = pages[position + 1];
+  const coverage = sheetPictureCoverage(pack, draft.colour);
+  const drawsPictures = pack.provider === 'meta' && sheet && coverage.groups.length + coverage.needed.length > 0;
+  const backupCount = drawsPictures ? coverage.missing : 0;
+  const plural = (count: number) => `${count} ${count === 1 ? 'picture' : 'pictures'}`;
+  // Say whose pictures the sheet shows: Muse's, or backup icons standing in for them.
   const sceneStatus: Status = pack.scene.origin === 'rejected-with-reason' ? { kind: 'warn', label: "Prepared pictures kept: Muse's scene failed a check" }
+    : drawing.busy ? { kind: 'muse', label: 'Muse is drawing the pictures' }
+    : backupCount > 0 ? { kind: 'warn', label: `Backup icons in use (${backupCount})` }
+    : drawsPictures ? { kind: 'muse', label: 'Created by Muse; pictures and counts checked' }
     : pack.scene.origin === 'muse' ? { kind: 'draft', label: 'Scene chosen by Muse; pictures and counts checked' } : { kind: 'draft', label: 'Pictures and counts checked' };
 
   return <div>
@@ -198,6 +213,11 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
       </ol>
     </nav>
     <p className="mb-3 text-sm font-bold text-ink-muted">Page {position + 1} of {pages.length} · {pages[position]?.name}</p>
+    {/* Elsewhere in Check, say when the picture sheet is being drawn or still shows backup icons. No drawing starts from here. */}
+    {active !== 'learner-sheet' && (drawing.busy || backupCount > 0) && <p className={`message ${drawing.busy ? 'message-info' : 'message-warn'} mb-3 flex flex-wrap items-center gap-x-3 gap-y-2`} role="status">
+      <span>{drawing.busy ? 'Muse is drawing the picture sheet. Keep reading; the pictures appear when they are checked.' : `The picture sheet shows backup icons for ${plural(backupCount)}. Muse can draw ${backupCount === 1 ? 'it' : 'them'}.`}</span>
+      {!drawing.busy && <button type="button" className="button quiet" onClick={() => show('learner-sheet')}>Go to the picture sheet</button>}
+    </p>}
 
     <div className="grid gap-4">
       {active === 'teacher-card' && <PackCard pack={pack} print={print} part="teacher-card" number={1} status={authoredStatus([card.readAloud, ...card.spokenPrompts], teacherKeys.length > 0)}
@@ -227,7 +247,9 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
       </PackCard>}
 
       {sheet && active === 'learner-sheet' && <PackCard pack={pack} print={print} part="learner-sheet" number={2} status={sceneStatus} editing={false} canEdit={false} canUndo={false} onEdit={() => undefined} onUndo={() => undefined} showPage
-        preview={<SheetPreviews pack={pack} selectedId={previewPracticeId} onSelect={setPreviewPracticeId} colour={draft.colour} onColour={onColour} />}>
+        preview={<SheetPreviews pack={pack} selectedId={previewPracticeId} onSelect={setPreviewPracticeId} colour={draft.colour} onColour={onColour}
+          drawing={drawing.busy}
+          notice={!drawing.busy && backupCount > 0 && <p className="message message-warn m-0">This preview shows backup icons for {plural(backupCount)}. Use Draw with Muse to replace them.</p>} />}>
         {/* More practice: new pictures and numbers on the same rules, made and checked by the studio (no Muse call). */}
         <div className="grid gap-2 rounded-control border border-line-soft bg-surface-subtle p-3">
           <h3 className="m-0 text-base">Pages to include</h3>
@@ -255,10 +277,7 @@ export function ZambiaEceReviewStep({ draft, record, onUpdate, onSign, onColour,
           {practiceMessage && <p role="status" className="message message-error m-0">{practiceMessage}</p>}
         </div>
         <section className="grid gap-2 border-t border-line-soft pt-3" aria-label="Print style"><h3 className="m-0 text-base">Print style</h3><label className="grid gap-1 font-bold">Picture version<select value={draft.colour ? 'colour' : 'mono'} onChange={(event) => onColour(event.target.value === 'colour')}><option value="mono">Black and white</option><option value="colour">Colour</option></select></label><SchoolBranding /></section>
-        <SheetPictureControls pack={pack} colour={draft.colour} onChange={(rows, objects) => {
-          const { rowPictures: _old, ...rest } = pack.learnerSheet;
-          change('row-pictures', { ...pack, learnerSheet: { ...rest, ...(rows.length ? { rowPictures: rows } : {}), ...(objects ? { objectPictures: objects } : {}) } });
-        }} />
+        <SheetPictureControls pack={pack} colour={draft.colour} drawing={drawing} onChange={changePictures} />
         <details className="rounded-control bg-paper px-3 open:pb-2"><summary className="flex min-h-11 cursor-pointer items-center font-semibold text-action">Describe the sheet in words</summary><ul>{learnerSummary(pack).map((line) => <li key={line}>{line}</li>)}</ul></details>
       </PackCard>}
 

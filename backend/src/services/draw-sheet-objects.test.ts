@@ -42,7 +42,7 @@ it('draws and signs distinct picture types for Circle and extra practice with bo
   const result = await drawSheetObjects(pack, { client: fake, signingSecret: secret, colour: true }, new AbortController().signal);
   expect(result.objectPictures.map((picture) => picture.iconKey).sort()).toEqual(neededSheetObjectKeys(pack).sort());
   expect(peak()).toBeLessThanOrEqual(2);
-  const next = { ...pack, learnerSheet: { ...pack.learnerSheet, objectPictures: result.objectPictures } };
+  const next = { ...pack, scene: { ...pack.scene, statusLabel: 'Prepared scene and pictures; Muse wrote the story and prompts' }, learnerSheet: { ...pack.learnerSheet, objectPictures: result.objectPictures } };
   expect(checkZambiaEcePack(next, findZambiaEceRecord(pack.competenceId)!)).toEqual([]);
   expect(result.objectPictures.every((picture) => sheetObjectValid(next, picture, secret))).toBe(true);
   vi.mocked(fake.draw).mockClear();
@@ -74,18 +74,18 @@ it('rejects changed artwork, object identity, print version, confidence and fore
   expect(checkZambiaEcePack({ ...next, learnerSheet: { ...next.learnerSheet, objectPictures: [picture, picture] } }, findZambiaEceRecord(pack.competenceId)!).map((issue) => issue.code)).toContain('PROVENANCE_INVALID');
 });
 
-it('prints visible Muse tags on Circle and extra practice pictures and uses app fallbacks for the other version', async () => {
+it('credits Muse once per page for Circle and extra practice pictures and uses app fallbacks for the other version', async () => {
   const pack = fixture(); const { fake } = await client();
   const result = await drawSheetObjects(pack, { client: fake, signingSecret: secret, colour: true }, new AbortController().signal);
-  const next = { ...pack, learnerSheet: { ...pack.learnerSheet, objectPictures: result.objectPictures } };
+  const next = { ...pack, scene: { ...pack.scene, statusLabel: 'Prepared scene and pictures; Muse wrote the story and prompts' }, learnerSheet: { ...pack.learnerSheet, objectPictures: result.objectPictures } };
   for (const part of ['learner-sheet', 'practice-1'] as const) for (const colour of [true, false]) {
     const bytes = await renderZambiaEcePack(next, { part, colour, reviewed: false, branding: { schoolName: 'Test School', documentTitle: '', term: '', date: '', instructions: '' } }, createZambiaEcePdfRenderer(), secret);
     const document = await getDocument({ data: new Uint8Array(bytes) }).promise;
     expect(document.numPages).toBe(1);
     const content = await (await document.getPage(1)).getTextContent();
     const text = content.items.flatMap((item) => 'str' in item ? [item.str] : []).join(' ');
-    if (colour) { expect(text.match(/Created by Muse/g)?.length).toBeGreaterThan(1); expect(text).toContain('SAM 3.1 checks each individual object'); }
-    else { expect(text).not.toContain('Created by Muse'); expect(text).toContain('App backup pictures'); }
+    if (colour) { expect(text.match(/Created by Muse/g)).toHaveLength(1); expect(text).toContain('checked with SAM 3.1'); expect(text).toContain('Prepared scene; Muse Image drew pictures'); }
+    else { expect(text).not.toContain('Created by Muse'); expect(text).toContain('App backup pictures'); expect(text).toContain('Prepared scene and pictures'); }
     expect(text).toContain('Test School');
     await document.destroy();
   }
