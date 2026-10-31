@@ -670,3 +670,10 @@ The owner asked whether a cookie banner is needed. SomaPath sets no cookies and 
 
 - Google Fonts was the only third-party request (it sends the visitor's IP address to Google). The duplicate Google link was removed; the bundled `@fontsource` files, now including Atkinson Hyperlegible italics, are served by SomaPath. A browser check found no requests outside SomaPath.
 - A `/privacy` page, linked from the website footer and the feedback form, states what stays on the device, what the server receives and does not keep, the host's request logs (IP address and time, as Fastify and Modal record them), what goes to Muse in AI mode (including uploaded exam pages, and the Baseten fallback), private feedback storage, and online speech voices. Keep it current when data handling changes.
+
+## 2026-10-31: Past paper visible, in the menu, with a record of checked papers
+
+The owner said starting from a past paper should not be hidden and asked for a record of reviewed papers.
+
+- The Uganda Choose screen shows **Start from a past paper** as an open section under the class question (it was a collapsed panel). The Uganda sidebar has **From a past paper** under Make: it opens Choose, returns to the class step when needed, and scrolls to and focuses the section. The Choose step's own `#step` address is unchanged.
+- **Papers you have checked** lists the last 10 checked papers on this device (`somapath.papers.v1`): file name, date and Muse's matches with their outcomes, checked against the schema when read back. The uploaded page itself is never stored. The newest paper opens in the list, so each result appears once; each entry has Practise this outcome, Remove and a Clear all. Demo results are labelled Demo example. No server storage or accounts; the Privacy page says so.

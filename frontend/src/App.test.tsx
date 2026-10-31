@@ -1157,7 +1157,6 @@ describe('Muse features', () => {
     render(<App />);
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
-    fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
     expect(await screen.findByText(/Change a base-five count to base ten/)).toBeTruthy();
@@ -1165,6 +1164,33 @@ describe('Muse features', () => {
     expect(vi.mocked(api.analysePaper).mock.calls[0]?.[0]).toMatchObject({ file: { name: 'mock-exam.jpg', mediaType: 'image/jpeg' } });
     fireEvent.click(screen.getByRole('button', { name: /^Practise this outcome/ }));
     expect((screen.getByRole('radio', { name: /Convert between bases/ }) as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('keeps a record of checked papers on this device without the page, and opens the panel from the sidebar', async () => {
+    vi.mocked(api.analysePaper).mockResolvedValue({ provider: 'meta', demo: false, durationMs: 1200, items: [
+      { label: '2', summary: 'Change a base-five count to base ten.', outcomeId: 'UG-LS-MATH-2019-S1-T1-NB-002', confidence: 'high', reason: 'A base conversion.' },
+    ] });
+    const first = render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
+    expect(screen.getByRole('heading', { name: 'Start from a past paper' })).toBeTruthy();
+    const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
+    fireEvent.change(input, { target: { files: [new File(['secret-page-bytes'], 'term-two-test.jpg', { type: 'image/jpeg' })] } });
+    expect(await screen.findByText(/Muse read term-two-test.jpg and found 1 question/)).toBeTruthy();
+    expect(screen.getByRole('heading', { name: 'Papers you have checked (1)' })).toBeTruthy();
+    const saved = localStorage.getItem('somapath.papers.v1') ?? '';
+    expect(saved).toContain('term-two-test.jpg');
+    expect(saved).not.toContain(btoa('secret-page-bytes'));
+    first.unmount();
+
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getAllByRole('button', { name: 'From a past paper' })[0]!);
+    await waitFor(() => expect(document.activeElement?.id).toBe('past-paper-heading'));
+    expect(screen.getByText('term-two-test.jpg', { selector: 'strong' })).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: 'Remove term-two-test.jpg' }));
+    expect(screen.queryByText('term-two-test.jpg', { selector: 'strong' })).toBeNull();
+    expect(localStorage.getItem('somapath.papers.v1')).toBeNull();
   });
 
   it('shows wording suggestions and applies one only when the teacher chooses', async () => {
@@ -1257,7 +1283,6 @@ describe('Focus and accessible names', () => {
     await screen.findByRole('heading', { name: 'Choose what to practise' });
     fireEvent.click(screen.getByRole('button', { name: 'Change class: Senior 1' }));
     await screen.findByText(/the file you choose is not sent to Muse/);
-    fireEvent.click(screen.getByText('Start from a past paper'));
     const input = document.querySelector('.paper-upload input[type=file]') as HTMLInputElement;
     fireEvent.change(input, { target: { files: [new File(['photo'], 'mock-exam.jpg', { type: 'image/jpeg' })] } });
     fireEvent.click(await screen.findByRole('button', { name: /^Practise this outcome for Senior 1/ }));

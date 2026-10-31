@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState } from 'react';
-import { IconBook, IconCalendar, IconClipboardList, IconFolder } from '@tabler/icons-react';
+import { IconBook, IconCalendar, IconCamera, IconClipboardList, IconFolder } from '@tabler/icons-react';
 import { StepNav, type Step } from '../components/StepNav.tsx';
 import { StudioShell } from '../components/StudioShell.tsx';
 import { supportGroup } from '../components/support-group.tsx';
@@ -38,6 +38,7 @@ export function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | nul
   // Each step's heading takes focus, so keyboard and screen-reader users start at the top of the new step.
   // The focus waits for the new step to render; it is not moved on the first page load.
   const [moved, setMoved] = useState(false);
+  const [paperRequest, setPaperRequest] = useState(0);
   const go = (next: Screen) => { setMoved(true); navigate(studioPath('UG', next)); window.scrollTo({ top: 0 }); };
   const workbookPage = !planning && !termTesting;
 
@@ -45,6 +46,7 @@ export function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | nul
     groups={[
       { label: 'Make', items: [
         { id: 'workbook', label: 'New workbook', icon: <IconBook size={20} aria-hidden="true" />, current: workbookPage && step === 'choose', onSelect: () => go('choose') },
+        { id: 'paper', label: 'From a past paper', icon: <IconCamera size={20} aria-hidden="true" />, current: false, onSelect: () => { if (!(workbookPage && step === 'choose')) go('choose'); setPaperRequest((value) => value + 1); } },
         { id: 'plan', label: 'Term plan', icon: <IconCalendar size={20} aria-hidden="true" />, current: planning, onSelect: () => go('term-plan') },
         { id: 'test', label: 'Term test', icon: <IconClipboardList size={20} aria-hidden="true" />, current: termTesting, onSelect: () => go('term-test') },
       ] },
@@ -70,7 +72,7 @@ export function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | nul
         {termTesting && ready && <TermTestScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} />}
         {workbookPage && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
           : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
-            : <ScreenContent key="choose" focusHeading={moved}><ChooseStep catalogue={catalogue} studio={studio} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} /></ScreenContent>)}
+            : <ScreenContent key="choose" focusHeading={moved}><ChooseStep catalogue={catalogue} studio={studio} showPaper={paperRequest} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} /></ScreenContent>)}
         {workbookPage && step === 'review' && <ScreenContent key="review" focusHeading={moved}><ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} onBack={() => go('choose')} /></ScreenContent>}
         {workbookPage && step === 'export' && <ScreenContent key="export" focusHeading={moved}><ExportStep studio={studio} onBackToReview={() => go('review')} onNewWorkbook={() => go('choose')} /></ScreenContent>}
       </Suspense>

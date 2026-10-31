@@ -72,8 +72,10 @@ function CountField({ label, help, value, max, onChange }: { label: string; help
   </div>;
 }
 
-export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest }: {
+export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermTest, showPaper = 0 }: {
   catalogue: CurriculumCatalogue; studio: Studio; onGenerated: () => void; onPlanTerm?: () => void; onTermTest?: () => void;
+  /** Increases each time the teacher asks for the past-paper panel (the sidebar's "From a past paper"). */
+  showPaper?: number;
 }) {
   const mounted = useRef(true);
   useEffect(() => { mounted.current = true; return () => { mounted.current = false; }; }, []);
@@ -123,6 +125,20 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
   }, [speaking, guided, short, extended, integration, setSections]);
 
   const ask = (next: Level) => setLevel(next);
+  // The past-paper panel sits under the class question: go there if needed, then bring the panel into view.
+  // It waits for the class question's own focus move, so the panel keeps the focus.
+  const latestLevel = useRef({ level, setLevel });
+  useEffect(() => { latestLevel.current = { level, setLevel }; });
+  useEffect(() => {
+    if (!showPaper) return;
+    if (latestLevel.current.level !== 'class') latestLevel.current.setLevel('class');
+    const timer = window.setTimeout(() => {
+      const heading = document.getElementById('past-paper-heading');
+      heading?.scrollIntoView?.({ block: 'start' }); heading?.focus({ preventScroll: true });
+    }, 80);
+    return () => window.clearTimeout(timer);
+    // Only a new request moves the page (the latest level is read from a ref), so later choices are never pulled back.
+  }, [showPaper]);
   const previousLevel = useRef(level);
   useEffect(() => {
     if (previousLevel.current === level) return;
