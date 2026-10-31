@@ -1,4 +1,6 @@
-import { PrintBrandingSchema } from '@somapath/shared';
+import { FeedbackSubmissionSchema, PrintBrandingSchema } from '@somapath/shared';
+import { randomUUID } from 'node:crypto';
+import type { FeedbackStore } from './adapters/feedback/feedback-store.ts';
 import { DrawSheetPicturesRequestSchema, DrawWorkbookPictureRequestSchema, DrawZambiaSceneRequestSchema } from '@somapath/shared';
 import { drawZambiaSheetPictures } from './services/draw-zambia-sheet-pictures.ts';
 import type { SceneImageClient } from './adapters/image-client/image-client.ts';
@@ -52,6 +54,8 @@ interface Dependencies {
   sceneImageClient?: SceneImageClient;
   /** Absolute path of the built frontend. When set, the API also serves the app, so one origin covers both. */
   staticRoot?: string;
+  /** Where feedback responses are saved. Without it there is no feedback route, and the form offers copy and download. */
+  feedbackStore?: FeedbackStore;
 }
 /**
  * Aborts when the teacher goes away before the reply is sent. Fastify's request.signal follows the request
@@ -135,6 +139,16 @@ export function buildApp(deps: Dependencies) {
     return withRequestDeadline(client);
   };
   app.register(async function studioRoutes(routes) {
+    if (deps.feedbackStore) {
+      const store = deps.feedbackStore;
+      // Small, rate-limited and never logged: the answers are saved as given, with only the ID in the log.
+      routes.post('/api/feedback', { bodyLimit: 8 * 1024, config: { rateLimit: { max: 5, timeWindow: '1 minute' } } }, async (request) => {
+        const entry = { ...parseInput(FeedbackSubmissionSchema, request.body), id: randomUUID(), receivedAt: new Date().toISOString() };
+        await store.save(entry);
+        request.log.info({ feedbackId: entry.id }, 'Feedback saved');
+        return { id: entry.id };
+      });
+    }
     routes.get('/api/health', async () => ({ status: 'ok', modelProvider: deps.modelClient.provider, availableProviders: clients.map((client) => client.provider), promptVersion: deps.config.model.promptVersion }));
     routes.post('/api/term-tests', { config: { rateLimit: { max: deps.config.limits.generatePerMinute, timeWindow: '1 minute' } } }, async (request) => {
       const body = parseInput(TermTestRequestSchema, request.body);

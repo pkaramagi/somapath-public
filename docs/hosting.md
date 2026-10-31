@@ -127,3 +127,16 @@ Verification: the original lockfile fails the guard and the repaired lockfile pa
 ## Shared request deadline (Job 24)
 
 All drafting HTTP handlers share one 90-second model budget, including Meta, Baseten and optional notes. `MODEL_TIMEOUT_MS` (default 60000) caps a host within that budget. Optional notes are skipped below 5 seconds remaining and capped at 8 seconds; prepared notes remain. Leave local validation/PDF response time within Modal's 150-second HTTP window; verify the actual remote route before release.
+
+## Teacher feedback storage
+
+`/feedback` saves each response through `POST /api/feedback` as one JSON file in the `somapath-feedback` Modal Volume (v2, created on first deploy, mounted at `/data`; `FEEDBACK_DIR=/data/feedback` is set in `modal_app.py`). Each file holds the checked answers, a random ID and the time received. No IP address, name, email or school details are stored, and responses are never sent to a model. The route accepts at most 8 KB and 5 responses per minute per address, and refuses unknown fields.
+
+Read responses privately (they are not shown anywhere on the site):
+
+```bash
+modal volume ls somapath-feedback feedback
+modal volume get somapath-feedback feedback ./feedback-responses
+```
+
+Keep downloaded responses out of the repository. Only quote a response publicly when `quoteAllowed` is `true`. Locally, set `FEEDBACK_DIR=.data/feedback` in `backend/.env` to try it (the folder is git-ignored).

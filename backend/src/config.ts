@@ -52,6 +52,8 @@ const EnvSchema = z
     // Hosting: serve the built frontend from this server (one origin, no CORS) and trust X-Forwarded-* from a reverse proxy.
     SCENE_SIGNING_SECRET: z.string().min(32).optional(),
     STATIC_DIR: optionalString,
+    // Folder for teacher feedback responses (a Modal Volume in production). Unset: the form offers copy and download only.
+    FEEDBACK_DIR: optionalString,
     TRUST_PROXY: withDefault(z.stringbool(), 'false'),
   })
   .superRefine((env, ctx) => {
@@ -93,6 +95,7 @@ export function loadConfig(env: NodeJS.ProcessEnv) {
     server: Object.freeze({ host: e.HOST, port: e.PORT, logLevel: e.LOG_LEVEL }),
     frontendOrigin: e.FRONTEND_ORIGIN,
     staticDir: e.STATIC_DIR ?? null,
+    feedbackDir: e.FEEDBACK_DIR ?? null,
     trustProxy: e.TRUST_PROXY,
     scene: Object.freeze({ signingSecret: e.SCENE_SIGNING_SECRET ?? developmentSceneSecret, persistent: !!e.SCENE_SIGNING_SECRET }),
     model: Object.freeze({

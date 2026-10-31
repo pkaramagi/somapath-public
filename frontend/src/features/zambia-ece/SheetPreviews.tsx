@@ -6,12 +6,13 @@ const BLOCK = 'rounded-control bg-muse-border animate-pulse motion-reduce:animat
 
 /** The shape of a picture sheet while Muse draws: two bands of picture blocks, so the teacher sees where pictures will go. */
 function SheetSkeleton() {
-  return <div className="grid max-w-[520px] gap-3 rounded-control border border-muse-border bg-muse-tint/40 p-3">
-    <p role="status" className="m-0 flex items-center gap-2 text-sm font-bold text-muse"><span className="spinner border-muse-border border-t-muse" aria-hidden="true" />Muse is drawing the pictures. The page appears here when they have been checked.</p>
-    <div className="grid aspect-[210/297] content-start gap-4 border border-line-soft bg-surface p-[6%]" aria-hidden="true">
-      {[3, 2].map((rows, band) => <div key={band} className="grid gap-3 rounded-control border border-line-soft p-3">
-        <div className={`${BLOCK} h-4 w-1/3`} />
-        {Array.from({ length: rows }, (_, row) => <div key={row} className="grid grid-cols-3 gap-4">{[0, 1, 2].map((cell) => <div key={cell} className={`${BLOCK} aspect-square`} />)}</div>)}
+  // A fixed width, hidden overflow and short blocks keep the A4 shape inside the column; tall content would widen it.
+  return <div className="grid w-full min-w-0 max-w-[520px] gap-3 rounded-control border border-muse-border bg-muse-tint/40 p-3">
+    <p role="status" className="m-0 flex min-w-0 items-start gap-2 text-sm font-bold text-muse"><span className="spinner shrink-0 border-muse-border border-t-muse" aria-hidden="true" /><span className="min-w-0">Muse is drawing the pictures. The page appears here when they have been checked.</span></p>
+    <div className="grid aspect-[210/297] w-full min-w-0 content-start gap-3 overflow-hidden border border-line-soft bg-surface p-[6%]" aria-hidden="true">
+      {[2, 2].map((rows, band) => <div key={band} className="grid min-w-0 gap-2 rounded-control border border-line-soft p-2">
+        <div className={`${BLOCK} h-3 w-1/3`} />
+        {Array.from({ length: rows }, (_, row) => <div key={row} className="grid grid-cols-3 gap-3">{[0, 1, 2].map((cell) => <div key={cell} className={`${BLOCK} h-14 min-w-0`} />)}</div>)}
       </div>)}
     </div>
   </div>;

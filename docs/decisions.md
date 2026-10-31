@@ -651,3 +651,15 @@ Offline tests only; no paid call was made.
 ## 2026-10-31: Spacing on counting and Circle rows
 
 The owner asked for enough space between pictures on counting and Circle rows. The PDF now keeps at least 16 pt between neighbouring pictures. Counting groups shrink only as much as the gaps need (five pictures print at 72 pt beside the numbers; larger groups stay in rows of five). Circle rows keep the gap between and around their pictures, scaling a row's pictures alike so big still looks bigger than small. This applies to Muse pictures and backup icons on the main sheet and extra practice. A Muse counting row is one image, so spacing inside it depends on the drawing; the prompt already asks for objects that do not touch. A stricter SAM spacing check would need live testing and is not part of this change.
+
+## 2026-10-31: Saving teacher feedback privately
+
+The owner asked to store feedback from members of the public instead of relying on copy/download. **This supersedes "Responses are not submitted online or persisted" in the consolidation entry above.** Owner choices: a Modal Volume (not a hosted database or spreadsheet), readable only by the owner.
+
+- `POST /api/feedback` checks the answers with the shared `FeedbackSubmissionSchema` (strict: unknown fields such as an email are refused; three answers of 3–600 characters; optional whole minutes 1–480; quote permission defaults to No). Body limit 8 KB; 5 responses per minute per address.
+- Each response is one JSON file (`date-uuid.json`) with the answers, a random ID and the time received. No IP address, name, contact or school details are stored. The log records only the ID, never the answers. Responses never go to Muse.
+- Production uses the `somapath-feedback` v2 Volume mounted at `/data`; Modal commits it in the background and on shutdown. Without `FEEDBACK_DIR` there is no route, and Send fails gracefully to copy/download.
+- Reading is through `modal volume get` only. No web reading page: a token-protected endpoint would see only its own container's files, while the CLI is complete and has no attack surface.
+- Responses are private. Public quotation remains opt-in per response, chosen by the owner. No public feedback page.
+
+Also fixed: the Muse drawing skeleton overflowed its column (tall picture blocks widened the A4-shaped box); it now has a fixed width, hidden overflow and shorter blocks.

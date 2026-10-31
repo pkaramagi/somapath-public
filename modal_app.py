@@ -12,6 +12,8 @@ For AI mode, edit the `somapath` secret privately in Modal's dashboard to add `M
 `MODEL_MAX_OUTPUT_TOKENS=8000`, `MODEL_TIMEOUT_MS=60000`), then run `modal deploy modal_app.py`.
 Do not recreate the secret with `--force` unless you include every existing field, or earlier keys will be dropped.
 `modal serve modal_app.py` gives a temporary address that reloads while you edit.
+Teacher feedback is saved in the `somapath-feedback` Volume, one JSON file per response. Read it privately with
+`modal volume ls somapath-feedback feedback` and `modal volume get somapath-feedback feedback ./feedback`.
 See docs/hosting.md.
 """
 
@@ -40,12 +42,17 @@ image = (
 
 app = modal.App("somapath", image=image)
 
+# Feedback responses, one file per response so containers never overwrite each other. Modal commits the
+# Volume in the background every few seconds and on shutdown. Created on first deploy.
+feedback_volume = modal.Volume.from_name("somapath-feedback", create_if_missing=True, version=2)
+
 
 @app.function(
     # The secret holds the server environment: MODEL_PROVIDER, MODEL_API_KEY, BASETEN_API_KEY,
     # SCENE_SIGNING_SECRET, FRONTEND_ORIGIN, BASETEN_MODEL_ID, BASETEN_REASONING_HEADROOM and any other
     # backend/.env.example variable. Keys never leave Modal and are never in this file or in git.
     secrets=[modal.Secret.from_name("somapath")],
+    volumes={"/data": feedback_volume},
     cpu=1.0,
     memory=1024,  # A4 PDF rendering with embedded fonts and MathJax
     timeout=300,
@@ -62,5 +69,6 @@ def web() -> None:
         "PORT": str(PORT),
         "STATIC_DIR": "../frontend/dist",
         "TRUST_PROXY": "true",
+        "FEEDBACK_DIR": "/data/feedback",
     }
     subprocess.Popen(["node", "--use-system-ca", "--import", "tsx", "backend/src/server.ts"], cwd="/app", env=env)

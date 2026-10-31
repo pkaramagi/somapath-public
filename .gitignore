@@ -34,3 +34,4 @@ docs/uganda/**/*.docx
 
 # Local render and test output
 output/
+**/.data

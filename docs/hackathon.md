@@ -44,7 +44,7 @@ A recorded development test on 29 October requested seven tomatoes and produced 
 
 ## Teacher feedback
 
-`/feedback` provides a no-login form for one resource-preparation task. It asks what was tried, what helped, what needs to change, optional self-reported times and willingness to use the app again. Teachers can opt in to an anonymous quote. They copy or download a text response and share it manually with the person who invited them. Responses are not submitted online, persisted by the app or automatically published. No child names or contact details are requested.
+`/feedback` provides a no-login form for one resource-preparation task. It asks what was tried, what helped, what needs to change, optional self-reported times and willingness to use the app again. Teachers can opt in to an anonymous quote. Teachers press Send to save the response privately for Phillip (one file per response in a Modal Volume; no name, email, IP address or school details are stored, and nothing is sent to a model), or copy or download it instead. Responses are never published automatically. No child names or contact details are requested.
 
 Phillip will seek teachers independently. Until actual responses are collected, do not show testimonials, user counts, school affiliations or time-saving percentages. Small trials should state their sample size and method; self-reported times are not a controlled evaluation.
 

@@ -1,6 +1,7 @@
 import { DrawSheetPicturesResponseSchema, DrawWorkbookPictureResponseSchema, DrawZambiaSceneResponseSchema } from '@somapath/shared';
 import { LessonResponseSchema, type LessonPlan } from '@somapath/shared';
 import type { PrintBranding } from '@somapath/shared';
+import { FeedbackReceiptSchema, type FeedbackSubmission } from '@somapath/shared';
 import {
   ApiErrorBodySchema, GenerateWorkbookResponseSchema, ListObjectivesResponseSchema, HealthResponseSchema,
   AnalysePaperResponseSchema, ReviewWordingResponseSchema,
@@ -57,6 +58,14 @@ async function request(path: string, options: RequestInit): Promise<Response> {
 
 function postOptions(body: unknown, signal?: AbortSignal): RequestInit {
   return { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body), ...(signal ? { signal } : {}) };
+}
+
+/** Saves one feedback response privately for the project owner. */
+export async function sendFeedback(feedback: FeedbackSubmission, signal?: AbortSignal) {
+  const response = await request('/feedback', postOptions(feedback, signal));
+  const parsed = FeedbackReceiptSchema.safeParse(await response.json() as unknown);
+  if (!parsed.success) throw new RequestError('The reply could not be read. Your feedback is still on this page.', 'INTERNAL');
+  return parsed.data;
 }
 
 export async function listObjectives(signal: AbortSignal) {
