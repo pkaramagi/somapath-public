@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNotify } from '../../lib/notifications.ts';
 import { OPENMOJI_CREDIT, type ZambiaEceActivityPreview, type ZambiaEceCatalogueRecord, type ZambiaEcePack } from '@somapath/shared';
 import { PAGE } from '../../components/layout.ts';
+import { ScreenLoading } from '../../components/ScreenLoading.tsx';
 import { IconBook, IconFolder } from '@tabler/icons-react';
 import { StepNav, type Step } from '../../components/StepNav.tsx';
 import { StudioShell } from '../../components/StudioShell.tsx';
@@ -65,7 +66,7 @@ export function ZambiaEceStudio({ screen, onChangeCountry }: { screen: Screen | 
       {/* A pack keeps the label of the mode it was made in, even after the mode for new packs changes. */}
       {step !== 'choose' && draft?.pack.provider === 'mock' && <p className="badge badge-demo mb-4 whitespace-normal" role="status">Demo pack: prepared content, checked by the studio.</p>}
       {modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved pack. <button className="button quiet" onClick={modelProvider.retry}>Check again</button></p>}
-      {step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the activities…</p>
+      {step === 'choose' && (catalogue.status === 'loading' ? <ScreenLoading label="Loading the activities…" />
         : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>{catalogue.message}</p><button className="button secondary" onClick={() => { setCatalogue({ status: 'loading' }); setAttempt((value) => value + 1); }}>Try again</button></div>
           : <ZambiaEceChooseStep records={catalogue.records} previews={catalogue.previews} provider={provider} onCreated={setGenerated} {...(draft ? { initialCompetenceId: draft.pack.competenceId } : {})} />)}
       {step === 'review' && draft && <ZambiaEceReviewStep draft={draft} record={catalogue.status === 'ready' ? catalogue.records.find((item) => item.id === draft.pack.competenceId) : undefined} onUpdate={updateDraft} onSign={(reviewSigned) => setDraft({ ...draft, reviewSigned })} onColour={changeColour} onContinue={() => go('export')} onBack={() => go('choose')} />}

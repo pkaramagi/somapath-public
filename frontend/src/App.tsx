@@ -2,7 +2,6 @@ import { lazy, Suspense, useEffect } from 'react';
 import { NotificationProvider } from './components/Notifications.tsx';
 import { Welcome, type Country } from './components/Welcome.tsx';
 import { PublicLayout } from './components/PublicLayout.tsx';
-import { PAGE } from './components/layout.ts';
 import { ScreenLoading } from './components/ScreenLoading.tsx';
 import { ScreenContent } from './app/ScreenContent.tsx';
 import { navigate, parseRoute, studioPath, usePath } from './lib/router.ts';
@@ -50,11 +49,11 @@ function AppContent() {
   };
   if (!route || route.kind === 'welcome') return <PublicLayout current="home" onOpenStudio={openStudio}><Welcome onChoose={choose} onSample={sample} /></PublicLayout>;
   if (route.kind === 'site') return <PublicLayout current={route.page} onOpenStudio={openStudio}>
-    <Suspense fallback={<ScreenLoading label="Opening the page…" />}>
+    <Suspense fallback={<ScreenLoading label="Opening the page…" layout="page" />}>
       <ScreenContent key={route.page} focusHeading>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : route.page === 'feedback' ? <FeedbackPage /> : route.page === 'privacy' ? <PrivacyPage /> : <TeamPage />}</ScreenContent>
     </Suspense>
   </PublicLayout>;
-  return <Suspense fallback={<main id="main" className={PAGE}><ScreenLoading label={`Opening the ${route.country === 'UG' ? 'Uganda' : 'Zambia'} studio…`} /></main>}>
+  return <Suspense fallback={<ScreenLoading layout="studio" label={`Opening the ${route.country === 'UG' ? 'Uganda' : 'Zambia'} studio…`} />}>
     {route.country === 'UG' ? <UgandaStudio key="UG" screen={route.screen} onChangeCountry={change} /> : <ZambiaEceStudio key="ZM" screen={route.screen} onChangeCountry={change} />}
   </Suspense>;
 }

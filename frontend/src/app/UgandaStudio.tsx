@@ -64,13 +64,13 @@ export function UgandaStudio({ screen, onChangeCountry }: { screen: Screen | nul
       {studio.modelProvider.state.status === 'error' && <p className="message message-warn">The drafting service could not be reached. You can still review, edit and export a saved draft. <button className="button quiet" onClick={studio.modelProvider.retry}>Check again</button></p>}
       {!studio.storageAvailable && <p className="message message-warn">This browser is not saving drafts. Download your PDFs before closing the page.</p>}
 
-      {(planning || termTesting) && catalogue.status === 'loading' && <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>}
+      {(planning || termTesting) && catalogue.status === 'loading' && <ScreenLoading label="Loading the curriculum…" />}
       {(planning || termTesting) && catalogue.status === 'error' && <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button><button className="button quiet" onClick={() => go('choose')}>Back to workbooks</button></div>}
 
       <Suspense fallback={<ScreenLoading label={planning ? 'Opening the term planner…' : termTesting ? 'Opening the term test…' : step === 'export' ? 'Opening Print…' : 'Opening Check…'} />}>
         {planning && ready && <TermPlanScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} onWorkbook={(id) => { studio.chooseObjective(id); go('choose'); }} />}
         {termTesting && ready && <TermTestScreen catalogue={ready} provider={provider} confirm={confirm} onBack={() => go('choose')} />}
-        {workbookPage && step === 'choose' && (catalogue.status === 'loading' ? <p className="generating" role="status"><span className="spinner" aria-hidden="true" />Loading the curriculum…</p>
+        {workbookPage && step === 'choose' && (catalogue.status === 'loading' ? <ScreenLoading label="Loading the curriculum…" />
           : catalogue.status === 'error' ? <div className="message message-error" role="alert"><p>The curriculum list could not be loaded. Check the connection and try again.</p><button className="button secondary" onClick={retry}>Try again</button></div>
             : <ScreenContent key="choose" focusHeading={moved}><ChooseStep catalogue={catalogue} studio={studio} showPaper={paperRequest} onGenerated={() => go('review')} onPlanTerm={() => go('term-plan')} onTermTest={() => go('term-test')} /></ScreenContent>)}
         {workbookPage && step === 'review' && <ScreenContent key="review" focusHeading={moved}><ReviewStep studio={studio} catalogue={ready} onContinue={() => go('export')} onBack={() => go('choose')} /></ScreenContent>}
