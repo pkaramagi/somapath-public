@@ -3,7 +3,7 @@ import { IconArrowRight, IconMenu2, IconX } from '@tabler/icons-react';
 import { navigate } from '../lib/router.ts';
 import { Logo } from './Logo.tsx';
 
-type Page = 'home' | 'about' | 'team' | 'feedback';
+type Page = 'home' | 'about' | 'team' | 'feedback' | 'privacy';
 const LINKS: { page: Page; label: string; path: string }[] = [
   { page: 'home', label: 'How it works', path: '/#how-it-works' },
   { page: 'about', label: 'About', path: '/about' },
@@ -64,7 +64,7 @@ export function PublicLayout({ current, onOpenStudio, children }: { current: Pag
     </header>
     <main id="main">{children}</main>
     <footer className={`${SITE_SECTION} flex flex-wrap items-center justify-between gap-3 py-8 text-sm text-ink-muted`}>
-      <span>Independent project; not reviewed or approved by NCDC or the Zambian Ministry of Education. No learner names or details are collected.</span>
+      <span>Independent project; not reviewed or approved by NCDC or the Zambian Ministry of Education. No learner names or details are collected. <a href="/privacy" onClick={(event) => { event.preventDefault(); go('/privacy'); }}>Privacy</a></span>
       <span>Emoji pictures: OpenMoji, CC BY-SA 4.0. Selected pictures: Muse Image, checked by SAM 3.1.</span>
     </footer>
   </div>;

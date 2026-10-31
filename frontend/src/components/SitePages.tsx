@@ -103,3 +103,29 @@ export function TeamPage() {
     <a href="/THIRD-PARTY-NOTICES.txt" className="inline-flex min-h-11 items-center font-bold">Read the software and picture credits</a>
   </div>;
 }
+
+/** What leaves the device, where it goes and what is kept. Written from what the app does; keep it current when that changes. */
+export function PrivacyPage() {
+  const section = 'mt-8 text-lg';
+  const text = 'max-w-[65ch]';
+  return <div className={`${SITE_SECTION} max-w-[920px] py-12 max-md:py-6`}>
+    <p className="mb-1 text-sm font-bold text-action">Privacy</p>
+    <h1 id="step-title" tabIndex={-1} className="text-2xl max-md:text-xl">What SomaPath keeps, and where your work goes.</h1>
+    <p className={`${text} mt-4`}>SomaPath is for teachers and other adults preparing lessons. It has no accounts and does not ask for learner names or details. Name and class lines on printed pages are left blank for handwriting.</p>
+
+    <h2 className={section}>On your device</h2>
+    <p className={text}>Your current workbook or activity pack, your country, your choice of Demo or AI mode and your school print settings (name, logo and heading) are saved in this browser&apos;s storage, so your work is still there next time. They stay until you clear your browser data. The term tools keep their work only until you close the tab. SomaPath uses no cookies and no advertising or analytics trackers. Fonts are served by SomaPath itself.</p>
+
+    <h2 className={section}>Sent to the SomaPath server</h2>
+    <p className={text}>When you create, check, preview or print, your choices and the draft are sent to the SomaPath server to run the checks and make the PDFs. School print settings are sent only to make the PDF. The server does not keep your drafts or PDFs after it replies. Like most websites, the hosting service (Modal) records technical details of each request, such as the IP address and time, for security and troubleshooting, and the server uses the address briefly to limit repeated requests. Prompts and generated content are not written to the logs.</p>
+
+    <h2 className={section}>Sent to Muse by Meta (AI mode only)</h2>
+    <p className={text}>In AI mode, the selected curriculum outcome, the prepared task data and the draft text are sent to Meta&apos;s Muse models to write, reword or review wording. Pictures are drawn from object names and numbers only. For past-paper matching, the exam page you upload is sent to Muse, so leave out learner names and learners&apos; work. If Meta&apos;s service is unavailable, the open Muse model hosted by Baseten may answer instead. These services handle requests under their own terms. Demo mode sends nothing to an AI model. School print settings and feedback are never sent to a model.</p>
+
+    <h2 className={section}>Teacher feedback</h2>
+    <p className={text}>If you press Send on the feedback form, your answers are saved privately for Phillip Karamagi, with a random ID and the date. Your name, email address and school are not collected. Answers are quoted only when you tick the permission box, and without your name. You can download or copy your feedback instead of sending it.</p>
+
+    <h2 className={section}>Listening practice</h2>
+    <p className={text}>English Listen and Slow use a voice on your device. If you choose an online voice, your browser sends the phrase to that voice&apos;s provider; the voice list says which voices are online.</p>
+  </div>;
+}

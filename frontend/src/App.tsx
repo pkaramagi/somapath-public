@@ -13,6 +13,7 @@ const UgandaStudio = lazy(() => import('./app/UgandaStudio.tsx').then((module) =
 const ZambiaEceStudio = lazy(() => import('./features/zambia-ece/ZambiaEceStudio.tsx').then((module) => ({ default: module.ZambiaEceStudio })));
 const AboutPage = lazy(() => import('./components/SitePages.tsx').then((module) => ({ default: module.AboutPage })));
 const TeamPage = lazy(() => import('./components/SitePages.tsx').then((module) => ({ default: module.TeamPage })));
+const PrivacyPage = lazy(() => import('./components/SitePages.tsx').then((module) => ({ default: module.PrivacyPage })));
 const FeedbackPage = lazy(() => import('./features/feedback/FeedbackPage.tsx').then((module) => ({ default: module.FeedbackPage })));
 
 const COUNTRY_KEY = 'somapath.country';
@@ -50,7 +51,7 @@ function AppContent() {
   if (!route || route.kind === 'welcome') return <PublicLayout current="home" onOpenStudio={openStudio}><Welcome onChoose={choose} onSample={sample} /></PublicLayout>;
   if (route.kind === 'site') return <PublicLayout current={route.page} onOpenStudio={openStudio}>
     <Suspense fallback={<ScreenLoading label="Opening the page…" />}>
-      <ScreenContent key={route.page} focusHeading>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : route.page === 'feedback' ? <FeedbackPage /> : <TeamPage />}</ScreenContent>
+      <ScreenContent key={route.page} focusHeading>{route.page === 'about' ? <AboutPage onOpenStudio={openStudio} /> : route.page === 'feedback' ? <FeedbackPage /> : route.page === 'privacy' ? <PrivacyPage /> : <TeamPage />}</ScreenContent>
     </Suspense>
   </PublicLayout>;
   return <Suspense fallback={<main id="main" className={PAGE}><ScreenLoading label={`Opening the ${route.country === 'UG' ? 'Uganda' : 'Zambia'} studio…`} /></main>}>

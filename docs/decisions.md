@@ -663,3 +663,10 @@ The owner asked to store feedback from members of the public instead of relying 
 - Responses are private. Public quotation remains opt-in per response, chosen by the owner. No public feedback page.
 
 Also fixed: the Muse drawing skeleton overflowed its column (tall picture blocks widened the A4-shaped box); it now has a fixed width, hidden overflow and shorter blocks.
+
+## 2026-10-31: Privacy note and self-hosted fonts
+
+The owner asked whether a cookie banner is needed. SomaPath sets no cookies and has no analytics or advertising trackers; browser storage holds only what the teacher asked for (current draft, country, Demo/AI choice, school print settings; session storage for term tools), which is strictly necessary storage. No cookie banner was added. This is a description of the app, not legal advice.
+
+- Google Fonts was the only third-party request (it sends the visitor's IP address to Google). The duplicate Google link was removed; the bundled `@fontsource` files, now including Atkinson Hyperlegible italics, are served by SomaPath. A browser check found no requests outside SomaPath.
+- A `/privacy` page, linked from the website footer and the feedback form, states what stays on the device, what the server receives and does not keep, the host's request logs (IP address and time, as Fastify and Modal record them), what goes to Muse in AI mode (including uploaded exam pages, and the Baseten fallback), private feedback storage, and online speech voices. Keep it current when data handling changes.
