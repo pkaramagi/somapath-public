@@ -35,3 +35,12 @@ docs/uganda/**/*.docx
 # Local render and test output
 output/
 **/.data
+
+# Official curriculum documents and past papers are reference copies kept outside the repository
+# (copyright NCDC, CDC Zambia, UNEB and the schools). See docs/curriculum/sources/README.md.
+docs/curriculum/sources/**/*.pdf
+docs/curriculum/sources/**/*.pdf-*/
+docs/curriculum/sources/zambia/early-childhood/source/
+docs/uganda/*/
+docs/uganda/*.csv
+docs/uganda/*.txt

@@ -9,4 +9,4 @@ Reference documents supplied for curriculum research and objective extraction. T
 
 Keep country-specific wording and age or grade labels with their own source. Adding a reference does not expand the workbook MVP automatically.
 
-For new material, place the complete PDF/Markdown extraction bundle in this country folder. Keep its images and extraction metadata together so relative links and page references remain usable. We can then organise it by stage and document edition.
+The documents themselves are kept outside the repository (see [../README.md](../README.md)). Keep new material in the reference copy, not here; record only our own notes and page references in this folder.

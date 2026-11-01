@@ -12,7 +12,7 @@ Project decisions and outstanding questions are recorded in [docs/decisions.md](
 - Zambia source material remains separate, including the supplied early-childhood and O-level references. Source availability alone does not make content verified or implemented.
 - This scope decision supersedes the Uganda ECD / Primary 1–3 scope in older planning documents and skill examples. Keep their source-verification, validation, privacy and separate-export rules.
 - Use the exact subject, year/level labels and learning outcomes in the supplied syllabus. Do not assume early-maths activity types or answer checks cover lower-secondary subjects.
-- Uganda sources belong in `docs/curriculum/sources/uganda/lower-secondary/`. Verify source records before adding objectives to the application catalogue.
+- Official source documents and past papers are kept outside the repository (`../somapath-reference/`; see `docs/curriculum/sources/README.md`); never commit them or their extracted text. Source records and notes stay in `docs/curriculum/sources/`. Verify source records before adding objectives to the application catalogue.
 - Themes and topics are source-backed catalogue entities. Outcomes link through `topicId`; topics hold term, theme reference, exact competency and source discrepancies. Preserve planner and detailed-page claims separately. Never infer hierarchy from notes or ask the model to invent it. Source labels, terms and counts come from the catalogue; shared practice keys are content routing only.
 
 ## Non-negotiable rules (all skills assume these)
