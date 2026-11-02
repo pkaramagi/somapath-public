@@ -20,14 +20,3 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
----
-
-This licence covers SomaPath's own code and documentation. It does not cover:
-
-- the OpenMoji drawings in shared/src/openmoji-icons.ts and
-  shared/src/openmoji-colour.ts, which remain under CC BY-SA 4.0;
-- the bundled fonts, which remain under the SIL Open Font License 1.1;
-- the short learning-outcome wording quoted from the NCDC (Uganda) and
-  CDC (Zambia) curricula, which remains the copyright of those bodies.
-
-See docs/THIRD-PARTY.md for details.
