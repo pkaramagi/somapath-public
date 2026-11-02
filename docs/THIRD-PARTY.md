@@ -2,6 +2,10 @@
 
 The full copyright notices and licence texts for assets shipped with the frontend bundle are also distributed at [`/THIRD-PARTY-NOTICES.txt`](../frontend/public/THIRD-PARTY-NOTICES.txt) (copied into `frontend/dist/THIRD-PARTY-NOTICES.txt` during `npm run build` and linked from the About page).
 
+## Curriculum wording (NCDC Uganda and CDC Zambia)
+
+The catalogue quotes short learning-outcome wording from the NCDC *Mathematics Syllabus* and *English Language Syllabus* (Lower Secondary Curriculum, © NCDC 2019) and from the CDC Zambia *Early Childhood Education Syllabi, 3 to 5 Years* (2024). These curricula remain the copyright of NCDC and CDC Zambia. SomaPath does not redistribute the official documents, and this repository does not contain them. Each quoted outcome carries its document and page reference so that teachers can match material to the syllabus. This limited quotation is used under fair use / fair dealing for educational, non-commercial purposes. NCDC and CDC have not reviewed or endorsed SomaPath. SomaPath's MIT licence does not cover the quoted wording.
+
 ## 1. OpenMoji pictures (CC BY-SA 4.0)
 
 All emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0.

@@ -6,12 +6,12 @@ Start with the [Senior 1 topic map and source-review record](S1-TOPIC-MAP.md). I
 
 | Reference | Role |
 |---|---|
-| [Mathematics syllabus](Mathematics_Syllabus_compressed.pdf-722367dd-3ac4-43c6-90a2-05245b998c2c/full.md) | Starting source for the mainstream four-year lower-secondary mathematics learning outcomes. The supplied text records copyright 2019; a URL upload date is not a curriculum edition date. |
-| [Senior One prototype teacher's guide](ncdc-mathematics-s1-prototype-teachers-guide.pdf-146a5207-edc7-453b-81ad-808a7441de65/full.md) | Supporting teaching examples and guidance; retain the prototype label. |
-| [S1/S2 sample assessment items, 2022](ncdc-mathematics-sample-assessment-items-s1-s2-2022.pdf-f607780c-b49f-4b74-8342-680246e509a5/full.md) | Assessment examples and scoring guidance, rather than a replacement objective catalogue. |
-| [AEP Mathematics Levels 1 and 2, 2019](ncdc-aep-mathematics-secondary-levels-1-2-2019.pdf-430faad4-fa67-4710-87f4-6c29c9a9f31c/full.md) | Separate Accelerated Education Programme reference. Do not merge its level labels or objectives into mainstream S1-S4 records. |
+| Mathematics syllabus (kept outside the repository) | Starting source for the mainstream four-year lower-secondary mathematics learning outcomes. The supplied text records copyright 2019; a URL upload date is not a curriculum edition date. |
+| Senior One prototype teacher's guide (kept outside the repository) | Supporting teaching examples and guidance; retain the prototype label. |
+| S1/S2 sample assessment items, 2022 (kept outside the repository) | Assessment examples and scoring guidance, rather than a replacement objective catalogue. |
+| AEP Mathematics Levels 1 and 2, 2019 (kept outside the repository) | Separate Accelerated Education Programme reference. Do not merge its level labels or objectives into mainstream S1-S4 records. |
 
-See the [lower-secondary source register](../README.md#downloaded-sources) for the recorded download URLs and the revised AEP reference whose extraction has not been supplied. The [shared textbook specification](../TEXTBOOK_SPECIFICATION.pdf-bc165de3-4918-400c-8457-d672ed95f349/full.md) also contains mathematics guidance.
+See the [lower-secondary source register](../README.md#downloaded-sources) for the recorded download URLs and the revised AEP reference whose extraction has not been supplied. The shared textbook specification (kept outside the repository) also contains mathematics guidance.
 
 ## Extraction review
 

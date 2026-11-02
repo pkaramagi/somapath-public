@@ -210,7 +210,7 @@ The user asked for a review of the questions, the UI flow and the UX, and approv
 - **Class picker.** The Choose step starts with a Senior 1 / Senior 2 choice; the header and PDF filenames show the class.
 - **Notation.** Surds (√), set symbols (∪, ∩, ′), inequalities (≤, ≥, <, >) and π are typeset on screen and in the PDF, because Helvetica cannot print them. Universal set is U; "A only" is written n(A ∩ B′). π is given as 22/7 or 3.142, as in Ugandan papers.
 - **Style sources.** The NCDC S1/S2 sample items and syllabus sample assessment strategies ground the question shapes. Fresh-Teacher S2 papers and notes were studied for style only; they mix old-curriculum and S1 content and contain errors, so no item is copied.
-- **Repository.** The project is pushed to a private GitHub repository, github.com/pkaramagi/somapath (branches master, ncdc-sections-redesign, s2-mathematics).
+- **Repository.** The project is kept in a private GitHub repository during development (branches master, ncdc-sections-redesign, s2-mathematics). A public copy with the official source documents removed from its history was published for the hackathon on 2 November 2026.
 
 ## 2026-10-27: All S2 outcomes, less repetition, Muse features for the hackathon
 
@@ -677,3 +677,11 @@ The owner said starting from a past paper should not be hidden and asked for a r
 
 - The Uganda Choose screen shows **Start from a past paper** as an open section under the class question (it was a collapsed panel). The Uganda sidebar has **From a past paper** under Make: it opens Choose, returns to the class step when needed, and scrolls to and focuses the section. The Choose step's own `#step` address is unchanged.
 - **Papers you have checked** lists the last 10 checked papers on this device (`somapath.papers.v1`): file name, date and Muse's matches with their outcomes, checked against the schema when read back. The uploaded page itself is never stored. The newest paper opens in the list, so each result appears once; each entry has Practise this outcome, Remove and a Clear all. Demo results are labelled Demo example. No server storage or accounts; the Privacy page says so.
+
+## 2026-11-02: Public repository for the hackathon
+
+The hackathon needs a public repository. The owner chose a new public repository that keeps the commit history, so the dates show the work was built over time. The private repository stays as it is.
+
+- The public copy is made from a mirror of the private repository. `git filter-repo` removes the official curriculum documents, their extracted text and page images, and the third-party papers from every commit. Commit dates and messages are kept.
+- The code is under the MIT licence. OpenMoji drawings (CC BY-SA 4.0), fonts (OFL 1.1) and quoted curriculum wording keep their own terms.
+- The README's references list the curricula only: the NCDC mathematics and English syllabi and the CDC Zambia early-childhood syllabi. Sample papers, assessment items, past papers and teacher guides are not listed as references. The README states that SomaPath does not redistribute the official documents and quotes short outcome wording under fair use / fair dealing for education.

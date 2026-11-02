@@ -4,7 +4,23 @@ SomaPath helps teachers turn verified curriculum outcomes into editable, printab
 
 **Muse writes, code checks.** Meta's Muse model writes supported assessment items, reads past papers and reviews wording. SomaPath calculates maths answers from structured task data and checks supported content rules. Checks cannot prove every story, English answer or teaching decision correct; a teacher reviews the draft before printing. Refused generated material keeps a labelled prepared version.
 
-Built for Meta's Global AI Developer Hackathon 2026 (Indie track). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
+Built by Phillip Karamagi for Meta's Global AI Developer Hackathon 2026 (Indie track). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
+
+## The problem
+
+Uganda's lower-secondary curriculum is competency-based. Its syllabi set out learning outcomes, and its sample assessments ask learners to apply them to real situations: a short story, linked questions and a decision at the end. Zambia's early-childhood syllabi ask for play-based, adult-guided activities that the teacher observes rather than marks.
+
+Teachers are expected to prepare this material themselves. For one lesson, a teacher has to:
+
+- find the exact outcome in a long syllabus;
+- explain the idea in simple English to learners who may still be learning the language;
+- write questions set in places and situations the learners know;
+- work every answer through in full, with the method steps that assessment rewards;
+- lay it all out as pages a class can use on paper, often in schools with no projector and few textbooks, and keep the answers out of the learners' copy.
+
+A general AI chatbot does not solve this. It can invent outcomes that are not in the syllabus, get calculations wrong while sounding confident, and produce text that still has to be checked and typed into a printable layout.
+
+SomaPath starts from the verified syllabus instead. The model drafts the story and the questions; code checks the numbers and calculates the answers; the teacher reviews and edits; the studio prints two separate A4 PDFs. Whether this saves preparation time or improves learning has not been measured yet; teacher trials are the next step.
 
 ## What a teacher gets
 
@@ -17,113 +33,149 @@ A teacher picks a subject, class, topic and outcome (or uploads a past-paper pag
 
 The teacher edits and reviews the draft, then downloads two A4 PDFs: the **student workbook** (no answers) and the **answer key** (full worked solutions, proposed scores, rubrics).
 
-Home's **Try a sample lesson** selects a verified Senior 1 profit/loss outcome and standard settings; the teacher explicitly generates the draft. Optional **School details and print heading** settings add a school name, PNG/JPEG logo, heading, date and instructions to print output. The settings stay on this device and are sent only for PDF rendering, not generation. Learner identity fields remain blank for handwriting. Uganda workbooks, lesson plans, term tests, browser-printed term plans and Zambia packs share the print settings.
+Zambia early-childhood packs (15 Nursery, 15 Reception) give a teacher card, a picture sheet, an observation checklist and a take-home assignment, printed in colour or in black and white. Muse draws the pictures and SAM 3.1 counts them; checked app icons are the backup.
 
-At `/feedback`, teachers can describe one resource-preparation task, optionally report time estimates, and copy/download a response to share manually with Phillip. The form does not submit online or save responses. Anonymous quotation requires an explicit opt-in. Accounts and cloud history remain deferred; no teacher feedback or classroom impact is claimed before collection.
-
-English speaking cards and teacher listening scripts offer **Listen**, **Slow** and **Stop** on Check. Choose an available English browser/device voice; installed voices are preferred, while online voices require an explicit selection and use the browser's speech service. This plays the existing teaching text for listen-and-repeat practice, not Muse-generated audio or automated pronunciation scoring. Nothing is recorded. Voice availability and pronunciation vary by device, so the teacher listens first. Playback stops when text changes or the teacher leaves Check; PDFs retain their existing teacher/learner boundaries.
+The sidebar also has **Term plan**, **Term test** and lesson plans. Optional **School details and print heading** settings add a school name, logo, heading and date to print output; they stay on the device and are never sent to the model.
 
 | Subject and class | Outcomes with practice |
 |---|---|
-| Mathematics Senior 1 | 31 of 69, all 14 topics |
-| Mathematics Senior 2 | all 57 |
-| Mathematics Senior 3 | 19 of 71, 8 of 13 topics |
-| Mathematics Senior 4 | 5 of 16, 3 of 5 topics |
-| English Senior 1–4 | 32 of 354 (punctuation, grammar rewriting, letters and requests, composition, comprehension, summary, listening) |
+| Mathematics Senior 1 | 31 of 69, all 14 topics ([coverage](docs/curriculum/S1-COVERAGE.md)) |
+| Mathematics Senior 2 | all 57 ([coverage](docs/curriculum/S2-COVERAGE.md)) |
+| Mathematics Senior 3 | 19 of 71, 8 of 13 topics ([coverage](docs/curriculum/S3-S4-COVERAGE.md)) |
+| Mathematics Senior 4 | 5 of 16, 3 of 5 topics ([coverage](docs/curriculum/S3-S4-COVERAGE.md)) |
+| English Senior 1–4 | 32 of 354, plus 16 speaking-card outcomes ([coverage](docs/curriculum/ENGLISH-COVERAGE.md)) |
+| Zambia ECE Nursery and Reception | 30 activity packs |
 
-Every outcome is the exact NCDC syllabus wording, checked against the PDF. Scores and rubrics are proposals for teacher review, not an official marking scheme; NCDC has not reviewed or approved SomaPath.
+## Quick start (demo mode, no API key, under five minutes)
 
-## Run it (demo mode, no API key, under five minutes)
+You need **Node.js 22.15 or newer** (`.nvmrc` says 22) and Git.
 
-Requires Node.js 22.15 or newer.
-
-```powershell
+```bash
+git clone https://github.com/pkaramagi/somapath-public.git somapath
+cd somapath
 npm install
 npm run dev
 ```
 
-Open **http://127.0.0.1:5173/**. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled. A known-good path (checked end to end in a browser on 29 October 2026):
+Open **http://127.0.0.1:5173/**. The API runs on port 3001 behind the Vite proxy. Without a key the app runs in **demo mode**: prepared, checked content and no model calls, always labelled.
 
-1. Choose **Uganda**. An example outcome is ready; to change it, use the chips: **Senior 1** → **Senior 3**, **Mathematics**, **Term 2**, **Business mathematics**, then **Calculate hire purchase**.
-2. **Generate draft**. On **Check**, turn on **Show answers and scoring** and tick **This part is right** on each part.
+A known-good path:
+
+1. On Home, click **Try a sample lesson** (Senior 1, profit or loss as a percentage), then **Generate draft**.
+2. On **Check**, turn on **Show answers and scoring** and tick **This part is right** on each part.
 3. **Continue to print**, tick **I have reviewed this workbook**, and download the **Learners' copy** (no answers) and the **Teacher's copy** (full working).
-4. **Switch to Zambia** in the sidebar for an early-childhood activity pack (Nursery or Reception), printed in colour or in black and white.
+4. **Switch to Zambia** in the sidebar for an early-childhood activity pack.
 
-The sidebar also has **Term plan** and **Term test**.
+Other commands:
 
-Home stays accessible on every visit; **Open the studio** uses your remembered country. **Explore** in either studio links to Home, About SomaPath and Creator. Workbooks and packs use **Choose → Check → Print**; term tests add a **Plan** step before Check. Choice screens, Zambia pack pages and term-tool steps support browser Back and Forward. Phillip Karamagi is SomaPath's sole creator; the Creator page keeps a neutral portrait until his photo is added.
+```bash
+npm run check      # typecheck, lint, tests and production build
+npm run dev:lan    # open the app from a phone on the same Wi-Fi
+```
 
-On Windows, clone with `git clone -c core.longpaths=true …` or into a short folder: some source-document paths under `docs/curriculum/sources/` are longer than Windows allows by default.
+If npm reports a certificate-chain error behind a company proxy on Windows, run `$env:NODE_OPTIONS = '--use-system-ca'` before `npm install`.
 
-To open the app from a phone on the same Wi-Fi, run `npm run dev:lan` instead and use `http://<this computer's IPv4 address>:5173/` (find it with `ipconfig`). Only the Vite server is exposed; the API stays on loopback behind the proxy. Allow Node.js through the Windows firewall for private networks if the phone cannot connect.
+## Live Muse mode
 
-If npm reports a certificate-chain error and your organisation's certificate is in the Windows trust store, run `$env:NODE_OPTIONS = '--use-system-ca'` before `npm install`.
-
-### Live Muse mode
-
-Create `backend/.env` from `backend/.env.example` **only if it does not exist yet** (never overwrite an existing one: it may hold your key), then set:
+Copy `backend/.env.example` to `backend/.env` (do not overwrite an existing one; it may hold your key) and set:
 
 ```
 MODEL_PROVIDER=meta
 MODEL_API_KEY=<your Meta Model API key>
 ```
 
-Restart the backend. The key stays on the server and is never logged. Live calls use API credit; see [Meta setup and the live-call log](docs/meta-api.md).
+Restart with `npm run dev`. The key stays on the server and is never logged or sent to the browser. Live calls use API credit.
+
+The main settings (all in `backend/.env.example`, checked by [backend/src/config.ts](backend/src/config.ts)):
+
+| Variable | Default | Purpose |
+|---|---|---|
+| `MODEL_PROVIDER` | `mock` | `mock` (demo) or `meta` (live Muse) |
+| `MODEL_API_KEY` | — | Meta Model API key; required for `meta` unless `BASETEN_API_KEY` is set |
+| `META_MODEL_ID` | `muse-spark-1.3` | Text model |
+| `PORT` / `HOST` | `3001` / `127.0.0.1` | API address |
+| `FRONTEND_ORIGIN` | `http://localhost:5173` | Allowed browser origin (CORS) |
+| `GENERATE_RATE_LIMIT_PER_MINUTE` | `5` | Per-IP generation limit |
+| `MODEL_TIMEOUT_MS` / `MODEL_MAX_RETRIES` | `60000` / `0` | Call limits |
+| `SCENE_SIGNING_SECRET` | — | At least 32 characters; required in production with a key |
+| `STATIC_DIR`, `TRUST_PROXY`, `FEEDBACK_DIR` | — | Hosting only; see [docs/hosting.md](docs/hosting.md) |
+
+## Hosting
+
+One Node process serves the API and the built frontend.
+
+```bash
+docker compose up -d --build     # any host; serves on port 3001
+modal deploy modal_app.py        # Modal; the key lives in a Modal secret
+```
+
+Steps, environment variables and the pre-launch checklist are in [docs/hosting.md](docs/hosting.md).
+
+## How Meta's models are used
+
+| Model | What it does | What code does around it |
+|---|---|---|
+| **Muse Spark** | Writes maths extended items (situation, numbers, linked parts) and English items; rewords guided stories in local settings; reviews wording | Parses every reply with Zod, calculates all maths answers and working, refuses items whose numbers are missing from the story or that leak an answer, and keeps a labelled prepared item when a reply is refused |
+| **Muse (vision)** | Reads an uploaded past-paper page and proposes matching syllabus outcomes | Accepts only outcomes that exist in the catalogue; the teacher chooses |
+| **Muse Image** | Draws Zambia picture sheets and Uganda story pictures | Code sets the counts, order and answers |
+| **SAM 3.1** | Counts the objects in each drawing | A picture that fails the count is replaced by a checked app icon |
+
+The model never writes answers, scores, IDs or curriculum outcomes. Protocols, the live-call log and measurements are in [docs/meta-api.md](docs/meta-api.md).
 
 ## How it is built
 
 | Part | Built with |
 |---|---|
 | Frontend | React 19, TypeScript, Vite, Tailwind CSS 4; maths shown with KaTeX; pictures from OpenMoji (CC BY-SA 4.0) |
-| Backend | Fastify, TypeScript; PDFs with `@react-pdf/renderer`; maths drawn with MathJax as SVG |
+| Backend | Node.js, Fastify, TypeScript, Zod; PDFs with `@react-pdf/renderer`; maths drawn with MathJax as SVG |
 | Shared | Zod schemas, calculators and deterministic checks used by both |
-| Muse | Chat Completions with `response_format: json_schema` (item schemas), image and PDF parts for past papers |
+| Tests | Vitest, all offline (no model calls) |
 
-There is no database: the curriculum is versioned JSON in the repository, drafts are saved in the teacher's browser, and no learner data is collected.
+There is no database: the curriculum is versioned JSON in [backend/data/curriculum/](backend/data/curriculum/), drafts are saved in the teacher's browser, and no learner data is collected. Boundaries, API routes and limitations are in [docs/architecture.md](docs/architecture.md).
 
-Choose **Zambia** on the home page (or **Switch to Zambia** in the sidebar) for the early-childhood activity packs: 30 packs, 15 Nursery and 15 Reception, across Pre-Mathematics and Science and English Language. Each pack is a teacher card, a picture sheet for the child (when the activity uses one), an observation checklist and a take-home assignment with pictures; it prints in black and white (for photocopying and colouring in) or in colour. Teachers may edit the title, story, spoken prompts and take-home wording. ECE uses observation rather than marks and has no answer key. Its checked draft is saved separately in the teacher's browser and contains no learner records.
+## Curriculum references
 
-For Muse packs, Muse draws the sheet and extra-practice pictures first, automatically, and the drawings are saved and reused; checked app icons are the backup when Muse is unreachable or a picture fails its checks. Each page with Muse pictures carries one **Created by Muse** credit line. Counting rows retain their existing signed images. Circle choices and other pictured tasks can use separately checked individual Muse drawings, reused across practice pages; code keeps the task counts, order, sizes, letters, tracing and answers. Black-and-white and colour versions stay separate. Changing style or adding a practice page makes no model call; **Draw missing pictures** creates any new required drawings while preserving existing pictures and edits. App pictures remain the labelled backup. Teachers check each drawing's appearance and suitability; SAM checks do not prove teaching quality. Demo mode makes no image calls.
+Every outcome in SomaPath comes from these curricula, quoted word for word with its page reference:
 
-The Zambia picture-sheet view puts page selection, print style and Muse controls beside one tabbed A4 preview on desktop, and above it on phones. Tabs select the main sheet or up to three class/home practice pages. School headings are optional, checks sit in a disclosure, and review sign-off remains after the page journey. Previewing does not sign off the pack or enable downloads.
+- National Curriculum Development Centre (NCDC), Uganda. *Mathematics Syllabus, Lower Secondary Curriculum* (revised, competency-based). © NCDC 2019. <https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf>
+- National Curriculum Development Centre (NCDC), Uganda. *English Language Syllabus, Lower Secondary Curriculum*. © NCDC 2019. <https://ncdc.go.ug/wp-content/uploads/2024/02/ENGLISH_SYLLABUS_compressed.pdf>
+- Curriculum Development Centre (CDC), Zambia. *Early Childhood Education Syllabi, 3 to 5 Years*. Lusaka: Zambia Educational Publishing House, 2024.
 
-```powershell
-npm run check     # typecheck, lint, tests and production build
-```
+**Copyright and fair use.** These curricula remain the copyright of NCDC and CDC Zambia. SomaPath does not redistribute the official documents, and this repository does not contain them. The app quotes only short learning-outcome wording, each with its document and page reference, so that teachers can match their material to the syllabus. This limited quotation is used under fair use / fair dealing for educational, non-commercial purposes. NCDC and CDC have not reviewed or endorsed SomaPath. Scores and rubrics are proposals for teacher review, not an official marking scheme.
 
-## Hosting
-
-One process serves the API and the built frontend. `modal deploy modal_app.py` puts it on Modal with the key held in a Modal secret; `docker compose up -d --build` runs the same image on any host. Steps, environment variables and the pre-launch checklist are in [docs/hosting.md](docs/hosting.md).
-
-Developer tools (offline, no model calls), from `backend/`:
-
-```powershell
-node --import tsx scripts/sample-draft.ts UG-LS-MATH-2019-S3-T2-BUS3-E 3     # print a prepared draft
-node --import tsx scripts/render-sample.ts UG-LS-ENG-2019-S2-T1-PARENTS-AND-CHILDREN-O ../tmp   # render both PDFs
-node --import tsx scripts/decision-audit.ts                                   # extended items without a decision part
-```
-
-## Where to read more
-
-- [docs/hackathon.md](docs/hackathon.md) — problem, Muse features, safety, demo script.
-- [docs/decisions.md](docs/decisions.md) — every product and teaching decision, with reasons.
-- [docs/architecture.md](docs/architecture.md) — boundaries, API routes and limitations.
-- [docs/curriculum/](docs/curriculum/) — coverage per class and the studies of real Ugandan papers (`UGANDA-PAPER-STYLE.md`, `ENGLISH-PAPER-STYLE.md`, `ENGLISH-ITEM-DESIGN.md`).
-- [docs/demo/VIDEO-SCRIPT.md](docs/demo/VIDEO-SCRIPT.md) and [docs/demo/screenshots/](docs/demo/screenshots/) — demo material.
-- `AGENTS.md` — rules for coding agents working on this repository.
-
-## Credits
-
-Zambia ECE pictures: all emojis designed by OpenMoji – the open-source emoji and icon project. License: CC BY-SA 4.0. See [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).
+How each outcome was checked against its source is recorded in [docs/curriculum/sources/](docs/curriculum/sources/).
 
 ## What the checks caught
 
-These are recorded cases, not hypothetical examples. See [the live-call record](docs/meta-api.md) (27-29 October) and [the decisions](docs/decisions.md).
+These are recorded cases, not hypothetical examples. See [the live-call record](docs/meta-api.md) and [the decisions](docs/decisions.md).
 
 - A harder item stated a part's answer in the story and changed its decision. Human review found it; an answer-leak check now refuses that pattern and keeps the prepared item.
 - Six speaking sets failed the full-sentence rule. Review found that commands were missing from the verb list; the check was corrected and the refused sets were not used.
-- A later speaking set printed "oclock". Review left it out and added a spelling guard. A checked prepared set remains available.
+- A later speaking set printed "oclock". Review left it out and added a spelling guard.
 - "Let the child name it." in a Zambia take-home line triggered the personal-details check. This was a false positive: the check was corrected and saved replies passed offline re-checking, without another paid call.
-- A 27 October extended-item reply hit its output cap and was rejected. The current rule keeps checked prepared items, labelled, when an item reply is incomplete.
+- A 27 October extended-item reply hit its output cap and was rejected. Checked prepared items, labelled, are now kept when an item reply is incomplete.
 
-The teacher-facing **What the studio checked** receipt shows the calculations, wording checks and refusal reasons actually recorded for the draft. It never appears in a learner PDF. Automatic checks do not prove teaching quality.
+The teacher-facing **What the studio checked** receipt shows the calculations, wording checks and refusal reasons recorded for the draft. It never appears in a learner PDF.
+
+## Limitations
+
+- Coverage is partial (see the table above). Uganda primary and ECD are not included.
+- Automatic checks do not prove teaching quality, English answers or picture suitability; the teacher reviews before printing.
+- No accounts or cloud history: drafts and settings stay on the device.
+- No teacher trials or classroom impact have been measured yet.
+
+## Built during the hackathon
+
+The Git history starts with a first snapshot on 26 October 2026 and shows each change after it. The official curriculum documents and third-party papers that were used as local reference while building have been removed from this public history.
+
+## Where to read more
+
+- [docs/hackathon.md](docs/hackathon.md) — the submission write-up.
+- [docs/decisions.md](docs/decisions.md) — every product and teaching decision, with reasons.
+- [docs/architecture.md](docs/architecture.md) — boundaries, API routes and limitations.
+- [docs/demo/](docs/demo/) — video script and screenshots.
+- [AGENTS.md](AGENTS.md) — rules for coding agents working on this repository.
+
+## Licence and credits
+
+SomaPath's code is released under the [MIT licence](LICENSE). The OpenMoji drawings remain under CC BY-SA 4.0 ("All emojis designed by OpenMoji – the open-source emoji and icon project"), the fonts under the SIL Open Font License, and the quoted curriculum wording remains the copyright of NCDC and CDC Zambia. See [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md).

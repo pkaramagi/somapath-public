@@ -20,10 +20,10 @@ Metadata below is recorded from the supplied Markdown and extraction metadata. I
 
 ## Files
 
-- [Full extracted text](source/full.md): the supplied Markdown, including its original HTML tables.
-- [Original PDF](source/b588d82e-8c89-4d90-9c7d-482da8c65549_origin.pdf): use rendered pages to check wording, table columns and printed page numbers.
-- [Page-indexed extraction](source/b588d82e-8c89-4d90-9c7d-482da8c65549_content_list.json): text and table blocks with zero-based `page_idx` values.
-- [Extraction layout](source/layout.json), the other extraction JSON files, and `source/images/`: retained with the source for traceability.
+- Full extracted text (kept outside the repository): the supplied Markdown, including its original HTML tables.
+- Original PDF (kept outside the repository): use rendered pages to check wording, table columns and printed page numbers.
+- Page-indexed extraction (kept outside the repository): text and table blocks with zero-based `page_idx` values.
+- Extraction layout (kept outside the repository), the other extraction JSON files, and `source/images/`: retained with the source for traceability.
 - [English Language Stage 1 extraction](../../../ZAMBIA-ECE-ENGLISH.md): Sections A and B, with source wording, page references, verification status and proposed delivery classifications kept separate from source content.
 - [Pre-Mathematics and Science Stage 1 extraction](../../../ZAMBIA-ECE-PREMATHS.md): Sections A and B, with every competence checked against rendered PDF pages.
 

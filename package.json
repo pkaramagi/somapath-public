@@ -1,6 +1,7 @@
 {
   "name": "somapath",
   "private": true,
+  "license": "MIT",
   "version": "0.1.0",
   "description": "SomaPath (AI Workbook Studio): verified curriculum objective -> AI draft activities -> deterministic checks -> human review -> printable workbook.",
   "type": "module",
