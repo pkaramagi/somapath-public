@@ -8,7 +8,7 @@
     "issuingBody": "National Curriculum Development Centre, Uganda",
     "effectiveStatus": "unknown",
     "sourceUrl": "https://ncdc.go.ug/wp-content/uploads/2024/02/Mathematics_Syllabus_compressed.pdf",
-    "notes": "Supplied mainstream four-year syllabus, ISBN 978-9970-00-111-8. Initial catalogue covers 13 Senior 1 Term 1 outcomes from Number Bases and Working with Integers. Verified means wording and placement checked against the supplied PDF; current implementation status is not established. AEP is a separate programme."
+    "notes": "Supplied mainstream four-year syllabus, ISBN 978-9970-00-111-8. The catalogue records Senior 1 to Senior 4 outcomes; see docs/curriculum/*-COVERAGE.md for which have practice. Verified means wording and placement checked against the supplied PDF; current implementation status is not established. AEP is a separate programme."
   },
   {
     "id": "ug-lower-secondary-english-2019",
@@ -18,7 +18,7 @@
     "version": "2019",
     "issuingBody": "National Curriculum Development Centre, Uganda",
     "effectiveStatus": "unknown",
-    "sourceUrl": null,
+    "sourceUrl": "https://ncdc.go.ug/wp-content/uploads/2024/02/ENGLISH_SYLLABUS_compressed.pdf",
     "notes": "Supplied mainstream four-year English syllabus, copyright 2019. Every listed topic outcome was transcribed and checked against its rendered PDF page. The two AEP English bundles are separate Level 1 and 2 programmes and are not merged. Current implementation status is not established."
   },
   {
@@ -30,6 +30,6 @@
     "issuingBody": "Curriculum Development Centre, Lusaka",
     "effectiveStatus": "unknown",
     "sourceUrl": null,
-    "notes": "Separate Zambia ECE catalogue. Stage 3a contains one rendered-page-checked Nursery competence for a local mock activity-pack demonstration. Exact syllabus wording is provisional for the hackathon demo; redistribution permission must be settled before public release."
+    "notes": "Separate Zambia ECE catalogue for Nursery and Reception activity packs. Each competence quotes short syllabus wording with its page, checked against rendered pages of the supplied book. The book is not redistributed; the quotation is used under fair use / fair dealing for education, and permission from CDC Zambia is to be requested after the hackathon."
   }
 ]

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { IconArrowsExchange, IconMenu2, IconSparkles, IconX } from '@tabler/icons-react';
 import type { ModelProvider } from '@somapath/shared';
+import { navigate } from '../lib/router.ts';
 import { Logo } from './Logo.tsx';
 
 export interface ShellItem { id: string; label: string; icon: ReactNode; current: boolean; onSelect: () => void; badge?: string }
@@ -44,8 +45,8 @@ export function StudioShell({ country, countryNote, groups, mode, available, onM
     if (!open) return;
     const previousOverflow = document.body.style.overflow;
     document.body.style.overflow = 'hidden';
-    const controls = () => [...(sidebar.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)') ?? [])];
-    controls()[0]?.focus();
+    const controls = () => [...(sidebar.current?.querySelectorAll<HTMLElement>('a[href], button:not(:disabled)') ?? [])];
+    sidebar.current?.querySelector<HTMLButtonElement>('button:not(:disabled)')?.focus();
     const handleKey = (event: KeyboardEvent) => {
       if (event.key === 'Escape') { event.preventDefault(); closeMenu(); }
       if (event.key !== 'Tab') return;
@@ -61,13 +62,16 @@ export function StudioShell({ country, countryNote, groups, mode, available, onM
     return () => { document.body.style.overflow = previousOverflow; window.removeEventListener('keydown', handleKey); breakpoint?.removeEventListener('change', onWiden); };
   }, [open]);
   const select = (item: ShellItem) => { setOpen(false); item.onSelect(); };
+  // The logo goes to the website home, as it does on the public pages.
+  const homeLogo = (size: number, text: string) => <a href="/" className="no-underline" aria-label="SomaPath home"
+    onClick={(event) => { event.preventDefault(); setOpen(false); navigate('/'); window.scrollTo({ top: 0 }); }}><Logo size={size} className={text} /></a>;
   // print:block: the hidden sidebar must not keep its grid column when a page (the term plan) is printed.
   return <div className="min-h-screen bg-paper xl:grid xl:grid-cols-[248px_minmax(0,1fr)] print:block">
     <a className="skip-link print:hidden" href="#main">Skip to the studio</a>
     <aside ref={sidebar} id="studio-sidebar" aria-label="Studio" role={open ? 'dialog' : undefined} aria-modal={open ? true : undefined} className={`z-30 flex w-[248px] flex-col gap-1 border-r border-line-soft bg-surface px-3 py-4 print:hidden xl:sticky xl:top-0 xl:h-screen xl:overflow-y-auto
       max-xl:fixed max-xl:inset-y-0 max-xl:left-0 max-xl:overflow-y-auto max-xl:shadow-menu max-xl:transition-transform ${open ? 'max-xl:translate-x-0' : 'max-xl:-translate-x-full max-xl:invisible'}`}>
       <div className="flex items-center px-2 pb-3">
-        <Logo size={30} className="text-lg" />
+        {homeLogo(30, 'text-lg')}
         <button type="button" className="ml-auto grid h-11 w-11 cursor-pointer place-items-center rounded-full hover:bg-paper xl:hidden" aria-label="Close menu" onClick={closeMenu}><IconX size={22} aria-hidden="true" /></button>
       </div>
       <div className="mx-1 mb-3 rounded-control border border-line-soft bg-paper px-3 py-2">
@@ -94,7 +98,7 @@ export function StudioShell({ country, countryNote, groups, mode, available, onM
     <div className="min-w-0" inert={open}>
       <div className="sticky top-0 z-10 flex items-center gap-3 border-b border-line-soft bg-surface/95 px-3 py-2 backdrop-blur print:hidden xl:hidden">
         <button ref={menuButton} type="button" className="grid h-11 w-11 cursor-pointer place-items-center rounded-full hover:bg-paper" aria-label="Open menu" aria-expanded={open} aria-controls="studio-sidebar" onClick={() => setOpen(true)}><IconMenu2 size={24} aria-hidden="true" /></button>
-        <div className="min-w-0"><Logo size={26} className="text-md" /><span className="block text-sm text-ink-muted">{country}</span></div>
+        <div className="min-w-0">{homeLogo(26, 'text-md')}<span className="block text-sm text-ink-muted">{country}</span></div>
         {mode && <span className={`badge ml-auto ${mode === 'meta' ? 'badge-muse' : 'badge-demo'}`}>{mode === 'meta' ? <><IconSparkles size={14} aria-hidden="true" />Muse on</> : 'Demo'}</span>}
       </div>
       {children}

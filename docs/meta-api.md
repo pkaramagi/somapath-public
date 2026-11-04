@@ -231,3 +231,15 @@ Running total for the 28 October batch: about 48 Muse Spark calls of the approve
 
 Note: local development without `SCENE_SIGNING_SECRET` signs pictures with a per-process key, so saved Muse pictures revert to icons after a dev-server restart (documented in `docs/hosting.md`). Production requires the fixed secret.
 
+
+## Demo video recording on the live site (4 November 2026)
+
+The owner approved the calls needed to record the demo video. A scripted browser used the live Modal deployment in AI (Muse) mode, as a teacher would; no server log was inspected, so the counts are estimates from the requests made.
+
+| Run | Feature | Muse Spark | Muse Image | SAM 3.1 | Result |
+|---|---|---:|---:|---:|---|
+| Rehearsal 1–2 | S1 profit and loss sample lesson | about 4–6 | 0 | 0 | Guided stories reworded by Muse (about 10–33 s). The Muse extended item was refused: "a part did not practise the selected outcome"; the prepared item was kept and labelled. |
+| Recording 1–3 | Same lesson, then **New version** of Section C once per run | about 9–12 | 0 | 0 | Stories accepted each time. The extended item was refused on every attempt for the same reason (including each New version), and the prepared item was kept and labelled. |
+| Recording | Zambia Nursery "Counting fruit in Chipata" pack | 1 | 3 | about 3 | Teacher card written by Muse ("Counting mangoes in Chipata"). **3 of 3 drawings accepted first time**: SAM 3.1 counted 2, 3 and 4 mangoes. |
+
+Video recording use: about 14–19 Muse Spark, 3 Muse Image and about 3 SAM 3.1 calls. Follow-up: the live S1 extended item was refused on every attempt this session; check whether the outcome check or the item prompt in the deployed build needs attention.

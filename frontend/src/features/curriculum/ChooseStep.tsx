@@ -281,7 +281,7 @@ export function ChooseStep({ catalogue, studio, onGenerated, onPlanTerm, onTermT
           {topic && outcomes.length < topic.totalOutcomes && <p className="field-help m-0">{outcomes.length} of {topic.totalOutcomes} outcomes in this topic are ready.</p>}
           {selected && topic && <details className="rounded-control border border-line-soft bg-surface-subtle px-4 open:pb-4 [&_.provenance]:mb-3">
             <summary className="flex min-h-11 cursor-pointer items-center font-bold text-action">Syllabus details for this outcome</summary>
-            <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC {selected.subject} Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}</>}>
+            <ProvenanceBlock kind="official" label="Learning outcome, syllabus wording" source={<><span>NCDC {selected.subject} Syllabus, copyright 2019</span><span>{selected.source.pageOrSection}</span>{selected.verification.status === 'verified' && <span>Wording checked {selected.verification.verifiedOn}</span>}{selected.source.url && <a href={selected.source.url} target="_blank" rel="noopener noreferrer" className="font-semibold underline underline-offset-2">Official syllabus (NCDC PDF)<span className="sr-only"> (opens in a new tab)</span></a>}</>}>
               <p><SyllabusText text={selected.objectiveText} /></p>
             </ProvenanceBlock>
             {topic.competency && <ProvenanceBlock kind="official" label="Topic competency, syllabus wording" source={<span>{topic.competency.source.pageOrSection}</span>}><p>{topic.competency.text}</p></ProvenanceBlock>}

@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { buildPreparedZambiaEcePack } from '../../content/zambia-ece/builder.ts';
 import { preparePrintImage } from './print-image.ts';
 import type { SegmentationBox } from './image-client.ts';
-export const fixtureWebp = readFileSync(new URL('../../../../docs/agent-briefs/assets/23-muse-mangoes.webp', import.meta.url));
+export const fixtureWebp = readFileSync(new URL('./fixtures/muse-mangoes.webp', import.meta.url));
 let png: ReturnType<typeof preparePrintImage> | undefined;
 export const fixturePng = () => png ??= preparePrintImage({ bytes: fixtureWebp, mime: 'image/webp' });
 export function aiScenePack() {

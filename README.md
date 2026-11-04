@@ -2,9 +2,19 @@
 
 SomaPath helps teachers turn verified curriculum outcomes into editable, printable classroom material. Uganda lower-secondary workbooks support selected **Mathematics (Senior 1–4)** and **English (Senior 1–4)** outcomes, with a separate answer key. Zambia Nursery and Reception activity packs support adult-guided early learning.
 
+*Soma* means "read" or "study" in Swahili, and *okusoma* means "to read" or "to study" in Luganda. SomaPath is a path for learning: from a syllabus outcome to a lesson a class can read and study.
+
 **Muse writes, code checks.** Meta's Muse model writes supported assessment items, reads past papers and reviews wording. SomaPath calculates maths answers from structured task data and checks supported content rules. Checks cannot prove every story, English answer or teaching decision correct; a teacher reviews the draft before printing. Refused generated material keeps a labelled prepared version.
 
-Built by Phillip Karamagi for Meta's Global AI Developer Hackathon 2026 (Indie track). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
+Built by Phillip Karamagi for Meta's Global AI Developer Hackathon 2026 (Indie track), entirely during the event (26 October – 4 November 2026). See [Built during the hackathon](#built-during-the-hackathon). The full write-up is in [docs/hackathon.md](docs/hackathon.md).
+
+**Try it live:** <https://pkaramagi1--somapath-web.us-east.modal.run> (click **Try a sample lesson**). **Demo video (3 min):** <https://youtu.be/cVlFhn2_plY>
+
+| Muse writes the situation; SomaPath calculates every answer | Muse Image draws; SAM 3.1 counts every picture |
+|---|---|
+| ![A Muse-written extended item with the studio's worked answer and proposed scoring](docs/demo/video/05-answers-and-decision.png) | ![A Zambia Nursery picture sheet with counting rows](docs/demo/video/12-zambia-picture-sheet.png) |
+
+*Screenshots from demo mode, 3 November 2026.*
 
 ## The problem
 
@@ -122,6 +132,23 @@ Steps, environment variables and the pre-launch checklist are in [docs/hosting.m
 
 The model never writes answers, scores, IDs or curriculum outcomes. Protocols, the live-call log and measurements are in [docs/meta-api.md](docs/meta-api.md).
 
+### When Muse's work fails a check
+
+In AI mode a passage may show **Prepared wording** with the note **"The AI version failed a studio check, so the checked prepared version was kept."** An extended item can be labelled in the same way. This is intended behaviour, not an error.
+
+Every Muse reply is checked before a teacher sees it, and anything that breaks a rule is refused:
+
+- **A reworded story** is refused if Muse changed a number or a unit, dropped a required name or place, or added a hint about the method.
+- **An extended item** is refused if its story leaves out a number one of the parts needs, gives away an answer, or asks for something the studio cannot calculate.
+
+A wrong answer key would teach a whole class the wrong method, so the studio never repairs or guesses. It keeps the checked prepared version for the same outcome instead, and labels it. Each part of a draft is checked on its own, so the other passages and items can still be written by Muse. The draft still prints, and the teacher's edits are never lost.
+
+- **Why it was refused:** open **What the studio checked** on the Check step. It lists the rule that failed.
+- **To try again:** click **New version** on that section. This makes one more Muse call.
+- **How often:** in our live tests most Muse items were accepted on the first try. Some outcomes are refused more often, for example when a skill needs data the studio cannot yet calculate. Each recorded refusal is in [docs/meta-api.md](docs/meta-api.md).
+
+The same rule applies to pictures. A Muse drawing that SAM 3.1 cannot count exactly is replaced by a checked app icon, and the sheet still prints.
+
 ## How it is built
 
 | Part | Built with |
@@ -166,7 +193,18 @@ The teacher-facing **What the studio checked** receipt shows the calculations, w
 
 ## Built during the hackathon
 
-The Git history starts with a first snapshot on 26 October 2026 and shows each change after it. The official curriculum documents and third-party papers that were used as local reference while building have been removed from this public history.
+**Everything in this repository was built during the hackathon.** Building started after the kickoff on 26 October 2026 at 12:00 PM EST. No code from before the event was used. The Git history shows every change with its date: 225 commits from the first one on 26 October (22:51 Kampala time, about four hours after kickoff) to submission.
+
+| Dates | What was built |
+|---|---|
+| 26 Oct | First working version: Senior 1 maths workbook, curriculum catalogue format, PDF export |
+| 27 Oct | NCDC-style sections (guided practice, short and extended items); Senior 2, 3 and 4 maths catalogue and practice; **Muse writes extended items while the studio calculates the answers**; Muse past-paper reading, wording review and local context; English catalogue (354 outcomes) and first English practice; Zambia early-childhood packs with Muse-written stories |
+| 28 Oct | Easier and harder item versions, lesson plans, common-mistake notes, term plans, end-of-term tests, English speaking cards; full interface redesign; Modal and Docker hosting |
+| 29 Oct | **Muse Image draws pictures and SAM 3.1 counts them**: Zambia counting rows, Uganda story and speaking-card pictures |
+| 30–31 Oct | Sample lesson, teacher feedback page, school print headings, English listen-and-repeat playback, Muse-first Zambia sheets, privacy note, loading skeletons |
+| 1–3 Nov | Public repository, README, licence and video script |
+
+**What is not ours** and is used under its own licence: the open-source libraries listed in `package.json` (React, Fastify, Zod, React PDF, KaTeX, MathJax and others), the OpenMoji drawings (CC BY-SA 4.0), the fonts (OFL 1.1) and the short curriculum wording quoted from NCDC and CDC Zambia (see [Curriculum references](#curriculum-references) and [docs/THIRD-PARTY.md](docs/THIRD-PARTY.md)). The official curriculum documents and third-party papers used as local reference while building are not in this repository or its history.
 
 ## Where to read more
 

@@ -28,7 +28,7 @@ The lead made one live test (2 calls, about US$0.013):
   - Usage: about 10,000 input tokens (8,000 cached) and 1,024 output tokens.
 - **SAM 3.1** was given the noun "mango" and the same image as a `data:image/webp;base64,…` URL. In 2.9 s it returned **exactly 5 boxes**, with confidence 0.75–0.77 and no overlaps.
 
-The image is at `docs/agent-briefs/assets/23-muse-mangoes.webp`. Use it as the test fixture.
+The image is at `backend/src/adapters/image-client/fixtures/muse-mangoes.webp`. Use it as the test fixture.
 
 ## Read first
 

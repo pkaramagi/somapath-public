@@ -685,3 +685,8 @@ The hackathon needs a public repository. The owner chose a new public repository
 - The public copy is made from a mirror of the private repository. `git filter-repo` removes the official curriculum documents, their extracted text and page images, and the third-party papers from every commit. Commit dates and messages are kept.
 - The code is under the MIT licence. OpenMoji drawings (CC BY-SA 4.0), fonts (OFL 1.1) and quoted curriculum wording keep their own terms.
 - The README's references list the curricula only: the NCDC mathematics and English syllabi and the CDC Zambia early-childhood syllabi. Sample papers, assessment items, past papers and teacher guides are not listed as references. The README states that SomaPath does not redistribute the official documents and quotes short outcome wording under fair use / fair dealing for education.
+
+## 2026-11-03: Curriculum links and the Zambia wording
+
+- Every English outcome, topic and theme now links to the official NCDC English syllabus PDF, as the maths records already did. Syllabus details on Choose show an **Official syllabus (NCDC PDF)** link, so anyone can check the cited page.
+- The Zambia early-childhood catalogue keeps its short competence quotations, each with its page, under the same fair-use / fair-dealing statement as Uganda. The book has no public web address and is not redistributed. Permission from CDC Zambia is to be requested after the hackathon.

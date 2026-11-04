@@ -212,7 +212,7 @@ describe('Website and studio navigation', () => {
     render(<App />);
     fireEvent.click(await screen.findByRole('button', { name: 'Creator' }));
     expect(await screen.findByRole('heading', { name: 'Phillip Karamagi' })).toBeTruthy();
-    expect(screen.getByRole('img', { name: 'Portrait placeholder for Phillip Karamagi' })).toBeTruthy();
+    expect(screen.getByRole('img', { name: 'Phillip Karamagi' })).toBeTruthy();
     expect(document.getElementById('main')?.textContent).not.toMatch(/\[|Photo \(to add\)|Teacher reviewers|Schools/);
     expect(screen.queryByText('Support')).toBeNull();
   });
@@ -303,9 +303,11 @@ describe('Website and studio navigation', () => {
     const opener = screen.getByRole('button', { name: 'Open menu' });
     fireEvent.click(opener);
     const menu = screen.getByRole('dialog', { name: 'Studio' });
-    const first = within(menu).getByRole('button', { name: 'Close menu' });
-    expect(document.activeElement).toBe(first);
+    expect(document.activeElement).toBe(within(menu).getByRole('button', { name: 'Close menu' }));
     expect(document.getElementById('main')?.parentElement?.hasAttribute('inert')).toBe(true);
+    // The logo link is the first stop in the menu, so the loop wraps around it.
+    const first = within(menu).getByRole('link', { name: 'SomaPath home' });
+    first.focus();
     fireEvent.keyDown(window, { key: 'Tab', shiftKey: true });
     expect(menu.contains(document.activeElement)).toBe(true);
     expect(document.activeElement).not.toBe(first);
@@ -314,6 +316,14 @@ describe('Website and studio navigation', () => {
     fireEvent.keyDown(window, { key: 'Escape' });
     await waitFor(() => expect(document.activeElement).toBe(opener));
     expect(document.body.style.overflow).toBe('');
+  });
+
+  it('goes to the website home from the studio logo', async () => {
+    render(<App />);
+    await screen.findByRole('heading', { name: 'Choose what to practise' });
+    fireEvent.click(screen.getAllByRole('link', { name: 'SomaPath home' })[0]!);
+    await waitFor(() => expect(window.location.pathname).toBe('/'));
+    expect(await screen.findByRole('navigation', { name: 'Website' })).toBeTruthy();
   });
 });
 

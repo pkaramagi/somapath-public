@@ -10,7 +10,7 @@ export const TERM_TEST_PROMPT = 'Plan a proposed Uganda lower-secondary mathemat
   + 'This is a teacher-reviewed classroom proposal, never an official or approved paper. The studio builds and checks the items and calculates every answer and score step.';
 
 export const TERM_TEST_PAPER_STYLE = {
-  source: 'docs/curriculum/UGANDA-PAPER-STYLE.md, section 3 (school-paper style only, not an official format)',
+  source: 'Ugandan school-paper style (not an official format)',
   unit: 'Item: a situation followed by linked parts. Use scores, not marks. This builder makes all items compulsory.',
   classes: { 'Senior 1': '2–5 compulsory items, typically 90–120 minutes', 'Senior 2': '3–6 items, typically 90–135 minutes; school formats vary',
     'Senior 3': '4–6 items, typically 120–150 minutes; school formats vary', 'Senior 4': 'UCE commonly has six items with choice, 135 minutes; this classroom builder uses answer all items instead' },
